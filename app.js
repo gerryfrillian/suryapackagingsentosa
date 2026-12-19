@@ -135,7 +135,7 @@ const state = {
     deprMonth: 45000000,
     overheadMonth: 8500000,
     packagingPerRoll: 4200,
-    includePackaging: false, // Sesuai Excel B21=4200 namun F21=0 saat tidak dibagi roll
+    includePackaging: false,
     targetMargin: 0.35
   },
   dailyReports: [
@@ -244,7 +244,6 @@ async function initFirebaseSync() {
     const configRef = db.collection("config").doc("app_settings");
     const reportsRef = db.collection("daily_reports");
 
-    // Seed otomatis data awal jika Firestore masih kosong
     const configSnap = await configRef.get();
     if (!configSnap.exists) {
       await configRef.set({
@@ -268,7 +267,6 @@ async function initFirebaseSync() {
       await batch.commit();
     }
 
-    // Listener real-time untuk konfigurasi (Harga Resin, Formulasi 3L/5L, HPP/FOH)
     configRef.onSnapshot((doc) => {
       if (!doc.exists) return;
       const data = doc.data();
@@ -286,7 +284,6 @@ async function initFirebaseSync() {
       setSyncStatus("Error Koneksi Firestore");
     });
 
-    // Listener real-time untuk Daily Report
     reportsRef.onSnapshot((snapshot) => {
       const rows = [];
       snapshot.forEach((doc) => {
@@ -436,16 +433,14 @@ function renderDashboard() {
   const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
   const hppCalc = calcFohAndHpp(activeForm);
   const liveHpp = hppCalc.hppAllIn;
-  const dashMargin = 0.15; // Sesuai Dashboard B47 (15%)
+  const dashMargin = 0.15;
   const dashSellExcl = liveHpp / (1 - dashMargin);
   const dashProfitKg = dashSellExcl - liveHpp;
 
-  // Sidebar live context
   document.getElementById("sidebarActiveLayer").textContent =
     state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)";
   document.getElementById("sidebarActiveHpp").textContent = `HPP: ${fmtRp(liveHpp)} / kg`;
 
-  // Filter daily reports
   const allRows = state.dailyReports;
   const filtered = allRows.filter((r) => {
     const dateOk = (!from || r.date >= from) && (!to || r.date <= to);
@@ -456,7 +451,6 @@ function renderDashboard() {
   document.getElementById("dashFilterLabel").textContent =
     `${lineFilter === "ALL" ? "SEMUA LINE" : lineFilter} (${from} s/d ${to})`;
 
-  // Aggregate totals
   let totQty = 0, totNett = 0, totTarget = 0, totRun = 0, totWaste = 0, totKwh = 0;
   let ltProc = 0, ltCo = 0, dtMaint = 0, dtOther = 0;
   let allLtProc = 0, allLtCo = 0, allDtMaint = 0, allDtOther = 0, allNett = 0;
@@ -514,7 +508,6 @@ function renderDashboard() {
   const estValHpp = totNett * liveHpp;
   const estValSell = totNett * dashSellExcl;
 
-  // KPIs
   document.getElementById("dashOee").textContent = fmtPct(oee);
   document.getElementById("kpiNett").textContent = `${fmtNum(totNett / 1000, 2)} Ton`;
   document.getElementById("kpiNettSub").textContent = `Todate: ${fmtNum(allNett / 1000, 2)} Ton (${fmtNum(totQty)} Roll)`;
@@ -527,7 +520,6 @@ function renderDashboard() {
   document.getElementById("kpiValue").textContent = fmtRp(estValHpp);
   document.getElementById("kpiValueSub").textContent = `Est. Jual (15%): ${fmtRp(estValSell)}`;
 
-  // 1. Product Table
   const tbody = document.getElementById("dashProductBody");
   tbody.innerHTML = PRODUCT_CATALOG.map((name) => {
     const d = prodMap[name];
@@ -564,7 +556,6 @@ function renderDashboard() {
       <td class="num">${fmtRp(estValHpp)}</td>
     </tr>`;
 
-  // 2. Machine Table
   document.getElementById("dashMachineBody").innerHTML = Object.entries(lineMap).map(([ln, v]) => {
     const mEff = v.target > 0 ? v.nett / v.target : 0;
     return `
@@ -576,7 +567,6 @@ function renderDashboard() {
       </tr>`;
   }).join("");
 
-  // 3. DT/LT & Coordinator Tables
   const dtRows = [
     ["Process (LT)", ltProc, allLtProc],
     ["Change Order (LT)", ltCo, allLtCo],
@@ -595,10 +585,8 @@ function renderDashboard() {
     Object.entries(coordMap).map(([c, v]) => `<tr><td>${c}</td><td class="num"><strong>${fmtNum(v)}</strong></td></tr>`).join("") +
     `<tr style="background:var(--burgundy-100);font-weight:800"><td>TOTAL</td><td class="num">${fmtNum(totNett)}</td></tr>`;
 
-  // Charts
   renderDashboardCharts(prodMap);
 
-  // Zona B: 4 & 5
   const f = hppCalc.form;
   const specs = [
     ["Pilih Layer", state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)"],
@@ -623,7 +611,7 @@ function renderDashboard() {
     ["Rek. Jual (Excl. PPN)", fmtRp(dashSellExcl), true],
     ["Profit Bersih / kg", fmtRp(dashProfitKg), true],
     ["Output Harian (22j)", `${fmtNum(activeForm.output * 22)} kg`, false],
-    ["Berat Net / Kotor Roll", `${fmtNum(f.netRoll, 2)} / ${fmtNum(activeForm.grossRoll, 2)} kg`, false],
+    ["Berat Net / Kotor Roll", `${fmtNum(f.netRoll, 2)} / ${fmtNum(f.grossRoll, 2)} kg`, false],
     ["Opt. Stretch / Elong", `${f.qc.optStretch}% / ${f.qc.elongation}%`, false],
     ["Tensile / Dart Impact", `${f.qc.tensile} N / ${f.qc.dart} N`, false],
     ["Puncture / Peel Cling", `${f.qc.puncture} N / ${f.qc.peelCling} N`, false]
@@ -714,15 +702,11 @@ function renderSimulasi() {
   const grossRoll = netRoll + core;
   const hppRoll = hppAllIn * netRoll;
   const sellExcl = hppAllIn / (1 - margin);
+  const sellExclRoll = sellExcl * netRoll; // Sinkron dengan Rek. Jual (Excl. PPN) / kg × Berat Net / Roll
   const sellIncl = sellExcl * (1 + ppn);
   const profitKg = sellExcl - hppAllIn;
   const outDay = lineObj.activeOut * 22;
   const outRollHr = netRoll > 0 ? lineObj.activeOut / netRoll : 0;
-  const hppRoll = hppAllIn * netRoll;
-  const sellExcl = hppAllIn / (1 - margin);
-  const sellExclRoll = sellExcl * netRoll; // Sinkron dengan Rek. Jual (Excl. PPN) / kg × Berat Net / Roll
-  const sellIncl = sellExcl * (1 + ppn);
-  const profitKg = sellExcl - hppAllIn; 
 
   document.getElementById("simActiveLineSpec").textContent = `${lineObj.status} — ${lineObj.model}`;
   document.getElementById("simOutCap").textContent = `${fmtNum(lineObj.activeOut)} kg/j`;
@@ -745,9 +729,8 @@ function renderSimulasi() {
   document.getElementById("simResultGrid").innerHTML = simMetrics.map(([k, v, hl]) =>
     `<div class="mini-metric ${hl ? "highlight" : ""}"><span>${k}</span><strong>${v}</strong></div>`
   ).join("");
-   
 
-  // 3. Target Uji QC Recommendation (Exact Excel Priority Order: Economy -> Stiff -> Standard -> Thin -> Super)
+  // 3. Target Uji QC Recommendation
   const tElong = parseFloat(document.getElementById("qcTargetElong").value) || 0;
   const tTens = parseFloat(document.getElementById("qcTargetTensile").value) || 0;
   const tDart = parseFloat(document.getElementById("qcTargetDart").value) || 0;
@@ -782,7 +765,6 @@ function renderSimulasi() {
     document.getElementById("qcRecHpp").textContent = "—";
   }
 
-  // 4. Financial Projection Table
   document.getElementById("simFinTitle").textContent =
     `4. Proyeksi Finansial Simulasi — ${lineName} (${thick} µm × ${width} mm × ${fmtNum(length)} m)`;
 
@@ -832,7 +814,6 @@ function renderFormulasiPage(layerKey) {
 
   container.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:20px;">
-      <!-- A. Pengaturan Struktur & Parameter -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -925,7 +906,6 @@ function renderFormulasiPage(layerKey) {
         </div>
       </div>
 
-      <!-- B. Komposisi Resin & Aditif -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -979,7 +959,6 @@ function renderFormulasiPage(layerKey) {
         </div>
       </div>
 
-      <!-- C. Prediksi Uji QC -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -1020,7 +999,6 @@ function renderFormulasiPage(layerKey) {
         </div>
       </div>
 
-      <!-- D. Input Formula Custom -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -1069,7 +1047,6 @@ function renderFormulasiPage(layerKey) {
     </div>
   `;
 
-  // Bind Events
   container.querySelectorAll("[data-prop]").forEach((el) => {
     el.addEventListener("change", () => {
       const prop = el.dataset.prop;
@@ -1118,7 +1095,6 @@ function renderHppPage() {
   document.getElementById("hppKpiFinal").textContent = fmtRp(calc.sellIncl);
   document.getElementById("hppKpiExcl").textContent = `Excl. PPN: ${fmtRp(calc.sellExcl)} / kg`;
 
-  // A. Resin Prices
   document.getElementById("hppResinBody").innerHTML = f.items.map((it, idx) => `
     <tr>
       <td><strong>${it.name}</strong></td>
@@ -1143,7 +1119,6 @@ function renderHppPage() {
       <td class="num">${fmtRp(f.resinNet)}</td>
     </tr>`;
 
-  // B. FOH Table
   document.getElementById("hppFohBody").innerHTML = calc.rows.map((r) => `
     <tr>
       <td><strong>${r.name}</strong></td>
@@ -1170,7 +1145,6 @@ function renderHppPage() {
       <td>Total biaya konversi per kg output aktif (${activeForm.output} kg/j)</td>
     </tr>`;
 
-  // C. Recap Table
   const recapRows = [
     ["1. Biaya Bahan Baku Net", f.resinNet, f.resinNet / calc.hppAllIn, "Biaya formula resin & aditif aktif", ""],
     ["2. Biaya Waste / Afval", calc.wasteKg, calc.wasteKg / calc.hppAllIn, `Kompensasi waste produksi (${fmtPct(state.hpp.wastePct)})`, ""],
@@ -1195,7 +1169,6 @@ function renderHppPage() {
       </tr>`;
   }).join("");
 
-  // Bind price & FOH edits
   document.querySelectorAll("[data-resin-idx]").forEach((el) => {
     el.addEventListener("change", () => {
       RESIN_LIST[parseInt(el.dataset.resinIdx, 10)].price = parseFloat(el.value) || 0;
@@ -1487,7 +1460,6 @@ function refreshAllCalculatedViews() {
 }
 
 function setupEvents() {
-  // Sidebar navigation (per sheet = per page)
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.page;
@@ -1505,23 +1477,19 @@ function setupEvents() {
     });
   });
 
-  // Mobile sidebar toggle
   document.getElementById("openSidebar").addEventListener("click", () => document.getElementById("sidebar").classList.add("open"));
   document.getElementById("closeSidebar").addEventListener("click", () => document.getElementById("sidebar").classList.remove("open"));
 
-  // Global Active Layer Switch
   document.getElementById("globalLayerSwitch").addEventListener("change", (e) => {
     state.activeLayerKey = e.target.value;
     refreshAllCalculatedViews();
     saveConfigToFirebase();
   });
 
-  // Dashboard Filters
   ["dashDateFrom", "dashDateTo", "dashLineFilter"].forEach((id) => {
     document.getElementById(id).addEventListener("change", renderDashboard);
   });
 
-  // Simulasi Inputs
   [
     "simLine", "simLayer", "simRecipe", "simThickness", "simWidth", "simLength",
     "simCore", "simMargin", "simPpn", "simProductName",
@@ -1531,7 +1499,6 @@ function setupEvents() {
     document.getElementById(id).addEventListener("change", renderSimulasi);
   });
 
-  // HPP Top Inline Inputs
   document.getElementById("hppHoursMonth").addEventListener("change", (e) => {
     state.hpp.hoursMonth = parseFloat(e.target.value) || 572;
     refreshAllCalculatedViews();
@@ -1553,11 +1520,9 @@ function setupEvents() {
     saveConfigToFirebase();
   });
 
-  // Database QC Search & Filter
   document.getElementById("dbLayerFilter").addEventListener("change", renderDatabaseQc);
   document.getElementById("dbSearch").addEventListener("input", renderDatabaseQc);
 
-  // Daily Report Filters & Column Group Tabs
   document.getElementById("drShiftFilter").addEventListener("change", renderDailyReport);
   document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -1568,7 +1533,6 @@ function setupEvents() {
     });
   });
 
-  // Daily Report Add Modal
   const modal = document.getElementById("reportModal");
   document.getElementById("btnOpenAddReport").addEventListener("click", () => modal.classList.add("open"));
   document.getElementById("closeReportModal").addEventListener("click", () => modal.classList.remove("open"));
