@@ -718,6 +718,11 @@ function renderSimulasi() {
   const profitKg = sellExcl - hppAllIn;
   const outDay = lineObj.activeOut * 22;
   const outRollHr = netRoll > 0 ? lineObj.activeOut / netRoll : 0;
+  const hppRoll = hppAllIn * netRoll;
+  const sellExcl = hppAllIn / (1 - margin);
+  const sellExclRoll = sellExcl * netRoll; // Sinkron dengan Rek. Jual (Excl. PPN) / kg × Berat Net / Roll
+  const sellIncl = sellExcl * (1 + ppn);
+  const profitKg = sellExcl - hppAllIn; 
 
   document.getElementById("simActiveLineSpec").textContent = `${lineObj.status} — ${lineObj.model}`;
   document.getElementById("simOutCap").textContent = `${fmtNum(lineObj.activeOut)} kg/j`;
@@ -733,12 +738,14 @@ function renderSimulasi() {
     ["HPP All-In / Roll", fmtRp(hppRoll), true],
     ["Output / Jam (Roll)", `${fmtNum(outRollHr, 1)} Roll`, false],
     ["Rek. Jual (Excl. PPN)", fmtRp(sellExcl), true],
+    ["Rek. Jual (Excl. PPN) / Roll", fmtRp(sellExclRoll), true],
     ["Profit Bersih / kg", fmtRp(profitKg), true],
     ["Density Campuran", `${fmtNum(matched.density, 3)} g/cm³`, false]
   ];
   document.getElementById("simResultGrid").innerHTML = simMetrics.map(([k, v, hl]) =>
     `<div class="mini-metric ${hl ? "highlight" : ""}"><span>${k}</span><strong>${v}</strong></div>`
   ).join("");
+   
 
   // 3. Target Uji QC Recommendation (Exact Excel Priority Order: Economy -> Stiff -> Standard -> Thin -> Super)
   const tElong = parseFloat(document.getElementById("qcTargetElong").value) || 0;
