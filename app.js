@@ -424,7 +424,7 @@ function hideHomeSections() {
 }
 
 const PROTECTED_PAGES = ["page-dashboard", "page-simulasi", "page-hpp"];
-const MENU_PASSWORD = "Spsfilm123";
+const MENU_PASSWORD = "spsfilm";
 let unlockedPages = {};
 let pendingProtectedPage = null;
 
