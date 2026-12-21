@@ -1376,8 +1376,10 @@ const dashMargin = 0.15;
 const dashSellExcl = liveHpp / (1 - dashMargin);
 const dashProfitKg = dashSellExcl - liveHpp;
 
-document.getElementById("sidebarActiveLayer").textContent = state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)";
-document.getElementById("sidebarActiveHpp").textContent = `Cost: ${fmtRp(liveHpp)} / kg`;
+const sidebarLayerEl = document.getElementById("sidebarActiveLayer");
+if (sidebarLayerEl) sidebarLayerEl.textContent = state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)";
+const sidebarHppEl = document.getElementById("sidebarActiveHpp");
+if (sidebarHppEl) sidebarHppEl.textContent = `Cost: ${fmtRp(liveHpp)} / kg`;
 
 const estValHpp = m.totNett * liveHpp;
 document.getElementById("dashFilterLabel").textContent = `${lineFilter === "ALL" ? "ALL LINES" : lineFilter} (${from} to ${to})`;
@@ -2092,11 +2094,11 @@ function setupEvents() {
 document.querySelectorAll(".nav-item").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.page)));
 document.querySelectorAll("[data-jump]").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.jump)));
 
-document.getElementById("btnHomeUnlockDashboard").addEventListener("click", () => navigateToPage("page-dashboard"));
-document.getElementById("btnHomeOpenDashboard").addEventListener("click", () => navigateToPage("page-dashboard"));
-document.getElementById("btnHomeOpenSimulasi").addEventListener("click", () => navigateToPage("page-simulasi"));
-document.getElementById("btnHomeOpenSimulasiCard").addEventListener("click", () => navigateToPage("page-simulasi"));
-document.getElementById("btnHomeOpenHpp").addEventListener("click", () => navigateToPage("page-hpp"));
+document.getElementById("btnHomeUnlockDashboard")?.addEventListener("click", () => navigateToPage("page-dashboard"));
+document.getElementById("btnHomeOpenDashboard")?.addEventListener("click", () => navigateToPage("page-dashboard"));
+document.getElementById("btnHomeOpenSimulasi")?.addEventListener("click", () => navigateToPage("page-simulasi"));
+document.getElementById("btnHomeOpenSimulasiCard")?.addEventListener("click", () => navigateToPage("page-simulasi"));
+document.getElementById("btnHomeOpenHpp")?.addEventListener("click", () => navigateToPage("page-hpp"));
 
 document.getElementById("closePasswordModal").addEventListener("click", closePasswordModal);
 document.getElementById("cancelPasswordModal").addEventListener("click", closePasswordModal);
