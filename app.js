@@ -1,5 +1,5 @@
 /* ============================================================================
-   PT SURYA PACKAGING SENTOSA — PRODUCTION & COST WEB SYSTEM (CLEAN APP.JS)
+   PT SURYA PACKAGING SENTOSA — PRODUCTION & COST WEB SYSTEM (FULL APP.JS)
 ============================================================================ */
 
 const firebaseConfig = {
@@ -32,6 +32,15 @@ if (typeof firebase !== "undefined") {
 const I18N = {
   en: {
     brandSub: "Stretch Film MES",
+    menuHomeAccess: "Home & Access",
+    subHome: "Home",
+    menuProductionDept: "Production Dept",
+    subExecSim: "Executive & Simulation",
+    subFormCost: "Formulation & Costing",
+    subOpsSpecs: "Operations & Specs",
+    menuPpicDept: "PPIC Dept",
+    menuQcDept: "QC Dept",
+    deptEmptyNote: "No sub-menus configured yet.",
     pageHome: ["PT. Surya Packaging Sentosa", ""],
     pageDashboard: "Dashboard",
     pageDashboardMeta: ["Master Executive Dashboard", "Production Monitoring, Efficiency, OEE & Live Cost"],
@@ -49,10 +58,12 @@ const I18N = {
     pageDailyReportMeta: ["Daily Production & Capacity Report", "Multi-Product Shift Logs, Lost Time, DT & Power"],
     pageCapacity: "Capacity & Specs",
     pageCapacityMeta: ["Capacity & Specifications", "L1–L4 Line Database, 1.730 kVA Projection & XHD-65/90/65-1850 Specs"],
-    layer3L: "3 Layer (ABC)",
-    layer5L: "5 Layer (CABAC)",
+    sidebarActiveFormLabel: "Daily Capacity",
+    costPrefix: "Cost",
     active3L: "Active: 3 Layer (ABC)",
     active5L: "Active: 5 Layer (CABAC)",
+    layer3L: "3 Layer (ABC)",
+    layer5L: "5 Layer (CABAC)",
     syncActive: "Formula Sync Active",
     syncSaving: "Saving...",
     syncSynced: "Firestore Synced",
@@ -67,6 +78,15 @@ const I18N = {
   },
   id: {
     brandSub: "MES Stretch Film",
+    menuHomeAccess: "Beranda & Akses",
+    subHome: "Beranda",
+    menuProductionDept: "Dept Produksi",
+    subExecSim: "Eksekutif & Simulasi",
+    subFormCost: "Formulasi & Biaya",
+    subOpsSpecs: "Operasional & Spesifikasi",
+    menuPpicDept: "Dept PPIC",
+    menuQcDept: "Dept QC",
+    deptEmptyNote: "Sub-menu belum diatur.",
     pageHome: ["PT. Surya Packaging Sentosa", ""],
     pageDashboard: "Dasbor",
     pageDashboardMeta: ["Dasbor Eksekutif Utama", "Monitoring Produksi, Efisiensi, OEE & Biaya Live"],
@@ -83,11 +103,13 @@ const I18N = {
     pageDailyReport: "Laporan Harian",
     pageDailyReportMeta: ["Laporan Produksi & Kapasitas Harian", "Log Shift Multi-Produk, Lost Time, DT & Daya"],
     pageCapacity: "Kapasitas & Spek",
-    pageCapacityMeta: ["Capacity & Specifications", "Database Line L1–L4, Proyeksi 1.730 kVA & Spek XHD-65/90/65-1850"],
-    layer3L: "3 Layer (ABC)",
-    layer5L: "5 Layer (CABAC)",
+    pageCapacityMeta: ["Kapasitas & Spesifikasi", "Database Line L1–L4, Proyeksi 1.730 kVA & Spek XHD-65/90/65-1850"],
+    sidebarActiveFormLabel: "Kapasitas Harian",
+    costPrefix: "Biaya",
     active3L: "Aktif: 3 Layer (ABC)",
     active5L: "Aktif: 5 Layer (CABAC)",
+    layer3L: "3 Layer (ABC)",
+    layer5L: "5 Layer (CABAC)",
     syncActive: "Sinkronisasi Formulasi Aktif",
     syncSaving: "Menyimpan...",
     syncSynced: "Tersinkron Firestore",
@@ -104,6 +126,54 @@ const I18N = {
 
 let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "en";
 const t = (key) => I18N[currentLang]?.[key] ?? I18N.en[key] ?? key;
+
+function getPageMeta(pageId) {
+  if (pageId === "page-home") return t("pageHome");
+  const map = {
+    "page-dashboard": "pageDashboardMeta",
+    "page-simulasi": "pageSimulationMeta",
+    "page-formulasi-3l": "pageForm3LMeta",
+    "page-formulasi-5l": "pageForm5LMeta",
+    "page-hpp": "pageCostMeta",
+    "page-database-qc": "pageCatalogMeta",
+    "page-daily-report": "pageDailyReportMeta",
+    "page-kapasitas": "pageCapacityMeta"
+  };
+  return t(map[pageId] || "pageHome");
+}
+
+function hideHomeSections() {
+  const hideEl = (el) => {
+    if (el) el.style.display = "none";
+  };
+
+  document.querySelectorAll("#page-home [data-i18n='homeLockedCount']").forEach((el) => {
+    const bubble = el.closest(".hero-pill, .hero-stat, .stat-pill, .mini-card, .kpi-pill, .badge-card, div");
+    if (bubble && bubble.id !== "page-home") hideEl(bubble);
+  });
+
+  const pwTitle = document.querySelector("#page-home [data-i18n='homePwTitle']");
+  if (pwTitle) {
+    const block = pwTitle.closest(".card, .section, .panel, .grid-col") || pwTitle.parentElement;
+    hideEl(block);
+    let next = block?.nextElementSibling;
+    while (next) {
+      hideEl(next);
+      next = next.nextElementSibling;
+    }
+  }
+
+  const openTitle = document.querySelector("#page-home [data-i18n='homeOpenTitle']");
+  if (openTitle) {
+    const block = openTitle.closest(".card, .section, .panel, .grid-col") || openTitle.parentElement;
+    hideEl(block);
+    let next = block?.nextElementSibling;
+    while (next) {
+      hideEl(next);
+      next = next.nextElementSibling;
+    }
+  }
+}
 
 const PROTECTED_PAGES = ["page-dashboard", "page-simulasi", "page-hpp"];
 const MENU_PASSWORD = "Spsfilm123";
@@ -205,9 +275,6 @@ const state = {
   dailyReports: [...DEFAULT_REPORTS]
 };
 
-/* ============================================================================
-   LOCAL STORAGE PERSISTENCE (ANTI-LOSS ON REFRESH)
-============================================================================ */
 function readJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -262,9 +329,6 @@ function hydrateFromLocalStorage() {
   }
 }
 
-/* ============================================================================
-   CLOCK & DATE HELPERS
-============================================================================ */
 let liveClockTimer = null;
 
 function getTodayIsoDate(now = new Date()) {
@@ -442,12 +506,11 @@ async function saveDailyReportToFirebase(report) {
 
   try {
     setSyncStatus(t("syncSaving"));
-    const docRef = await db.collection("daily_reports").doc(report._uid).set({
+    await db.collection("daily_reports").doc(report._uid).set({
       ...report,
       _pendingSync: false,
       createdAt: report.createdAt || Date.now()
     }, { merge: true });
-    void docRef;
     report._pendingSync = false;
     persistLocalState();
     setSyncStatus(t("syncSynced"));
@@ -508,13 +571,10 @@ async function initFirebaseSync() {
         cloudMap.set(uid, row);
       });
 
-      // Pertahankan row lokal yang belum sempat ter-sync ke cloud
       const localPending = (state.dailyReports || []).filter((r) => r._pendingSync && !cloudMap.has(makeReportUid(r)));
       const merged = [...cloudMap.values(), ...localPending];
 
-      if (merged.length === 0 && state.dailyReports.length > 0) {
-        return;
-      }
+      if (merged.length === 0 && state.dailyReports.length > 0) return;
 
       merged.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.shift || 0) - (b.shift || 0) || (a.createdAt || 0) - (b.createdAt || 0));
       state.dailyReports = merged;
@@ -530,7 +590,7 @@ async function initFirebaseSync() {
 }
 
 /* ============================================================================
-   CORE CALCULATION & UI RENDERERS
+   CORE CALCULATION ENGINE
 ============================================================================ */
 function getRecipesForLayer(layerKey) {
   const fromCatalog = state.catalog.filter((c) => c.layerKey === layerKey).map((c) => c.name);
@@ -604,27 +664,197 @@ function calcFohAndHpp(layerKey, activeFormObj, outputOverride = null) {
   return { form: f, rows, totalMo, totalHr, totalKg, wasteKg, hppAllIn, sellExcl, sellIncl: sellExcl * 1.11 };
 }
 
+function getAllCatalogCalculations() {
+  return state.catalog.map((item) => {
+    const baseForm = item.layerKey === "3L" ? state.form3L : state.form5L;
+    const tempForm = { ...baseForm, recipe: item.name, shares: [...(item.shares || baseForm.shares)], custom: cloneMatrix(item.matrix), thickness: item.thickness || baseForm.thickness, output: item.output || baseForm.output };
+    return { ...item, calc: calcFormulation(item.layerKey, tempForm, item.name) };
+  });
+}
+
+function computeProductionMetrics(from = "", to = "", lineFilter = "ALL") {
+  const allRows = (state.dailyReports || []).filter((r) => r && r.mode !== "SIMULATION");
+  const filtered = allRows.filter((r) => (!from || r.date >= from) && (!to || r.date <= to) && (lineFilter === "ALL" || r.line === lineFilter));
+  let totQty = 0, totNett = 0, totTarget = 0, totRun = 0, totWaste = 0, totKwh = 0, ltProc = 0, ltCo = 0, dtMaint = 0, dtOther = 0, allLtProc = 0, allLtCo = 0, allDtMaint = 0, allDtOther = 0, allNett = 0;
+
+  allRows.forEach((r) => {
+    allNett += Math.max(0, (Number(r.gross || 0) - Number(r.core || 0)) * Number(r.qty || 0));
+    allLtProc += Number(r.procLt || 0);
+    allLtCo += Number(r.coLt || 0);
+    allDtMaint += Number(r.maintDt || 0);
+    allDtOther += Number(r.ordDt || 0) + Number(r.mpDt || 0) + Number(r.extDt || 0);
+  });
+
+  const prodMap = Object.fromEntries(PRODUCT_CATALOG.map((p) => [p, { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0 }]));
+  const coordMap = { "BUDI SANTOSO": 0, "HENDRI WIJAYA": 0, "RAYA KUSUMA": 0 };
+  const lineMap = { "Line 1": { nett: 0, target: 0 }, "Line 2": { nett: 0, target: 0 }, "Line 3": { nett: 0, target: 0 }, "Line 4": { nett: 0, target: 0 } };
+
+  filtered.forEach((r) => {
+    const qty = Number(r.qty || 0);
+    const runtime = Number(r.runtime || 0);
+    const waste = Number(r.waste || 0);
+    const coeff = Number(r.coeff || 0);
+    const nett = Math.max(0, (Number(r.gross || 0) - Number(r.core || 0)) * qty);
+    const target = 2000 * (runtime / 480);
+
+    totQty += qty;
+    totNett += nett;
+    totTarget += target;
+    totRun += runtime;
+    totWaste += waste;
+    totKwh += nett * coeff;
+    ltProc += Number(r.procLt || 0);
+    ltCo += Number(r.coLt || 0);
+    dtMaint += Number(r.maintDt || 0);
+    dtOther += Number(r.ordDt || 0) + Number(r.mpDt || 0) + Number(r.extDt || 0);
+
+    if (prodMap[r.product]) {
+      prodMap[r.product].qty += qty;
+      prodMap[r.product].nett += nett;
+      prodMap[r.product].runtime += runtime;
+      prodMap[r.product].target += target;
+      prodMap[r.product].waste += waste;
+    }
+    if (coordMap[r.coord] !== undefined) coordMap[r.coord] += nett;
+    if (lineMap[r.line]) {
+      lineMap[r.line].nett += nett;
+      lineMap[r.line].target += target;
+    }
+  });
+
+  const totalDt = dtMaint + dtOther;
+  const totalScheduled = totRun + ltProc + ltCo + totalDt;
+  const eff = totTarget > 0 ? totNett / totTarget : 0;
+  const wastePct = totNett > 0 ? totWaste / totNett : 0;
+  const avail = totalScheduled > 0 ? totRun / totalScheduled : 0;
+  return {
+    totQty, totNett, allNett, totTarget, totRun, totWaste, totalDt, totalScheduled,
+    eff, wastePct, oee: avail * eff * Math.max(0, 1 - wastePct),
+    kwhPerTon: totNett > 0 ? totKwh / (totNett / 1000) : 0,
+    ltProc, ltCo, dtMaint, dtOther, allLtProc, allLtCo, allDtMaint, allDtOther,
+    prodMap, coordMap, lineMap
+  };
+}
+
+/* ============================================================================
+   RENDERERS
+============================================================================ */
+function renderHomeMetrics() {
+  const from = document.getElementById("dashDateFrom")?.value || "";
+  const to = document.getElementById("dashDateTo")?.value || "";
+  const line = document.getElementById("dashLineFilter")?.value || "ALL";
+
+  let m = computeProductionMetrics(from, to, line);
+  if (m.totNett === 0 && (state.dailyReports || []).length > 0) {
+    m = computeProductionMetrics("", "", "ALL");
+  }
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  setText("homeOeeVal", fmtPct(m.oee));
+  setText("homeKpiNett", `${fmtNum(m.totNett / 1000, 2)} Ton`);
+  setText("homeKpiNettSub", `${fmtNum(m.totQty)} Rolls`);
+  setText("homeKpiEff", fmtPct(m.eff));
+  setText("homeKpiEffSub", `Runtime: ${fmtNum(m.totRun)} min`);
+  setText("homeKpiWaste", fmtPct(m.wastePct, 2));
+  setText("homeKpiWasteSub", `Waste: ${fmtNum(m.totWaste)} kg`);
+  setText("homeKpiEnergy", `${fmtNum(m.kwhPerTon, 1)} kWh/T`);
+  setText("homeKpiDtSub", `Downtime: ${fmtNum(m.totalDt)} min`);
+  hideHomeSections();
+}
+
+let chartTargetActual = null, chartEfficiency = null;
+function renderDashboard() {
+  const from = document.getElementById("dashDateFrom")?.value || "";
+  const to = document.getElementById("dashDateTo")?.value || "";
+  const lineFilter = document.getElementById("dashLineFilter")?.value || "ALL";
+  const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
+  const hppCalc = calcFohAndHpp(state.activeLayerKey, activeForm);
+  const liveHpp = hppCalc.hppAllIn, dashMargin = 0.15, dashSellExcl = liveHpp / (1 - dashMargin), dashProfitKg = dashSellExcl - liveHpp;
+
+  let m = computeProductionMetrics(from, to, lineFilter);
+  if (m.totNett === 0 && (state.dailyReports || []).length > 0) {
+    m = computeProductionMetrics("", "", "ALL");
+  }
+  const estValHpp = m.totNett * liveHpp;
+
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText("dashFilterLabel", `${lineFilter === "ALL" ? "ALL LINES" : lineFilter} (${from || "START"} to ${to || "END"})`);
+  setText("dashOee", fmtPct(m.oee));
+  setText("kpiNett", `${fmtNum(m.totNett / 1000, 2)} Ton`);
+  setText("kpiNettSub", `Todate: ${fmtNum(m.allNett / 1000, 2)} Ton (${fmtNum(m.totQty)} Rolls)`);
+  setText("kpiEff", fmtPct(m.eff));
+  setText("kpiEffSub", `Runtime: ${fmtNum(m.totRun)} min | DT: ${fmtNum(m.totalDt)} min`);
+  setText("kpiWaste", fmtPct(m.wastePct, 2));
+  setText("kpiWasteSub", `Waste: ${fmtNum(m.totWaste)} kg | ${fmtNum(m.kwhPerTon, 1)} kWh/T`);
+  setText("kpiHpp", fmtRp(liveHpp));
+  setText("kpiHppSub", `Resin Net: ${fmtRp(hppCalc.form.resinNet)}/kg`);
+  setText("kpiValue", fmtRp(estValHpp));
+  setText("kpiValueSub", `Est. Sales (15%): ${fmtRp(m.totNett * dashSellExcl)}`);
+
+  const prodBody = document.getElementById("dashProductBody");
+  if (prodBody) {
+    prodBody.innerHTML = PRODUCT_CATALOG.map((name) => {
+      const d = m.prodMap[name], pEff = d.target > 0 ? d.nett / d.target : 0, pWaste = d.nett > 0 ? d.waste / d.nett : 0;
+      const effClass = pEff >= 0.9 ? "pill-success" : pEff >= 0.75 ? "pill-warning" : "pill-danger";
+      return `<tr><td><strong>${name}</strong></td><td class="num">${fmtNum(d.qty)}</td><td class="num">${fmtNum(d.nett / 1000, 2)}</td><td class="num">${fmtNum(d.runtime)}</td><td class="num">${fmtNum(d.target)}</td><td class="num"><strong>${fmtNum(d.nett)}</strong></td><td class="num"><span class="pill ${effClass}">${fmtPct(pEff)}</span></td><td class="num">${fmtPct(pWaste, 2)}</td><td class="num">${fmtRp(liveHpp)}</td><td class="num"><strong>${fmtRp(d.nett * liveHpp)}</strong></td></tr>`;
+    }).join("");
+  }
+
+  const prodFoot = document.getElementById("dashProductFoot");
+  if (prodFoot) prodFoot.innerHTML = `<tr><td>TOTAL ${lineFilter === "ALL" ? "ALL LINES" : lineFilter.toUpperCase()}</td><td class="num">${fmtNum(m.totQty)}</td><td class="num">${fmtNum(m.totNett / 1000, 2)}</td><td class="num">${fmtNum(m.totRun)}</td><td class="num">${fmtNum(m.totTarget)}</td><td class="num">${fmtNum(m.totNett)}</td><td class="num">${fmtPct(m.eff)}</td><td class="num">${fmtPct(m.wastePct, 2)}</td><td class="num">${fmtRp(liveHpp)}</td><td class="num">${fmtRp(estValHpp)}</td></tr>`;
+
+  const machBody = document.getElementById("dashMachineBody");
+  if (machBody) machBody.innerHTML = Object.entries(m.lineMap).map(([ln, v]) => `<tr><td><strong>${ln}</strong></td><td class="num">${fmtNum(v.nett / 1000, 2)}</td><td class="num">${fmtNum(v.target / 1000, 2)}</td><td class="num">${fmtPct(v.target > 0 ? v.nett / v.target : 0)}</td></tr>`).join("");
+
+  const dtBody = document.getElementById("dashDtBody");
+  if (dtBody) dtBody.innerHTML = [["Process (LT)", m.ltProc, m.allLtProc], ["Change Order (LT)", m.ltCo, m.allLtCo], ["Maintenance (DT)", m.dtMaint, m.allDtMaint], ["Order/MP/Ext (DT)", m.dtOther, m.allDtOther]].map(([lbl, mn, td]) => `<tr><td>${lbl}</td><td class="num">${fmtNum(mn)}</td><td class="num">${fmtNum(td)}</td><td class="num">${fmtPct(m.totalScheduled > 0 ? mn / m.totalScheduled : 0)}</td></tr>`).join("");
+
+  const coordBody = document.getElementById("dashCoordBody");
+  if (coordBody) coordBody.innerHTML = Object.entries(m.coordMap).map(([c, v]) => `<tr><td>${c}</td><td class="num"><strong>${fmtNum(v)}</strong></td></tr>`).join("") + `<tr style="background:var(--burgundy-100);font-weight:800"><td>TOTAL</td><td class="num">${fmtNum(m.totNett)}</td></tr>`;
+
+  const c1 = document.getElementById("chartTargetActual"), c2 = document.getElementById("chartEfficiency");
+  if (c1 && c2 && typeof Chart !== "undefined") {
+    const shortLabels = ["Hand Roll 17µm", "Machine Roll 23µm", "Down-Gauge 12µm", "Super Pre-Stretch", "Economy 18µm", "Baby Roll 15µm"];
+    if (chartTargetActual) chartTargetActual.destroy();
+    chartTargetActual = new Chart(c1, { type: "bar", data: { labels: shortLabels, datasets: [{ label: "Target (kg)", data: PRODUCT_CATALOG.map((p) => Math.round(m.prodMap[p].target)), backgroundColor: "#d9b4be", borderRadius: 6 }, { label: "Actual Nett (kg)", data: PRODUCT_CATALOG.map((p) => Math.round(m.prodMap[p].nett)), backgroundColor: "#7a1c35", borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } } });
+    const effs = PRODUCT_CATALOG.map((p) => m.prodMap[p].target > 0 ? +((m.prodMap[p].nett / m.prodMap[p].target) * 100).toFixed(1) : 0);
+    if (chartEfficiency) chartEfficiency.destroy();
+    chartEfficiency = new Chart(c2, { type: "bar", data: { labels: shortLabels, datasets: [{ label: "Efficiency (%)", data: effs, backgroundColor: effs.map((v) => (v >= 90 ? "#0f766e" : v >= 75 ? "#932643" : "#b45309")), borderRadius: 6 }] }, options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, max: 120 }, y: { grid: { display: false } } } } });
+  }
+
+  const f = hppCalc.form;
+  const specList = document.getElementById("dashSpecList");
+  if (specList) specList.innerHTML = [["Active Layer", state.activeLayerKey === "3L" ? t("layer3L") : t("layer5L")], ["Product Type", f.recipe], ["Film Thickness (µm)", `${activeForm.thickness} µm`], ["Roll Width (mm)", `${activeForm.rollWidth} mm`], ["Total Batch (kg)", `${fmtNum(activeForm.batchKg)} kg`], ["Core Weight (kg)", `${fmtNum(activeForm.coreWeight, 2)} kg`], ["Actual Total Output", `${activeForm.output} kg/hr`], ["Target Margin", `${fmtPct(dashMargin)}`]].map(([k, v]) => `<div class="kv-row"><span>${k}</span><strong>${v}</strong></div>`).join("");
+
+  const liveGrid = document.getElementById("dashLiveCostGrid");
+  if (liveGrid) liveGrid.innerHTML = [["Net Resin Cost / kg", fmtRp(f.resinNet), false], ["Waste Cost / kg", fmtRp(hppCalc.wasteKg), false], ["Conv. Cost / FOH / kg", fmtRp(hppCalc.totalKg), false], ["All-In Cost / kg", fmtRp(liveHpp), true], ["All-In Cost / Roll", fmtRp(liveHpp * f.netRoll), false], ["Rec. Price (Excl. VAT)", fmtRp(dashSellExcl), true], ["Net Profit / kg", fmtRp(dashProfitKg), true], ["Daily Output (22h)", `${fmtNum(activeForm.output * 22)} kg`, false], ["Net / Gross Roll", `${fmtNum(f.netRoll, 2)} / ${fmtNum(f.grossRoll, 2)} kg`, false], ["Opt. Stretch / Elong", `${f.qc.optStretch}% / ${f.qc.elongation}%`, false], ["Tensile / Dart Impact", `${f.qc.tensile} N / ${f.qc.dart} N`, false], ["Puncture / Peel Cling", `${f.qc.puncture} N / ${f.qc.peelCling} N`, false]].map(([k, v, hl]) => `<div class="mini-metric ${hl ? "highlight" : ""}"><span>${k}</span><strong>${v}</strong></div>`).join("");
+}
+
 function renderDailyReport() {
   const shiftFilter = document.getElementById("drShiftFilter")?.value || "ALL";
   const group = state.drColumnGroup;
   let grossTodate = 0, nettTodate = 0;
 
-  const enriched = state.dailyReports
+  const enriched = (state.dailyReports || [])
     .map((r) => {
-      const totGross = (r.gross || 0) * (r.qty || 0);
-      const totNett = Math.max(0, (r.gross || 0) - (r.core || 0)) * (r.qty || 0);
+      const totGross = (Number(r.gross) || 0) * (Number(r.qty) || 0);
+      const totNett = Math.max(0, (Number(r.gross) || 0) - (Number(r.core) || 0)) * (Number(r.qty) || 0);
       grossTodate += totGross;
       nettTodate += totNett;
-      const wastePct = totNett > 0 ? (r.waste || 0) / totNett : 0;
-      const targetKg = 2000 * ((r.runtime || 0) / 480);
-      const totalDt = (r.maintDt || 0) + (r.ordDt || 0) + (r.mpDt || 0) + (r.extDt || 0);
-      const totalLt = (r.procLt || 0) + (r.coLt || 0);
+      const wastePct = totNett > 0 ? (Number(r.waste) || 0) / totNett : 0;
+      const targetKg = 2000 * ((Number(r.runtime) || 0) / 480);
+      const totalDt = (Number(r.maintDt) || 0) + (Number(r.ordDt) || 0) + (Number(r.mpDt) || 0) + (Number(r.extDt) || 0);
+      const totalLt = (Number(r.procLt) || 0) + (Number(r.coLt) || 0);
       return {
         ...r, totGross, grossTodate, totNett, nettTodate, wastePct, targetDay: 2000, targetKg,
-        availPct: (r.runtime || 0) / 480, totalDt, totalLt, ltPct: totalLt / 480, dtPct: totalDt / 480,
+        availPct: (Number(r.runtime) || 0) / 480, totalDt, totalLt, ltPct: totalLt / 480, dtPct: totalDt / 480,
         speed: r.runtime > 0 ? totNett / (r.runtime / 60) : 0,
         eff: targetKg > 0 ? totNett / targetKg : 0,
-        kwh: totNett * (r.coeff || 0)
+        kwh: totNett * (Number(r.coeff) || 0)
       };
     })
     .filter((r) => shiftFilter === "ALL" || String(r.shift) === shiftFilter);
@@ -653,16 +883,22 @@ function renderDailyReport() {
 function refreshAllCalculatedViews() {
   renderSidebarDailyCapacity();
   renderPreRunSimulationTable();
+  renderHomeMetrics();
+  renderDashboard();
   renderDailyReport();
 }
 
 function openPageDirectly(target) {
   document.querySelectorAll(".nav-sub-item, .nav-leaf-item").forEach((b) => b.classList.toggle("active", b.dataset.page === target));
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === target));
-  const [title, sub] = I18N[currentLang]?.pageHome || ["PT. Surya Packaging Sentosa", ""];
+  const [title, sub] = getPageMeta(target);
   const tbTitle = document.getElementById("topbarTitle");
-  if (tbTitle && target === "page-home") tbTitle.textContent = title;
-  void sub;
+  if (tbTitle) tbTitle.textContent = title;
+  const tbSub = document.getElementById("topbarSubtitle");
+  if (tbSub) {
+    tbSub.textContent = sub;
+    tbSub.style.display = sub ? "" : "none";
+  }
   document.getElementById("sidebar")?.classList.remove("open");
   refreshAllCalculatedViews();
 }
@@ -688,7 +924,43 @@ function setupEvents() {
     });
   });
 
+  document.querySelectorAll("[data-toggle-main]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const parent = btn.closest(".nav-main");
+      parent.classList.toggle("open");
+      const caret = btn.querySelector(".nav-caret");
+      if (caret) caret.textContent = parent.classList.contains("open") ? "▾" : "▸";
+    });
+  });
+
+  document.querySelectorAll("[data-toggle-sub]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const parent = btn.closest(".nav-sub-group");
+      parent.classList.toggle("open");
+      const caret = btn.querySelector(".nav-caret-sm");
+      if (caret) caret.textContent = parent.classList.contains("open") ? "▾" : "▸";
+    });
+  });
+
   document.querySelectorAll(".nav-sub-item, .nav-leaf-item").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.page)));
+  document.querySelectorAll("[data-jump]").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.jump)));
+
+  document.getElementById("btnHomeUnlockDashboard")?.addEventListener("click", () => navigateToPage("page-dashboard"));
+  document.getElementById("btnHomeOpenDashboard")?.addEventListener("click", () => navigateToPage("page-dashboard"));
+  document.getElementById("btnHomeOpenSimulasi")?.addEventListener("click", () => navigateToPage("page-simulasi"));
+  document.getElementById("btnHomeOpenSimulasiCard")?.addEventListener("click", () => navigateToPage("page-simulasi"));
+  document.getElementById("btnHomeOpenHpp")?.addEventListener("click", () => navigateToPage("page-hpp"));
+
+  document.getElementById("openSidebar")?.addEventListener("click", () => document.getElementById("sidebar")?.classList.add("open"));
+  document.getElementById("closeSidebar")?.addEventListener("click", () => document.getElementById("sidebar")?.classList.remove("open"));
+
+  ["dashDateFrom", "dashDateTo", "dashLineFilter"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("change", () => {
+      renderHomeMetrics();
+      renderDashboard();
+    });
+  });
+
   document.getElementById("passwordForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (document.getElementById("passwordInput").value === MENU_PASSWORD && pendingProtectedPage) {
