@@ -51,7 +51,7 @@ const I18N = {
     pageDailyReportMeta: ["Daily Production & Capacity Report", "Multi-Product Shift Logs, Lost Time, DT & Power"],
     pageCapacity: "Capacity & Specs",
     pageCapacityMeta: ["Capacity & Specifications", "L1–L4 Line Database, 1.730 kVA Projection & XHD-65/90/65-1850 Specs"],
-    sidebarActiveFormLabel: "Active Formulation (Live)",
+    sidebarActiveFormLabel: "Daily Capacity",
     costPrefix: "Cost",
     active3L: "Active: 3 Layer (ABC)",
     active5L: "Active: 5 Layer (CABAC)",
@@ -202,7 +202,7 @@ const I18N = {
     pageDailyReportMeta: ["Laporan Produksi & Kapasitas Harian", "Log Shift Multi-Produk, Lost Time, DT & Daya"],
     pageCapacity: "Kapasitas & Spek",
     pageCapacityMeta: ["Kapasitas & Spesifikasi", "Database Line L1–L4, Proyeksi 1.730 kVA & Spek XHD-65/90/65-1850"],
-    sidebarActiveFormLabel: "Formulasi Aktif (Live)",
+    sidebarActiveFormLabel: "Kapasitas Harian",
     costPrefix: "Biaya",
     active3L: "Aktif: 3 Layer (ABC)",
     active5L: "Aktif: 5 Layer (CABAC)",
@@ -386,7 +386,6 @@ function hideHomeSections() {
     if (el) el.style.display = "none";
   };
 
-  // Sembunyikan bubble "Line 1 Active" dan "3 Menu Terkunci" di hero beranda
   document.querySelectorAll("#page-home [data-i18n='homeLockedCount']").forEach((el) => {
     const bubble = el.closest(".hero-pill, .hero-stat, .stat-pill, .mini-card, .kpi-pill, .badge-card, div");
     if (bubble && bubble.id !== "page-home") hideEl(bubble);
@@ -401,7 +400,6 @@ function hideHomeSections() {
     }
   });
 
-  // Sembunyikan blok "Akses Terlindungi Kata Sandi" ke bawah & "Modul Operasional Terbuka" ke bawah
   const pwTitle = document.querySelector("#page-home [data-i18n='homePwTitle']");
   if (pwTitle) {
     const block = pwTitle.closest(".card, .section, .panel, .grid-col") || pwTitle.parentElement;
@@ -429,6 +427,12 @@ const PROTECTED_PAGES = ["page-dashboard", "page-simulasi", "page-hpp"];
 const MENU_PASSWORD = "Spsfilm123";
 let unlockedPages = {};
 let pendingProtectedPage = null;
+
+const PRE_RUN_SIMULATION_SHIFTS = [
+  { shift: 1, operator: "ANDI PRATAMA", helper: "RIKI SAPUTRA", product: "Hand Roll Stretch Film (17µm)", gross: 2.5, core: 0.5, qty: 620, runtime: 450, mode: "SIMULATION" },
+  { shift: 2, operator: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", product: "Machine Roll Stretch Film (23µm)", gross: 16.2, core: 1.2, qty: 118, runtime: 465, mode: "SIMULATION" },
+  { shift: 3, operator: "EKO SUSANTO", helper: "WAHYU HIDAYAT", product: "Baby Roll Stretch Film (15µm)", gross: 1.2, core: 0.25, qty: 1180, runtime: 450, mode: "SIMULATION" }
+];
 
 const BASE_RECIPES = [
   "0. RnD Custom",
@@ -534,9 +538,17 @@ function formatLiveDateTime(now = new Date()) {
   return `${days[now.getDay()]}, ${pad(now.getDate())} ${months[now.getMonth()]} ${now.getFullYear()} • ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ${tzLabel}`;
 }
 
+function getTodayIsoDate(now = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 function startLiveClock() {
   const el = document.getElementById("liveDateTimeText");
-  const tick = () => { if (el) el.textContent = formatLiveDateTime(new Date()); };
+  const tick = () => {
+    if (el) el.textContent = formatLiveDateTime(new Date());
+    renderSidebarDailyCapacity();
+  };
   tick();
   if (liveClockTimer) clearInterval(liveClockTimer);
   liveClockTimer = setInterval(tick, 1000);
@@ -545,6 +557,105 @@ function startLiveClock() {
 const fmtRp = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
 const fmtNum = (n, d = 0) => (Number(n) || 0).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtPct = (n, d = 1) => fmtNum((Number(n) || 0) * 100, d) + "%";
+
+/* ============================================================================
+   DAILY CAPACITY (LIVE DAILY REPORT + PRE-RUN SIMULATION FALLBACK)
+============================================================================ */
+function computeTodayCapacity(reports = [], now = new Date()) {
+  const todayStr = getTodayIsoDate(now);
+  const year = now.getFullYear();
+  const monthIdx = now.getMonth();
+  const dayOfMonth = now.getDate();
+  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const pad = (n) => String(n).padStart(2, "0");
+  const prefix = `${year}-${pad(monthIdx + 1)}-`;
+
+  const simShiftRows = PRE_RUN_SIMULATION_SHIFTS.map((s) => {
+    const nettKg = Math.max(0, (s.gross - s.core) * s.qty);
+    return { ...s, nettKg };
+  });
+  const simTodayKg = simShiftRows.reduce((sum, r) => sum + r.nettKg, 0);
+
+  const actualTodayRows = (reports || []).filter((r) => r.date === todayStr && r.mode !== "SIMULATION");
+  const hasActualToday = actualTodayRows.length > 0;
+  const actualTodayKg = actualTodayRows.reduce(
+    (sum, r) => sum + Math.max(0, (Number(r.gross || 0) - Number(r.core || 0)) * Number(r.qty || 0)),
+    0
+  );
+
+  const todayKg = hasActualToday ? actualTodayKg : simTodayKg;
+  const todaySource = hasActualToday ? "LIVE_DAILY_REPORT" : "SIMULATION";
+
+  const loggedDates = new Set();
+  let actualMtdKg = 0;
+
+  (reports || []).forEach((r) => {
+    if (!r.date || !r.date.startsWith(prefix) || r.mode === "SIMULATION") return;
+    const dNum = parseInt(r.date.slice(8, 10), 10);
+    if (isNaN(dNum) || dNum > dayOfMonth) return;
+    actualMtdKg += Math.max(0, (Number(r.gross || 0) - Number(r.core || 0)) * Number(r.qty || 0));
+    loggedDates.add(r.date);
+  });
+
+  const unloggedDaysMtd = Math.max(0, dayOfMonth - loggedDates.size);
+  const mtdKg = actualMtdKg + unloggedDaysMtd * simTodayKg;
+  const remainingDaysEom = Math.max(0, daysInMonth - dayOfMonth);
+  const eomEstKg = mtdKg + remainingDaysEom * simTodayKg;
+
+  return {
+    todayStr,
+    dayOfMonth,
+    daysInMonth,
+    todayKg,
+    todaySource,
+    mtdKg,
+    eomEstKg,
+    simShiftRows
+  };
+}
+
+function renderSidebarDailyCapacity() {
+  const layerEl = document.getElementById("sidebarActiveLayer");
+  const hppEl = document.getElementById("sidebarActiveHpp");
+  if (!layerEl || !hppEl) return;
+
+  const isId = currentLang === "id";
+  const now = new Date();
+  const days = isId ? ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = isId
+    ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+    : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  const cap = computeTodayCapacity(state.dailyReports, now);
+  const dateLabel = `${days[now.getDay()]}, ${cap.dayOfMonth} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  const modeTag = cap.todaySource === "LIVE_DAILY_REPORT"
+    ? "Live Report"
+    : (isId ? "Simulasi" : "Simulation");
+
+  layerEl.textContent = `${dateLabel} • ${modeTag}`;
+  hppEl.innerHTML = isId
+    ? `Today: <strong>${fmtNum(cap.todayKg)} kg</strong> (${fmtNum(cap.todayKg / 1000, 2)} T)<br>1–${cap.dayOfMonth} ${months[now.getMonth()]}: <strong>${fmtNum(cap.mtdKg / 1000, 2)} T</strong><br>Up to ${cap.daysInMonth} ${months[now.getMonth()]}: <strong>${fmtNum(cap.eomEstKg / 1000, 2)} T</strong>`
+    : `Today: <strong>${fmtNum(cap.todayKg)} kg</strong> (${fmtNum(cap.todayKg / 1000, 2)} T)<br>1–${cap.dayOfMonth} ${months[now.getMonth()]}: <strong>${fmtNum(cap.mtdKg / 1000, 2)} T</strong><br>Up to ${cap.daysInMonth} ${months[now.getMonth()]}: <strong>${fmtNum(cap.eomEstKg / 1000, 2)} T</strong>`;
+}
+
+function renderPreRunSimulationTable(containerId = "preRunSimBody") {
+  const tbody = document.getElementById(containerId);
+  if (!tbody) return;
+  const cap = computeTodayCapacity(state.dailyReports, new Date());
+  tbody.innerHTML = cap.simShiftRows
+    .map(
+      (r) => `
+      <tr>
+        <td>Shift ${r.shift}</td>
+        <td><strong>${r.operator}</strong> <span class="muted">/ ${r.helper}</span></td>
+        <td>${r.product}</td>
+        <td class="num">${fmtNum(r.qty)}</td>
+        <td class="num"><strong>${fmtNum(r.nettKg, 1)} kg</strong></td>
+        <td><span class="pill pill-info">SIMULATION</span></td>
+      </tr>`
+    )
+    .join("");
+}
 
 /* ============================================================================
    CATALOG & FORMULATION HELPERS
@@ -708,7 +819,7 @@ async function initFirebaseSync() {
     reportsRef.onSnapshot((snapshot) => {
       const rows = [];
       snapshot.forEach((doc) => rows.push({ _id: doc.id, ...doc.data() }));
-      rows.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.shift || 0) - (a.shift || 0) || (a.createdAt || 0) - (a.createdAt || 0));
+      rows.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.shift || 0) - (b.shift || 0) || (a.createdAt || 0) - (b.createdAt || 0));
       state.dailyReports = rows;
       refreshAllCalculatedViews();
       setSyncStatus(t("syncSynced"));
@@ -830,8 +941,7 @@ function renderDashboard() {
   const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
   const hppCalc = calcFohAndHpp(state.activeLayerKey, activeForm);
   const liveHpp = hppCalc.hppAllIn, dashMargin = 0.15, dashSellExcl = liveHpp / (1 - dashMargin), dashProfitKg = dashSellExcl - liveHpp;
-  document.getElementById("sidebarActiveLayer").textContent = state.activeLayerKey === "3L" ? t("layer3L") : t("layer5L");
-  document.getElementById("sidebarActiveHpp").textContent = `${t("costPrefix")}: ${fmtRp(liveHpp)} / kg`;
+  renderSidebarDailyCapacity();
   const m = computeProductionMetrics(from, to, lineFilter), estValHpp = m.totNett * liveHpp;
 
   document.getElementById("dashFilterLabel").textContent = `${lineFilter === "ALL" ? "ALL LINES" : lineFilter} (${from} to ${to})`;
@@ -1359,6 +1469,8 @@ function renderKapasitasPage() {
 
 function refreshAllCalculatedViews() {
   initSimulasiDropdown();
+  renderSidebarDailyCapacity();
+  renderPreRunSimulationTable();
   renderHomeMetrics();
   renderDashboard();
   renderSimulasi();
@@ -1445,14 +1557,18 @@ function setupEvents() {
   });
 
   const modal = document.getElementById("reportModal");
-  document.getElementById("btnOpenAddReport").addEventListener("click", () => modal.classList.add("open"));
+  document.getElementById("btnOpenAddReport").addEventListener("click", () => {
+    const mrDate = document.getElementById("mrDate");
+    if (mrDate && !mrDate.value) mrDate.value = getTodayIsoDate();
+    modal.classList.add("open");
+  });
   document.getElementById("closeReportModal").addEventListener("click", () => modal.classList.remove("open"));
   document.getElementById("cancelReportModal").addEventListener("click", () => modal.classList.remove("open"));
 
   document.getElementById("addReportForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const newReport = {
-      date: document.getElementById("mrDate").value,
+      date: document.getElementById("mrDate").value || getTodayIsoDate(),
       line: document.getElementById("mrLine").value,
       shift: parseInt(document.getElementById("mrShift").value, 10),
       coord: document.getElementById("mrCoord").value,
@@ -1475,7 +1591,7 @@ function setupEvents() {
     state.dailyReports.push(newReport);
     saveDailyReportToFirebase(newReport);
     modal.classList.remove("open");
-    document.getElementById("dashDateTo").value = document.getElementById("mrDate").value;
+    document.getElementById("dashDateTo").value = newReport.date;
     refreshAllCalculatedViews();
   });
 }
