@@ -17,7 +17,12 @@ let db = null;
 let isApplyingRemote = false;
 let saveConfigTimer = null;
 let pendingConfigLabel = "";
-let pendingConfigSilentSuccess = false;
+let pendingConfigSilentSuccess = true;
+let hasPendingLocalConfig = false;
+let activeConfigWrites = 0;
+let lastLocalConfigWriteAt = 0;
+let userTouchedDashDateFilter = false;
+const SESSION_CLIENT_ID = "cli_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
 
 if (typeof firebase !== "undefined") {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -27,7 +32,7 @@ db = firebase.firestore();
 /* ============================================================================
 FIREBASE SAVE NOTIFICATION (TOAST UI — SELF-CONTAINED)
 ============================================================================ */
-const FIREBASE_WRITE_TIMEOUT_MS = 10000;
+const FIREBASE_WRITE_TIMEOUT_MS = 15000;
 
 function ensureToastUI() {
 if (!document.getElementById("spsToastStyle")) {
@@ -135,6 +140,20 @@ const ttl = durationMs !== null ? durationMs : (type === "error" ? 7000 : 3800);
 setTimeout(removeToast, ttl);
 }
 
+function sanitizeForFirestore(val) {
+if (val === undefined) return null;
+if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+if (Array.isArray(val)) return val.map((v) => sanitizeForFirestore(v));
+if (val && typeof val === "object") {
+const out = {};
+Object.keys(val).forEach((k) => {
+if (val[k] !== undefined) out[k] = sanitizeForFirestore(val[k]);
+});
+return out;
+}
+return val;
+}
+
 function writeWithTimeout(promise, timeoutMs = FIREBASE_WRITE_TIMEOUT_MS) {
 return new Promise((resolve, reject) => {
 let settled = false;
@@ -195,6 +214,38 @@ const msg = state.lang === "id"
 ? `${label} gagal disimpan: ${reason}`
 : `${label} failed to save: ${reason}`;
 showToast("error", title, msg);
+}
+
+function getLocalTodayStr(now = new Date()) {
+const pad = (n) => String(n).padStart(2, "0");
+return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function normalizeDailyReport(r) {
+return {
+...r,
+date: String(r?.date || "").trim(),
+line: String(r?.line || "Line 1").trim(),
+shift: parseInt(r?.shift, 10) || 1,
+coord: String(r?.coord || "-").trim(),
+op: String(r?.op || "-").trim(),
+helper: String(r?.helper || "-").trim(),
+spk: String(r?.spk || "-").trim(),
+product: String(r?.product || PRODUCT_CATALOG[0]).trim(),
+gross: Number(r?.gross) || 0,
+core: Number(r?.core) || 0,
+qty: Number(r?.qty) || 0,
+waste: Number(r?.waste) || 0,
+runtime: Number(r?.runtime) || 0,
+procLt: Number(r?.procLt) || 0,
+coLt: Number(r?.coLt) || 0,
+maintDt: Number(r?.maintDt) || 0,
+ordDt: Number(r?.ordDt) || 0,
+mpDt: Number(r?.mpDt) || 0,
+extDt: Number(r?.extDt) || 0,
+coeff: Number(r?.coeff) || 0,
+problem: String(r?.problem || "-")
+};
 }
 
 const I18N = {
@@ -598,11 +649,10 @@ return `${days[now.getDay()]}, ${pad(now.getDate())} ${months[now.getMonth()]} $
 
 function startLiveClock() {
 const el = document.getElementById("liveDateTimeText");
-const pad = (n) => String(n).padStart(2, "0");
 const tick = () => {
 const now = new Date();
 if (el) el.textContent = formatLiveDateTime(now);
-const dateKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const dateKey = getLocalTodayStr(now);
 if (lastClockDateKey && lastClockDateKey !== dateKey) {
 renderSidebarTonnage();
 }
@@ -643,17 +693,26 @@ return state.catalog.find((c) => c.layerKey === layerKey && c.name === name) || 
 }
 
 function getCompositionMatrix(layerKey, formObj, recipeName) {
+if (state.modifyUnlocked[layerKey] && recipeName === formObj.recipe) {
+return formObj.custom;
+}
 const saved = getCatalogItem(layerKey, recipeName);
 if (saved?.matrix) return saved.matrix;
 if (recipeName === "0. RnD Custom") return formObj.custom;
 return RECIPE_PRESETS[recipeName] || RECIPE_PRESETS["1. Standard Hand (15-20 µm)"];
 }
 
-function saveCurrentFormToCatalog(layerKey, customName = null, sourceLabel = "Saved") {
+async function saveCurrentFormToCatalog(layerKey, customName = null, sourceLabel = "Saved") {
 const is3L = layerKey === "3L";
 const formObj = is3L ? state.form3L : state.form5L;
 const targetName = (customName || formObj.recipe || "").trim();
-if (!targetName) return;
+if (!targetName) return false;
+
+const isEditing = !!state.modifyUnlocked[layerKey];
+const matrixToSave = cloneMatrix(
+isEditing ? formObj.custom : getCompositionMatrix(layerKey, formObj, formObj.recipe)
+);
+formObj.custom = cloneMatrix(matrixToSave);
 
 const entry = {
 id: `${layerKey}|${targetName}`,
@@ -662,9 +721,9 @@ layerKey,
 layerLabel: is3L ? "3 Layer (ABC)" : "5 Layer (CABAC)",
 source: sourceLabel,
 shares: [...formObj.shares],
-matrix: cloneMatrix(formObj.custom),
-thickness: formObj.thickness,
-output: formObj.output,
+matrix: matrixToSave,
+thickness: Number(formObj.thickness) || 17,
+output: Number(formObj.output) || (is3L ? 250 : 340),
 updatedAt: Date.now()
 };
 
@@ -675,11 +734,17 @@ else state.catalog.push(entry);
 formObj.recipe = targetName;
 state.modifyUnlocked[layerKey] = false;
 refreshAllCalculatedViews();
-scheduleSaveConfigToFirebase(
+
+clearTimeout(saveConfigTimer);
+saveConfigTimer = null;
+const [catOk] = await Promise.all([
+saveCatalogEntryToFirebase(entry),
+saveConfigToFirebase(
 state.lang === "id" ? `Pengaturan Formulasi (${layerKey})` : `Formulation Settings (${layerKey})`,
 true
-);
-saveCatalogEntryToFirebase(entry);
+)
+]);
+return catOk;
 }
 
 /* ============================================================================
@@ -709,7 +774,10 @@ document.getElementById("topbarSubtitle").textContent = sub;
 document.getElementById("sidebar").classList.remove("open");
 
 if (target === "page-dashboard") renderDashboard();
-if (target === "page-simulasi") renderSimulasi();
+if (target === "page-simulasi") {
+initSimulasiDropdown();
+renderSimulasi();
+}
 if (target === "page-hpp") renderHppPage();
 if (target === "page-database-qc") renderDatabaseQc();
 }
@@ -738,7 +806,7 @@ openPageDirectly(target);
 }
 
 /* ============================================================================
-FIRESTORE SYNC
+FIRESTORE SYNC (RACE-SAFE & SANITIZED)
 ============================================================================ */
 function setSyncStatus(text) {
 const pillText = document.querySelector(".live-pill span:last-child");
@@ -746,13 +814,16 @@ if (pillText) pillText.textContent = text;
 }
 
 function getResinPricesPayload() {
-return Object.fromEntries(RESIN_LIST.map((r) => [r.key, r.price]));
+return Object.fromEntries(RESIN_LIST.map((r) => [r.key, Number(r.price) || 0]));
 }
 
 function applyResinPricesFromCloud(prices) {
 if (!prices) return;
 RESIN_LIST.forEach((r) => {
-if (typeof prices[r.key] === "number") r.price = prices[r.key];
+const v = Number(prices[r.key]);
+if (Number.isFinite(v) && prices[r.key] !== undefined && prices[r.key] !== null) {
+r.price = v;
+}
 });
 }
 
@@ -762,22 +833,38 @@ if (layerSel) layerSel.value = state.activeLayerKey;
 const langSel = document.getElementById("globalLangSwitch");
 if (langSel) langSel.value = state.lang;
 const hppHours = document.getElementById("hppHoursMonth");
-if (hppHours) hppHours.value = state.hpp.hoursMonth;
+if (hppHours && document.activeElement !== hppHours) hppHours.value = state.hpp.hoursMonth;
 const hppWaste = document.getElementById("hppWastePct");
-if (hppWaste) hppWaste.value = +(state.hpp.wastePct * 100).toFixed(2);
+if (hppWaste && document.activeElement !== hppWaste) hppWaste.value = +(state.hpp.wastePct * 100).toFixed(2);
 const hppPln = document.getElementById("hppPlnRate");
-if (hppPln) hppPln.value = state.hpp.plnRate;
+if (hppPln && document.activeElement !== hppPln) hppPln.value = state.hpp.plnRate;
 const hppMargin = document.getElementById("hppTargetMargin");
-if (hppMargin) hppMargin.value = +(state.hpp.targetMargin * 100).toFixed(2);
+if (hppMargin && document.activeElement !== hppMargin) hppMargin.value = +(state.hpp.targetMargin * 100).toFixed(2);
+}
+
+function syncDashDateRangeWithReports() {
+if (userTouchedDashDateFilter || !state.dailyReports.length) return;
+const fromEl = document.getElementById("dashDateFrom");
+const toEl = document.getElementById("dashDateTo");
+if (!fromEl || !toEl) return;
+
+const dates = state.dailyReports.map((r) => r.date).filter(Boolean).sort();
+if (!dates.length) return;
+const earliest = dates[0];
+const latest = dates[dates.length - 1];
+if (!fromEl.value || earliest < fromEl.value) fromEl.value = earliest;
+if (!toEl.value || latest > toEl.value) toEl.value = latest;
 }
 
 function scheduleSaveConfigToFirebase(label = "", silentSuccess = false) {
 if (isApplyingRemote) return;
 const defaultLabel = state.lang === "id" ? "Pengaturan Aplikasi" : "App Settings";
 pendingConfigLabel = label || defaultLabel;
-pendingConfigSilentSuccess = silentSuccess;
+if (!silentSuccess) pendingConfigSilentSuccess = false;
+hasPendingLocalConfig = true;
 
 if (!db) {
+hasPendingLocalConfig = false;
 notifySaveError(
 pendingConfigLabel,
 state.lang === "id" ? "Firebase belum terhubung (Mode Lokal)." : "Firebase not connected (Local Mode)."
@@ -786,47 +873,71 @@ return;
 }
 clearTimeout(saveConfigTimer);
 saveConfigTimer = setTimeout(() => {
-saveConfigToFirebase(pendingConfigLabel, pendingConfigSilentSuccess);
+saveConfigTimer = null;
+const lbl = pendingConfigLabel;
+const silent = pendingConfigSilentSuccess;
+pendingConfigSilentSuccess = true;
+saveConfigToFirebase(lbl, silent);
 }, 250);
 }
 
 async function saveConfigToFirebase(label = "", silentSuccess = false) {
-if (isApplyingRemote) return;
+if (isApplyingRemote) return false;
 const saveLabel = label || (state.lang === "id" ? "Pengaturan Aplikasi" : "App Settings");
 if (!db) {
+hasPendingLocalConfig = false;
 notifySaveError(
 saveLabel,
 state.lang === "id" ? "Firebase belum terhubung (Mode Lokal)." : "Firebase not connected (Local Mode)."
 );
-return;
+return false;
 }
 if (typeof navigator !== "undefined" && !navigator.onLine) {
+hasPendingLocalConfig = false;
 setSyncStatus("Offline — Not Saved");
 notifySaveError(
 saveLabel,
 state.lang === "id" ? "Perangkat sedang offline." : "Device is offline."
 );
-return;
+return false;
 }
+
+const writeTs = Date.now();
+lastLocalConfigWriteAt = writeTs;
+hasPendingLocalConfig = false;
+activeConfigWrites++;
+
 try {
 setSyncStatus("Saving...");
-await writeWithTimeout(
-db.collection("config").doc("app_settings").set({
+const payload = sanitizeForFirestore({
 activeLayerKey: state.activeLayerKey,
 lang: state.lang,
 resinPrices: getResinPricesPayload(),
 form3L: state.form3L,
 form5L: state.form5L,
 hpp: state.hpp,
-updatedAt: Date.now()
-}, { merge: true })
+updatedAt: writeTs,
+updatedBy: SESSION_CLIENT_ID
+});
+await writeWithTimeout(
+db.collection("config").doc("app_settings").set(payload, { merge: true })
 );
 setSyncStatus("Firestore Synced");
 if (!silentSuccess) notifySaveSuccess(saveLabel);
+return true;
 } catch (err) {
 console.error(err);
 setSyncStatus("Firestore Save Error");
 notifySaveError(saveLabel, getFirebaseErrorReason(err));
+return false;
+} finally {
+activeConfigWrites = Math.max(0, activeConfigWrites - 1);
+if (hasPendingLocalConfig && !saveConfigTimer) {
+const nextLabel = pendingConfigLabel;
+const nextSilent = pendingConfigSilentSuccess;
+pendingConfigSilentSuccess = true;
+saveConfigToFirebase(nextLabel, nextSilent);
+}
 }
 }
 
@@ -852,8 +963,10 @@ return false;
 }
 try {
 setSyncStatus("Saving Formula...");
+const docId = encodeURIComponent(entry.id).replace(/\./g, "%2E");
+const payload = sanitizeForFirestore({ ...entry, updatedBy: SESSION_CLIENT_ID });
 await writeWithTimeout(
-db.collection("formula_catalog").doc(encodeURIComponent(entry.id)).set(entry, { merge: true })
+db.collection("formula_catalog").doc(docId).set(payload, { merge: true })
 );
 setSyncStatus("Firestore Synced");
 notifySaveSuccess(saveLabel);
@@ -888,8 +1001,9 @@ return false;
 }
 try {
 setSyncStatus("Saving Log...");
+const payload = sanitizeForFirestore({ ...normalizeDailyReport(newEntry), createdAt: Date.now(), updatedBy: SESSION_CLIENT_ID });
 await writeWithTimeout(
-db.collection("daily_reports").add({ ...newEntry, createdAt: Date.now() })
+db.collection("daily_reports").add(payload)
 );
 setSyncStatus("Firestore Synced");
 notifySaveSuccess(saveLabel);
@@ -922,15 +1036,18 @@ const catalogRef = db.collection("formula_catalog");
 
 const configSnap = await writeWithTimeout(configRef.get());
 if (!configSnap.exists) {
-await writeWithTimeout(configRef.set({
+const ts = Date.now();
+lastLocalConfigWriteAt = ts;
+await writeWithTimeout(configRef.set(sanitizeForFirestore({
 activeLayerKey: state.activeLayerKey,
 lang: state.lang,
 resinPrices: getResinPricesPayload(),
 form3L: state.form3L,
 form5L: state.form5L,
 hpp: state.hpp,
-updatedAt: Date.now()
-}));
+updatedAt: ts,
+updatedBy: SESSION_CLIENT_ID
+})));
 notifySaveSuccess(state.lang === "id" ? "Inisialisasi Pengaturan Awal" : "Initial Settings Seed");
 }
 
@@ -938,20 +1055,31 @@ const reportsCheck = await writeWithTimeout(reportsRef.limit(1).get());
 if (reportsCheck.empty) {
 const batch = db.batch();
 const baseTime = Date.now();
-state.dailyReports.forEach((row, idx) => batch.set(reportsRef.doc(), { ...row, createdAt: baseTime + idx }));
+state.dailyReports.forEach((row, idx) => batch.set(reportsRef.doc(), sanitizeForFirestore({ ...normalizeDailyReport(row), createdAt: baseTime + idx })));
 await writeWithTimeout(batch.commit());
 notifySaveSuccess(state.lang === "id" ? "Inisialisasi Data Laporan Harian" : "Initial Daily Reports Seed");
 }
 
 configRef.onSnapshot((doc) => {
 if (!doc.exists) return;
+if (hasPendingLocalConfig || activeConfigWrites > 0) return;
 const data = doc.data();
+if (data.updatedBy === SESSION_CLIENT_ID && (Number(data.updatedAt) || 0) <= lastLocalConfigWriteAt) {
+setSyncStatus("Firestore Synced");
+return;
+}
 isApplyingRemote = true;
 if (data.activeLayerKey) state.activeLayerKey = data.activeLayerKey;
 if (data.lang) state.lang = data.lang;
 if (data.resinPrices) applyResinPricesFromCloud(data.resinPrices);
-if (data.form3L) Object.assign(state.form3L, data.form3L, { custom: cloneMatrix(data.form3L.custom || state.form3L.custom) });
-if (data.form5L) Object.assign(state.form5L, data.form5L, { custom: cloneMatrix(data.form5L.custom || state.form5L.custom) });
+if (data.form3L) {
+const keepCustom3L = state.modifyUnlocked["3L"] ? cloneMatrix(state.form3L.custom) : null;
+Object.assign(state.form3L, data.form3L, { custom: keepCustom3L || cloneMatrix(data.form3L.custom || state.form3L.custom) });
+}
+if (data.form5L) {
+const keepCustom5L = state.modifyUnlocked["5L"] ? cloneMatrix(state.form5L.custom) : null;
+Object.assign(state.form5L, data.form5L, { custom: keepCustom5L || cloneMatrix(data.form5L.custom || state.form5L.custom) });
+}
 if (data.hpp) Object.assign(state.hpp, data.hpp);
 syncStaticInputsFromState();
 refreshAllCalculatedViews();
@@ -964,13 +1092,21 @@ notifySaveError(state.lang === "id" ? "Sinkronisasi Pengaturan" : "Settings Sync
 });
 
 catalogRef.onSnapshot((snap) => {
-if (snap.empty) return;
+if (!snap.empty) {
 const map = new Map(state.catalog.map((c) => [c.id, c]));
 snap.forEach((doc) => {
 const item = doc.data();
 if (item?.id) map.set(item.id, item);
 });
 state.catalog = Array.from(map.values());
+}
+["3L", "5L"].forEach((lk) => {
+if (!state.modifyUnlocked[lk]) {
+const formObj = lk === "3L" ? state.form3L : state.form5L;
+const saved = getCatalogItem(lk, formObj.recipe);
+if (saved?.matrix) formObj.custom = cloneMatrix(saved.matrix);
+}
+});
 refreshAllCalculatedViews();
 }, (err) => {
 console.error(err);
@@ -980,9 +1116,10 @@ notifySaveError(state.lang === "id" ? "Sinkronisasi Katalog Formula" : "Formula 
 
 reportsRef.onSnapshot((snapshot) => {
 const rows = [];
-snapshot.forEach((doc) => rows.push({ _id: doc.id, ...doc.data() }));
+snapshot.forEach((doc) => rows.push(normalizeDailyReport({ _id: doc.id, ...doc.data() })));
 rows.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.shift || 0) - (b.shift || 0) || (a.createdAt || 0) - (b.createdAt || 0));
 state.dailyReports = rows;
+syncDashDateRangeWithReports();
 refreshAllCalculatedViews();
 setSyncStatus("Firestore Synced");
 }, (err) => {
@@ -1092,7 +1229,11 @@ custom: cloneMatrix(item.matrix),
 thickness: item.thickness || baseForm.thickness,
 output: item.output || baseForm.output
 };
-return { ...item, calc: calcFormulation(item.layerKey, tempForm, item.name) };
+const wasUnlocked = state.modifyUnlocked[item.layerKey];
+state.modifyUnlocked[item.layerKey] = false;
+const calc = calcFormulation(item.layerKey, tempForm, item.name);
+state.modifyUnlocked[item.layerKey] = wasUnlocked;
+return { ...item, calc };
 });
 }
 
@@ -1104,8 +1245,8 @@ let ltProc = 0, ltCo = 0, dtMaint = 0, dtOther = 0;
 let allLtProc = 0, allLtCo = 0, allDtMaint = 0, allDtOther = 0, allNett = 0;
 
 allRows.forEach((r) => {
-allNett += (r.gross - r.core) * r.qty;
-allLtProc += r.procLt || 0; allLtCo += r.coLt || 0; allDtMaint += r.maintDt || 0; allDtOther += (r.ordDt || 0) + (r.mpDt || 0) + (r.extDt || 0);
+allNett += ((Number(r.gross) || 0) - (Number(r.core) || 0)) * (Number(r.qty) || 0);
+allLtProc += Number(r.procLt) || 0; allLtCo += Number(r.coLt) || 0; allDtMaint += Number(r.maintDt) || 0; allDtOther += (Number(r.ordDt) || 0) + (Number(r.mpDt) || 0) + (Number(r.extDt) || 0);
 });
 
 const prodMap = Object.fromEntries(PRODUCT_CATALOG.map((p) => [p, { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0 }]));
@@ -1113,13 +1254,33 @@ const coordMap = { "BUDI SANTOSO": 0, "HENDRI WIJAYA": 0, "RAYA KUSUMA": 0 };
 const lineMap = { "Line 1": { nett: 0, target: 0 }, "Line 2": { nett: 0, target: 0 }, "Line 3": { nett: 0, target: 0 }, "Line 4": { nett: 0, target: 0 } };
 
 filtered.forEach((r) => {
-const nett = (r.gross - r.core) * r.qty;
-const target = 2000 * ((r.runtime || 0) / 480);
-totQty += r.qty || 0; totNett += nett; totTarget += target; totRun += r.runtime || 0; totWaste += r.waste || 0; totKwh += nett * (r.coeff || 0);
-ltProc += r.procLt || 0; ltCo += r.coLt || 0; dtMaint += r.maintDt || 0; dtOther += (r.ordDt || 0) + (r.mpDt || 0) + (r.extDt || 0);
-if (prodMap[r.product]) { prodMap[r.product].qty += r.qty || 0; prodMap[r.product].nett += nett; prodMap[r.product].runtime += r.runtime || 0; prodMap[r.product].target += target; prodMap[r.product].waste += r.waste || 0; }
-if (coordMap[r.coord] !== undefined) coordMap[r.coord] += nett;
-if (lineMap[r.line]) { lineMap[r.line].nett += nett; lineMap[r.line].target += target; }
+const nett = ((Number(r.gross) || 0) - (Number(r.core) || 0)) * (Number(r.qty) || 0);
+const runtime = Number(r.runtime) || 0;
+const target = 2000 * (runtime / 480);
+totQty += Number(r.qty) || 0; totNett += nett; totTarget += target; totRun += runtime; totWaste += Number(r.waste) || 0; totKwh += nett * (Number(r.coeff) || 0);
+ltProc += Number(r.procLt) || 0; ltCo += Number(r.coLt) || 0; dtMaint += Number(r.maintDt) || 0; dtOther += (Number(r.ordDt) || 0) + (Number(r.mpDt) || 0) + (Number(r.extDt) || 0);
+
+const pName = String(r.product || "").trim();
+if (pName) {
+if (!prodMap[pName]) prodMap[pName] = { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0 };
+prodMap[pName].qty += Number(r.qty) || 0;
+prodMap[pName].nett += nett;
+prodMap[pName].runtime += runtime;
+prodMap[pName].target += target;
+prodMap[pName].waste += Number(r.waste) || 0;
+}
+
+const cName = String(r.coord || "").trim();
+if (cName) {
+coordMap[cName] = (coordMap[cName] || 0) + nett;
+}
+
+const lName = String(r.line || "").trim();
+if (lName) {
+if (!lineMap[lName]) lineMap[lName] = { nett: 0, target: 0 };
+lineMap[lName].nett += nett;
+lineMap[lName].target += target;
+}
 });
 
 const totalDt = dtMaint + dtOther;
@@ -1232,7 +1393,8 @@ document.getElementById("kpiHppSub").textContent = `Resin Net: ${fmtRp(hppCalc.f
 document.getElementById("kpiValue").textContent = fmtRp(estValHpp);
 document.getElementById("kpiValueSub").textContent = `Est. Sales (15%): ${fmtRp(m.totNett * dashSellExcl)}`;
 
-document.getElementById("dashProductBody").innerHTML = PRODUCT_CATALOG.map((name) => {
+const productKeys = Object.keys(m.prodMap);
+document.getElementById("dashProductBody").innerHTML = productKeys.map((name) => {
 const d = m.prodMap[name];
 const pEff = d.target > 0 ? d.nett / d.target : 0;
 const pWaste = d.nett > 0 ? d.waste / d.nett : 0;
@@ -1257,10 +1419,19 @@ const c1 = document.getElementById("chartTargetActual");
 const c2 = document.getElementById("chartEfficiency");
 if (!c1 || !c2 || typeof Chart === "undefined") return;
 
-const shortLabels = ["Hand Roll 17µm", "Machine Roll 23µm", "Down-Gauge 12µm", "Super Pre-Stretch", "Economy 18µm", "Baby Roll 15µm"];
-const targets = PRODUCT_CATALOG.map((p) => Math.round(prodMap[p].target));
-const actuals = PRODUCT_CATALOG.map((p) => Math.round(prodMap[p].nett));
-const effs = PRODUCT_CATALOG.map((p) => prodMap[p].target > 0 ? +((prodMap[p].nett / prodMap[p].target) * 100).toFixed(1) : 0);
+const shortMap = {
+"Hand Roll Stretch Film (17µm)": "Hand Roll 17µm",
+"Machine Roll Stretch Film (23µm)": "Machine Roll 23µm",
+"Down-Gauge Film (12µm)": "Down-Gauge 12µm",
+"Super Pre-Stretch Film (20µm)": "Super Pre-Stretch",
+"Economy / Filler Film (18µm)": "Economy 18µm",
+"Baby Roll Stretch Film (15µm)": "Baby Roll 15µm"
+};
+const productKeys = Object.keys(prodMap);
+const shortLabels = productKeys.map((p) => shortMap[p] || p);
+const targets = productKeys.map((p) => Math.round(prodMap[p].target));
+const actuals = productKeys.map((p) => Math.round(prodMap[p].nett));
+const effs = productKeys.map((p) => prodMap[p].target > 0 ? +((prodMap[p].nett / prodMap[p].target) * 100).toFixed(1) : 0);
 
 if (chartTargetActual) chartTargetActual.destroy();
 chartTargetActual = new Chart(c1, {
@@ -1279,11 +1450,14 @@ options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins
 
 function initSimulasiDropdown() {
 const sel = document.getElementById("simRecipe");
+const layerEl = document.getElementById("simLayer");
 if (!sel) return;
 const prev = sel.value;
-const names = getRecipesForLayer("3L");
+const simLayerKey = layerEl?.value?.startsWith("5") ? "5L" : "3L";
+const names = getRecipesForLayer(simLayerKey);
 sel.innerHTML = names.map((r) => `<option value="${r}">${r}</option>`).join("");
-sel.value = names.includes(prev) ? prev : "1. Standard Hand (15-20 µm)";
+const defaultName = simLayerKey === "3L" ? state.form3L.recipe : state.form5L.recipe;
+sel.value = names.includes(prev) ? prev : (names.includes(defaultName) ? defaultName : (names[1] || names[0] || ""));
 }
 
 function renderSimulasi() {
@@ -1300,7 +1474,9 @@ const ppn = (parseFloat(document.getElementById("simPpn").value) || 11) / 100;
 
 const lineObj = LINES_DB.find((l) => l.name === lineName) || LINES_DB[0];
 const catalogCalc = getAllCatalogCalculations();
-const matched = catalogCalc.find((d) => d.name === recipe && d.layerKey === layerKey) || catalogCalc[1];
+const matched = catalogCalc.find((d) => d.name === recipe && d.layerKey === layerKey)
+|| catalogCalc.find((d) => d.layerKey === layerKey)
+|| catalogCalc[1];
 const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
 const fohKg = calcFohAndHpp(state.activeLayerKey, activeForm, lineObj.activeOut).totalKg;
 const wasteRate = lineObj.waste;
@@ -1361,6 +1537,80 @@ document.getElementById("simFinBody").innerHTML = [
 ].map(([label, perKg, tag, cls]) => `<tr><td><strong>${label}</strong></td><td class="num ${cls}"><strong>${fmtRp(perKg)}</strong></td><td class="num ${cls}">${fmtRp(perKg * netRoll)}</td><td class="num ${cls}">${fmtRp(perKg * lineObj.activeOut)}</td><td class="num ${cls}">${fmtRp(perKg * lineObj.activeOut * 22)}</td><td class="num ${cls}"><strong>${fmtRp(perKg * lineObj.activeOut * 572)}</strong></td><td><span class="pill pill-burgundy">${tag}</span></td></tr>`).join("");
 }
 
+function buildFormulasiQcRowsHtml(f, formObj) {
+const qcRows = [
+["Optimum Stretch", f.qc.optStretch, "%", "150 %", f.qc.optStretch >= 150 ? "PASS" : "LOW", `Density: ${fmtNum(f.density, 3)} g/cm³`],
+["Elongation at Break", f.qc.elongation, "%", "> 180 %", f.qc.elongation >= 180 ? "PASS" : "LOW", `Net Roll: ${fmtNum(f.netRoll, 2)} kg`],
+["Force at Break (Tensile)", f.qc.tensile, "N", "> 120 N", f.qc.tensile >= 120 ? "PASS" : "LOW", `Gross Roll: ${fmtNum(formObj.grossRoll, 2)} kg`],
+["Dart Impact", f.qc.dart, "N", "> 12 N", f.qc.dart >= 12 ? "PASS" : "LOW", `Grammage: ${fmtNum(f.gsm, 2)} g/m²`],
+["Puncture Resistance", f.qc.puncture, "N", "> 14 N", f.qc.puncture >= 14 ? "PASS" : "LOW", `Core: ${fmtNum(formObj.coreWeight, 2)} kg`],
+["Peel Cling", f.qc.peelCling, "N", "0.20–0.50 N", f.qc.peelCling >= 0.2 && f.qc.peelCling <= 0.5 ? "IDEAL" : "CHECK", `Die Width: ${fmtNum(formObj.dieWidth)} mm`]
+];
+return qcRows.map(([n, v, u, ref, st, extra]) => `<tr><td><strong>${n}</strong></td><td class="num"><strong>${v}</strong></td><td>${u}</td><td>${ref}</td><td><span class="pill ${st === "PASS" || st === "IDEAL" ? "pill-success" : "pill-warning"}">${st}</span></td><td>${extra}</td></tr>`).join("");
+}
+
+function updateFormulasiLiveNumbers(layerKey) {
+const is3L = layerKey === "3L";
+const formObj = is3L ? state.form3L : state.form5L;
+const f = calcFormulation(layerKey, formObj);
+
+const machPill = document.getElementById(`formMachinePill_${layerKey}`);
+if (machPill) {
+machPill.className = `pill ${f.machineReady ? "pill-success" : "pill-danger"}`;
+machPill.textContent = `Machine Status: ${f.machineReady ? "READY" : "CHECK LOAD / SHARE"}`;
+}
+f.layers.forEach((l, idx) => {
+const tEl = document.getElementById(`formLayerThick_${layerKey}_${idx}`);
+const oEl = document.getElementById(`formLayerOut_${layerKey}_${idx}`);
+const sEl = document.getElementById(`formLayerLoad_${layerKey}_${idx}`);
+if (tEl) tEl.textContent = fmtNum(l.thick, 2);
+if (oEl) oEl.textContent = fmtNum(l.out, 1);
+if (sEl) sEl.innerHTML = `<span class="pill ${l.status === "SAFE" ? "pill-success" : "pill-danger"}">${l.status}</span>`;
+});
+const speedEl = document.getElementById(`formLineSpeed_${layerKey}`);
+if (speedEl) speedEl.textContent = `${fmtNum(f.lineSpeed, 1)} m/min`;
+const shareTotEl = document.getElementById(`formShareTot_${layerKey}`);
+if (shareTotEl) shareTotEl.textContent = fmtPct(f.shareTotal);
+const thickTotEl = document.getElementById(`formThickTot_${layerKey}`);
+if (thickTotEl) thickTotEl.textContent = `${fmtNum(formObj.thickness, 1)} µm`;
+const outTotEl = document.getElementById(`formOutTot_${layerKey}`);
+if (outTotEl) outTotEl.textContent = fmtNum(formObj.output, 1);
+const readyTotEl = document.getElementById(`formReadyTot_${layerKey}`);
+if (readyTotEl) readyTotEl.textContent = f.machineReady ? "READY" : "CHECK LOAD";
+
+const compPill = document.getElementById(`formCompPill_${layerKey}`);
+if (compPill) {
+compPill.className = `pill ${f.validComp ? "pill-success" : "pill-danger"}`;
+compPill.textContent = f.validComp ? "VALID COMPOSITION (100%)" : "CHECK ≠ 100%";
+}
+f.items.forEach((it) => {
+const wEl = document.getElementById(`formMatWeighted_${layerKey}_${it.key}`);
+const bEl = document.getElementById(`formMatBatch_${layerKey}_${it.key}`);
+if (wEl) wEl.innerHTML = `<strong>${fmtPct(it.weighted)}</strong>`;
+if (bEl) bEl.textContent = fmtNum(it.batchKg, 1);
+});
+const sumAEl = document.getElementById(`formSumA_${layerKey}`);
+const sumBEl = document.getElementById(`formSumB_${layerKey}`);
+const sumCEl = document.getElementById(`formSumC_${layerKey}`);
+const sumWEl = document.getElementById(`formSumW_${layerKey}`);
+const sumBatchEl = document.getElementById(`formSumBatch_${layerKey}`);
+if (sumAEl) sumAEl.textContent = fmtPct(f.sumA);
+if (sumBEl) sumBEl.textContent = fmtPct(f.sumB);
+if (sumCEl) sumCEl.textContent = fmtPct(f.sumC);
+if (sumWEl) sumWEl.textContent = fmtPct(f.items.reduce((s, i) => s + i.weighted, 0));
+if (sumBatchEl) sumBatchEl.textContent = fmtNum(formObj.batchKg, 1);
+
+const densPill = document.getElementById(`formDensityPill_${layerKey}`);
+if (densPill) densPill.textContent = `Density: ${fmtNum(f.density, 3)} g/cm³`;
+const qcBody = document.getElementById(`formQcBody_${layerKey}`);
+if (qcBody) qcBody.innerHTML = buildFormulasiQcRowsHtml(f, formObj);
+
+renderDashboard();
+renderHppPage();
+renderSimulasi();
+renderDatabaseQc();
+}
+
 function renderFormulasiPage(layerKey) {
 const is3L = layerKey === "3L";
 const formObj = is3L ? state.form3L : state.form5L;
@@ -1382,15 +1632,6 @@ const layerNames = is3L
 ? ["Extruder A — Layer A (Cling / Outer)", "Extruder B — Layer B (Core Main)", "Extruder C — Layer C (Skin / Slip)"]
 : ["Extruder A — Layer A (Cling Sub-Skin 2x)", "Extruder B — Layer B (Core Main)", "Extruder C — Layer C (Outer Skin 2x)"];
 
-const qcRows = [
-["Optimum Stretch", f.qc.optStretch, "%", "150 %", f.qc.optStretch >= 150 ? "PASS" : "LOW", `Density: ${fmtNum(f.density, 3)} g/cm³`],
-["Elongation at Break", f.qc.elongation, "%", "> 180 %", f.qc.elongation >= 180 ? "PASS" : "LOW", `Net Roll: ${fmtNum(f.netRoll, 2)} kg`],
-["Force at Break (Tensile)", f.qc.tensile, "N", "> 120 N", f.qc.tensile >= 120 ? "PASS" : "LOW", `Gross Roll: ${fmtNum(formObj.grossRoll, 2)} kg`],
-["Dart Impact", f.qc.dart, "N", "> 12 N", f.qc.dart >= 12 ? "PASS" : "LOW", `Grammage: ${fmtNum(f.gsm, 2)} g/m²`],
-["Puncture Resistance", f.qc.puncture, "N", "> 14 N", f.qc.puncture >= 14 ? "PASS" : "LOW", `Core: ${fmtNum(formObj.coreWeight, 2)} kg`],
-["Peel Cling", f.qc.peelCling, "N", "0.20–0.50 N", f.qc.peelCling >= 0.2 && f.qc.peelCling <= 0.5 ? "IDEAL" : "CHECK", `Die Width: ${fmtNum(formObj.dieWidth)} mm`]
-];
-
 const sumA = RESIN_LIST.reduce((s, r) => s + (activeMatrix[r.key]?.[0] || 0), 0);
 const sumB = RESIN_LIST.reduce((s, r) => s + (activeMatrix[r.key]?.[1] || 0), 0);
 const sumC = RESIN_LIST.reduce((s, r) => s + (activeMatrix[r.key]?.[2] || 0), 0);
@@ -1404,7 +1645,7 @@ container.innerHTML = `
 <h3>A. ${is3L ? "ABC (3-Layer)" : "CABAC (5-Layer)"} Structure &amp; Product Setup</h3>
 <p class="muted">Select a saved product or create a new one and save to Formula Catalog</p>
 </div>
-<span class="pill ${f.machineReady ? "pill-success" : "pill-danger"}">Machine Status: ${f.machineReady ? "READY" : "CHECK LOAD / SHARE"}</span>
+<span class="pill ${f.machineReady ? "pill-success" : "pill-danger"}" id="formMachinePill_${layerKey}">Machine Status: ${f.machineReady ? "READY" : "CHECK LOAD / SHARE"}</span>
 </div>
 
 <div class="create-product-bar">
@@ -1437,15 +1678,15 @@ ${f.layers.map((l, idx) => `
 <td><strong>${layerNames[idx]}</strong></td>
 <td class="num">${l.screw}</td>
 <td class="num"><input type="number" class="input-table" data-f="${layerKey}" data-share="${idx}" value="${(l.share * 100).toFixed(1)}" step="0.5" /></td>
-<td class="num">${fmtNum(l.thick, 2)}</td>
-<td class="num">${fmtNum(l.out, 1)}</td>
+<td class="num" id="formLayerThick_${layerKey}_${idx}">${fmtNum(l.thick, 2)}</td>
+<td class="num" id="formLayerOut_${layerKey}_${idx}">${fmtNum(l.out, 1)}</td>
 <td class="num">${fmtNum(l.maxSafe)}</td>
-<td><span class="pill ${l.status === "SAFE" ? "pill-success" : "pill-danger"}">${l.status}</span></td>
-${idx === 0 ? `<td class="num" rowspan="3" style="vertical-align:middle;background:var(--burgundy-50);font-weight:800;color:var(--burgundy-900);">${fmtNum(f.lineSpeed, 1)} m/min</td>` : ""}
+<td id="formLayerLoad_${layerKey}_${idx}"><span class="pill ${l.status === "SAFE" ? "pill-success" : "pill-danger"}">${l.status}</span></td>
+${idx === 0 ? `<td class="num" id="formLineSpeed_${layerKey}" rowspan="3" style="vertical-align:middle;background:var(--burgundy-50);font-weight:800;color:var(--burgundy-900);">${fmtNum(f.lineSpeed, 1)} m/min</td>` : ""}
 </tr>
 `).join("")}
 </tbody>
-<tfoot><tr><td>TOTAL ${is3L ? "ABC" : "CABAC"}</td><td class="num">—</td><td class="num">${fmtPct(f.shareTotal)}</td><td class="num">${fmtNum(formObj.thickness, 1)} µm</td><td class="num">${fmtNum(formObj.output, 1)}</td><td class="num">350</td><td colspan="2">${f.machineReady ? "READY" : "CHECK LOAD"}</td></tr></tfoot>
+<tfoot><tr><td>TOTAL ${is3L ? "ABC" : "CABAC"}</td><td class="num">—</td><td class="num" id="formShareTot_${layerKey}">${fmtPct(f.shareTotal)}</td><td class="num" id="formThickTot_${layerKey}">${fmtNum(formObj.thickness, 1)} µm</td><td class="num" id="formOutTot_${layerKey}">${fmtNum(formObj.output, 1)}</td><td class="num">350</td><td colspan="2" id="formReadyTot_${layerKey}">${f.machineReady ? "READY" : "CHECK LOAD"}</td></tr></tfoot>
 </table>
 </div>
 </div>
@@ -1457,7 +1698,7 @@ ${idx === 0 ? `<td class="num" rowspan="3" style="vertical-align:middle;backgrou
 <p class="muted">${isEditing ? "Modify mode ACTIVE: edit Layer A/B/C %, then click Save to Catalog." : "Locked: click Modify to edit Layer A %, Layer B %, Layer C %."}</p>
 </div>
 <div class="toolbar-actions">
-<span class="pill ${compOk ? "pill-success" : "pill-danger"}">${compOk ? "VALID COMPOSITION (100%)" : "CHECK ≠ 100%"}</span>
+<span class="pill ${compOk ? "pill-success" : "pill-danger"}" id="formCompPill_${layerKey}">${compOk ? "VALID COMPOSITION (100%)" : "CHECK ≠ 100%"}</span>
 ${!isEditing
 ? `<button type="button" class="btn-ghost" id="btnModif_${layerKey}">✏️ Modify</button>`
 : `<button type="button" class="btn-primary" id="btnSaveModif_${layerKey}">💾 Save to Catalog</button><button type="button" class="btn-ghost" id="btnCancelModif_${layerKey}">Cancel</button>`
@@ -1484,19 +1725,19 @@ ${f.items.map((it) => `
 <td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:0" value="${(it.a * 100).toFixed(1)}" step="0.5" /></td>
 <td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:1" value="${(it.b * 100).toFixed(1)}" step="0.5" /></td>
 <td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:2" value="${(it.c * 100).toFixed(1)}" step="0.5" /></td>
-<td class="num"><strong>${fmtPct(it.weighted)}</strong></td>
-<td class="num">${fmtNum(it.batchKg, 1)}</td>
+<td class="num" id="formMatWeighted_${layerKey}_${it.key}"><strong>${fmtPct(it.weighted)}</strong></td>
+<td class="num" id="formMatBatch_${layerKey}_${it.key}">${fmtNum(it.batchKg, 1)}</td>
 </tr>
 `).join("")}
 </tbody>
 <tfoot>
 <tr>
 <td>TOTAL COMPOSITION</td>
-<td class="num">${fmtPct(sumA)}</td>
-<td class="num">${fmtPct(sumB)}</td>
-<td class="num">${fmtPct(sumC)}</td>
-<td class="num">${fmtPct(f.items.reduce((s, i) => s + i.weighted, 0))}</td>
-<td class="num">${fmtNum(formObj.batchKg, 1)}</td>
+<td class="num" id="formSumA_${layerKey}">${fmtPct(sumA)}</td>
+<td class="num" id="formSumB_${layerKey}">${fmtPct(sumB)}</td>
+<td class="num" id="formSumC_${layerKey}">${fmtPct(sumC)}</td>
+<td class="num" id="formSumW_${layerKey}">${fmtPct(f.items.reduce((s, i) => s + i.weighted, 0))}</td>
+<td class="num" id="formSumBatch_${layerKey}">${fmtNum(formObj.batchKg, 1)}</td>
 </tr>
 </tfoot>
 </table>
@@ -1506,12 +1747,12 @@ ${f.items.map((it) => `
 <div class="card">
 <div class="card-header">
 <div><h3>C. QC Prediction, Classification &amp; Blend Density</h3></div>
-<span class="pill pill-burgundy">Density: ${fmtNum(f.density, 3)} g/cm³</span>
+<span class="pill pill-burgundy" id="formDensityPill_${layerKey}">Density: ${fmtNum(f.density, 3)} g/cm³</span>
 </div>
 <div class="table-wrap">
 <table class="data-table">
 <thead><tr><th>QC Test Parameter</th><th class="num">Estimate</th><th>Unit</th><th>CoA Reference</th><th>Status</th><th>Roll Info</th></tr></thead>
-<tbody>${qcRows.map(([n, v, u, ref, st, extra]) => `<tr><td><strong>${n}</strong></td><td class="num"><strong>${v}</strong></td><td>${u}</td><td>${ref}</td><td><span class="pill ${st === "PASS" || st === "IDEAL" ? "pill-success" : "pill-warning"}">${st}</span></td><td>${extra}</td></tr>`).join("")}</tbody>
+<tbody id="formQcBody_${layerKey}">${buildFormulasiQcRowsHtml(f, formObj)}</tbody>
 </table>
 </div>
 </div>
@@ -1528,7 +1769,7 @@ if (restore && !restore.disabled) restore.focus();
 const draftInput = document.getElementById(`newProdName_${layerKey}`);
 if (draftInput) draftInput.addEventListener("input", (e) => { state.newProductDraft[layerKey] = e.target.value; });
 
-document.getElementById(`btnCreateSave_${layerKey}`)?.addEventListener("click", () => {
+document.getElementById(`btnCreateSave_${layerKey}`)?.addEventListener("click", async () => {
 const val = (state.newProductDraft[layerKey] || "").trim();
 if (!val) {
 showToast(
@@ -1538,13 +1779,12 @@ state.lang === "id" ? "Masukkan nama produk baru terlebih dahulu." : "Please ent
 );
 return;
 }
-saveCurrentFormToCatalog(layerKey, val, "New Product");
 state.newProductDraft[layerKey] = "";
-refreshAllCalculatedViews();
+await saveCurrentFormToCatalog(layerKey, val, "New Product");
 });
 
-document.getElementById(`btnSaveCurrent_${layerKey}`)?.addEventListener("click", () => {
-saveCurrentFormToCatalog(layerKey, formObj.recipe, "Saved");
+document.getElementById(`btnSaveCurrent_${layerKey}`)?.addEventListener("click", async () => {
+await saveCurrentFormToCatalog(layerKey, formObj.recipe, "Saved");
 });
 
 document.getElementById(`btnModif_${layerKey}`)?.addEventListener("click", () => {
@@ -1553,34 +1793,58 @@ state.modifyUnlocked[layerKey] = true;
 renderFormulasiPage(layerKey);
 });
 
-document.getElementById(`btnSaveModif_${layerKey}`)?.addEventListener("click", () => {
-saveCurrentFormToCatalog(layerKey, formObj.recipe, "Modified");
+document.getElementById(`btnSaveModif_${layerKey}`)?.addEventListener("click", async () => {
+await saveCurrentFormToCatalog(layerKey, formObj.recipe, "Modified");
 });
 
 document.getElementById(`btnCancelModif_${layerKey}`)?.addEventListener("click", () => {
 state.modifyUnlocked[layerKey] = false;
-renderFormulasiPage(layerKey);
+formObj.custom = cloneMatrix(getCompositionMatrix(layerKey, formObj, formObj.recipe));
+refreshAllCalculatedViews();
 });
 
 container.querySelectorAll("[data-prop]").forEach((el) => {
-el.addEventListener("change", () => {
 const prop = el.dataset.prop;
-formObj[prop] = prop === "recipe" ? el.value : parseFloat(el.value) || 0;
 if (prop === "recipe") {
+el.addEventListener("change", () => {
+formObj.recipe = el.value;
 state.modifyUnlocked[layerKey] = false;
-formObj.custom = cloneMatrix(getCompositionMatrix(layerKey, formObj, formObj.recipe));
+const saved = getCatalogItem(layerKey, formObj.recipe);
+if (saved) {
+if (Array.isArray(saved.shares) && saved.shares.length === 3) formObj.shares = [...saved.shares];
+if (saved.thickness) formObj.thickness = Number(saved.thickness) || formObj.thickness;
+if (saved.output) formObj.output = Number(saved.output) || formObj.output;
 }
+formObj.custom = cloneMatrix(getCompositionMatrix(layerKey, formObj, formObj.recipe));
 refreshAllCalculatedViews();
+scheduleSaveConfigToFirebase(
+state.lang === "id" ? `Produk Aktif ${layerKey}` : `Active Product ${layerKey}`
+);
+});
+} else {
+el.addEventListener("input", () => {
+formObj[prop] = parseFloat(el.value) || 0;
+updateFormulasiLiveNumbers(layerKey);
+});
+el.addEventListener("change", () => {
+formObj[prop] = parseFloat(el.value) || 0;
+updateFormulasiLiveNumbers(layerKey);
 scheduleSaveConfigToFirebase(
 state.lang === "id" ? `Parameter Formulasi ${layerKey}` : `Formulation ${layerKey} Parameters`
 );
 });
+}
 });
 
 container.querySelectorAll("[data-share]").forEach((el) => {
+const idx = parseInt(el.dataset.share, 10);
+el.addEventListener("input", () => {
+formObj.shares[idx] = (parseFloat(el.value) || 0) / 100;
+updateFormulasiLiveNumbers(layerKey);
+});
 el.addEventListener("change", () => {
-formObj.shares[parseInt(el.dataset.share, 10)] = (parseFloat(el.value) || 0) / 100;
-refreshAllCalculatedViews();
+formObj.shares[idx] = (parseFloat(el.value) || 0) / 100;
+updateFormulasiLiveNumbers(layerKey);
 scheduleSaveConfigToFirebase(
 state.lang === "id" ? `Layer Share ${layerKey}` : `Layer Share ${layerKey}`
 );
@@ -1588,27 +1852,69 @@ state.lang === "id" ? `Layer Share ${layerKey}` : `Layer Share ${layerKey}`
 });
 
 container.querySelectorAll("[data-mat]").forEach((el) => {
-el.addEventListener("change", () => {
 const [key, idx] = el.dataset.mat.split(":");
-formObj.custom[key][parseInt(idx, 10)] = (parseFloat(el.value) || 0) / 100;
-const id = `${layerKey}|${formObj.recipe}`;
-const existing = state.catalog.find((c) => c.id === id);
-if (existing) {
-existing.matrix = cloneMatrix(formObj.custom);
-} else {
-state.catalog.push({
-id, name: formObj.recipe, layerKey,
-layerLabel: is3L ? "3 Layer (ABC)" : "5 Layer (CABAC)",
-source: "Draft Modify", shares: [...formObj.shares],
-matrix: cloneMatrix(formObj.custom), thickness: formObj.thickness,
-output: formObj.output, updatedAt: Date.now()
+const colIdx = parseInt(idx, 10);
+const syncMat = () => {
+formObj.custom[key][colIdx] = (parseFloat(el.value) || 0) / 100;
+updateFormulasiLiveNumbers(layerKey);
+};
+el.addEventListener("input", syncMat);
+el.addEventListener("change", syncMat);
 });
 }
-renderFormulasiPage(layerKey);
-renderDatabaseQc();
+
+function buildHppRecapRowsHtml(calc) {
+const f = calc.form;
+const recapRows = [
+["1. Net Raw Material Cost", f.resinNet, calc.hppAllIn > 0 ? f.resinNet / calc.hppAllIn : 0, "Active resin blend cost", ""],
+["2. Waste / Scrap Cost", calc.wasteKg, calc.hppAllIn > 0 ? calc.wasteKg / calc.hppAllIn : 0, `Waste ${fmtPct(state.hpp.wastePct)}`, ""],
+["3. Conversion & FOH Cost", calc.totalKg, calc.hppAllIn > 0 ? calc.totalKg / calc.hppAllIn : 0, "Power, labor, maint & depreciation", ""],
+["TOTAL ALL-IN COST", calc.hppAllIn, 1, "Production cost", "row-total"],
+["REC. SELLING PRICE (EXCL. VAT)", calc.sellExcl, null, `Margin ${fmtPct(state.hpp.targetMargin)}`, "row-accent"],
+["FINAL SELLING PRICE (+11% VAT)", calc.sellIncl, null, "Includes 11% VAT", "row-dark"]
+];
+return recapRows.map(([lbl, kg, pct, note, style]) => {
+const bg = style === "row-total" ? "background:var(--burgundy-100);font-weight:800" : style === "row-accent" ? "background:var(--burgundy-50);font-weight:800" : style === "row-dark" ? "background:var(--burgundy-900);color:#fff;font-weight:800" : "";
+const tdStyle = style === "row-dark" ? "color:#fff;" : "";
+return `<tr style="${bg}"><td style="${tdStyle}"><strong>${lbl}</strong></td><td class="num" style="${tdStyle}"><strong>${fmtRp(kg)}</strong></td><td class="num" style="${tdStyle}"><strong>${fmtRp(kg * f.netRoll)}</strong></td><td class="num" style="${tdStyle}">${pct !== null ? fmtPct(pct) : "—"}</td><td style="${tdStyle}">${note}</td></tr>`;
+}).join("");
+}
+
+function updateHppLiveNumbers() {
+const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
+const calc = calcFohAndHpp(state.activeLayerKey, activeForm);
+const f = calc.form;
+
+document.getElementById("hppSourceBadge").textContent = `Source: ${state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)"} — ${f.recipe}`;
+document.getElementById("hppKpiResin").textContent = fmtRp(f.resinNet);
+document.getElementById("hppKpiResinPct").textContent = `${fmtPct(calc.hppAllIn > 0 ? f.resinNet / calc.hppAllIn : 0)} of All-In Cost`;
+document.getElementById("hppKpiFoh").textContent = fmtRp(calc.totalKg);
+document.getElementById("hppKpiFohSub").textContent = `${fmtRp(calc.totalHr)} / hour`;
+document.getElementById("hppKpiTotal").textContent = fmtRp(calc.hppAllIn);
+document.getElementById("hppKpiRoll").textContent = `Per Roll (${fmtNum(f.netRoll, 2)} kg): ${fmtRp(calc.hppAllIn * f.netRoll)}`;
+document.getElementById("hppKpiFinal").textContent = fmtRp(calc.sellIncl);
+document.getElementById("hppKpiExcl").textContent = `Excl. VAT: ${fmtRp(calc.sellExcl)} / kg`;
+
+f.items.forEach((it) => {
+const cEl = document.getElementById(`hppResinCost_${it.key}`);
+if (cEl) cEl.innerHTML = `<strong>${fmtRp(it.costPerKg)}</strong>`;
+});
+document.getElementById("hppResinFoot").innerHTML = `<tr><td>TOTAL NET RAW MATERIAL</td><td class="num">${fmtRp(f.resinNet)}</td><td class="num">${fmtPct(f.sumA)}</td><td class="num">${fmtPct(f.sumB)}</td><td class="num">${fmtPct(f.sumC)}</td><td class="num">100,0%</td><td class="num">${fmtRp(f.resinNet)}</td></tr>`;
+
+calc.rows.forEach((r, idx) => {
+const moEl = document.getElementById(`hppFohMo_${idx}`);
+const hrEl = document.getElementById(`hppFohHr_${idx}`);
+const kgEl = document.getElementById(`hppFohKg_${idx}`);
+if (moEl && !r.editMoneyKey) moEl.textContent = fmtRp(r.mo);
+if (hrEl) hrEl.textContent = fmtRp(r.hr);
+if (kgEl) kgEl.innerHTML = `<strong>${fmtRp(r.kg)}</strong>`;
+});
+document.getElementById("hppFohFoot").innerHTML = `<tr><td>TOTAL CONVERSION &amp; FOH</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td class="num">${fmtRp(calc.totalKg)}</td><td>Total per kg active output</td></tr>`;
+document.getElementById("hppRecapBody").innerHTML = buildHppRecapRowsHtml(calc);
+
+renderDashboard();
 renderSimulasi();
-});
-});
+renderKapasitasPage();
 }
 
 function renderHppPage() {
@@ -1626,39 +1932,35 @@ document.getElementById("hppKpiRoll").textContent = `Per Roll (${fmtNum(f.netRol
 document.getElementById("hppKpiFinal").textContent = fmtRp(calc.sellIncl);
 document.getElementById("hppKpiExcl").textContent = `Excl. VAT: ${fmtRp(calc.sellExcl)} / kg`;
 
-document.getElementById("hppResinBody").innerHTML = f.items.map((it) => `<tr><td><strong>${it.name}</strong></td><td class="num"><input type="number" class="input-table wide" data-resin-key="${it.key}" value="${it.price}" step="100" /></td><td class="num">${fmtPct(it.a)}</td><td class="num">${fmtPct(it.b)}</td><td class="num">${fmtPct(it.c)}</td><td class="num"><strong>${fmtPct(it.weighted)}</strong></td><td class="num"><strong>${fmtRp(it.costPerKg)}</strong></td></tr>`).join("");
+document.getElementById("hppResinBody").innerHTML = f.items.map((it) => `<tr><td><strong>${it.name}</strong></td><td class="num"><input type="number" class="input-table wide" data-resin-key="${it.key}" value="${it.price}" step="100" /></td><td class="num">${fmtPct(it.a)}</td><td class="num">${fmtPct(it.b)}</td><td class="num">${fmtPct(it.c)}</td><td class="num"><strong>${fmtPct(it.weighted)}</strong></td><td class="num" id="hppResinCost_${it.key}"><strong>${fmtRp(it.costPerKg)}</strong></td></tr>`).join("");
 document.getElementById("hppResinFoot").innerHTML = `<tr><td>TOTAL NET RAW MATERIAL</td><td class="num">${fmtRp(f.resinNet)}</td><td class="num">${fmtPct(f.sumA)}</td><td class="num">${fmtPct(f.sumB)}</td><td class="num">${fmtPct(f.sumC)}</td><td class="num">100,0%</td><td class="num">${fmtRp(f.resinNet)}</td></tr>`;
-document.getElementById("hppFohBody").innerHTML = calc.rows.map((r) => `<tr><td><strong>${r.name}</strong></td><td class="num">${r.editKey ? `<input type="number" class="input-table" data-hpp-key="${r.editKey}" value="${r.param}" />` : fmtNum(r.param)}</td><td>${r.unit}</td><td class="num">${r.editMoneyKey ? `<input type="number" class="input-table wide" data-hpp-key="${r.editMoneyKey}" value="${r.mo}" step="500000" />` : fmtRp(r.mo)}</td><td class="num">${fmtRp(r.hr)}</td><td class="num"><strong>${fmtRp(r.kg)}</strong></td><td class="wrap-col">${r.note}</td></tr>`).join("");
+document.getElementById("hppFohBody").innerHTML = calc.rows.map((r, idx) => `<tr><td><strong>${r.name}</strong></td><td class="num">${r.editKey ? `<input type="number" class="input-table" data-hpp-key="${r.editKey}" value="${r.param}" />` : fmtNum(r.param)}</td><td>${r.unit}</td><td class="num" id="hppFohMo_${idx}">${r.editMoneyKey ? `<input type="number" class="input-table wide" data-hpp-key="${r.editMoneyKey}" value="${r.mo}" step="500000" />` : fmtRp(r.mo)}</td><td class="num" id="hppFohHr_${idx}">${fmtRp(r.hr)}</td><td class="num" id="hppFohKg_${idx}"><strong>${fmtRp(r.kg)}</strong></td><td class="wrap-col">${r.note}</td></tr>`).join("");
 document.getElementById("hppFohFoot").innerHTML = `<tr><td>TOTAL CONVERSION &amp; FOH</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td class="num">${fmtRp(calc.totalKg)}</td><td>Total per kg active output</td></tr>`;
-
-const recapRows = [
-["1. Net Raw Material Cost", f.resinNet, calc.hppAllIn > 0 ? f.resinNet / calc.hppAllIn : 0, "Active resin blend cost", ""],
-["2. Waste / Scrap Cost", calc.wasteKg, calc.hppAllIn > 0 ? calc.wasteKg / calc.hppAllIn : 0, `Waste ${fmtPct(state.hpp.wastePct)}`, ""],
-["3. Conversion & FOH Cost", calc.totalKg, calc.hppAllIn > 0 ? calc.totalKg / calc.hppAllIn : 0, "Power, labor, maint & depreciation", ""],
-["TOTAL ALL-IN COST", calc.hppAllIn, 1, "Production cost", "row-total"],
-["REC. SELLING PRICE (EXCL. VAT)", calc.sellExcl, null, `Margin ${fmtPct(state.hpp.targetMargin)}`, "row-accent"],
-["FINAL SELLING PRICE (+11% VAT)", calc.sellIncl, null, "Includes 11% VAT", "row-dark"]
-];
-document.getElementById("hppRecapBody").innerHTML = recapRows.map(([lbl, kg, pct, note, style]) => {
-const bg = style === "row-total" ? "background:var(--burgundy-100);font-weight:800" : style === "row-accent" ? "background:var(--burgundy-50);font-weight:800" : style === "row-dark" ? "background:var(--burgundy-900);color:#fff;font-weight:800" : "";
-const tdStyle = style === "row-dark" ? "color:#fff;" : "";
-return `<tr style="${bg}"><td style="${tdStyle}"><strong>${lbl}</strong></td><td class="num" style="${tdStyle}"><strong>${fmtRp(kg)}</strong></td><td class="num" style="${tdStyle}"><strong>${fmtRp(kg * f.netRoll)}</strong></td><td class="num" style="${tdStyle}">${pct !== null ? fmtPct(pct) : "—"}</td><td style="${tdStyle}">${note}</td></tr>`;
-}).join("");
+document.getElementById("hppRecapBody").innerHTML = buildHppRecapRowsHtml(calc);
 
 document.querySelectorAll("[data-resin-key]").forEach((el) => {
+el.addEventListener("input", () => {
+const target = RESIN_LIST.find((r) => r.key === el.dataset.resinKey);
+if (target) target.price = parseFloat(el.value) || 0;
+updateHppLiveNumbers();
+});
 el.addEventListener("change", () => {
 const target = RESIN_LIST.find((r) => r.key === el.dataset.resinKey);
 if (target) target.price = parseFloat(el.value) || 0;
-refreshAllCalculatedViews();
+updateHppLiveNumbers();
 scheduleSaveConfigToFirebase(
 state.lang === "id" ? "Harga Bahan Baku (Resin)" : "Raw Material Price (Resin)"
 );
 });
 });
 document.querySelectorAll("[data-hpp-key]").forEach((el) => {
+el.addEventListener("input", () => {
+state.hpp[el.dataset.hppKey] = parseFloat(el.value) || 0;
+updateHppLiveNumbers();
+});
 el.addEventListener("change", () => {
 state.hpp[el.dataset.hppKey] = parseFloat(el.value) || 0;
-refreshAllCalculatedViews();
+updateHppLiveNumbers();
 scheduleSaveConfigToFirebase(
 state.lang === "id" ? "Parameter Biaya Konversi / FOH" : "Conversion / FOH Parameter"
 );
@@ -1699,10 +2001,15 @@ const item = state.catalog.find((c) => c.id === btn.dataset.loadCatalog);
 if (!item) return;
 const formObj = item.layerKey === "3L" ? state.form3L : state.form5L;
 formObj.recipe = item.name;
-formObj.shares = [...item.shares];
+if (Array.isArray(item.shares) && item.shares.length === 3) formObj.shares = [...item.shares];
+if (item.thickness) formObj.thickness = Number(item.thickness) || formObj.thickness;
+if (item.output) formObj.output = Number(item.output) || formObj.output;
 formObj.custom = cloneMatrix(item.matrix);
 state.modifyUnlocked[item.layerKey] = false;
 refreshAllCalculatedViews();
+scheduleSaveConfigToFirebase(
+state.lang === "id" ? `Muat Formula "${item.name}" (${item.layerKey})` : `Load Formula "${item.name}" (${item.layerKey})`
+);
 openPageDirectly(item.layerKey === "3L" ? "page-formulasi-3l" : "page-formulasi-5l");
 });
 });
@@ -1824,20 +2131,30 @@ scheduleSaveConfigToFirebase(state.lang === "id" ? "Layer Aktif Global" : "Activ
 
 ["dashDateFrom", "dashDateTo", "dashLineFilter"].forEach((id) => {
 document.getElementById(id).addEventListener("change", () => {
+if (id === "dashDateFrom" || id === "dashDateTo") userTouchedDashDateFilter = true;
 renderHomeMetrics();
 renderDashboard();
 });
 });
 
-["simLine", "simLayer", "simRecipe", "simThickness", "simWidth", "simLength", "simCore", "simMargin", "simPpn", "simProductName", "qcTargetElong", "qcTargetTensile", "qcTargetDart", "qcTargetPuncture", "qcTargetCling"].forEach((id) => {
+document.getElementById("simLayer").addEventListener("change", () => {
+initSimulasiDropdown();
+renderSimulasi();
+});
+
+["simLine", "simRecipe", "simThickness", "simWidth", "simLength", "simCore", "simMargin", "simPpn", "simProductName", "qcTargetElong", "qcTargetTensile", "qcTargetDart", "qcTargetPuncture", "qcTargetCling"].forEach((id) => {
 document.getElementById(id).addEventListener("input", renderSimulasi);
 document.getElementById(id).addEventListener("change", renderSimulasi);
 });
 
-document.getElementById("hppHoursMonth").addEventListener("change", (e) => { state.hpp.hoursMonth = parseFloat(e.target.value) || 572; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Jam Kerja / Bulan (FOH)" : "Hours/Month (FOH)"); });
-document.getElementById("hppWastePct").addEventListener("change", (e) => { state.hpp.wastePct = (parseFloat(e.target.value) || 0) / 100; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Persentase Waste (FOH)" : "Waste Percentage (FOH)"); });
-document.getElementById("hppPlnRate").addEventListener("change", (e) => { state.hpp.plnRate = parseFloat(e.target.value) || 1115; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Tarif PLN (FOH)" : "PLN Rate (FOH)"); });
-document.getElementById("hppTargetMargin").addEventListener("change", (e) => { state.hpp.targetMargin = (parseFloat(e.target.value) || 15) / 100; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Target Margin (HPP)" : "Target Margin (Cost)"); });
+document.getElementById("hppHoursMonth").addEventListener("input", (e) => { state.hpp.hoursMonth = parseFloat(e.target.value) || 572; updateHppLiveNumbers(); });
+document.getElementById("hppHoursMonth").addEventListener("change", (e) => { state.hpp.hoursMonth = parseFloat(e.target.value) || 572; updateHppLiveNumbers(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Jam Kerja / Bulan (FOH)" : "Hours/Month (FOH)"); });
+document.getElementById("hppWastePct").addEventListener("input", (e) => { state.hpp.wastePct = (parseFloat(e.target.value) || 0) / 100; updateHppLiveNumbers(); });
+document.getElementById("hppWastePct").addEventListener("change", (e) => { state.hpp.wastePct = (parseFloat(e.target.value) || 0) / 100; updateHppLiveNumbers(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Persentase Waste (FOH)" : "Waste Percentage (FOH)"); });
+document.getElementById("hppPlnRate").addEventListener("input", (e) => { state.hpp.plnRate = parseFloat(e.target.value) || 1115; updateHppLiveNumbers(); });
+document.getElementById("hppPlnRate").addEventListener("change", (e) => { state.hpp.plnRate = parseFloat(e.target.value) || 1115; updateHppLiveNumbers(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Tarif PLN (FOH)" : "PLN Rate (FOH)"); });
+document.getElementById("hppTargetMargin").addEventListener("input", (e) => { state.hpp.targetMargin = (parseFloat(e.target.value) || 15) / 100; updateHppLiveNumbers(); });
+document.getElementById("hppTargetMargin").addEventListener("change", (e) => { state.hpp.targetMargin = (parseFloat(e.target.value) || 15) / 100; updateHppLiveNumbers(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Target Margin (HPP)" : "Target Margin (Cost)"); });
 
 document.getElementById("dbLayerFilter").addEventListener("change", renderDatabaseQc);
 document.getElementById("dbSearch").addEventListener("input", renderDatabaseQc);
@@ -1853,13 +2170,24 @@ renderDailyReport();
 });
 
 const modal = document.getElementById("reportModal");
-document.getElementById("btnOpenAddReport").addEventListener("click", () => modal.classList.add("open"));
+document.getElementById("btnOpenAddReport").addEventListener("click", () => {
+const mrDateEl = document.getElementById("mrDate");
+if (mrDateEl) mrDateEl.value = getLocalTodayStr();
+modal.classList.add("open");
+});
 document.getElementById("closeReportModal").addEventListener("click", () => modal.classList.remove("open"));
 document.getElementById("cancelReportModal").addEventListener("click", () => modal.classList.remove("open"));
 
-document.getElementById("addReportForm").addEventListener("submit", (e) => {
+document.getElementById("addReportForm").addEventListener("submit", async (e) => {
 e.preventDefault();
-const newReport = {
+const submitBtn = e.target.querySelector('button[type="submit"]');
+const origBtnText = submitBtn ? submitBtn.textContent : "";
+if (submitBtn) {
+submitBtn.disabled = true;
+submitBtn.textContent = state.lang === "id" ? "Menyimpan..." : "Saving...";
+}
+
+const newReport = normalizeDailyReport({
 date: document.getElementById("mrDate").value,
 line: document.getElementById("mrLine").value,
 shift: parseInt(document.getElementById("mrShift").value, 10),
@@ -1879,12 +2207,36 @@ maintDt: parseInt(document.getElementById("mrMaintDt").value, 10) || 0,
 ordDt: 0, mpDt: 0, extDt: 0,
 coeff: parseFloat(document.getElementById("mrCoeff").value) || 0.41,
 problem: document.getElementById("mrProblem").value || "-"
-};
-state.dailyReports.push(newReport);
-saveDailyReportToFirebase(newReport);
+});
+
+const saved = await saveDailyReportToFirebase(newReport);
+
+if (submitBtn) {
+submitBtn.disabled = false;
+submitBtn.textContent = origBtnText;
+}
+
+if (!saved) return;
+
+if (!db) state.dailyReports.push(newReport);
 modal.classList.remove("open");
-document.getElementById("dashDateTo").value = document.getElementById("mrDate").value;
+const toEl = document.getElementById("dashDateTo");
+if (toEl && (!toEl.value || newReport.date > toEl.value)) {
+toEl.value = newReport.date;
+}
 refreshAllCalculatedViews();
+});
+
+window.addEventListener("beforeunload", (e) => {
+if (saveConfigTimer) {
+clearTimeout(saveConfigTimer);
+saveConfigTimer = null;
+saveConfigToFirebase(pendingConfigLabel, true);
+}
+if (hasPendingLocalConfig || activeConfigWrites > 0) {
+e.preventDefault();
+e.returnValue = "";
+}
 });
 }
 
