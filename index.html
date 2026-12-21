@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -27,29 +28,49 @@
 
       <nav class="nav-scroll">
         <div class="nav-group">
-          <div class="nav-label">Home &amp; Access</div>
+          <div class="nav-label" data-i18n="nav_home_grp">Beranda &amp; Akses</div>
           <button class="nav-item active" data-page="page-home">
             <span class="nav-dot"></span>
-            <span>Home</span>
+            <span data-i18n="nav_home">Beranda</span>
           </button>
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Executive &amp; Simulation</div>
+          <div class="nav-label" data-i18n="nav_exec_grp">Eksekutif &amp; Simulasi</div>
           <button class="nav-item" data-page="page-dashboard">
             <span class="nav-dot"></span>
-            <span>Dashboard</span>
+            <span data-i18n="nav_dashboard">Dashboard</span>
             <span class="nav-lock" id="lock-page-dashboard">🔒</span>
           </button>
           <button class="nav-item" data-page="page-simulasi">
             <span class="nav-dot"></span>
-            <span>Simulation Calculator</span>
+            <span data-i18n="nav_simulasi">Kalkulator Simulasi</span>
             <span class="nav-lock" id="lock-page-simulasi">🔒</span>
           </button>
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Formulation &amp; Costing</div>
+          <div class="nav-label" data-i18n="nav_dept_grp">Departemen Operasional</div>
+          <button class="nav-item" data-page="page-dept-produksi">
+            <span class="nav-dot"></span>
+            <span data-i18n="nav_dept_prod">Produksi Departemen</span>
+          </button>
+          <button class="nav-item" data-page="page-dept-ppic">
+            <span class="nav-dot"></span>
+            <span data-i18n="nav_dept_ppic">PPIC Departemen</span>
+          </button>
+          <button class="nav-item" data-page="page-dept-qc">
+            <span class="nav-dot"></span>
+            <span data-i18n="nav_dept_qc">QC Departemen</span>
+          </button>
+          <button class="nav-item" data-page="page-gudang">
+            <span class="nav-dot"></span>
+            <span data-i18n="nav_gudang">Gudang (4 Sub-Menu)</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label" data-i18n="nav_form_grp">Formulasi &amp; Biaya</div>
           <button class="nav-item" data-page="page-formulasi-3l">
             <span class="nav-dot"></span>
             <span>Formulation 3L (ABC)</span>
@@ -60,31 +81,31 @@
           </button>
           <button class="nav-item" data-page="page-hpp">
             <span class="nav-dot"></span>
-            <span>Production Cost</span>
+            <span data-i18n="nav_hpp">Production Cost</span>
             <span class="nav-lock" id="lock-page-hpp">🔒</span>
           </button>
           <button class="nav-item" data-page="page-database-qc">
             <span class="nav-dot"></span>
-            <span>Formula Catalog</span>
+            <span data-i18n="nav_catalog">Katalog Formulasi</span>
           </button>
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Operations &amp; Specs</div>
+          <div class="nav-label" data-i18n="nav_ops_grp">Laporan &amp; Kapasitas</div>
           <button class="nav-item" data-page="page-daily-report">
             <span class="nav-dot"></span>
-            <span>Daily Report</span>
+            <span data-i18n="nav_daily">Laporan Harian</span>
           </button>
           <button class="nav-item" data-page="page-kapasitas">
             <span class="nav-dot"></span>
-            <span>Capacity &amp; Specs</span>
+            <span data-i18n="nav_cap">Kapasitas &amp; Spesifikasi</span>
           </button>
         </div>
       </nav>
 
       <div class="sidebar-footer">
         <div class="active-context-box">
-          <div class="context-label">Active Formulation (Live)</div>
+          <div class="context-label" data-i18n="ctx_label">Formulasi Aktif (Live)</div>
           <div class="context-val" id="sidebarActiveLayer">3 Layer (ABC)</div>
           <div class="context-sub" id="sidebarActiveHpp">Cost: Rp 0 / kg</div>
         </div>
@@ -97,45 +118,51 @@
         <div class="topbar-left">
           <button class="icon-btn mobile-only" id="openSidebar" aria-label="Open Menu">&#9776;</button>
           <div>
-            <h1 class="page-title" id="topbarTitle">Welcome</h1>
-            <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Operations Summary (Non-Financial)</p>
+            <h1 class="page-title" id="topbarTitle">Beranda Produksi</h1>
+            <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Ringkasan Operasional Produksi (Non-Finansial)</p>
           </div>
         </div>
         <div class="topbar-right topbar-right-stack">
           <div class="topbar-controls-row">
+            <select id="langSwitch" class="select-compact" title="Language / Bahasa">
+              <option value="id" selected>🇮🇩 Bahasa Indonesia</option>
+              <option value="en">🇬🇧 English</option>
+            </select>
             <div class="live-pill">
               <span class="pulse"></span>
-              <span>Formula Sync Active</span>
+              <span id="syncStatusText">Formula Sync Active</span>
             </div>
-            <select id="globalLayerSwitch" class="select-compact" title="Active Layer for Dashboard &amp; Production Cost">
+            <select id="globalLayerSwitch" class="select-compact" title="Active Layer">
               <option value="3L">Active: 3 Layer (ABC)</option>
               <option value="5L">Active: 5 Layer (CABAC)</option>
             </select>
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Mon, 21 Dec 2026 • 14:07:00 WIB</span>
+            <span id="liveDateTimeText">Mon, 21 Dec 2026 • 14:42:00 WIB</span>
           </div>
         </div>
       </header>
 
       <main class="content">
-        <!-- HOME (NON-FINANCIAL ONLY) -->
+        <!-- HOME (PRODUCTION ONLY) -->
         <section class="page active" id="page-home">
           <div class="profile-hero">
             <div>
-              <span class="badge-light">OPERATIONAL PORTAL</span>
-              <h2>Welcome to PT Surya Packaging Sentosa</h2>
-              <p class="tagline">"Wrapping Your Trust" — Production Operations Summary (Non-Financial)</p>
+              <span class="badge-light">PRODUCTION PORTAL</span>
+              <h2 data-i18n="home_hero_title">PT Surya Packaging Sentosa — Fokus Produksi</h2>
+              <p class="tagline" data-i18n="home_hero_sub">"Wrapping Your Trust" — Ringkasan Tonase, Efisiensi, Waste &amp; Kesiapan Lintas Departemen</p>
               <div class="welcome-actions">
                 <button class="btn-primary" id="btnHomeUnlockDashboard">🔒 Open Dashboard</button>
                 <button class="btn-ghost btn-light-ghost" id="btnHomeOpenSimulasi">🔒 Simulation Calculator</button>
-                <button class="btn-ghost btn-light-ghost" data-jump="page-daily-report">Input Daily Report</button>
+                <button class="btn-ghost btn-light-ghost" data-jump="page-dept-produksi">Produksi Dept</button>
+                <button class="btn-ghost btn-light-ghost" data-jump="page-dept-ppic">PPIC Dept</button>
+                <button class="btn-ghost btn-light-ghost" data-jump="page-dept-qc">QC Dept</button>
               </div>
             </div>
             <div class="profile-stats">
               <div><strong>Line 1 Active</strong><span>XHD-65/90/65-1850</span></div>
-              <div><strong>3 Locked Menus</strong><span>Dashboard, Simulation &amp; Cost</span></div>
+              <div><strong>4 Warehouses</strong><span>Teknik, FG, BP, RM</span></div>
               <div><strong id="homeOeeVal">0,0%</strong><span>Estimated OEE</span></div>
             </div>
           </div>
@@ -167,63 +194,242 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3>Password-Protected Access</h3>
-                  <p class="muted">Sensitive modules require password verification before viewing</p>
+                  <h3>Ringkasan Departemen (Live)</h3>
+                  <p class="muted">Status integrasi jadwal PPIC, hasil FG, dan kelulusan QC</p>
                 </div>
               </div>
-              <div class="sop-list">
-                <div class="sop-item">
-                  <div class="sop-top">
-                    <strong>Master Executive Dashboard</strong>
-                    <span class="pill pill-burgundy" id="homeBadgeDashboard">🔒 Locked</span>
-                  </div>
-                  <div class="sop-meta"><span>Tonnage recap, OEE, efficiency, and performance charts per line.</span></div>
-                  <div style="margin-top:10px;"><button class="btn-primary" id="btnHomeOpenDashboard">Enter Dashboard</button></div>
-                </div>
-                <div class="sop-item">
-                  <div class="sop-top">
-                    <strong>What-If Simulation Calculator</strong>
-                    <span class="pill pill-burgundy" id="homeBadgeSimulasi">🔒 Locked</span>
-                  </div>
-                  <div class="sop-meta"><span>Capacity simulation, QC targets, and line projections.</span></div>
-                  <div style="margin-top:10px;"><button class="btn-ghost" id="btnHomeOpenSimulasiCard">Enter Simulation</button></div>
-                </div>
-                <div class="sop-item">
-                  <div class="sop-top">
-                    <strong>Production Cost Calculator</strong>
-                    <span class="pill pill-burgundy" id="homeBadgeHpp">🔒 Locked</span>
-                  </div>
-                  <div class="sop-meta"><span>Resin pricing, FOH conversion costs, and selling price margin.</span></div>
-                  <div style="margin-top:10px;"><button class="btn-ghost" id="btnHomeOpenHpp">Enter Production Cost</button></div>
-                </div>
-              </div>
+              <div class="sop-list" id="homeDeptSummary"></div>
             </div>
 
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3>Open Operational Modules</h3>
-                  <p class="muted">Direct access for production, QC, and engineering teams</p>
+                  <h3>Akses Terkunci &amp; Modul Cepat</h3>
+                  <p class="muted">Modul finansial/eksekutif terlindungi password</p>
                 </div>
               </div>
               <div class="welcome-grid">
-                <button class="quick-tile" data-jump="page-formulasi-3l">
-                  <strong>Formulation 3L (ABC)</strong>
-                  <span>Create product &amp; modify layers</span>
+                <button class="quick-tile" data-jump="page-gudang">
+                  <strong>Gudang (4 Sub-Menu)</strong>
+                  <span>Teknik • FG • BP • RM</span>
                 </button>
-                <button class="quick-tile" data-jump="page-formulasi-5l">
-                  <strong>Formulation 5L (CABAC)</strong>
-                  <span>Create product &amp; modify layers</span>
+                <button class="quick-tile" data-jump="page-dept-ppic">
+                  <strong>PPIC Schedule &amp; Excel</strong>
+                  <span>Order 2 Ton &amp; stok BP/RM</span>
                 </button>
-                <button class="quick-tile" data-jump="page-database-qc">
-                  <strong>Formula Catalog</strong>
-                  <span>Saved 3L &amp; 5L outputs + QC</span>
+                <button class="quick-tile" data-jump="page-dept-qc">
+                  <strong>QC Shift Report</strong>
+                  <span>Parameter &amp; hasil uji</span>
                 </button>
-                <button class="quick-tile" data-jump="page-kapasitas">
-                  <strong>Capacity &amp; Specs</strong>
-                  <span>L1–L4 data &amp; 1.730 kVA transformer</span>
+                <button class="quick-tile" id="btnHomeOpenHpp">
+                  <strong>🔒 Production Cost</strong>
+                  <span>Resin, FOH &amp; margin</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRODUKSI DEPARTEMEN -->
+        <section class="page" id="page-dept-produksi">
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card"><div class="kpi-label">Output Aktual (kg)</div><div class="kpi-value" id="prodKpiActual">0</div><div class="kpi-meta" id="prodKpiRolls">0 Rolls</div></div>
+            <div class="kpi-card"><div class="kpi-label">Efisiensi Rata-rata</div><div class="kpi-value text-success" id="prodKpiEff">0,0%</div><div class="kpi-meta" id="prodKpiRuntime">Runtime: 0 min</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Waste</div><div class="kpi-value text-warning" id="prodKpiWaste">0 kg</div><div class="kpi-meta" id="prodKpiWastePct">0,00%</div></div>
+            <div class="kpi-card accent"><div class="kpi-label">Total Downtime</div><div class="kpi-value" id="prodKpiDt">0 min</div><div class="kpi-meta">LT + DT per shift</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Produksi Departemen — Kontrol Shift &amp; SPK</h3>
+                <p class="muted">Sinkron otomatis dengan Laporan Harian &amp; pencapaian order PPIC</p>
+              </div>
+              <div class="toolbar-actions">
+                <button class="btn-primary" id="btnProdAddLog">+ Input Log Shift</button>
+                <button class="btn-ghost" data-jump="page-daily-report">Buka Tabel Lengkap</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th><th>Line</th><th>Shift</th><th>SPK</th><th>Produk</th>
+                    <th class="num">Nett (kg)</th><th class="num">Waste (kg)</th><th class="num">Runtime</th><th>Kendala Utama</th>
+                  </tr>
+                </thead>
+                <tbody id="deptProdBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PPIC DEPARTEMEN -->
+        <section class="page" id="page-dept-ppic">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>PPIC Departemen — Planning Schedule (Live Terintegrasi Hasil FG)</h3>
+                <p class="muted">Progres terpenuhi dihitung otomatis dari hasil produksi/FG yang cocok dengan produk &amp; rentang tanggal jadwal</p>
+              </div>
+              <div class="toolbar-actions">
+                <button class="btn-primary" id="btnAddSchedule">+ Tambah Jadwal Order</button>
+              </div>
+            </div>
+
+            <form id="scheduleForm" class="create-product-bar" style="display:none;">
+              <input type="text" id="schCode" placeholder="No. WO (e.g. WO-2701-01)" required />
+              <select id="schProduct">
+                <option>Hand Roll Stretch Film (17µm)</option>
+                <option>Machine Roll Stretch Film (23µm)</option>
+                <option>Down-Gauge Film (12µm)</option>
+                <option>Super Pre-Stretch Film (20µm)</option>
+                <option>Economy / Filler Film (18µm)</option>
+                <option>Baby Roll Stretch Film (15µm)</option>
+              </select>
+              <input type="number" id="schTargetKg" value="2000" min="50" step="50" placeholder="Target (kg)" required />
+              <input type="date" id="schStart" value="2027-01-02" required />
+              <input type="date" id="schEnd" value="2027-01-03" required />
+              <button type="submit" class="btn-primary">Simpan</button>
+            </form>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>WO / Order</th><th>Produk</th><th>Periode Jadwal</th>
+                    <th class="num">Target (kg)</th><th class="num">Terpenuhi FG (kg)</th>
+                    <th class="num">Sisa (kg)</th><th class="num">Progress</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicScheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Update Stok Sementara BP &amp; Raw Material (Upload Excel / CSV)</h3>
+                <p class="muted">Format kolom Excel/CSV: <code>category</code> (RM/BP), <code>code</code>, <code>name</code>, <code>stockKg</code>, <code>minKg</code>, <code>unit</code></p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="file" id="ppicExcelInput" accept=".xlsx,.xls,.csv" />
+                <button type="button" class="btn-ghost btn-sm" id="btnDownloadPpicTemplate">Template CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kategori</th><th>Kode</th><th>Material</th>
+                    <th class="num">Stok (kg)</th><th class="num">Min. Stok (kg)</th><th>Satuan</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicStockBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- QC DEPARTEMEN -->
+        <section class="page" id="page-dept-qc">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>QC Departemen — Acuan Parameter Tiap Produk</h3>
+                <p class="muted">Standar acuan internal/CoA untuk pengecekan hasil ekstrusi per shift</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Produk</th><th class="num">Thickness (µm)</th><th class="num">Min Elong (%)</th>
+                    <th class="num">Min Tensile (N)</th><th class="num">Min Dart (N)</th>
+                    <th class="num">Min Puncture (N)</th><th>Peel Cling (N)</th>
+                  </tr>
+                </thead>
+                <tbody id="qcSpecBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Input Hasil Pengukuran &amp; Laporan QC per Shift</h3>
+                <p class="muted">Status PASS / FAIL dihitung otomatis berdasarkan acuan produk</p>
+              </div>
+            </div>
+
+            <form id="qcReportForm" class="form-grid cols-4 mb-16">
+              <div class="field"><label>Tanggal</label><input type="date" id="qcDate" value="2026-12-21" required /></div>
+              <div class="field"><label>Shift</label><select id="qcShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
+              <div class="field"><label>Inspector QC</label><input type="text" id="qcInspector" value="RINA WULANDARI" required /></div>
+              <div class="field">
+                <label>Produk</label>
+                <select id="qcProduct">
+                  <option>Hand Roll Stretch Film (17µm)</option>
+                  <option>Machine Roll Stretch Film (23µm)</option>
+                  <option>Down-Gauge Film (12µm)</option>
+                  <option>Super Pre-Stretch Film (20µm)</option>
+                  <option>Economy / Filler Film (18µm)</option>
+                  <option>Baby Roll Stretch Film (15µm)</option>
+                </select>
+              </div>
+              <div class="field"><label>Thickness (µm)</label><input type="number" id="qcThick" value="17" step="0.5" required /></div>
+              <div class="field"><label>Elongation (%)</label><input type="number" id="qcElong" value="220" step="1" required /></div>
+              <div class="field"><label>Tensile (N)</label><input type="number" id="qcTensile" value="138" step="1" required /></div>
+              <div class="field"><label>Dart (N)</label><input type="number" id="qcDart" value="13.2" step="0.1" required /></div>
+              <div class="field"><label>Puncture (N)</label><input type="number" id="qcPuncture" value="15.0" step="0.1" required /></div>
+              <div class="field"><label>Peel Cling (N)</label><input type="number" id="qcCling" value="0.34" step="0.01" required /></div>
+              <div class="field span-2"><label>Catatan Shift</label><input type="text" id="qcNotes" value="Roll sample tengah &amp; pinggir stabil" /></div>
+              <div class="field span-4" style="align-items:flex-end;">
+                <button type="submit" class="btn-primary">+ Simpan Laporan QC Shift</button>
+              </div>
+            </form>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th><th>Shift</th><th>Inspector</th><th>Produk</th>
+                    <th class="num">µm</th><th class="num">Elong</th><th class="num">Tensile</th>
+                    <th class="num">Dart</th><th class="num">Puncture</th><th class="num">Cling</th>
+                    <th>Status</th><th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="qcReportBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- GUDANG (4 SUB-MENU) -->
+        <section class="page" id="page-gudang">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Sistem Gudang — 4 Sub-Menu Operasional</h3>
+                <p class="muted">Gudang Teknik, Gudang FG (Finished Goods), Gudang BP (Bahan Pembantu), dan Gudang RM (Raw Material)</p>
+              </div>
+            </div>
+            <div class="pill-tabs" id="warehouseTabs">
+              <button class="pill-tab active" data-wh="TEKNIK">1. Gudang Teknik</button>
+              <button class="pill-tab" data-wh="FG">2. Gudang FG</button>
+              <button class="pill-tab" data-wh="BP">3. Gudang BP</button>
+              <button class="pill-tab" data-wh="RM">4. Gudang RM</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th><th>Nama Item</th><th>Lokasi Rak</th>
+                    <th class="num">Stok</th><th class="num">Min. Stok</th><th>Satuan</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="warehouseBody"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -398,85 +604,22 @@
             <div class="kpi-card accent"><div class="kpi-label">Total All-In Cost / kg</div><div class="kpi-value" id="hppKpiTotal">Rp 0</div><div class="kpi-meta" id="hppKpiRoll">-</div></div>
             <div class="kpi-card dark"><div class="kpi-label">Final Selling Price (+11% VAT)</div><div class="kpi-value" id="hppKpiFinal">Rp 0</div><div class="kpi-meta" id="hppKpiExcl">-</div></div>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div><h3>A. Raw Material &amp; Additive Purchase Prices</h3></div>
-              <span class="pill pill-burgundy" id="hppSourceBadge">Source: 3 Layer (ABC)</span>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th>Raw Material / Additive</th><th class="num">Buy Price (Rp/kg)</th><th class="num">Layer A %</th><th class="num">Layer B %</th><th class="num">Layer C %</th><th class="num">Total Blend</th><th class="num">Cost Contribution (Rp/kg)</th></tr></thead>
-                <tbody id="hppResinBody"></tbody>
-                <tfoot id="hppResinFoot"></tfoot>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div><h3>B. Conversion &amp; Factory Overhead (FOH)</h3></div>
-              <div class="inline-params">
-                <div class="field-inline"><label for="hppHoursMonth">Hrs/Month</label><input type="number" id="hppHoursMonth" value="572" step="1" /></div>
-                <div class="field-inline"><label for="hppWastePct">Waste (%)</label><input type="number" id="hppWastePct" value="2.0" step="0.1" /></div>
-                <div class="field-inline"><label for="hppPlnRate">PLN Rate (Rp/kWh)</label><input type="number" id="hppPlnRate" value="1115" step="5" /></div>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th>FOH Cost Component</th><th class="num">Parameter</th><th>Unit</th><th class="num">Cost / Month (Rp)</th><th class="num">Cost / Hour (Rp)</th><th class="num">Cost / kg (Rp)</th><th>Notes</th></tr></thead>
-                <tbody id="hppFohBody"></tbody>
-                <tfoot id="hppFohFoot"></tfoot>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div><h3>C. All-In Production Cost Summary &amp; Recommended Price</h3></div>
-              <div class="field-inline"><label for="hppTargetMargin">Target Margin (%)</label><input type="number" id="hppTargetMargin" value="35" min="1" max="80" step="0.5" /></div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th>Cost &amp; Margin Component</th><th class="num">Per kg (Rp/kg)</th><th class="num">Per Roll (Rp/Roll)</th><th class="num">Cost Share (%)</th><th>Notes</th></tr></thead>
-                <tbody id="hppRecapBody"></tbody>
-              </table>
-            </div>
-          </div>
+          <div class="card"><div class="card-header"><div><h3>A. Raw Material &amp; Additive Purchase Prices</h3></div><span class="pill pill-burgundy" id="hppSourceBadge">Source: 3 Layer (ABC)</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Raw Material / Additive</th><th class="num">Buy Price (Rp/kg)</th><th class="num">Layer A %</th><th class="num">Layer B %</th><th class="num">Layer C %</th><th class="num">Total Blend</th><th class="num">Cost Contribution (Rp/kg)</th></tr></thead><tbody id="hppResinBody"></tbody><tfoot id="hppResinFoot"></tfoot></table></div></div>
+          <div class="card"><div class="card-header"><div><h3>B. Conversion &amp; Factory Overhead (FOH)</h3></div><div class="inline-params"><div class="field-inline"><label for="hppHoursMonth">Hrs/Month</label><input type="number" id="hppHoursMonth" value="572" step="1" /></div><div class="field-inline"><label for="hppWastePct">Waste (%)</label><input type="number" id="hppWastePct" value="2.0" step="0.1" /></div><div class="field-inline"><label for="hppPlnRate">PLN Rate (Rp/kWh)</label><input type="number" id="hppPlnRate" value="1115" step="5" /></div></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>FOH Cost Component</th><th class="num">Parameter</th><th>Unit</th><th class="num">Cost / Month (Rp)</th><th class="num">Cost / Hour (Rp)</th><th class="num">Cost / kg (Rp)</th><th>Notes</th></tr></thead><tbody id="hppFohBody"></tbody><tfoot id="hppFohFoot"></tfoot></table></div></div>
+          <div class="card"><div class="card-header"><div><h3>C. All-In Production Cost Summary &amp; Recommended Price</h3></div><div class="field-inline"><label for="hppTargetMargin">Target Margin (%)</label><input type="number" id="hppTargetMargin" value="35" min="1" max="80" step="0.5" /></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Cost &amp; Margin Component</th><th class="num">Per kg (Rp/kg)</th><th class="num">Per Roll (Rp/Roll)</th><th class="num">Cost Share (%)</th><th>Notes</th></tr></thead><tbody id="hppRecapBody"></tbody></table></div></div>
         </section>
 
         <!-- FORMULA CATALOG -->
         <section class="page" id="page-database-qc">
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>Saved Formula Catalog (3L ABC &amp; 5L CABAC)</h3>
-                <p class="muted" id="catalogSubtitle">Saved outputs from Formulation 3L &amp; 5L — synced with Firestore</p>
-              </div>
+              <div><h3>Saved Formula Catalog (3L ABC &amp; 5L CABAC)</h3><p class="muted" id="catalogSubtitle">Saved outputs from Formulation 3L &amp; 5L</p></div>
               <div class="toolbar-actions">
-                <select id="dbLayerFilter" class="select-compact">
-                  <option value="ALL">All Layer Structures</option>
-                  <option value="3 Layer (ABC)">3 Layer (ABC)</option>
-                  <option value="5 Layer (CABAC)">5 Layer (CABAC)</option>
-                </select>
+                <select id="dbLayerFilter" class="select-compact"><option value="ALL">All Layer Structures</option><option value="3 Layer (ABC)">3 Layer (ABC)</option><option value="5 Layer (CABAC)">5 Layer (CABAC)</option></select>
                 <input type="search" id="dbSearch" class="input-search" placeholder="Search product / type..." />
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Product / Blend Type</th><th>Layer</th><th>Source</th>
-                    <th class="num">C4 %</th><th class="num">C6 %</th><th class="num">mLLDPE %</th>
-                    <th class="num">Cling %</th><th class="num">Filler %</th><th class="num">Density</th>
-                    <th class="num">Opt. Stretch</th><th class="num">Elong</th><th class="num">Tensile</th>
-                    <th class="num">Dart</th><th class="num">Puncture</th><th class="num">Peel Cling</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="dbRecipeBody"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Product / Blend Type</th><th>Layer</th><th>Source</th><th class="num">C4 %</th><th class="num">C6 %</th><th class="num">mLLDPE %</th><th class="num">Cling %</th><th class="num">Filler %</th><th class="num">Density</th><th class="num">Opt. Stretch</th><th class="num">Elong</th><th class="num">Tensile</th><th class="num">Dart</th><th class="num">Puncture</th><th class="num">Peel Cling</th><th>Action</th></tr></thead><tbody id="dbRecipeBody"></tbody></table></div>
           </div>
         </section>
 
@@ -486,12 +629,7 @@
             <div class="card-header">
               <div><h3>Daily Production &amp; Capacity Report — Stretch Film Division</h3></div>
               <div class="toolbar-actions">
-                <select id="drShiftFilter" class="select-compact">
-                  <option value="ALL">All Shifts</option>
-                  <option value="1">Shift 1</option>
-                  <option value="2">Shift 2</option>
-                  <option value="3">Shift 3</option>
-                </select>
+                <select id="drShiftFilter" class="select-compact"><option value="ALL">All Shifts</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
                 <button class="btn-primary" id="btnOpenAddReport">+ Add Shift Log</button>
               </div>
             </div>
@@ -502,12 +640,7 @@
               <button class="pill-tab" data-group="dt">Lost Time &amp; Downtime</button>
               <button class="pill-tab" data-group="energy">Speed, Efficiency, Power &amp; Issues</button>
             </div>
-            <div class="table-wrap">
-              <table class="data-table" id="dailyReportTable">
-                <thead id="drHead"></thead>
-                <tbody id="drBody"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table" id="dailyReportTable"><thead id="drHead"></thead><tbody id="drBody"></tbody></table></div>
           </div>
         </section>
 
@@ -525,20 +658,11 @@
   <!-- PASSWORD MODAL -->
   <div class="modal-backdrop" id="passwordModal">
     <div class="modal" style="max-width:380px;">
-      <div class="modal-header">
-        <h3 id="passwordModalTitle">Locked Access</h3>
-        <button class="icon-btn" id="closePasswordModal">&times;</button>
-      </div>
+      <div class="modal-header"><h3 id="passwordModalTitle">Locked Access</h3><button class="icon-btn" id="closePasswordModal">&times;</button></div>
       <form id="passwordForm" class="form-grid">
-        <div class="field">
-          <label for="passwordInput">Enter Password</label>
-          <input type="password" id="passwordInput" autocomplete="off" required />
-        </div>
+        <div class="field"><label for="passwordInput">Enter Password</label><input type="password" id="passwordInput" autocomplete="off" required /></div>
         <div id="passwordError" style="color:var(--danger);font-size:12.5px;font-weight:700;display:none;">Incorrect password!</div>
-        <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="cancelPasswordModal">Cancel</button>
-          <button type="submit" class="btn-primary">Unlock</button>
-        </div>
+        <div class="modal-actions"><button type="button" class="btn-ghost" id="cancelPasswordModal">Cancel</button><button type="submit" class="btn-primary">Unlock</button></div>
       </form>
     </div>
   </div>
@@ -546,10 +670,7 @@
   <!-- ADD DAILY REPORT MODAL -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
-      <div class="modal-header">
-        <h3>Add Daily Production Log</h3>
-        <button class="icon-btn" id="closeReportModal">&times;</button>
-      </div>
+      <div class="modal-header"><h3>Add Daily Production Log</h3><button class="icon-btn" id="closeReportModal">&times;</button></div>
       <form id="addReportForm" class="form-grid cols-3">
         <div class="field"><label>Date</label><input type="date" id="mrDate" value="2026-12-21" required /></div>
         <div class="field"><label>Machine / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
