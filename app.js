@@ -33,7 +33,7 @@ const PAGE_META = {
 };
 
 const PROTECTED_PAGES = ["page-dashboard", "page-simulasi", "page-hpp"];
-const MENU_PASSWORD = "spsfilm";
+const MENU_PASSWORD = "Spsfilm123";
 let unlockedPages = {};
 let pendingProtectedPage = null;
 
@@ -144,6 +144,33 @@ const state = {
     { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", gross: 2.6, core: 0.5, qty: 740, waste: 36, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm" }
   ]
 };
+
+let liveClockTimer = null;
+
+function formatLiveDateTime(now = new Date()) {
+  const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const pad = (n) => String(n).padStart(2, "0");
+
+  const dayName = days[now.getDay()];
+  const dateStr = `${pad(now.getDate())} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+  const offsetMin = -now.getTimezoneOffset();
+  const tzLabel = offsetMin === 420 ? "WIB" : offsetMin === 480 ? "WITA" : offsetMin === 540 ? "WIT" : `UTC${offsetMin >= 0 ? "+" : ""}${offsetMin / 60}`;
+
+  return `${dayName}, ${dateStr} • ${timeStr} ${tzLabel}`;
+}
+
+function startLiveClock() {
+  const el = document.getElementById("liveDateTimeText");
+  const tick = () => {
+    if (el) el.textContent = formatLiveDateTime(new Date());
+  };
+  tick();
+  if (liveClockTimer) clearInterval(liveClockTimer);
+  liveClockTimer = setInterval(tick, 1000);
+}
 
 const fmtRp = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
 const fmtNum = (n, d = 0) => (n || 0).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -1211,6 +1238,7 @@ function setupEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
   setupEvents();
+  startLiveClock();
   renderReferensiPage();
   refreshAllCalculatedViews();
   initFirebaseSync();
