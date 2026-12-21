@@ -1,48 +1,12 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — PRODUCTION & HPP WEB SYSTEM
-   Dilengkapi Password Lock untuk Menu Dashboard & HPP & Harga
+   Semua data & rumus disinkronkan dengan file Excel (9 Sheet -> 9 Halaman)
 ============================================================================ */
-
-/* ============================================================================
-   PASSWORD LOCK CONFIGURATION
-============================================================================ */
-const ACCESS_PASSWORD = "Spsfilm123";
-const PROTECTED_PAGES = ["page-dashboard", "page-hpp"];
-const AUTH_SESSION_KEY = "sps_exec_unlocked";
-let pendingTargetPage = null;
-
-function isExecUnlocked() {
-  return sessionStorage.getItem(AUTH_SESSION_KEY) === "1";
-}
-
-function setExecUnlocked(val) {
-  if (val) {
-    sessionStorage.setItem(AUTH_SESSION_KEY, "1");
-  } else {
-    sessionStorage.removeItem(AUTH_SESSION_KEY);
-  }
-  updateLockUI();
-}
-
-function updateLockUI() {
-  const unlocked = isExecUnlocked();
-  const lockDash = document.getElementById("lockIcon-dashboard");
-  const lockHpp = document.getElementById("lockIcon-hpp");
-  const btnLock = document.getElementById("btnLockApp");
-  const hppFooter = document.getElementById("sidebarActiveHpp");
-
-  if (lockDash) lockDash.classList.toggle("unlocked", unlocked);
-  if (lockHpp) lockHpp.classList.toggle("unlocked", unlocked);
-  if (btnLock) btnLock.style.display = unlocked ? "block" : "none";
-
-  if (!unlocked && hppFooter) {
-    hppFooter.textContent = "HPP: Terkunci 🔒";
-  }
-}
 
 /* ============================================================================
    FIREBASE FIRESTORE CONFIGURATION & CONNECTION
 ============================================================================ */
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyAkl6UqQCxlh4PidFkBeHLhVDA1JWZA9uM",
   authDomain: "gerry-d4486.firebaseapp.com",
@@ -74,6 +38,11 @@ const PAGE_META = {
   "page-referensi": ["Referensi Teknis & Profil", "PT Surya Packaging Sentosa — Density, Suhu Extruder & SOP QC"]
 };
 
+const PROTECTED_PAGES = ["page-dashboard", "page-hpp"];
+const MENU_PASSWORD = "Spsfilm123";
+let unlockedPages = {};
+let pendingProtectedPage = null;
+
 const RECIPE_TYPES = [
   "0. RnD Custom",
   "1. Standard Hand (15-20 µm)",
@@ -91,6 +60,7 @@ const RESIN_LIST = [
   { key: "filler", name: "Filler CaCO3 / Oxo-Bio — Core Layer B", price: 9500 }
 ];
 
+// Preset komposisi per layer (A, B, C) sesuai formula Excel Formulasi 3L & 5L
 const RECIPE_PRESETS = {
   "1. Standard Hand (15-20 µm)": {
     c4: [0.75, 0.65, 0.75], c6: [0.20, 0.30, 0.25], mlldpe: [0.00, 0.05, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00]
@@ -141,6 +111,7 @@ const PRODUCT_CATALOG = [
   "Baby Roll Stretch Film (15µm)"
 ];
 
+// State Utama Aplikasi
 const state = {
   activeLayerKey: "3L",
   drColumnGroup: "all",
@@ -192,6 +163,47 @@ const state = {
 };
 
 /* ============================================================================
+   PASSWORD LOCK HELPERS
+============================================================================ */
+function updateLockIcons() {
+  PROTECTED_PAGES.forEach((pageId) => {
+    const el = document.getElementById("lock-" + pageId);
+    if (el) el.textContent = unlockedPages[pageId] ? "🔓" : "🔒";
+  });
+}
+
+function openPageDirectly(target) {
+  document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+  const activeBtn = document.querySelector(`.nav-item[data-page="${target}"]`);
+  if (activeBtn) activeBtn.classList.add("active");
+  document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+  document.getElementById(target).classList.add("active");
+
+  const [title, sub] = PAGE_META[target];
+  document.getElementById("topbarTitle").textContent = title;
+  document.getElementById("topbarSubtitle").textContent = sub;
+  document.getElementById("sidebar").classList.remove("open");
+
+  if (target === "page-dashboard") renderDashboard();
+  if (target === "page-hpp") renderHppPage();
+}
+
+function openPasswordModal(targetPage) {
+  pendingProtectedPage = targetPage;
+  const label = targetPage === "page-dashboard" ? "Dashboard" : "HPP & Harga";
+  document.getElementById("passwordModalTitle").textContent = `Password ${label}`;
+  document.getElementById("passwordInput").value = "";
+  document.getElementById("passwordError").style.display = "none";
+  document.getElementById("passwordModal").classList.add("open");
+  document.getElementById("passwordInput").focus();
+}
+
+function closePasswordModal() {
+  pendingProtectedPage = null;
+  document.getElementById("passwordModal").classList.remove("open");
+}
+
+/* ============================================================================
    FIRESTORE REAL-TIME SYNC HELPERS
 ============================================================================ */
 function setSyncStatus(text) {
@@ -201,14 +213,18 @@ function setSyncStatus(text) {
 
 function getResinPricesPayload() {
   const prices = {};
-  RESIN_LIST.forEach((r) => { prices[r.key] = r.price; });
+  RESIN_LIST.forEach((r) => {
+    prices[r.key] = r.price;
+  });
   return prices;
 }
 
 function applyResinPricesFromCloud(prices) {
   if (!prices) return;
   RESIN_LIST.forEach((r) => {
-    if (typeof prices[r.key] === "number") r.price = prices[r.key];
+    if (typeof prices[r.key] === "number") {
+      r.price = prices[r.key];
+    }
   });
 }
 
@@ -337,12 +353,13 @@ async function initFirebaseSync() {
   }
 }
 
+// Formatters Indonesia
 const fmtRp = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
 const fmtNum = (n, d = 0) => (n || 0).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtPct = (n, d = 1) => fmtNum((n || 0) * 100, d) + "%";
 
 /* ============================================================================
-   CORE CALCULATION ENGINE
+   CORE CALCULATION ENGINE (MATCHES EXCEL FORMULAS)
 ============================================================================ */
 function getCompositionMatrix(formObj, recipeName) {
   if (recipeName === "0. RnD Custom") return formObj.custom;
@@ -467,8 +484,7 @@ function renderDashboard() {
 
   document.getElementById("sidebarActiveLayer").textContent =
     state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)";
-  document.getElementById("sidebarActiveHpp").textContent =
-    isExecUnlocked() ? `HPP: ${fmtRp(liveHpp)} / kg` : "HPP: Terkunci 🔒";
+  document.getElementById("sidebarActiveHpp").textContent = `HPP: ${fmtRp(liveHpp)} / kg`;
 
   const allRows = state.dailyReports;
   const filtered = allRows.filter((r) => {
@@ -717,8 +733,8 @@ function renderSimulasi() {
   const ppn = (parseFloat(document.getElementById("simPpn").value) || 11) / 100;
 
   const lineObj = LINES_DB.find((l) => l.name === lineName) || LINES_DB[0];
-  const dbList = getAllDatabaseRecipes();
-  const matched = dbList.find((d) => d.recipe === recipe && d.layer === layerLabel) || dbList[1];
+  const db = getAllDatabaseRecipes();
+  const matched = db.find((d) => d.recipe === recipe && d.layer === layerLabel) || db[1];
 
   const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
   const fohHr = calcFohAndHpp(activeForm).totalHr;
@@ -775,7 +791,7 @@ function renderSimulasi() {
 
   let rec = null;
   for (const rName of priorityOrder) {
-    const cand = dbList.find((d) => d.recipe === rName && d.layer === layerLabel);
+    const cand = db.find((d) => d.recipe === rName && d.layer === layerLabel);
     if (cand && cand.qc.elongation >= tElong && cand.qc.tensile >= tTens && cand.qc.dart >= tDart && cand.qc.puncture >= tPunc && cand.qc.peelCling >= tCling) {
       rec = cand;
       break;
@@ -1247,7 +1263,7 @@ function renderDatabaseQc() {
 }
 
 /* ============================================================================
-   PAGE 7: DAILY REPORT
+   PAGE 7: DAILY REPORT (LENGKAP 42 KOLOM EXCEL DALAM GROUP TABS)
 ============================================================================ */
 function renderDailyReport() {
   const shiftFilter = document.getElementById("drShiftFilter").value;
@@ -1474,41 +1490,8 @@ function renderReferensiPage() {
 }
 
 /* ============================================================================
-   NAVIGATION, PASSWORD GUARD & MODAL HANDLERS
+   NAVIGATION, GLOBAL SYNC & MODAL HANDLERS
 ============================================================================ */
-function navigateToPage(target) {
-  document.querySelectorAll(".nav-item").forEach((b) => {
-    b.classList.toggle("active", b.dataset.page === target);
-  });
-  document.querySelectorAll(".page").forEach((p) => {
-    p.classList.toggle("active", p.id === target);
-  });
-
-  const [title, sub] = PAGE_META[target];
-  document.getElementById("topbarTitle").textContent = title;
-  document.getElementById("topbarSubtitle").textContent = sub;
-  document.getElementById("sidebar").classList.remove("open");
-
-  if (target === "page-dashboard") renderDashboard();
-}
-
-function openAuthModal(targetPage) {
-  pendingTargetPage = targetPage;
-  const pageName = targetPage === "page-dashboard" ? "Dashboard" : "HPP & Harga";
-  document.getElementById("authModalDesc").textContent =
-    `Masukkan password untuk membuka menu ${pageName}.`;
-  document.getElementById("authError").classList.remove("show");
-  const input = document.getElementById("authPasswordInput");
-  input.value = "";
-  document.getElementById("authModal").classList.add("open");
-  setTimeout(() => input.focus(), 50);
-}
-
-function closeAuthModal() {
-  pendingTargetPage = null;
-  document.getElementById("authModal").classList.remove("open");
-}
-
 function refreshAllCalculatedViews() {
   renderDashboard();
   renderSimulasi();
@@ -1518,43 +1501,34 @@ function refreshAllCalculatedViews() {
   renderDatabaseQc();
   renderDailyReport();
   renderKapasitasPage();
-  updateLockUI();
+  updateLockIcons();
 }
 
 function setupEvents() {
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.page;
-      if (PROTECTED_PAGES.includes(target) && !isExecUnlocked()) {
-        openAuthModal(target);
+      if (PROTECTED_PAGES.includes(target) && !unlockedPages[target]) {
+        openPasswordModal(target);
         return;
       }
-      navigateToPage(target);
+      openPageDirectly(target);
     });
   });
 
-  document.getElementById("cancelAuthModal").addEventListener("click", closeAuthModal);
-
-  document.getElementById("authForm").addEventListener("submit", (e) => {
+  document.getElementById("closePasswordModal").addEventListener("click", closePasswordModal);
+  document.getElementById("cancelPasswordModal").addEventListener("click", closePasswordModal);
+  document.getElementById("passwordForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const entered = document.getElementById("authPasswordInput").value;
-    if (entered === ACCESS_PASSWORD) {
-      setExecUnlocked(true);
-      const goTo = pendingTargetPage;
-      closeAuthModal();
-      refreshAllCalculatedViews();
-      if (goTo) navigateToPage(goTo);
+    const val = document.getElementById("passwordInput").value;
+    if (val === MENU_PASSWORD && pendingProtectedPage) {
+      const target = pendingProtectedPage;
+      unlockedPages[target] = true;
+      updateLockIcons();
+      closePasswordModal();
+      openPageDirectly(target);
     } else {
-      document.getElementById("authError").classList.add("show");
-      document.getElementById("authPasswordInput").select();
-    }
-  });
-
-  document.getElementById("btnLockApp").addEventListener("click", () => {
-    setExecUnlocked(false);
-    const activePage = document.querySelector(".page.active");
-    if (activePage && PROTECTED_PAGES.includes(activePage.id)) {
-      navigateToPage("page-simulasi");
+      document.getElementById("passwordError").style.display = "block";
     }
   });
 
