@@ -677,6 +677,16 @@ select:focus {
   cursor: pointer;
 }
 
+.btn-light-ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.btn-light-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
 .icon-btn {
   background: var(--burgundy-50);
   border: 1px solid var(--border-strong);
@@ -919,6 +929,48 @@ select:focus {
   margin-top: 4px;
 }
 
+.welcome-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quick-tile {
+  text-align: left;
+  border: 1px solid var(--border-strong);
+  background: var(--burgundy-50);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.quick-tile:hover {
+  border-color: var(--burgundy-700);
+  transform: translateY(-1px);
+}
+
+.quick-tile strong {
+  display: block;
+  color: var(--burgundy-900);
+  font-size: 14px;
+}
+
+.quick-tile span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
 .profile-stats {
   display: flex;
   gap: 18px;
@@ -1037,6 +1089,7 @@ select:focus {
   .main-wrapper { margin-left: 0; }
   .mobile-only { display: grid; }
   .grid-2,
+  .welcome-grid,
   .qc-sim-bar,
   .live-metrics-grid { grid-template-columns: 1fr 1fr; }
   .content { padding: 18px 16px 40px; }
@@ -1048,6 +1101,7 @@ select:focus {
   .kpi-grid.cols-4,
   .kpi-grid.cols-2,
   .grid-2,
+  .welcome-grid,
   .qc-sim-bar,
   .live-metrics-grid,
   .spec-cards-grid,
