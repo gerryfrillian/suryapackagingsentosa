@@ -101,19 +101,25 @@
         <div class="topbar-left">
           <button class="icon-btn mobile-only" id="openSidebar" aria-label="Buka Menu">&#9776;</button>
           <div>
-            <h1 class="page-title" id="topbarTitle">Selamat Datang</h1>
+            <h1 class="page-title" id="topbarTitle">Welcome!</h1>
             <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Portal Stretch Film MES</p>
           </div>
         </div>
-        <div class="topbar-right">
-          <div class="live-pill">
-            <span class="pulse"></span>
-            <span>Sync Formula Aktif</span>
+        <div class="topbar-right topbar-right-stack">
+          <div class="topbar-controls-row">
+            <div class="live-pill">
+              <span class="pulse"></span>
+              <span>Sync Formula Aktif</span>
+            </div>
+            <select id="globalLayerSwitch" class="select-compact" title="Layer Aktif untuk Dashboard &amp; HPP">
+              <option value="3L">Aktif: 3 Layer (ABC)</option>
+              <option value="5L">Aktif: 5 Layer (CABAC)</option>
+            </select>
           </div>
-          <select id="globalLayerSwitch" class="select-compact" title="Layer Aktif untuk Dashboard &amp; HPP">
-            <option value="3L">Aktif: 3 Layer (ABC)</option>
-            <option value="5L">Aktif: 5 Layer (CABAC)</option>
-          </select>
+          <div class="live-clock-pill" id="liveClockPill" title="Waktu lokal real-time">
+            <span class="clock-dot"></span>
+            <span id="liveDateTimeText">Sen, 21 Des 2026 • 13:19:00 WIB</span>
+          </div>
         </div>
       </header>
 
