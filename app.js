@@ -16,10 +16,185 @@ measurementId: "G-EBD30SKPT6"
 let db = null;
 let isApplyingRemote = false;
 let saveConfigTimer = null;
+let pendingConfigLabel = "";
+let pendingConfigSilentSuccess = false;
 
 if (typeof firebase !== "undefined") {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 db = firebase.firestore();
+}
+
+/* ============================================================================
+FIREBASE SAVE NOTIFICATION (TOAST UI — SELF-CONTAINED)
+============================================================================ */
+const FIREBASE_WRITE_TIMEOUT_MS = 10000;
+
+function ensureToastUI() {
+if (!document.getElementById("spsToastStyle")) {
+const style = document.createElement("style");
+style.id = "spsToastStyle";
+style.textContent = `
+.sps-toast-wrap {
+position: fixed;
+right: 20px;
+bottom: 20px;
+z-index: 9999;
+display: flex;
+flex-direction: column;
+gap: 10px;
+max-width: 360px;
+width: calc(100vw - 32px);
+pointer-events: none;
+}
+.sps-toast {
+pointer-events: auto;
+display: flex;
+align-items: flex-start;
+gap: 11px;
+background: #ffffff;
+color: #1f171a;
+border: 1px solid #e9dde1;
+border-left: 4px solid #7a1c35;
+border-radius: 12px;
+padding: 12px 14px;
+box-shadow: 0 12px 30px rgba(43, 9, 19, 0.16);
+font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+animation: spsToastIn 0.22s ease;
+}
+.sps-toast.success { border-left-color: #0f766e; background: #f6fdfb; }
+.sps-toast.error { border-left-color: #b91c1c; background: #fff5f5; }
+.sps-toast.warning { border-left-color: #b45309; background: #fffbeb; }
+.sps-toast-icon { font-size: 16px; line-height: 1.3; flex-shrink: 0; }
+.sps-toast-body { flex: 1; min-width: 0; }
+.sps-toast-title { font-size: 13px; font-weight: 800; color: #2b0913; line-height: 1.3; }
+.sps-toast.success .sps-toast-title { color: #0f766e; }
+.sps-toast.error .sps-toast-title { color: #b91c1c; }
+.sps-toast.warning .sps-toast-title { color: #b45309; }
+.sps-toast-msg { font-size: 12px; color: #524349; margin-top: 2px; word-break: break-word; }
+.sps-toast-time { font-size: 10.5px; color: #8c7a81; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.sps-toast-close {
+background: transparent;
+border: none;
+color: #7c6a71;
+font-size: 18px;
+line-height: 1;
+cursor: pointer;
+padding: 0 2px;
+flex-shrink: 0;
+}
+.sps-toast-close:hover { color: #2b0913; }
+@keyframes spsToastIn {
+from { opacity: 0; transform: translateY(10px) scale(0.98); }
+to { opacity: 1; transform: translateY(0) scale(1); }
+}
+`;
+document.head.appendChild(style);
+}
+let container = document.getElementById("spsToastContainer");
+if (!container) {
+container = document.createElement("div");
+container.id = "spsToastContainer";
+container.className = "sps-toast-wrap";
+document.body.appendChild(container);
+}
+return container;
+}
+
+function showToast(type, title, message, durationMs = null) {
+const container = ensureToastUI();
+const icons = { success: "✅", error: "❌", warning: "⚠️" };
+const now = new Date();
+const pad = (n) => String(n).padStart(2, "0");
+const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+const toast = document.createElement("div");
+toast.className = `sps-toast ${type}`;
+toast.innerHTML = `
+<div class="sps-toast-icon">${icons[type] || "ℹ️"}</div>
+<div class="sps-toast-body">
+<div class="sps-toast-title"></div>
+<div class="sps-toast-msg"></div>
+<div class="sps-toast-time">${timeStr}</div>
+</div>
+<button type="button" class="sps-toast-close" aria-label="Close">&times;</button>
+`;
+toast.querySelector(".sps-toast-title").textContent = title;
+toast.querySelector(".sps-toast-msg").textContent = message;
+
+const removeToast = () => {
+if (toast.parentNode) toast.parentNode.removeChild(toast);
+};
+toast.querySelector(".sps-toast-close").addEventListener("click", removeToast);
+container.appendChild(toast);
+
+while (container.children.length > 4) {
+container.removeChild(container.firstElementChild);
+}
+
+const ttl = durationMs !== null ? durationMs : (type === "error" ? 7000 : 3800);
+setTimeout(removeToast, ttl);
+}
+
+function writeWithTimeout(promise, timeoutMs = FIREBASE_WRITE_TIMEOUT_MS) {
+return new Promise((resolve, reject) => {
+let settled = false;
+const timer = setTimeout(() => {
+if (!settled) {
+settled = true;
+const err = new Error(
+state.lang === "id"
+? "Timeout — server Firebase tidak merespons (cek koneksi internet)."
+: "Timeout — Firebase server did not respond (check internet connection)."
+);
+err.code = "timeout";
+reject(err);
+}
+}, timeoutMs);
+
+Promise.resolve(promise).then(
+(res) => {
+if (!settled) {
+settled = true;
+clearTimeout(timer);
+resolve(res);
+}
+},
+(err) => {
+if (!settled) {
+settled = true;
+clearTimeout(timer);
+reject(err);
+}
+}
+);
+});
+}
+
+function getFirebaseErrorReason(err) {
+if (!err) return "Unknown error";
+if (err.code === "permission-denied") {
+return state.lang === "id" ? "Izin ditolak (cek Firestore Rules)" : "Permission denied (check Firestore Rules)";
+}
+if (err.code === "unavailable") {
+return state.lang === "id" ? "Server Firebase tidak terjangkau / offline" : "Firebase server unavailable / offline";
+}
+return err.message || err.code || "Unknown error";
+}
+
+function notifySaveSuccess(label) {
+const title = state.lang === "id" ? "Tersimpan di Firebase" : "Saved to Firebase";
+const msg = state.lang === "id"
+? `${label} berhasil disimpan ke Firestore.`
+: `${label} successfully saved to Firestore.`;
+showToast("success", title, msg);
+}
+
+function notifySaveError(label, reason) {
+const title = state.lang === "id" ? "Gagal Tersimpan di Firebase" : "Failed to Save to Firebase";
+const msg = state.lang === "id"
+? `${label} gagal disimpan: ${reason}`
+: `${label} failed to save: ${reason}`;
+showToast("error", title, msg);
 }
 
 const I18N = {
@@ -490,7 +665,10 @@ else state.catalog.push(entry);
 formObj.recipe = targetName;
 state.modifyUnlocked[layerKey] = false;
 refreshAllCalculatedViews();
-scheduleSaveConfigToFirebase();
+scheduleSaveConfigToFirebase(
+state.lang === "id" ? `Pengaturan Formulasi (${layerKey})` : `Formulation Settings (${layerKey})`,
+true
+);
 saveCatalogEntryToFirebase(entry);
 }
 
@@ -583,17 +761,47 @@ const hppMargin = document.getElementById("hppTargetMargin");
 if (hppMargin) hppMargin.value = +(state.hpp.targetMargin * 100).toFixed(2);
 }
 
-function scheduleSaveConfigToFirebase() {
-if (!db || isApplyingRemote) return;
+function scheduleSaveConfigToFirebase(label = "", silentSuccess = false) {
+if (isApplyingRemote) return;
+const defaultLabel = state.lang === "id" ? "Pengaturan Aplikasi" : "App Settings";
+pendingConfigLabel = label || defaultLabel;
+pendingConfigSilentSuccess = silentSuccess;
+
+if (!db) {
+notifySaveError(
+pendingConfigLabel,
+state.lang === "id" ? "Firebase belum terhubung (Mode Lokal)." : "Firebase not connected (Local Mode)."
+);
+return;
+}
 clearTimeout(saveConfigTimer);
-saveConfigTimer = setTimeout(saveConfigToFirebase, 250);
+saveConfigTimer = setTimeout(() => {
+saveConfigToFirebase(pendingConfigLabel, pendingConfigSilentSuccess);
+}, 250);
 }
 
-async function saveConfigToFirebase() {
-if (!db || isApplyingRemote) return;
+async function saveConfigToFirebase(label = "", silentSuccess = false) {
+if (isApplyingRemote) return;
+const saveLabel = label || (state.lang === "id" ? "Pengaturan Aplikasi" : "App Settings");
+if (!db) {
+notifySaveError(
+saveLabel,
+state.lang === "id" ? "Firebase belum terhubung (Mode Lokal)." : "Firebase not connected (Local Mode)."
+);
+return;
+}
+if (typeof navigator !== "undefined" && !navigator.onLine) {
+setSyncStatus("Offline — Not Saved");
+notifySaveError(
+saveLabel,
+state.lang === "id" ? "Perangkat sedang offline." : "Device is offline."
+);
+return;
+}
 try {
 setSyncStatus("Saving...");
-await db.collection("config").doc("app_settings").set({
+await writeWithTimeout(
+db.collection("config").doc("app_settings").set({
 activeLayerKey: state.activeLayerKey,
 lang: state.lang,
 resinPrices: getResinPricesPayload(),
@@ -601,46 +809,110 @@ form3L: state.form3L,
 form5L: state.form5L,
 hpp: state.hpp,
 updatedAt: Date.now()
-}, { merge: true });
+}, { merge: true })
+);
 setSyncStatus("Firestore Synced");
+if (!silentSuccess) notifySaveSuccess(saveLabel);
 } catch (err) {
 console.error(err);
 setSyncStatus("Firestore Save Error");
+notifySaveError(saveLabel, getFirebaseErrorReason(err));
 }
 }
 
 async function saveCatalogEntryToFirebase(entry) {
-if (!db) return;
+const saveLabel = state.lang === "id"
+? `Formula "${entry.name}" (${entry.layerKey})`
+: `Formula "${entry.name}" (${entry.layerKey})`;
+
+if (!db) {
+notifySaveError(
+saveLabel,
+state.lang === "id" ? "Firebase belum terhubung (Mode Lokal)." : "Firebase not connected (Local Mode)."
+);
+return false;
+}
+if (typeof navigator !== "undefined" && !navigator.onLine) {
+setSyncStatus("Offline — Not Saved");
+notifySaveError(
+saveLabel,
+state.lang === "id" ? "Perangkat sedang offline." : "Device is offline."
+);
+return false;
+}
 try {
-await db.collection("formula_catalog").doc(encodeURIComponent(entry.id)).set(entry, { merge: true });
+setSyncStatus("Saving Formula...");
+await writeWithTimeout(
+db.collection("formula_catalog").doc(encodeURIComponent(entry.id)).set(entry, { merge: true })
+);
+setSyncStatus("Firestore Synced");
+notifySaveSuccess(saveLabel);
+return true;
 } catch (err) {
 console.error(err);
+setSyncStatus("Formula Save Error");
+notifySaveError(saveLabel, getFirebaseErrorReason(err));
+return false;
 }
 }
 
 async function saveDailyReportToFirebase(newEntry) {
-if (!db) return;
+const saveLabel = state.lang === "id"
+? `Laporan Harian (${newEntry.spk || newEntry.date})`
+: `Daily Report (${newEntry.spk || newEntry.date})`;
+
+if (!db) {
+notifySaveError(
+saveLabel,
+state.lang === "id" ? "Firebase belum terhubung (Mode Lokal)." : "Firebase not connected (Local Mode)."
+);
+return false;
+}
+if (typeof navigator !== "undefined" && !navigator.onLine) {
+setSyncStatus("Offline — Not Saved");
+notifySaveError(
+saveLabel,
+state.lang === "id" ? "Perangkat sedang offline." : "Device is offline."
+);
+return false;
+}
 try {
 setSyncStatus("Saving Log...");
-await db.collection("daily_reports").add({ ...newEntry, createdAt: Date.now() });
+await writeWithTimeout(
+db.collection("daily_reports").add({ ...newEntry, createdAt: Date.now() })
+);
 setSyncStatus("Firestore Synced");
+notifySaveSuccess(saveLabel);
+return true;
 } catch (err) {
 console.error(err);
 setSyncStatus("Log Save Error");
+notifySaveError(saveLabel, getFirebaseErrorReason(err));
+return false;
 }
 }
 
 async function initFirebaseSync() {
-if (!db) { setSyncStatus("Local Mode"); return; }
+if (!db) {
+setSyncStatus("Local Mode");
+showToast(
+"warning",
+state.lang === "id" ? "Mode Lokal (Tanpa Firebase)" : "Local Mode (No Firebase)",
+state.lang === "id"
+? "SDK Firebase tidak termuat. Perubahan tidak tersimpan ke cloud."
+: "Firebase SDK not loaded. Changes will not be saved to cloud."
+);
+return;
+}
 try {
 setSyncStatus("Connecting Firestore...");
 const configRef = db.collection("config").doc("app_settings");
 const reportsRef = db.collection("daily_reports");
 const catalogRef = db.collection("formula_catalog");
 
-const configSnap = await configRef.get();
+const configSnap = await writeWithTimeout(configRef.get());
 if (!configSnap.exists) {
-await configRef.set({
+await writeWithTimeout(configRef.set({
 activeLayerKey: state.activeLayerKey,
 lang: state.lang,
 resinPrices: getResinPricesPayload(),
@@ -648,15 +920,17 @@ form3L: state.form3L,
 form5L: state.form5L,
 hpp: state.hpp,
 updatedAt: Date.now()
-});
+}));
+notifySaveSuccess(state.lang === "id" ? "Inisialisasi Pengaturan Awal" : "Initial Settings Seed");
 }
 
-const reportsCheck = await reportsRef.limit(1).get();
+const reportsCheck = await writeWithTimeout(reportsRef.limit(1).get());
 if (reportsCheck.empty) {
 const batch = db.batch();
 const baseTime = Date.now();
 state.dailyReports.forEach((row, idx) => batch.set(reportsRef.doc(), { ...row, createdAt: baseTime + idx }));
-await batch.commit();
+await writeWithTimeout(batch.commit());
+notifySaveSuccess(state.lang === "id" ? "Inisialisasi Data Laporan Harian" : "Initial Daily Reports Seed");
 }
 
 configRef.onSnapshot((doc) => {
@@ -673,6 +947,10 @@ syncStaticInputsFromState();
 refreshAllCalculatedViews();
 isApplyingRemote = false;
 setSyncStatus("Firestore Synced");
+}, (err) => {
+console.error(err);
+setSyncStatus("Config Sync Error");
+notifySaveError(state.lang === "id" ? "Sinkronisasi Pengaturan" : "Settings Sync", getFirebaseErrorReason(err));
 });
 
 catalogRef.onSnapshot((snap) => {
@@ -684,6 +962,10 @@ if (item?.id) map.set(item.id, item);
 });
 state.catalog = Array.from(map.values());
 refreshAllCalculatedViews();
+}, (err) => {
+console.error(err);
+setSyncStatus("Catalog Sync Error");
+notifySaveError(state.lang === "id" ? "Sinkronisasi Katalog Formula" : "Formula Catalog Sync", getFirebaseErrorReason(err));
 });
 
 reportsRef.onSnapshot((snapshot) => {
@@ -693,11 +975,16 @@ rows.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.shift || 0)
 state.dailyReports = rows;
 refreshAllCalculatedViews();
 setSyncStatus("Firestore Synced");
+}, (err) => {
+console.error(err);
+setSyncStatus("Reports Sync Error");
+notifySaveError(state.lang === "id" ? "Sinkronisasi Laporan Harian" : "Daily Reports Sync", getFirebaseErrorReason(err));
 });
 } catch (err) {
 console.error(err);
 isApplyingRemote = false;
 setSyncStatus("Local Mode (Check Rules)");
+notifySaveError(state.lang === "id" ? "Koneksi Firestore" : "Firestore Connection", getFirebaseErrorReason(err));
 }
 }
 
@@ -1189,16 +1476,21 @@ if (draftInput) draftInput.addEventListener("input", (e) => { state.newProductDr
 
 document.getElementById(`btnCreateSave_${layerKey}`)?.addEventListener("click", () => {
 const val = (state.newProductDraft[layerKey] || "").trim();
-if (!val) { alert("Please enter a new product name first."); return; }
+if (!val) {
+showToast(
+"warning",
+state.lang === "id" ? "Nama Produk Kosong" : "Empty Product Name",
+state.lang === "id" ? "Masukkan nama produk baru terlebih dahulu." : "Please enter a new product name first."
+);
+return;
+}
 saveCurrentFormToCatalog(layerKey, val, "New Product");
 state.newProductDraft[layerKey] = "";
 refreshAllCalculatedViews();
-alert(`Product "${val}" saved to Formula Catalog.`);
 });
 
 document.getElementById(`btnSaveCurrent_${layerKey}`)?.addEventListener("click", () => {
 saveCurrentFormToCatalog(layerKey, formObj.recipe, "Saved");
-alert(`Formulation "${formObj.recipe}" saved to Formula Catalog.`);
 });
 
 document.getElementById(`btnModif_${layerKey}`)?.addEventListener("click", () => {
@@ -1209,7 +1501,6 @@ renderFormulasiPage(layerKey);
 
 document.getElementById(`btnSaveModif_${layerKey}`)?.addEventListener("click", () => {
 saveCurrentFormToCatalog(layerKey, formObj.recipe, "Modified");
-alert(`Changes to "${formObj.recipe}" saved to Formula Catalog.`);
 });
 
 document.getElementById(`btnCancelModif_${layerKey}`)?.addEventListener("click", () => {
@@ -1226,7 +1517,9 @@ state.modifyUnlocked[layerKey] = false;
 formObj.custom = cloneMatrix(getCompositionMatrix(layerKey, formObj, formObj.recipe));
 }
 refreshAllCalculatedViews();
-scheduleSaveConfigToFirebase();
+scheduleSaveConfigToFirebase(
+state.lang === "id" ? `Parameter Formulasi ${layerKey}` : `Formulation ${layerKey} Parameters`
+);
 });
 });
 
@@ -1234,7 +1527,9 @@ container.querySelectorAll("[data-share]").forEach((el) => {
 el.addEventListener("change", () => {
 formObj.shares[parseInt(el.dataset.share, 10)] = (parseFloat(el.value) || 0) / 100;
 refreshAllCalculatedViews();
-scheduleSaveConfigToFirebase();
+scheduleSaveConfigToFirebase(
+state.lang === "id" ? `Layer Share ${layerKey}` : `Layer Share ${layerKey}`
+);
 });
 });
 
@@ -1301,14 +1596,18 @@ el.addEventListener("change", () => {
 const target = RESIN_LIST.find((r) => r.key === el.dataset.resinKey);
 if (target) target.price = parseFloat(el.value) || 0;
 refreshAllCalculatedViews();
-scheduleSaveConfigToFirebase();
+scheduleSaveConfigToFirebase(
+state.lang === "id" ? "Harga Bahan Baku (Resin)" : "Raw Material Price (Resin)"
+);
 });
 });
 document.querySelectorAll("[data-hpp-key]").forEach((el) => {
 el.addEventListener("change", () => {
 state.hpp[el.dataset.hppKey] = parseFloat(el.value) || 0;
 refreshAllCalculatedViews();
-scheduleSaveConfigToFirebase();
+scheduleSaveConfigToFirebase(
+state.lang === "id" ? "Parameter Biaya Konversi / FOH" : "Conversion / FOH Parameter"
+);
 });
 });
 }
@@ -1459,13 +1758,13 @@ document.getElementById("closeSidebar").addEventListener("click", () => document
 document.getElementById("globalLangSwitch").addEventListener("change", (e) => {
 state.lang = e.target.value;
 refreshAllCalculatedViews();
-scheduleSaveConfigToFirebase();
+scheduleSaveConfigToFirebase(state.lang === "id" ? "Pengaturan Bahasa" : "Language Setting");
 });
 
 document.getElementById("globalLayerSwitch").addEventListener("change", (e) => {
 state.activeLayerKey = e.target.value;
 refreshAllCalculatedViews();
-scheduleSaveConfigToFirebase();
+scheduleSaveConfigToFirebase(state.lang === "id" ? "Layer Aktif Global" : "Active Global Layer");
 });
 
 ["dashDateFrom", "dashDateTo", "dashLineFilter"].forEach((id) => {
@@ -1480,10 +1779,10 @@ document.getElementById(id).addEventListener("input", renderSimulasi);
 document.getElementById(id).addEventListener("change", renderSimulasi);
 });
 
-document.getElementById("hppHoursMonth").addEventListener("change", (e) => { state.hpp.hoursMonth = parseFloat(e.target.value) || 572; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(); });
-document.getElementById("hppWastePct").addEventListener("change", (e) => { state.hpp.wastePct = (parseFloat(e.target.value) || 0) / 100; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(); });
-document.getElementById("hppPlnRate").addEventListener("change", (e) => { state.hpp.plnRate = parseFloat(e.target.value) || 1115; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(); });
-document.getElementById("hppTargetMargin").addEventListener("change", (e) => { state.hpp.targetMargin = (parseFloat(e.target.value) || 15) / 100; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(); });
+document.getElementById("hppHoursMonth").addEventListener("change", (e) => { state.hpp.hoursMonth = parseFloat(e.target.value) || 572; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Jam Kerja / Bulan (FOH)" : "Hours/Month (FOH)"); });
+document.getElementById("hppWastePct").addEventListener("change", (e) => { state.hpp.wastePct = (parseFloat(e.target.value) || 0) / 100; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Persentase Waste (FOH)" : "Waste Percentage (FOH)"); });
+document.getElementById("hppPlnRate").addEventListener("change", (e) => { state.hpp.plnRate = parseFloat(e.target.value) || 1115; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Tarif PLN (FOH)" : "PLN Rate (FOH)"); });
+document.getElementById("hppTargetMargin").addEventListener("change", (e) => { state.hpp.targetMargin = (parseFloat(e.target.value) || 15) / 100; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(state.lang === "id" ? "Target Margin (HPP)" : "Target Margin (Cost)"); });
 
 document.getElementById("dbLayerFilter").addEventListener("change", renderDatabaseQc);
 document.getElementById("dbSearch").addEventListener("input", renderDatabaseQc);
