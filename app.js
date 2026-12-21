@@ -585,6 +585,7 @@ dailyReports: [
 };
 
 let liveClockTimer = null;
+let lastClockDateKey = "";
 
 function formatLiveDateTime(now = new Date()) {
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -597,7 +598,16 @@ return `${days[now.getDay()]}, ${pad(now.getDate())} ${months[now.getMonth()]} $
 
 function startLiveClock() {
 const el = document.getElementById("liveDateTimeText");
-const tick = () => { if (el) el.textContent = formatLiveDateTime(new Date()); };
+const pad = (n) => String(n).padStart(2, "0");
+const tick = () => {
+const now = new Date();
+if (el) el.textContent = formatLiveDateTime(now);
+const dateKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+if (lastClockDateKey && lastClockDateKey !== dateKey) {
+renderSidebarTonnage();
+}
+lastClockDateKey = dateKey;
+};
 tick();
 if (liveClockTimer) clearInterval(liveClockTimer);
 liveClockTimer = setInterval(tick, 1000);
@@ -1124,6 +1134,50 @@ return { totQty, totNett, allNett, totTarget, totRun, totWaste, totKwh, totalDt,
 /* ============================================================================
 RENDERERS
 ============================================================================ */
+function renderSidebarTonnage() {
+const now = new Date();
+const pad = (n) => String(n).padStart(2, "0");
+const yyyy = now.getFullYear();
+const mm = pad(now.getMonth() + 1);
+const dd = pad(now.getDate());
+const dayNum = now.getDate();
+const todayStr = `${yyyy}-${mm}-${dd}`;
+const monthStartStr = `${yyyy}-${mm}-01`;
+
+const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monthsId = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const monthLabel = (state.lang === "id" ? monthsId : monthsEn)[now.getMonth()];
+
+let todayNettKg = 0;
+let mtdNettKg = 0;
+
+state.dailyReports.forEach((r) => {
+if (!r?.date) return;
+const nettKg = ((Number(r.gross) || 0) - (Number(r.core) || 0)) * (Number(r.qty) || 0);
+if (r.date === todayStr) todayNettKg += nettKg;
+if (r.date >= monthStartStr && r.date <= todayStr) mtdNettKg += nettKg;
+});
+
+const lblToday = document.getElementById("sidebarTonTodayLabel");
+const valToday = document.getElementById("sidebarTonToday");
+const lblMtd = document.getElementById("sidebarTonMtdLabel");
+const valMtd = document.getElementById("sidebarTonMtd");
+
+if (lblToday) {
+lblToday.textContent = state.lang === "id"
+? `Hari Ini (${dayNum} ${monthLabel})`
+: `Today (${dayNum} ${monthLabel})`;
+}
+if (valToday) valToday.textContent = `${fmtNum(todayNettKg / 1000, 2)} Ton`;
+
+if (lblMtd) {
+lblMtd.textContent = state.lang === "id"
+? `Akumulasi (1–${dayNum} ${monthLabel})`
+: `MTD (1–${dayNum} ${monthLabel})`;
+}
+if (valMtd) valMtd.textContent = `${fmtNum(mtdNettKg / 1000, 2)} Ton`;
+}
+
 function renderHomeMetrics() {
 const from = document.getElementById("dashDateFrom").value;
 const to = document.getElementById("dashDateTo").value;
@@ -1714,6 +1768,7 @@ document.getElementById("capMachineSpecs").innerHTML = [
 function refreshAllCalculatedViews() {
 applyLanguage();
 initSimulasiDropdown();
+renderSidebarTonnage();
 renderHomeMetrics();
 renderDashboard();
 renderSimulasi();
