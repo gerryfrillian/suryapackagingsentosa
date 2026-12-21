@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PT Surya Packaging Sentosa — Production MES </title>
+  <title>PT Surya Packaging Sentosa — Production MES</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,7 +12,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- SIDEBAR NAVIGATION (1 MENU = 1 SHEET EXCEL) -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark">
@@ -20,14 +19,14 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">PT. Surya Packaging Sentosa</span>
-          <span class="brand-sub">Stretch Film MES </span>
+          <span class="brand-sub">Stretch Film MES</span>
         </div>
         <button class="icon-btn mobile-only" id="closeSidebar" aria-label="Tutup Menu">&times;</button>
       </div>
 
       <nav class="nav-scroll">
         <div class="nav-group">
-          <div class="nav-label">Beranda & Akses</div>
+          <div class="nav-label">Beranda &amp; Akses</div>
           <button class="nav-item active" data-page="page-home">
             <span class="nav-dot"></span>
             <span>Beranda</span>
@@ -35,7 +34,7 @@
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Executive & Simulasi</div>
+          <div class="nav-label">Executive &amp; Simulasi</div>
           <button class="nav-item" data-page="page-dashboard">
             <span class="nav-dot"></span>
             <span>Dashboard</span>
@@ -48,7 +47,7 @@
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Formulasi & Costing</div>
+          <div class="nav-label">Formulasi &amp; Costing</div>
           <button class="nav-item" data-page="page-formulasi-3l">
             <span class="nav-dot"></span>
             <span>Formulasi 3L (ABC)</span>
@@ -59,28 +58,28 @@
           </button>
           <button class="nav-item" data-page="page-hpp">
             <span class="nav-dot"></span>
-            <span>HPP & Harga</span>
+            <span>HPP &amp; Harga</span>
             <span class="nav-lock" id="lock-page-hpp">🔒</span>
           </button>
           <button class="nav-item" data-page="page-database-qc">
             <span class="nav-dot"></span>
-            <span>Simulasi QC & Harga</span>
+            <span>Simulasi QC &amp; Harga</span>
           </button>
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Operasional & Referensi</div>
+          <div class="nav-label">Operasional &amp; Referensi</div>
           <button class="nav-item" data-page="page-daily-report">
             <span class="nav-dot"></span>
             <span>Daily Report</span>
           </button>
           <button class="nav-item" data-page="page-kapasitas">
             <span class="nav-dot"></span>
-            <span>Kapasitas & Spesifikasi</span>
+            <span>Kapasitas &amp; Spesifikasi</span>
           </button>
           <button class="nav-item" data-page="page-referensi">
             <span class="nav-dot"></span>
-            <span>Referensi & Profil</span>
+            <span>Referensi &amp; Profil</span>
           </button>
         </div>
       </nav>
@@ -94,9 +93,7 @@
       </div>
     </aside>
 
-    <!-- MAIN AREA -->
     <div class="main-wrapper">
-      <!-- TOP HEADER -->
       <header class="topbar">
         <div class="topbar-left">
           <button class="icon-btn mobile-only" id="openSidebar" aria-label="Buka Menu">&#9776;</button>
@@ -110,7 +107,7 @@
             <span class="pulse"></span>
             <span>Sync Formula Aktif</span>
           </div>
-          <select id="globalLayerSwitch" class="select-compact" title="Layer Aktif untuk Dashboard & HPP">
+          <select id="globalLayerSwitch" class="select-compact" title="Layer Aktif untuk Dashboard &amp; HPP">
             <option value="3L">Aktif: 3 Layer (ABC)</option>
             <option value="5L">Aktif: 5 Layer (CABAC)</option>
           </select>
@@ -118,9 +115,6 @@
       </header>
 
       <main class="content">
-        <!-- ========================================================= -->
-        <!-- PAGE 0: BERANDA / GREETING                                -->
-        <!-- ========================================================= -->
         <section class="page active" id="page-home">
           <div class="profile-hero">
             <div>
@@ -135,7 +129,7 @@
             </div>
             <div class="profile-stats">
               <div><strong>Line 1 Aktif</strong><span>XHD-65/90/65-1850</span></div>
-              <div><strong>2 Menu Terkunci</strong><span>Dashboard & HPP</span></div>
+              <div><strong>2 Menu Terkunci</strong><span>Dashboard &amp; HPP</span></div>
               <div><strong>Realtime Sync</strong><span>Firestore Aktif</span></div>
             </div>
           </div>
@@ -163,14 +157,14 @@
                 </div>
                 <div class="sop-item">
                   <div class="sop-top">
-                    <strong>Kalkulator HPP & Harga</strong>
+                    <strong>Kalkulator HPP &amp; Harga</strong>
                     <span class="pill pill-burgundy" id="homeBadgeHpp">🔒 Terkunci</span>
                   </div>
                   <div class="sop-meta">
                     <span>Pengaturan harga resin, biaya FOH/konversi, dan rekomendasi harga jual.</span>
                   </div>
                   <div style="margin-top:10px;">
-                    <button class="btn-ghost" id="btnHomeOpenHpp">Masuk HPP & Harga</button>
+                    <button class="btn-ghost" id="btnHomeOpenHpp">Masuk HPP &amp; Harga</button>
                   </div>
                 </div>
               </div>
@@ -186,28 +180,25 @@
               <div class="welcome-grid">
                 <button class="quick-tile" data-jump="page-formulasi-3l">
                   <strong>Formulasi 3L (ABC)</strong>
-                  <span>Struktur & beban screw 3-layer</span>
+                  <span>Struktur &amp; beban screw 3-layer</span>
                 </button>
                 <button class="quick-tile" data-jump="page-formulasi-5l">
                   <strong>Formulasi 5L (CABAC)</strong>
-                  <span>Struktur & beban screw 5-layer</span>
+                  <span>Struktur &amp; beban screw 5-layer</span>
                 </button>
                 <button class="quick-tile" data-jump="page-database-qc">
-                  <strong>Simulasi QC & Harga</strong>
-                  <span>Katalog 12 resep & prediksi uji</span>
+                  <strong>Simulasi QC &amp; Harga</strong>
+                  <span>Katalog 12 resep &amp; prediksi uji</span>
                 </button>
                 <button class="quick-tile" data-jump="page-kapasitas">
-                  <strong>Kapasitas & Spesifikasi</strong>
-                  <span>Data L1–L4 & trafo 1.730 kVA</span>
+                  <strong>Kapasitas &amp; Spesifikasi</strong>
+                  <span>Data L1–L4 &amp; trafo 1.730 kVA</span>
                 </button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 1: DASHBOARD                                         -->
-        <!-- ========================================================= -->
         <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
@@ -238,7 +229,7 @@
 
           <div class="section-banner">
             <span class="badge-burgundy">ZONA A</span>
-            <h2>Dashboard Produksi, Kapasitas & Nilai Harga</h2>
+            <h2>Dashboard Produksi, Kapasitas &amp; Nilai Harga</h2>
             <span class="banner-meta" id="dashFilterLabel">Line 1 (15-Dec-26 s/d 18-Dec-26)</span>
           </div>
 
@@ -249,12 +240,12 @@
               <div class="kpi-meta" id="kpiNettSub">Todate: 18,37 Ton (6.993 Roll)</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Efisiensi & Runtime</div>
+              <div class="kpi-label">Efisiensi &amp; Runtime</div>
               <div class="kpi-value text-success" id="kpiEff">81,1%</div>
               <div class="kpi-meta" id="kpiEffSub">Runtime: 5.440 mnt | DT: 40 mnt</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Waste & Listrik</div>
+              <div class="kpi-label">Waste &amp; Listrik</div>
               <div class="kpi-value text-warning" id="kpiWaste">2,48%</div>
               <div class="kpi-meta" id="kpiWasteSub">Waste: 456 kg | 414,0 kWh/T</div>
             </div>
@@ -273,7 +264,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>1. Rincian Produksi & Estimasi Nilai (HPP) per Produk</h3>
+                <h3>1. Rincian Produksi &amp; Estimasi Nilai (HPP) per Produk</h3>
                 <p class="muted">Rekapitulasi otomatis berdasarkan filter tanggal, line, dan HPP live aktif</p>
               </div>
             </div>
@@ -301,9 +292,7 @@
 
           <div class="grid-2-asymmetric">
             <div class="card">
-              <div class="card-header">
-                <h3>2. Ringkasan per Mesin</h3>
-              </div>
+              <div class="card-header"><h3>2. Ringkasan per Mesin</h3></div>
               <div class="table-wrap">
                 <table class="data-table">
                   <thead>
@@ -320,9 +309,7 @@
             </div>
 
             <div class="card">
-              <div class="card-header">
-                <h3>3. Lost Time, Downtime & Shift Coordinator</h3>
-              </div>
+              <div class="card-header"><h3>3. Lost Time, Downtime &amp; Shift Coordinator</h3></div>
               <div class="split-tables">
                 <div class="table-wrap">
                   <table class="data-table">
@@ -354,48 +341,33 @@
 
           <div class="grid-2">
             <div class="card">
-              <div class="card-header">
-                <h3>Target vs Aktual Nett (kg) per Produk</h3>
-              </div>
-              <div class="chart-box">
-                <canvas id="chartTargetActual"></canvas>
-              </div>
+              <div class="card-header"><h3>Target vs Aktual Nett (kg) per Produk</h3></div>
+              <div class="chart-box"><canvas id="chartTargetActual"></canvas></div>
             </div>
             <div class="card">
-              <div class="card-header">
-                <h3>Efisiensi (%) per Produk</h3>
-              </div>
-              <div class="chart-box">
-                <canvas id="chartEfficiency"></canvas>
-              </div>
+              <div class="card-header"><h3>Efisiensi (%) per Produk</h3></div>
+              <div class="chart-box"><canvas id="chartEfficiency"></canvas></div>
             </div>
           </div>
 
           <div class="section-banner">
             <span class="badge-burgundy">ZONA B</span>
-            <h2>Live Monitor Formulasi & Rincian Harga / Biaya</h2>
-            <span class="banner-meta">Terhubung ke Sheet Formulasi & HPP</span>
+            <h2>Live Monitor Formulasi &amp; Rincian Harga / Biaya</h2>
+            <span class="banner-meta">Terhubung ke Sheet Formulasi &amp; HPP</span>
           </div>
 
           <div class="grid-2-asymmetric">
             <div class="card">
-              <div class="card-header">
-                <h3>4. Spesifikasi Formulasi Aktif</h3>
-              </div>
+              <div class="card-header"><h3>4. Spesifikasi Formulasi Aktif</h3></div>
               <div class="kv-list" id="dashSpecList"></div>
             </div>
             <div class="card">
-              <div class="card-header">
-                <h3>5. Rincian Harga, Biaya & Prediksi Uji QC (Live)</h3>
-              </div>
+              <div class="card-header"><h3>5. Rincian Harga, Biaya &amp; Prediksi Uji QC (Live)</h3></div>
               <div class="live-metrics-grid" id="dashLiveCostGrid"></div>
             </div>
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 2: KALKULATOR SIMULASI                               -->
-        <!-- ========================================================= -->
         <section class="page" id="page-simulasi">
           <div class="grid-sim-top">
             <div class="card">
@@ -483,31 +455,16 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>3. Simulator Target Uji QC → Rekomendasi Racikan & Estimasi Harga</h3>
-                <p class="muted">Masukkan spesifikasi minimum QC pelanggan untuk menemukan racikan paling ekonomis yang memenuhi syarat</p>
+                <h3>3. Simulator Target Uji QC → Rekomendasi Racikan &amp; Estimasi Harga</h3>
+                <p class="muted">Masukkan spesifikasi minimum QC pelanggan untuk menemukan racikan paling ekonomis</p>
               </div>
             </div>
             <div class="qc-sim-bar">
-              <div class="field">
-                <label for="qcTargetElong">Target Elong (%)</label>
-                <input type="number" id="qcTargetElong" value="220" step="5" />
-              </div>
-              <div class="field">
-                <label for="qcTargetTensile">Target Tensile (N)</label>
-                <input type="number" id="qcTargetTensile" value="135" step="1" />
-              </div>
-              <div class="field">
-                <label for="qcTargetDart">Target Dart (N)</label>
-                <input type="number" id="qcTargetDart" value="11" step="0.5" />
-              </div>
-              <div class="field">
-                <label for="qcTargetPuncture">Target Puncture (N)</label>
-                <input type="number" id="qcTargetPuncture" value="13" step="0.5" />
-              </div>
-              <div class="field">
-                <label for="qcTargetCling">Target Peel Cling (N)</label>
-                <input type="number" id="qcTargetCling" value="0.20" step="0.01" />
-              </div>
+              <div class="field"><label for="qcTargetElong">Target Elong (%)</label><input type="number" id="qcTargetElong" value="220" step="5" /></div>
+              <div class="field"><label for="qcTargetTensile">Target Tensile (N)</label><input type="number" id="qcTargetTensile" value="135" step="1" /></div>
+              <div class="field"><label for="qcTargetDart">Target Dart (N)</label><input type="number" id="qcTargetDart" value="11" step="0.5" /></div>
+              <div class="field"><label for="qcTargetPuncture">Target Puncture (N)</label><input type="number" id="qcTargetPuncture" value="13" step="0.5" /></div>
+              <div class="field"><label for="qcTargetCling">Target Peel Cling (N)</label><input type="number" id="qcTargetCling" value="0.20" step="0.01" /></div>
             </div>
             <div class="qc-recommendation-strip">
               <div>
@@ -515,14 +472,8 @@
                 <div class="rec-title" id="qcRecName">3. Thin Down-Gauge (10-12 µm)</div>
               </div>
               <div class="rec-metrics">
-                <div>
-                  <span class="rec-label">Resin Net Est.</span>
-                  <strong id="qcRecResin">Rp 19.423 / kg</strong>
-                </div>
-                <div>
-                  <span class="rec-label">HPP All-In Est.</span>
-                  <strong class="text-burgundy" id="qcRecHpp">Rp 21.547 / kg</strong>
-                </div>
+                <div><span class="rec-label">Resin Net Est.</span><strong id="qcRecResin">Rp 19.423 / kg</strong></div>
+                <div><span class="rec-label">HPP All-In Est.</span><strong class="text-burgundy" id="qcRecHpp">Rp 21.547 / kg</strong></div>
               </div>
             </div>
           </div>
@@ -530,8 +481,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 id="simFinTitle">4. Proyeksi Finansial Simulasi — Line 1 (17 µm × 500 mm × 1500 m)</h3>
-                <p class="muted">Proyeksi biaya, harga jual, dan profit bersih dari skala per kg hingga bulanan (572 jam)</p>
+                <h3 id="simFinTitle">4. Proyeksi Finansial Simulasi</h3>
+                <p class="muted">Proyeksi biaya, harga jual, dan profit bersih</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -553,67 +504,26 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 3: FORMULASI 3L (ABC)                                -->
-        <!-- ========================================================= -->
-        <section class="page" id="page-formulasi-3l">
-          <div id="formulasi3LContainer"></div>
-        </section>
+        <section class="page" id="page-formulasi-3l"><div id="formulasi3LContainer"></div></section>
+        <section class="page" id="page-formulasi-5l"><div id="formulasi5LContainer"></div></section>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 4: FORMULASI 5L (CABAC)                              -->
-        <!-- ========================================================= -->
-        <section class="page" id="page-formulasi-5l">
-          <div id="formulasi5LContainer"></div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- PAGE 5: HPP & HARGA                                       -->
-        <!-- ========================================================= -->
         <section class="page" id="page-hpp">
           <div class="kpi-grid cols-4">
-            <div class="kpi-card">
-              <div class="kpi-label">Biaya Bahan Baku Net</div>
-              <div class="kpi-value" id="hppKpiResin">Rp 18.029</div>
-              <div class="kpi-meta" id="hppKpiResinPct">89,6% dari HPP All-In</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Biaya Konversi & FOH</div>
-              <div class="kpi-value" id="hppKpiFoh">Rp 1.728</div>
-              <div class="kpi-meta" id="hppKpiFohSub">Rp 431.955 / jam</div>
-            </div>
-            <div class="kpi-card accent">
-              <div class="kpi-label">Total HPP All-In / kg</div>
-              <div class="kpi-value" id="hppKpiTotal">Rp 20.125</div>
-              <div class="kpi-meta" id="hppKpiRoll">Per Roll: Rp 42.261</div>
-            </div>
-            <div class="kpi-card dark">
-              <div class="kpi-label">Harga Jual Final (+PPN 11%)</div>
-              <div class="kpi-value" id="hppKpiFinal">Rp 34.366</div>
-              <div class="kpi-meta" id="hppKpiExcl">Excl. PPN: Rp 30.961 / kg</div>
-            </div>
+            <div class="kpi-card"><div class="kpi-label">Biaya Bahan Baku Net</div><div class="kpi-value" id="hppKpiResin">Rp 18.029</div><div class="kpi-meta" id="hppKpiResinPct">89,6% dari HPP All-In</div></div>
+            <div class="kpi-card"><div class="kpi-label">Biaya Konversi &amp; FOH</div><div class="kpi-value" id="hppKpiFoh">Rp 1.728</div><div class="kpi-meta" id="hppKpiFohSub">Rp 431.955 / jam</div></div>
+            <div class="kpi-card accent"><div class="kpi-label">Total HPP All-In / kg</div><div class="kpi-value" id="hppKpiTotal">Rp 20.125</div><div class="kpi-meta" id="hppKpiRoll">Per Roll: Rp 42.261</div></div>
+            <div class="kpi-card dark"><div class="kpi-label">Harga Jual Final (+PPN 11%)</div><div class="kpi-value" id="hppKpiFinal">Rp 34.366</div><div class="kpi-meta" id="hppKpiExcl">Excl. PPN: Rp 30.961 / kg</div></div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>A. Harga Beli Bahan Baku & Aditif</h3>
-                <p class="muted">Edit harga beli (Rp/kg) — otomatis memperbarui kalkulasi Formulasi 3L, 5L, Simulasi & Dashboard</p>
-              </div>
+              <div><h3>A. Harga Beli Bahan Baku &amp; Aditif</h3><p class="muted">Edit harga beli (Rp/kg)</p></div>
               <span class="pill pill-burgundy" id="hppSourceBadge">Sumber: 3 Layer (ABC)</span>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
-                  <tr>
-                    <th>Bahan Baku / Aditif</th>
-                    <th class="num">Harga Beli (Rp/kg)</th>
-                    <th class="num">Layer A %</th>
-                    <th class="num">Layer B %</th>
-                    <th class="num">Layer C %</th>
-                    <th class="num">Komposisi Total</th>
-                    <th class="num">Kontribusi Biaya (Rp/kg)</th>
-                  </tr>
+                  <tr><th>Bahan Baku / Aditif</th><th class="num">Harga Beli (Rp/kg)</th><th class="num">Layer A %</th><th class="num">Layer B %</th><th class="num">Layer C %</th><th class="num">Komposisi Total</th><th class="num">Kontribusi Biaya (Rp/kg)</th></tr>
                 </thead>
                 <tbody id="hppResinBody"></tbody>
                 <tfoot id="hppResinFoot"></tfoot>
@@ -623,37 +533,17 @@
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>B. Biaya Konversi & Factory Overhead (FOH)</h3>
-                <p class="muted">Listrik, gaji shift & indirect, maintenance, depresiasi, overhead umum, dan kemasan</p>
-              </div>
+              <div><h3>B. Biaya Konversi &amp; Factory Overhead (FOH)</h3></div>
               <div class="inline-params">
-                <div class="field-inline">
-                  <label for="hppHoursMonth">Jam Ops/Bln</label>
-                  <input type="number" id="hppHoursMonth" value="572" step="1" />
-                </div>
-                <div class="field-inline">
-                  <label for="hppWastePct">Waste (%)</label>
-                  <input type="number" id="hppWastePct" value="2.0" step="0.1" />
-                </div>
-                <div class="field-inline">
-                  <label for="hppPlnRate">Tarif PLN (Rp/kWh)</label>
-                  <input type="number" id="hppPlnRate" value="1115" step="5" />
-                </div>
+                <div class="field-inline"><label for="hppHoursMonth">Jam Ops/Bln</label><input type="number" id="hppHoursMonth" value="572" step="1" /></div>
+                <div class="field-inline"><label for="hppWastePct">Waste (%)</label><input type="number" id="hppWastePct" value="2.0" step="0.1" /></div>
+                <div class="field-inline"><label for="hppPlnRate">Tarif PLN (Rp/kWh)</label><input type="number" id="hppPlnRate" value="1115" step="5" /></div>
               </div>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
-                  <tr>
-                    <th>Komponen Biaya FOH</th>
-                    <th class="num">Parameter</th>
-                    <th>Satuan</th>
-                    <th class="num">Biaya / Bulan (Rp)</th>
-                    <th class="num">Biaya / Jam (Rp)</th>
-                    <th class="num">Biaya / kg (Rp)</th>
-                    <th>Keterangan</th>
-                  </tr>
+                  <tr><th>Komponen Biaya FOH</th><th class="num">Parameter</th><th>Satuan</th><th class="num">Biaya / Bulan (Rp)</th><th class="num">Biaya / Jam (Rp)</th><th class="num">Biaya / kg (Rp)</th><th>Keterangan</th></tr>
                 </thead>
                 <tbody id="hppFohBody"></tbody>
                 <tfoot id="hppFohFoot"></tfoot>
@@ -663,25 +553,13 @@
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>C. Rekapitulasi HPP All-In & Rekomendasi Harga Jual</h3>
-                <p class="muted">Perhitungan per kg dan per roll berdasarkan berat net roll formulasi aktif</p>
-              </div>
-              <div class="field-inline">
-                <label for="hppTargetMargin">Target Margin (%)</label>
-                <input type="number" id="hppTargetMargin" value="35" min="1" max="80" step="0.5" />
-              </div>
+              <div><h3>C. Rekapitulasi HPP All-In &amp; Rekomendasi Harga Jual</h3></div>
+              <div class="field-inline"><label for="hppTargetMargin">Target Margin (%)</label><input type="number" id="hppTargetMargin" value="35" min="1" max="80" step="0.5" /></div>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
-                  <tr>
-                    <th>Komponen Biaya & Margin</th>
-                    <th class="num">Per kg (Rp/kg)</th>
-                    <th class="num">Per Roll (Rp/Roll)</th>
-                    <th class="num">Porsi HPP (%)</th>
-                    <th>Keterangan</th>
-                  </tr>
+                  <tr><th>Komponen Biaya &amp; Margin</th><th class="num">Per kg (Rp/kg)</th><th class="num">Per Roll (Rp/Roll)</th><th class="num">Porsi HPP (%)</th><th>Keterangan</th></tr>
                 </thead>
                 <tbody id="hppRecapBody"></tbody>
               </table>
@@ -689,16 +567,10 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 6: SIMULASI QC & HARGA (DATABASE RESEP)              -->
-        <!-- ========================================================= -->
         <section class="page" id="page-database-qc">
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>Database Simulasi Resep, Harga Resin & Prediksi QC</h3>
-                <p class="muted">12 kombinasi standar & custom (3L ABC & 5L CABAC) — tersinkronisasi live dengan harga resin di sheet HPP</p>
-              </div>
+              <div><h3>Database Simulasi Resep, Harga Resin &amp; Prediksi QC</h3></div>
               <div class="toolbar-actions">
                 <select id="dbLayerFilter" class="select-compact">
                   <option value="ALL">Semua Struktur Layer</option>
@@ -711,23 +583,7 @@
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
-                  <tr>
-                    <th>Tipe Racikan</th>
-                    <th>Layer</th>
-                    <th class="num">C4 %</th>
-                    <th class="num">C6 %</th>
-                    <th class="num">mLLDPE %</th>
-                    <th class="num">Cling %</th>
-                    <th class="num">Filler %</th>
-                    <th class="num">Resin Net</th>
-                    <th class="num">Density</th>
-                    <th class="num">Opt. Stretch</th>
-                    <th class="num">Elong</th>
-                    <th class="num">Tensile</th>
-                    <th class="num">Dart</th>
-                    <th class="num">Puncture</th>
-                    <th class="num">Peel Cling</th>
-                  </tr>
+                  <tr><th>Tipe Racikan</th><th>Layer</th><th class="num">C4 %</th><th class="num">C6 %</th><th class="num">mLLDPE %</th><th class="num">Cling %</th><th class="num">Filler %</th><th class="num">Resin Net</th><th class="num">Density</th><th class="num">Opt. Stretch</th><th class="num">Elong</th><th class="num">Tensile</th><th class="num">Dart</th><th class="num">Puncture</th><th class="num">Peel Cling</th></tr>
                 </thead>
                 <tbody id="dbRecipeBody"></tbody>
               </table>
@@ -735,16 +591,10 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 7: DAILY REPORT                                      -->
-        <!-- ========================================================= -->
         <section class="page" id="page-daily-report">
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>Daily Production & Capacity Report — Divisi Stretch Film</h3>
-                <p class="muted">Multi-produk per shift ready. Target, efisiensi, dan energi listrik terhitung proporsional terhadap runtime.</p>
-              </div>
+              <div><h3>Daily Production &amp; Capacity Report — Divisi Stretch Film</h3></div>
               <div class="toolbar-actions">
                 <select id="drShiftFilter" class="select-compact">
                   <option value="ALL">Semua Shift</option>
@@ -755,15 +605,13 @@
                 <button class="btn-primary" id="btnOpenAddReport">+ Tambah Log Shift</button>
               </div>
             </div>
-
             <div class="pill-tabs" id="drColumnTabs">
               <button class="pill-tab active" data-group="all">Ringkasan Utama</button>
-              <button class="pill-tab" data-group="weight">Berat, Roll & Waste</button>
-              <button class="pill-tab" data-group="target">Runtime & Target</button>
-              <button class="pill-tab" data-group="dt">Lost Time & Downtime</button>
-              <button class="pill-tab" data-group="energy">Speed, Efisiensi, Listrik & Problem</button>
+              <button class="pill-tab" data-group="weight">Berat, Roll &amp; Waste</button>
+              <button class="pill-tab" data-group="target">Runtime &amp; Target</button>
+              <button class="pill-tab" data-group="dt">Lost Time &amp; Downtime</button>
+              <button class="pill-tab" data-group="energy">Speed, Efisiensi, Listrik &amp; Problem</button>
             </div>
-
             <div class="table-wrap">
               <table class="data-table" id="dailyReportTable">
                 <thead id="drHead"></thead>
@@ -773,107 +621,40 @@
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 8: KAPASITAS & SPESIFIKASI                           -->
-        <!-- ========================================================= -->
         <section class="page" id="page-kapasitas">
           <div class="card">
-            <div class="card-header">
-              <div>
-                <h3>A. Database & Kapasitas per Line Mesin</h3>
-                <p class="muted">Kapasitas terpasang dan rencana ekspansi 4 line ekstrusi cast stretch film</p>
-              </div>
-            </div>
+            <div class="card-header"><h3>A. Database &amp; Kapasitas per Line Mesin</h3></div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Line Mesin</th>
-                    <th>Status</th>
-                    <th>Model / Tipe Mesin</th>
-                    <th>Struktur Layer</th>
-                    <th class="num">Lebar Efektif (mm)</th>
-                    <th class="num">Kap. Maks (kg/j)</th>
-                    <th class="num">Output Aktif (kg/j)</th>
-                    <th class="num">Daya (kW)</th>
-                    <th class="num">Jam/Bln</th>
-                    <th class="num">Output Harian (kg)</th>
-                    <th class="num">Output Bulanan (kg)</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Line Mesin</th><th>Status</th><th>Model / Tipe Mesin</th><th>Struktur Layer</th><th class="num">Lebar Efektif (mm)</th><th class="num">Kap. Maks (kg/j)</th><th class="num">Output Aktif (kg/j)</th><th class="num">Daya (kW)</th><th class="num">Jam/Bln</th><th class="num">Output Harian (kg)</th><th class="num">Output Bulanan (kg)</th></tr></thead>
                 <tbody id="capLineBody"></tbody>
               </table>
             </div>
           </div>
-
           <div class="card">
-            <div class="card-header">
-              <div>
-                <h3>B. Simulasi Proyeksi Kapasitas & Utilisasi Listrik</h3>
-                <p class="muted">Evaluasi ekspansi bertahap terhadap kapasitas trafo pabrik 1.730 kVA</p>
-              </div>
-            </div>
+            <div class="card-header"><h3>B. Simulasi Proyeksi Kapasitas &amp; Utilisasi Listrik</h3></div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Skenario Pabrik</th>
-                    <th class="num">Jml Line</th>
-                    <th class="num">Output (kg/j)</th>
-                    <th class="num">Harian (Ton)</th>
-                    <th class="num">Bulanan (Ton)</th>
-                    <th class="num">Resin/Bln (Ton)</th>
-                    <th class="num">Beban Listrik (kW)</th>
-                    <th class="num">vs Trafo 1.730 kVA</th>
-                    <th>Catatan Operasional / Strategi</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Skenario Pabrik</th><th class="num">Jml Line</th><th class="num">Output (kg/j)</th><th class="num">Harian (Ton)</th><th class="num">Bulanan (Ton)</th><th class="num">Resin/Bln (Ton)</th><th class="num">Beban Listrik (kW)</th><th class="num">vs Trafo 1.730 kVA</th><th>Catatan</th></tr></thead>
                 <tbody id="capExpansionBody"></tbody>
               </table>
             </div>
           </div>
-
           <div class="card">
-            <div class="card-header">
-              <div>
-                <h3>C. Parameter Biaya Konversi, FOH & Waste Spesifik per Line Mesin</h3>
-              </div>
-            </div>
+            <div class="card-header"><h3>C. Parameter Biaya Konversi, FOH &amp; Waste per Line</h3></div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Line</th>
-                    <th class="num">Waste</th>
-                    <th class="num">Operator (3 Shift)</th>
-                    <th class="num">Gaji Indirect/Bln</th>
-                    <th class="num">Maint & Sparepart</th>
-                    <th class="num">Depresiasi/Bln</th>
-                    <th class="num">Overhead Umum</th>
-                    <th class="num">Kemasan/Roll</th>
-                    <th class="num">Listrik/Jam</th>
-                    <th class="num">Total FOH/Bln</th>
-                    <th class="num">Conv. Cost / kg</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Line</th><th class="num">Waste</th><th class="num">Operator</th><th class="num">Indirect/Bln</th><th class="num">Maint</th><th class="num">Depresiasi</th><th class="num">Overhead</th><th class="num">Kemasan</th><th class="num">Listrik/Jam</th><th class="num">Total FOH/Bln</th><th class="num">Conv. / kg</th></tr></thead>
                 <tbody id="capFohBody"></tbody>
               </table>
             </div>
           </div>
-
           <div class="card">
-            <div class="card-header">
-              <div>
-                <h3>D. Spesifikasi Mesin Lengkap — XHD-65/90/65-1850 (Cast Stretch Film 3-Layer)</h3>
-              </div>
-            </div>
+            <div class="card-header"><h3>D. Spesifikasi Mesin — XHD-65/90/65-1850</h3></div>
             <div class="spec-cards-grid" id="capMachineSpecs"></div>
           </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PAGE 9: REFERENSI & PROFIL                                -->
-        <!-- ========================================================= -->
         <section class="page" id="page-referensi">
           <div class="profile-hero">
             <div>
@@ -887,80 +668,20 @@
               <div><strong>10 – 50 µm</strong><span>Rentang Ketebalan Film</span></div>
             </div>
           </div>
-
           <div class="grid-2">
-            <div class="card">
-              <div class="card-header"><h3>A. Referensi Density Resin & Filler</h3></div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Jenis Resin / Filler</th>
-                      <th class="num">Density</th>
-                      <th class="num">Harga Ref</th>
-                      <th>Dosis Saran</th>
-                      <th>Efek Visual / Mekanis</th>
-                    </tr>
-                  </thead>
-                  <tbody id="refDensityBody"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header"><h3>C. Standar Setting Suhu Extruder & Chill Roll</h3></div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Zona Pemanas</th>
-                      <th>Ext A (65mm)</th>
-                      <th>Ext B (90mm)</th>
-                      <th>Ext C (65mm)</th>
-                      <th>Toleransi</th>
-                    </tr>
-                  </thead>
-                  <tbody id="refTempBody"></tbody>
-                </table>
-              </div>
-            </div>
+            <div class="card"><div class="card-header"><h3>A. Referensi Density Resin &amp; Filler</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Jenis</th><th class="num">Density</th><th class="num">Harga Ref</th><th>Dosis</th><th>Efek</th></tr></thead><tbody id="refDensityBody"></tbody></table></div></div>
+            <div class="card"><div class="card-header"><h3>C. Standar Setting Suhu Extruder</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Zona</th><th>Ext A</th><th>Ext B</th><th>Ext C</th><th>Toleransi</th></tr></thead><tbody id="refTempBody"></tbody></table></div></div>
           </div>
-
-          <div class="card">
-            <div class="card-header"><h3>D. Referensi Komposisi Resin & Porsi Layer per Tipe Produk</h3></div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Tipe Produk</th>
-                    <th>Tebal Acuan</th>
-                    <th>Porsi A/B/C</th>
-                    <th>Komposisi Resin & Aditif Acuan</th>
-                    <th>Karakter Utama</th>
-                    <th>Catatan Aplikasi</th>
-                  </tr>
-                </thead>
-                <tbody id="refCompBody"></tbody>
-              </table>
-            </div>
-          </div>
-
+          <div class="card"><div class="card-header"><h3>D. Referensi Komposisi Resin per Tipe Produk</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tipe Produk</th><th>Tebal</th><th>Porsi A/B/C</th><th>Komposisi</th><th>Karakter</th><th>Catatan</th></tr></thead><tbody id="refCompBody"></tbody></table></div></div>
           <div class="grid-2">
-            <div class="card">
-              <div class="card-header"><h3>E. Kontrol Operasional Produksi (Panduan Millhead & Shift)</h3></div>
-              <div class="sop-list" id="refOpsList"></div>
-            </div>
-            <div class="card">
-              <div class="card-header"><h3>F. Standar QC, Toleransi Uji & Disposisi Batch</h3></div>
-              <div class="sop-list" id="refQcList"></div>
-            </div>
+            <div class="card"><div class="card-header"><h3>E. Kontrol Operasional Produksi</h3></div><div class="sop-list" id="refOpsList"></div></div>
+            <div class="card"><div class="card-header"><h3>F. Standar QC &amp; Disposisi Batch</h3></div><div class="sop-list" id="refQcList"></div></div>
           </div>
         </section>
       </main>
     </div>
   </div>
 
-  <!-- MODAL PASSWORD MENU TERKUNCI -->
   <div class="modal-backdrop" id="passwordModal">
     <div class="modal" style="max-width:380px;">
       <div class="modal-header">
@@ -972,9 +693,7 @@
           <label for="passwordInput">Masukkan Password</label>
           <input type="password" id="passwordInput" autocomplete="off" required />
         </div>
-        <div id="passwordError" style="color:var(--danger);font-size:12.5px;font-weight:700;display:none;">
-          Password salah!
-        </div>
+        <div id="passwordError" style="color:var(--danger);font-size:12.5px;font-weight:700;display:none;">Password salah!</div>
         <div class="modal-actions">
           <button type="button" class="btn-ghost" id="cancelPasswordModal">Batal</button>
           <button type="submit" class="btn-primary">Buka</button>
@@ -983,7 +702,6 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH DAILY REPORT -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
@@ -991,102 +709,25 @@
         <button class="icon-btn" id="closeReportModal">&times;</button>
       </div>
       <form id="addReportForm" class="form-grid cols-3">
-        <div class="field">
-          <label>Tanggal</label>
-          <input type="date" id="mrDate" value="2026-12-19" required />
-        </div>
-        <div class="field">
-          <label>Mesin / Line</label>
-          <select id="mrLine">
-            <option>Line 1</option>
-            <option>Line 2</option>
-            <option>Line 3</option>
-            <option>Line 4</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Shift</label>
-          <select id="mrShift">
-            <option value="1">Shift 1</option>
-            <option value="2">Shift 2</option>
-            <option value="3">Shift 3</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Shift Coordinator</label>
-          <select id="mrCoord">
-            <option>BUDI SANTOSO</option>
-            <option>HENDRI WIJAYA</option>
-            <option>RAYA KUSUMA</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Operator</label>
-          <input type="text" id="mrOp" value="ANDI PRATAMA" required />
-        </div>
-        <div class="field">
-          <label>Helper</label>
-          <input type="text" id="mrHelper" value="RIKI SAPUTRA" required />
-        </div>
-        <div class="field">
-          <label>No. SPK / Program</label>
-          <input type="text" id="mrSpk" value="SPK-1219-01" required />
-        </div>
-        <div class="field span-2">
-          <label>Produk</label>
-          <select id="mrProduct">
-            <option>Hand Roll Stretch Film (17µm)</option>
-            <option>Machine Roll Stretch Film (23µm)</option>
-            <option>Down-Gauge Film (12µm)</option>
-            <option>Super Pre-Stretch Film (20µm)</option>
-            <option>Economy / Filler Film (18µm)</option>
-            <option>Baby Roll Stretch Film (15µm)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Gross / Roll (kg)</label>
-          <input type="number" id="mrGross" value="2.5" step="0.1" required />
-        </div>
-        <div class="field">
-          <label>Core / Roll (kg)</label>
-          <input type="number" id="mrCore" value="0.5" step="0.05" required />
-        </div>
-        <div class="field">
-          <label>Qty (Roll)</label>
-          <input type="number" id="mrQty" value="600" required />
-        </div>
-        <div class="field">
-          <label>Waste (kg)</label>
-          <input type="number" id="mrWaste" value="25" step="0.5" required />
-        </div>
-        <div class="field">
-          <label>Runtime (menit)</label>
-          <input type="number" id="mrRuntime" value="450" max="480" required />
-        </div>
-        <div class="field">
-          <label>Process LT (mnt)</label>
-          <input type="number" id="mrProcLt" value="15" />
-        </div>
-        <div class="field">
-          <label>Change Order LT (mnt)</label>
-          <input type="number" id="mrCoLt" value="10" />
-        </div>
-        <div class="field">
-          <label>Maintenance DT (mnt)</label>
-          <input type="number" id="mrMaintDt" value="5" />
-        </div>
-        <div class="field">
-          <label>Coeff Listrik (kWh/kg)</label>
-          <input type="number" id="mrCoeff" value="0.41" step="0.01" />
-        </div>
-        <div class="field span-3">
-          <label>Main Problems / Catatan Shift</label>
-          <input type="text" id="mrProblem" placeholder="Contoh: Operasi normal / ganti screen mesh..." value="Operasi normal" />
-        </div>
-        <div class="modal-actions span-3">
-          <button type="button" class="btn-ghost" id="cancelReportModal">Batal</button>
-          <button type="submit" class="btn-primary">Simpan ke Daily Report</button>
-        </div>
+        <div class="field"><label>Tanggal</label><input type="date" id="mrDate" value="2026-12-21" required /></div>
+        <div class="field"><label>Mesin / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
+        <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
+        <div class="field"><label>Shift Coordinator</label><select id="mrCoord"><option>BUDI SANTOSO</option><option>HENDRI WIJAYA</option><option>RAYA KUSUMA</option></select></div>
+        <div class="field"><label>Operator</label><input type="text" id="mrOp" value="ANDI PRATAMA" required /></div>
+        <div class="field"><label>Helper</label><input type="text" id="mrHelper" value="RIKI SAPUTRA" required /></div>
+        <div class="field"><label>No. SPK</label><input type="text" id="mrSpk" value="SPK-1221-01" required /></div>
+        <div class="field span-2"><label>Produk</label><select id="mrProduct"><option>Hand Roll Stretch Film (17µm)</option><option>Machine Roll Stretch Film (23µm)</option><option>Down-Gauge Film (12µm)</option><option>Super Pre-Stretch Film (20µm)</option><option>Economy / Filler Film (18µm)</option><option>Baby Roll Stretch Film (15µm)</option></select></div>
+        <div class="field"><label>Gross / Roll (kg)</label><input type="number" id="mrGross" value="2.5" step="0.1" required /></div>
+        <div class="field"><label>Core / Roll (kg)</label><input type="number" id="mrCore" value="0.5" step="0.05" required /></div>
+        <div class="field"><label>Qty (Roll)</label><input type="number" id="mrQty" value="600" required /></div>
+        <div class="field"><label>Waste (kg)</label><input type="number" id="mrWaste" value="25" step="0.5" required /></div>
+        <div class="field"><label>Runtime (menit)</label><input type="number" id="mrRuntime" value="450" max="480" required /></div>
+        <div class="field"><label>Process LT (mnt)</label><input type="number" id="mrProcLt" value="15" /></div>
+        <div class="field"><label>Change Order LT (mnt)</label><input type="number" id="mrCoLt" value="10" /></div>
+        <div class="field"><label>Maintenance DT (mnt)</label><input type="number" id="mrMaintDt" value="5" /></div>
+        <div class="field"><label>Coeff Listrik (kWh/kg)</label><input type="number" id="mrCoeff" value="0.41" step="0.01" /></div>
+        <div class="field span-3"><label>Main Problems</label><input type="text" id="mrProblem" value="Operasi normal" /></div>
+        <div class="modal-actions span-3"><button type="button" class="btn-ghost" id="cancelReportModal">Batal</button><button type="submit" class="btn-primary">Simpan ke Daily Report</button></div>
       </form>
     </div>
   </div>
