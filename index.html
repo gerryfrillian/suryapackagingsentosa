@@ -20,71 +20,128 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">PT. Surya Packaging Sentosa</span>
-          <span class="brand-sub">Stretch Film MES</span>
+          <span class="brand-sub" data-i18n="brandSub">Stretch Film MES</span>
         </div>
         <button class="icon-btn mobile-only" id="closeSidebar" aria-label="Close Menu">&times;</button>
       </div>
 
-      <nav class="nav-scroll">
-        <div class="nav-group">
-          <div class="nav-label">Home &amp; Access</div>
-          <button class="nav-item active" data-page="page-home">
-            <span class="nav-dot"></span>
-            <span>Home</span>
+      <nav class="nav-scroll" id="sidebarNav">
+        <!-- 1. HOME & ACCESS -->
+        <div class="nav-main open">
+          <button type="button" class="nav-main-btn" data-toggle-main="home">
+            <span data-i18n="menuHomeAccess">Home &amp; Access</span>
+            <span class="nav-caret">▾</span>
           </button>
+          <div class="nav-sub-list">
+            <div class="nav-sub-group">
+              <button type="button" class="nav-sub-item active" data-page="page-home">
+                <span class="nav-dot"></span>
+                <span data-i18n="subHome">Home</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="nav-group">
-          <div class="nav-label">Executive &amp; Simulation</div>
-          <button class="nav-item" data-page="page-dashboard">
-            <span class="nav-dot"></span>
-            <span>Dashboard</span>
-            <span class="nav-lock" id="lock-page-dashboard">🔒</span>
+        <!-- 2. PRODUCTION DEPT -->
+        <div class="nav-main open">
+          <button type="button" class="nav-main-btn" data-toggle-main="production">
+            <span data-i18n="menuProductionDept">Production Dept</span>
+            <span class="nav-caret">▾</span>
           </button>
-          <button class="nav-item" data-page="page-simulasi">
-            <span class="nav-dot"></span>
-            <span>Simulation Calculator</span>
-            <span class="nav-lock" id="lock-page-simulasi">🔒</span>
-          </button>
+          <div class="nav-sub-list">
+            <!-- Sub Menu: Executive & Simulation -->
+            <div class="nav-sub-group open">
+              <button type="button" class="nav-sub-label" data-toggle-sub="exec">
+                <span data-i18n="subExecSim">Executive &amp; Simulation</span>
+                <span class="nav-caret-sm">▾</span>
+              </button>
+              <div class="nav-leaf-list">
+                <button type="button" class="nav-leaf-item" data-page="page-dashboard">
+                  <span class="nav-dot"></span>
+                  <span data-i18n="pageDashboard">Dashboard</span>
+                  <span class="nav-lock" id="lock-page-dashboard">🔒</span>
+                </button>
+                <button type="button" class="nav-leaf-item" data-page="page-simulasi">
+                  <span class="nav-dot"></span>
+                  <span data-i18n="pageSimulation">Simulation Calculator</span>
+                  <span class="nav-lock" id="lock-page-simulasi">🔒</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub Menu: Formulation & Costing -->
+            <div class="nav-sub-group open">
+              <button type="button" class="nav-sub-label" data-toggle-sub="form">
+                <span data-i18n="subFormCost">Formulation &amp; Costing</span>
+                <span class="nav-caret-sm">▾</span>
+              </button>
+              <div class="nav-leaf-list">
+                <button type="button" class="nav-leaf-item" data-page="page-formulasi-3l">
+                  <span class="nav-dot"></span>
+                  <span data-i18n="pageForm3L">Formulation 3L (ABC)</span>
+                </button>
+                <button type="button" class="nav-leaf-item" data-page="page-formulasi-5l">
+                  <span class="nav-dot"></span>
+                  <span data-i18n="pageForm5L">Formulation 5L (CABAC)</span>
+                </button>
+                <button type="button" class="nav-leaf-item" data-page="page-hpp">
+                  <span class="nav-dot"></span>
+                  <span data-i18n="pageCost">Production Cost</span>
+                  <span class="nav-lock" id="lock-page-hpp">🔒</span>
+                </button>
+                <button type="button" class="nav-leaf-item" data-page="page-database-qc">
+                  <span class="nav-dot"></span>
+                  <span data-i18n="pageCatalog">Formula Catalog</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub Menu: Operations & Specs -->
+            <div class="nav-sub-group open">
+              <button type="button" class="nav-sub-label" data-toggle-sub="ops">
+                <span data-i18n="subOpsSpecs">Operations &amp; Specs</span>
+                <span class="nav-caret-sm">▾</span>
+              </button>
+              <div class="nav-leaf-list">
+                <button type="button" class="nav-leaf-item" data-page="page-daily-report">
+                  <span class="nav-dot"></span>
+                  <span data-i18n="pageDailyReport">Daily Report</span>
+                </button>
+                <button type="button" class="nav-leaf-item" data-page="page-kapasitas">
+                  <span class="nav-dot"></span>
+                  <span data-i18n="pageCapacity">Capacity &amp; Specs</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="nav-group">
-          <div class="nav-label">Formulation &amp; Costing</div>
-          <button class="nav-item" data-page="page-formulasi-3l">
-            <span class="nav-dot"></span>
-            <span>Formulation 3L (ABC)</span>
+        <!-- 3. PPIC DEPT (EMPTY / RESERVED) -->
+        <div class="nav-main">
+          <button type="button" class="nav-main-btn" data-toggle-main="ppic">
+            <span data-i18n="menuPpicDept">PPIC Dept</span>
+            <span class="nav-caret">▸</span>
           </button>
-          <button class="nav-item" data-page="page-formulasi-5l">
-            <span class="nav-dot"></span>
-            <span>Formulation 5L (CABAC)</span>
-          </button>
-          <button class="nav-item" data-page="page-hpp">
-            <span class="nav-dot"></span>
-            <span>Production Cost</span>
-            <span class="nav-lock" id="lock-page-hpp">🔒</span>
-          </button>
-          <button class="nav-item" data-page="page-database-qc">
-            <span class="nav-dot"></span>
-            <span>Formula Catalog</span>
-          </button>
+          <div class="nav-sub-list">
+            <div class="nav-empty-note" data-i18n="deptEmptyNote">No sub-menus configured yet.</div>
+          </div>
         </div>
 
-        <div class="nav-group">
-          <div class="nav-label">Operations &amp; Specs</div>
-          <button class="nav-item" data-page="page-daily-report">
-            <span class="nav-dot"></span>
-            <span>Daily Report</span>
+        <!-- 4. QC DEPT (EMPTY / RESERVED) -->
+        <div class="nav-main">
+          <button type="button" class="nav-main-btn" data-toggle-main="qc">
+            <span data-i18n="menuQcDept">QC Dept</span>
+            <span class="nav-caret">▸</span>
           </button>
-          <button class="nav-item" data-page="page-kapasitas">
-            <span class="nav-dot"></span>
-            <span>Capacity &amp; Specs</span>
-          </button>
+          <div class="nav-sub-list">
+            <div class="nav-empty-note" data-i18n="deptEmptyNote">No sub-menus configured yet.</div>
+          </div>
         </div>
       </nav>
 
       <div class="sidebar-footer">
         <div class="active-context-box">
-          <div class="context-label">Active Formulation (Live)</div>
+          <div class="context-label" data-i18n="sidebarActiveFormLabel">Active Formulation (Live)</div>
           <div class="context-val" id="sidebarActiveLayer">3 Layer (ABC)</div>
           <div class="context-sub" id="sidebarActiveHpp">Cost: Rp 0 / kg</div>
         </div>
@@ -103,61 +160,65 @@
         </div>
         <div class="topbar-right topbar-right-stack">
           <div class="topbar-controls-row">
+            <div class="lang-switch" role="group" aria-label="Language Switcher">
+              <button type="button" class="lang-btn active" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="id">ID</button>
+            </div>
             <div class="live-pill">
               <span class="pulse"></span>
-              <span>Formula Sync Active</span>
+              <span id="syncStatusText">Formula Sync Active</span>
             </div>
-            <select id="globalLayerSwitch" class="select-compact" title="Active Layer for Dashboard &amp; Production Cost">
+            <select id="globalLayerSwitch" class="select-compact" title="Active Layer">
               <option value="3L">Active: 3 Layer (ABC)</option>
               <option value="5L">Active: 5 Layer (CABAC)</option>
             </select>
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Mon, 21 Dec 2026 • 14:07:00 WIB</span>
+            <span id="liveDateTimeText">Mon, 21 Dec 2026 • 15:15:00 WIB</span>
           </div>
         </div>
       </header>
 
       <main class="content">
-        <!-- HOME (NON-FINANCIAL ONLY) -->
+        <!-- HOME -->
         <section class="page active" id="page-home">
           <div class="profile-hero">
             <div>
-              <span class="badge-light">OPERATIONAL PORTAL</span>
-              <h2>Welcome to PT Surya Packaging Sentosa</h2>
-              <p class="tagline">"Wrapping Your Trust" — Production Operations Summary (Non-Financial)</p>
+              <span class="badge-light" data-i18n="homeBadge">OPERATIONAL PORTAL</span>
+              <h2 data-i18n="homeTitle">Welcome to PT Surya Packaging Sentosa</h2>
+              <p class="tagline" data-i18n="homeTagline">"Wrapping Your Trust" — Production Operations Summary (Non-Financial)</p>
               <div class="welcome-actions">
                 <button class="btn-primary" id="btnHomeUnlockDashboard">🔒 Open Dashboard</button>
                 <button class="btn-ghost btn-light-ghost" id="btnHomeOpenSimulasi">🔒 Simulation Calculator</button>
-                <button class="btn-ghost btn-light-ghost" data-jump="page-daily-report">Input Daily Report</button>
+                <button class="btn-ghost btn-light-ghost" data-jump="page-daily-report" data-i18n="btnInputDaily">Input Daily Report</button>
               </div>
             </div>
             <div class="profile-stats">
               <div><strong>Line 1 Active</strong><span>XHD-65/90/65-1850</span></div>
-              <div><strong>3 Locked Menus</strong><span>Dashboard, Simulation &amp; Cost</span></div>
-              <div><strong id="homeOeeVal">0,0%</strong><span>Estimated OEE</span></div>
+              <div><strong data-i18n="homeLockedCount">3 Locked Menus</strong><span data-i18n="homeLockedSub">Dashboard, Simulation &amp; Cost</span></div>
+              <div><strong id="homeOeeVal">0,0%</strong><span data-i18n="homeEstOee">Estimated OEE</span></div>
             </div>
           </div>
 
           <div class="kpi-grid cols-4">
             <div class="kpi-card">
-              <div class="kpi-label">Actual Nett (Period)</div>
+              <div class="kpi-label" data-i18n="kpiActualNett">Actual Nett (Period)</div>
               <div class="kpi-value" id="homeKpiNett">0,00 Ton</div>
               <div class="kpi-meta" id="homeKpiNettSub">0 Rolls</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Production Efficiency</div>
+              <div class="kpi-label" data-i18n="kpiProdEff">Production Efficiency</div>
               <div class="kpi-value text-success" id="homeKpiEff">0,0%</div>
               <div class="kpi-meta" id="homeKpiEffSub">Runtime: 0 min</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Waste Rate</div>
+              <div class="kpi-label" data-i18n="kpiWasteRate">Waste Rate</div>
               <div class="kpi-value text-warning" id="homeKpiWaste">0,00%</div>
               <div class="kpi-meta" id="homeKpiWasteSub">Waste: 0 kg</div>
             </div>
             <div class="kpi-card accent">
-              <div class="kpi-label">Power Intensity</div>
+              <div class="kpi-label" data-i18n="kpiPowerIntensity">Power Intensity</div>
               <div class="kpi-value" id="homeKpiEnergy">0,0 kWh/T</div>
               <div class="kpi-meta" id="homeKpiDtSub">Downtime: 0 min</div>
             </div>
@@ -167,34 +228,34 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3>Password-Protected Access</h3>
-                  <p class="muted">Sensitive modules require password verification before viewing</p>
+                  <h3 data-i18n="homePwTitle">Password-Protected Access</h3>
+                  <p class="muted" data-i18n="homePwSub">Sensitive modules require password verification before viewing</p>
                 </div>
               </div>
               <div class="sop-list">
                 <div class="sop-item">
                   <div class="sop-top">
-                    <strong>Master Executive Dashboard</strong>
+                    <strong data-i18n="pageDashboard">Dashboard</strong>
                     <span class="pill pill-burgundy" id="homeBadgeDashboard">🔒 Locked</span>
                   </div>
-                  <div class="sop-meta"><span>Tonnage recap, OEE, efficiency, and performance charts per line.</span></div>
-                  <div style="margin-top:10px;"><button class="btn-primary" id="btnHomeOpenDashboard">Enter Dashboard</button></div>
+                  <div class="sop-meta"><span data-i18n="homeDescDash">Tonnage recap, OEE, efficiency, and performance charts per line.</span></div>
+                  <div style="margin-top:10px;"><button class="btn-primary" id="btnHomeOpenDashboard" data-i18n="btnEnterDash">Enter Dashboard</button></div>
                 </div>
                 <div class="sop-item">
                   <div class="sop-top">
-                    <strong>What-If Simulation Calculator</strong>
+                    <strong data-i18n="pageSimulation">Simulation Calculator</strong>
                     <span class="pill pill-burgundy" id="homeBadgeSimulasi">🔒 Locked</span>
                   </div>
-                  <div class="sop-meta"><span>Capacity simulation, QC targets, and line projections.</span></div>
-                  <div style="margin-top:10px;"><button class="btn-ghost" id="btnHomeOpenSimulasiCard">Enter Simulation</button></div>
+                  <div class="sop-meta"><span data-i18n="homeDescSim">Capacity simulation, QC targets, and line projections.</span></div>
+                  <div style="margin-top:10px;"><button class="btn-ghost" id="btnHomeOpenSimulasiCard" data-i18n="btnEnterSim">Enter Simulation</button></div>
                 </div>
                 <div class="sop-item">
                   <div class="sop-top">
-                    <strong>Production Cost Calculator</strong>
+                    <strong data-i18n="pageCost">Production Cost</strong>
                     <span class="pill pill-burgundy" id="homeBadgeHpp">🔒 Locked</span>
                   </div>
-                  <div class="sop-meta"><span>Resin pricing, FOH conversion costs, and selling price margin.</span></div>
-                  <div style="margin-top:10px;"><button class="btn-ghost" id="btnHomeOpenHpp">Enter Production Cost</button></div>
+                  <div class="sop-meta"><span data-i18n="homeDescCost">Resin pricing, FOH conversion costs, and selling price margin.</span></div>
+                  <div style="margin-top:10px;"><button class="btn-ghost" id="btnHomeOpenHpp" data-i18n="btnEnterCost">Enter Production Cost</button></div>
                 </div>
               </div>
             </div>
@@ -202,26 +263,26 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3>Open Operational Modules</h3>
-                  <p class="muted">Direct access for production, QC, and engineering teams</p>
+                  <h3 data-i18n="homeOpenTitle">Open Operational Modules</h3>
+                  <p class="muted" data-i18n="homeOpenSub">Direct access for production, QC, and engineering teams</p>
                 </div>
               </div>
               <div class="welcome-grid">
                 <button class="quick-tile" data-jump="page-formulasi-3l">
-                  <strong>Formulation 3L (ABC)</strong>
-                  <span>Create product &amp; modify layers</span>
+                  <strong data-i18n="pageForm3L">Formulation 3L (ABC)</strong>
+                  <span data-i18n="tileFormSub">Create product &amp; modify layers</span>
                 </button>
                 <button class="quick-tile" data-jump="page-formulasi-5l">
-                  <strong>Formulation 5L (CABAC)</strong>
-                  <span>Create product &amp; modify layers</span>
+                  <strong data-i18n="pageForm5L">Formulation 5L (CABAC)</strong>
+                  <span data-i18n="tileFormSub">Create product &amp; modify layers</span>
                 </button>
                 <button class="quick-tile" data-jump="page-database-qc">
-                  <strong>Formula Catalog</strong>
-                  <span>Saved 3L &amp; 5L outputs + QC</span>
+                  <strong data-i18n="pageCatalog">Formula Catalog</strong>
+                  <span data-i18n="tileCatalogSub">Saved 3L &amp; 5L outputs + QC</span>
                 </button>
                 <button class="quick-tile" data-jump="page-kapasitas">
-                  <strong>Capacity &amp; Specs</strong>
-                  <span>L1–L4 data &amp; 1.730 kVA transformer</span>
+                  <strong data-i18n="pageCapacity">Capacity &amp; Specs</strong>
+                  <span data-i18n="tileCapSub">L1–L4 data &amp; 1.730 kVA transformer</span>
                 </button>
               </div>
             </div>
@@ -232,10 +293,10 @@
         <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
-              <div class="field"><label for="dashDateFrom">From Date</label><input type="date" id="dashDateFrom" value="2026-12-15" /></div>
-              <div class="field"><label for="dashDateTo">To Date</label><input type="date" id="dashDateTo" value="2026-12-18" /></div>
+              <div class="field"><label for="dashDateFrom" data-i18n="lblFromDate">From Date</label><input type="date" id="dashDateFrom" value="2026-12-15" /></div>
+              <div class="field"><label for="dashDateTo" data-i18n="lblToDate">To Date</label><input type="date" id="dashDateTo" value="2026-12-18" /></div>
               <div class="field">
-                <label for="dashLineFilter">Line Filter</label>
+                <label for="dashLineFilter" data-i18n="lblLineFilter">Line Filter</label>
                 <select id="dashLineFilter">
                   <option value="ALL">ALL LINES</option>
                   <option value="Line 1" selected>Line 1</option>
@@ -246,34 +307,34 @@
               </div>
             </div>
             <div class="oee-chip">
-              <span class="oee-label">Estimated OEE</span>
+              <span class="oee-label" data-i18n="homeEstOee">Estimated OEE</span>
               <span class="oee-value" id="dashOee">0,0%</span>
             </div>
           </div>
 
           <div class="section-banner">
             <span class="badge-burgundy">ZONE A</span>
-            <h2>Production, Capacity &amp; Cost Value Dashboard</h2>
+            <h2 data-i18n="dashZoneA">Production, Capacity &amp; Cost Value Dashboard</h2>
             <span class="banner-meta" id="dashFilterLabel">Line 1 (2026-12-15 to 2026-12-18)</span>
           </div>
 
           <div class="kpi-grid cols-5">
-            <div class="kpi-card"><div class="kpi-label">Actual Nett (Period)</div><div class="kpi-value" id="kpiNett">0,00 Ton</div><div class="kpi-meta" id="kpiNettSub">Todate: 0,00 Ton</div></div>
-            <div class="kpi-card"><div class="kpi-label">Efficiency &amp; Runtime</div><div class="kpi-value text-success" id="kpiEff">0,0%</div><div class="kpi-meta" id="kpiEffSub">Runtime: 0 min</div></div>
-            <div class="kpi-card"><div class="kpi-label">Waste &amp; Power</div><div class="kpi-value text-warning" id="kpiWaste">0,00%</div><div class="kpi-meta" id="kpiWasteSub">Waste: 0 kg</div></div>
-            <div class="kpi-card accent"><div class="kpi-label">All-In Cost / kg (Live)</div><div class="kpi-value" id="kpiHpp">Rp 0</div><div class="kpi-meta" id="kpiHppSub">Resin Net</div></div>
-            <div class="kpi-card dark"><div class="kpi-label">Est. Output Value (Cost)</div><div class="kpi-value" id="kpiValue">Rp 0</div><div class="kpi-meta" id="kpiValueSub">Est. Sales</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="kpiActualNett">Actual Nett (Period)</div><div class="kpi-value" id="kpiNett">0,00 Ton</div><div class="kpi-meta" id="kpiNettSub">Todate: 0,00 Ton</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="kpiEffRuntime">Efficiency &amp; Runtime</div><div class="kpi-value text-success" id="kpiEff">0,0%</div><div class="kpi-meta" id="kpiEffSub">Runtime: 0 min</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="kpiWastePower">Waste &amp; Power</div><div class="kpi-value text-warning" id="kpiWaste">0,00%</div><div class="kpi-meta" id="kpiWasteSub">Waste: 0 kg</div></div>
+            <div class="kpi-card accent"><div class="kpi-label" data-i18n="kpiAllInKg">All-In Cost / kg (Live)</div><div class="kpi-value" id="kpiHpp">Rp 0</div><div class="kpi-meta" id="kpiHppSub">Resin Net</div></div>
+            <div class="kpi-card dark"><div class="kpi-label" data-i18n="kpiEstValue">Est. Output Value (Cost)</div><div class="kpi-value" id="kpiValue">Rp 0</div><div class="kpi-meta" id="kpiValueSub">Est. Sales</div></div>
           </div>
 
           <div class="card">
-            <div class="card-header"><div><h3>1. Production Breakdown &amp; Estimated Cost Value by Product</h3></div></div>
+            <div class="card-header"><div><h3 data-i18n="dashT1">1. Production Breakdown &amp; Estimated Cost Value by Product</h3></div></div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Stretch Film Product</th><th class="num">Qty (Rolls)</th><th class="num">Nett (Ton)</th>
+                    <th data-i18n="thProduct">Stretch Film Product</th><th class="num">Qty (Rolls)</th><th class="num">Nett (Ton)</th>
                     <th class="num">Runtime (min)</th><th class="num">Target (kg)</th><th class="num">Nett (kg)</th>
-                    <th class="num">Eff (%)</th><th class="num">Waste (%)</th><th class="num">Cost / kg</th><th class="num">Est. Value (Rp)</th>
+                    <th class="num">Eff (%)</th><th class="num">Waste (%)</th><th class="num" data-i18n="thCostKg">Cost / kg</th><th class="num" data-i18n="thEstVal">Est. Value (Rp)</th>
                   </tr>
                 </thead>
                 <tbody id="dashProductBody"></tbody>
@@ -284,26 +345,26 @@
 
           <div class="grid-2-asymmetric">
             <div class="card">
-              <div class="card-header"><h3>2. Summary by Machine</h3></div>
+              <div class="card-header"><h3 data-i18n="dashT2">2. Summary by Machine</h3></div>
               <div class="table-wrap">
                 <table class="data-table">
-                  <thead><tr><th>Machine</th><th class="num">Nett (Ton)</th><th class="num">Target (Ton)</th><th class="num">Eff (%)</th></tr></thead>
+                  <thead><tr><th data-i18n="thMachine">Machine</th><th class="num">Nett (Ton)</th><th class="num">Target (Ton)</th><th class="num">Eff (%)</th></tr></thead>
                   <tbody id="dashMachineBody"></tbody>
                 </table>
               </div>
             </div>
             <div class="card">
-              <div class="card-header"><h3>3. Lost Time, Downtime &amp; Shift Coordinator</h3></div>
+              <div class="card-header"><h3 data-i18n="dashT3">3. Lost Time, Downtime &amp; Shift Coordinator</h3></div>
               <div class="split-tables">
                 <div class="table-wrap">
                   <table class="data-table">
-                    <thead><tr><th>DT/LT Category</th><th class="num">Min</th><th class="num">Todate</th><th class="num">% Time</th></tr></thead>
+                    <thead><tr><th data-i18n="thDtCat">DT/LT Category</th><th class="num">Min</th><th class="num">Todate</th><th class="num">% Time</th></tr></thead>
                     <tbody id="dashDtBody"></tbody>
                   </table>
                 </div>
                 <div class="table-wrap">
                   <table class="data-table">
-                    <thead><tr><th>Shift Coordinator</th><th class="num">Actual (kg)</th></tr></thead>
+                    <thead><tr><th data-i18n="thCoord">Shift Coordinator</th><th class="num">Actual (kg)</th></tr></thead>
                     <tbody id="dashCoordBody"></tbody>
                   </table>
                 </div>
@@ -312,19 +373,19 @@
           </div>
 
           <div class="grid-2">
-            <div class="card"><div class="card-header"><h3>Target vs Actual Nett (kg) by Product</h3></div><div class="chart-box"><canvas id="chartTargetActual"></canvas></div></div>
-            <div class="card"><div class="card-header"><h3>Efficiency (%) by Product</h3></div><div class="chart-box"><canvas id="chartEfficiency"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3 data-i18n="chartTargetActual">Target vs Actual Nett (kg) by Product</h3></div><div class="chart-box"><canvas id="chartTargetActual"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3 data-i18n="chartEff">Efficiency (%) by Product</h3></div><div class="chart-box"><canvas id="chartEfficiency"></canvas></div></div>
           </div>
 
           <div class="section-banner">
             <span class="badge-burgundy">ZONE B</span>
-            <h2>Live Formulation Monitor &amp; Cost / QC Breakdown</h2>
-            <span class="banner-meta">Linked to Formulation &amp; Production Cost</span>
+            <h2 data-i18n="dashZoneB">Live Formulation Monitor &amp; Cost / QC Breakdown</h2>
+            <span class="banner-meta" data-i18n="dashZoneBMeta">Linked to Formulation &amp; Production Cost</span>
           </div>
 
           <div class="grid-2-asymmetric">
-            <div class="card"><div class="card-header"><h3>4. Active Formulation Specs</h3></div><div class="kv-list" id="dashSpecList"></div></div>
-            <div class="card"><div class="card-header"><h3>5. Cost Breakdown &amp; Predicted QC (Live)</h3></div><div class="live-metrics-grid" id="dashLiveCostGrid"></div></div>
+            <div class="card"><div class="card-header"><h3 data-i18n="dashT4">4. Active Formulation Specs</h3></div><div class="kv-list" id="dashSpecList"></div></div>
+            <div class="card"><div class="card-header"><h3 data-i18n="dashT5">5. Cost Breakdown &amp; Predicted QC (Live)</h3></div><div class="live-metrics-grid" id="dashLiveCostGrid"></div></div>
           </div>
         </section>
 
@@ -332,33 +393,33 @@
         <section class="page" id="page-simulasi">
           <div class="grid-sim-top">
             <div class="card">
-              <div class="card-header"><div><h3>1. Simulation Inputs (Editable)</h3></div></div>
+              <div class="card-header"><div><h3 data-i18n="simInputs">1. Simulation Inputs (Editable)</h3></div></div>
               <div class="form-grid cols-2">
-                <div class="field"><label for="simLine">Machine Line</label><select id="simLine"><option value="Line 1">Line 1</option><option value="Line 2">Line 2</option><option value="Line 3">Line 3</option><option value="Line 4">Line 4</option></select></div>
-                <div class="field"><label for="simLayer">Layer Calculator</label><select id="simLayer"><option value="3 Layer (ABC)">3 Layer (ABC)</option><option value="5 Layer (CABAC)">5 Layer (CABAC)</option></select></div>
-                <div class="field span-2"><label for="simRecipe">Active Blend Type</label><select id="simRecipe"></select></div>
-                <div class="field"><label for="simThickness">Film Thickness (µm)</label><input type="number" id="simThickness" value="17" min="8" max="50" step="1" /></div>
-                <div class="field"><label for="simWidth">Roll Width (mm)</label><input type="number" id="simWidth" value="500" min="100" max="2000" step="10" /></div>
-                <div class="field"><label for="simLength">Roll Length (m)</label><input type="number" id="simLength" value="1500" min="100" max="5000" step="50" /></div>
-                <div class="field"><label for="simCore">Core Weight (kg)</label><input type="number" id="simCore" value="0.5" min="0.1" max="5" step="0.1" /></div>
-                <div class="field"><label for="simMargin">Target Margin (%)</label><input type="number" id="simMargin" value="15" min="1" max="70" step="0.5" /></div>
-                <div class="field"><label for="simPpn">VAT Rate (%)</label><input type="number" id="simPpn" value="11" min="0" max="20" step="0.5" /></div>
-                <div class="field span-2"><label for="simProductName">Product Name</label><input type="text" id="simProductName" value="Hand Roll Stretch Film (17µm)" /></div>
+                <div class="field"><label for="simLine" data-i18n="lblLine">Machine Line</label><select id="simLine"><option value="Line 1">Line 1</option><option value="Line 2">Line 2</option><option value="Line 3">Line 3</option><option value="Line 4">Line 4</option></select></div>
+                <div class="field"><label for="simLayer" data-i18n="lblLayerCalc">Layer Calculator</label><select id="simLayer"><option value="3 Layer (ABC)">3 Layer (ABC)</option><option value="5 Layer (CABAC)">5 Layer (CABAC)</option></select></div>
+                <div class="field span-2"><label for="simRecipe" data-i18n="lblBlendType">Active Blend Type</label><select id="simRecipe"></select></div>
+                <div class="field"><label for="simThickness" data-i18n="lblThick">Film Thickness (µm)</label><input type="number" id="simThickness" value="17" min="8" max="50" step="1" /></div>
+                <div class="field"><label for="simWidth" data-i18n="lblWidth">Roll Width (mm)</label><input type="number" id="simWidth" value="500" min="100" max="2000" step="10" /></div>
+                <div class="field"><label for="simLength" data-i18n="lblLength">Roll Length (m)</label><input type="number" id="simLength" value="1500" min="100" max="5000" step="50" /></div>
+                <div class="field"><label for="simCore" data-i18n="lblCore">Core Weight (kg)</label><input type="number" id="simCore" value="0.5" min="0.1" max="5" step="0.1" /></div>
+                <div class="field"><label for="simMargin" data-i18n="lblMargin">Target Margin (%)</label><input type="number" id="simMargin" value="15" min="1" max="70" step="0.5" /></div>
+                <div class="field"><label for="simPpn" data-i18n="lblVat">VAT Rate (%)</label><input type="number" id="simPpn" value="11" min="0" max="20" step="0.5" /></div>
+                <div class="field span-2"><label for="simProductName" data-i18n="lblProdName">Product Name</label><input type="text" id="simProductName" value="Hand Roll Stretch Film (17µm)" /></div>
               </div>
             </div>
 
             <div class="card">
-              <div class="card-header"><div><h3>2. Simulation Results (What-If)</h3><p class="muted" id="simActiveLineSpec">ACTIVE — XHD-65/90/65-1850</p></div></div>
+              <div class="card-header"><div><h3 data-i18n="simResults">2. Simulation Results (What-If)</h3><p class="muted" id="simActiveLineSpec">ACTIVE — XHD-65/90/65-1850</p></div></div>
               <div class="kpi-grid cols-2 mb-16">
-                <div class="kpi-card accent"><div class="kpi-label">Simulated Line Capacity</div><div class="kpi-value" id="simOutCap">250 kg/h</div><div class="kpi-meta" id="simOutCapSub">Daily Output (22h): 5.500 kg</div></div>
-                <div class="kpi-card dark"><div class="kpi-label">All-In Cost / kg</div><div class="kpi-value" id="simOutHpp">Rp 0</div><div class="kpi-meta" id="simOutResinSub">Resin Net</div></div>
+                <div class="kpi-card accent"><div class="kpi-label" data-i18n="simCap">Simulated Line Capacity</div><div class="kpi-value" id="simOutCap">250 kg/h</div><div class="kpi-meta" id="simOutCapSub">Daily Output (22h): 5.500 kg</div></div>
+                <div class="kpi-card dark"><div class="kpi-label" data-i18n="kpiAllInKg">All-In Cost / kg</div><div class="kpi-value" id="simOutHpp">Rp 0</div><div class="kpi-meta" id="simOutResinSub">Resin Net</div></div>
               </div>
               <div class="live-metrics-grid" id="simResultGrid"></div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-header"><div><h3>3. QC Target Simulator → Blend Recommendation</h3></div></div>
+            <div class="card-header"><div><h3 data-i18n="simQcTitle">3. QC Target Simulator → Blend Recommendation</h3></div></div>
             <div class="qc-sim-bar">
               <div class="field"><label for="qcTargetElong">Target Elong (%)</label><input type="number" id="qcTargetElong" value="220" step="5" /></div>
               <div class="field"><label for="qcTargetTensile">Target Tensile (N)</label><input type="number" id="qcTargetTensile" value="135" step="1" /></div>
@@ -367,10 +428,10 @@
               <div class="field"><label for="qcTargetCling">Target Peel Cling (N)</label><input type="number" id="qcTargetCling" value="0.20" step="0.01" /></div>
             </div>
             <div class="qc-recommendation-strip">
-              <div><span class="rec-label">Recommended Optimal Blend</span><div class="rec-title" id="qcRecName">-</div></div>
+              <div><span class="rec-label" data-i18n="recBlend">Recommended Optimal Blend</span><div class="rec-title" id="qcRecName">-</div></div>
               <div class="rec-metrics">
-                <div><span class="rec-label">Est. Resin Net</span><strong id="qcRecResin">-</strong></div>
-                <div><span class="rec-label">Est. All-In Cost</span><strong class="text-burgundy" id="qcRecHpp">-</strong></div>
+                <div><span class="rec-label" data-i18n="recResin">Est. Resin Net</span><strong id="qcRecResin">-</strong></div>
+                <div><span class="rec-label" data-i18n="recCost">Est. All-In Cost</span><strong class="text-burgundy" id="qcRecHpp">-</strong></div>
               </div>
             </div>
           </div>
@@ -379,7 +440,7 @@
             <div class="card-header"><div><h3 id="simFinTitle">4. Financial Projection</h3></div></div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr><th>Financial Metric</th><th class="num">Per kg</th><th class="num">Per Roll</th><th class="num">Per Hour</th><th class="num">Per Day (22h)</th><th class="num">Per Month (572h)</th><th>Margin / VAT</th></tr></thead>
+                <thead><tr><th data-i18n="thFinMetric">Financial Metric</th><th class="num">Per kg</th><th class="num">Per Roll</th><th class="num">Per Hour</th><th class="num">Per Day (22h)</th><th class="num">Per Month (572h)</th><th data-i18n="thMarginVat">Margin / VAT</th></tr></thead>
                 <tbody id="simFinBody"></tbody>
               </table>
             </div>
@@ -393,20 +454,20 @@
         <!-- PRODUCTION COST -->
         <section class="page" id="page-hpp">
           <div class="kpi-grid cols-4">
-            <div class="kpi-card"><div class="kpi-label">Net Raw Material Cost</div><div class="kpi-value" id="hppKpiResin">Rp 0</div><div class="kpi-meta" id="hppKpiResinPct">-</div></div>
-            <div class="kpi-card"><div class="kpi-label">Conversion &amp; FOH Cost</div><div class="kpi-value" id="hppKpiFoh">Rp 0</div><div class="kpi-meta" id="hppKpiFohSub">-</div></div>
-            <div class="kpi-card accent"><div class="kpi-label">Total All-In Cost / kg</div><div class="kpi-value" id="hppKpiTotal">Rp 0</div><div class="kpi-meta" id="hppKpiRoll">-</div></div>
-            <div class="kpi-card dark"><div class="kpi-label">Final Selling Price (+11% VAT)</div><div class="kpi-value" id="hppKpiFinal">Rp 0</div><div class="kpi-meta" id="hppKpiExcl">-</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="hppNetRm">Net Raw Material Cost</div><div class="kpi-value" id="hppKpiResin">Rp 0</div><div class="kpi-meta" id="hppKpiResinPct">-</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="hppConvFoh">Conversion &amp; FOH Cost</div><div class="kpi-value" id="hppKpiFoh">Rp 0</div><div class="kpi-meta" id="hppKpiFohSub">-</div></div>
+            <div class="kpi-card accent"><div class="kpi-label" data-i18n="kpiAllInKg">Total All-In Cost / kg</div><div class="kpi-value" id="hppKpiTotal">Rp 0</div><div class="kpi-meta" id="hppKpiRoll">-</div></div>
+            <div class="kpi-card dark"><div class="kpi-label" data-i18n="hppFinalPrice">Final Selling Price (+11% VAT)</div><div class="kpi-value" id="hppKpiFinal">Rp 0</div><div class="kpi-meta" id="hppKpiExcl">-</div></div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div><h3>A. Raw Material &amp; Additive Purchase Prices</h3></div>
+              <div><h3 data-i18n="hppSecA">A. Raw Material &amp; Additive Purchase Prices</h3></div>
               <span class="pill pill-burgundy" id="hppSourceBadge">Source: 3 Layer (ABC)</span>
             </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr><th>Raw Material / Additive</th><th class="num">Buy Price (Rp/kg)</th><th class="num">Layer A %</th><th class="num">Layer B %</th><th class="num">Layer C %</th><th class="num">Total Blend</th><th class="num">Cost Contribution (Rp/kg)</th></tr></thead>
+                <thead><tr><th data-i18n="thRm">Raw Material / Additive</th><th class="num" data-i18n="thBuyPrice">Buy Price (Rp/kg)</th><th class="num">Layer A %</th><th class="num">Layer B %</th><th class="num">Layer C %</th><th class="num">Total Blend</th><th class="num" data-i18n="thContrib">Cost Contribution (Rp/kg)</th></tr></thead>
                 <tbody id="hppResinBody"></tbody>
                 <tfoot id="hppResinFoot"></tfoot>
               </table>
@@ -415,7 +476,7 @@
 
           <div class="card">
             <div class="card-header">
-              <div><h3>B. Conversion &amp; Factory Overhead (FOH)</h3></div>
+              <div><h3 data-i18n="hppSecB">B. Conversion &amp; Factory Overhead (FOH)</h3></div>
               <div class="inline-params">
                 <div class="field-inline"><label for="hppHoursMonth">Hrs/Month</label><input type="number" id="hppHoursMonth" value="572" step="1" /></div>
                 <div class="field-inline"><label for="hppWastePct">Waste (%)</label><input type="number" id="hppWastePct" value="2.0" step="0.1" /></div>
@@ -424,7 +485,7 @@
             </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr><th>FOH Cost Component</th><th class="num">Parameter</th><th>Unit</th><th class="num">Cost / Month (Rp)</th><th class="num">Cost / Hour (Rp)</th><th class="num">Cost / kg (Rp)</th><th>Notes</th></tr></thead>
+                <thead><tr><th data-i18n="thFohComp">FOH Cost Component</th><th class="num">Parameter</th><th data-i18n="thUnit">Unit</th><th class="num">Cost / Month (Rp)</th><th class="num">Cost / Hour (Rp)</th><th class="num">Cost / kg (Rp)</th><th data-i18n="thNotes">Notes</th></tr></thead>
                 <tbody id="hppFohBody"></tbody>
                 <tfoot id="hppFohFoot"></tfoot>
               </table>
@@ -433,12 +494,12 @@
 
           <div class="card">
             <div class="card-header">
-              <div><h3>C. All-In Production Cost Summary &amp; Recommended Price</h3></div>
+              <div><h3 data-i18n="hppSecC">C. All-In Production Cost Summary &amp; Recommended Price</h3></div>
               <div class="field-inline"><label for="hppTargetMargin">Target Margin (%)</label><input type="number" id="hppTargetMargin" value="35" min="1" max="80" step="0.5" /></div>
             </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr><th>Cost &amp; Margin Component</th><th class="num">Per kg (Rp/kg)</th><th class="num">Per Roll (Rp/Roll)</th><th class="num">Cost Share (%)</th><th>Notes</th></tr></thead>
+                <thead><tr><th data-i18n="thCostComp">Cost &amp; Margin Component</th><th class="num">Per kg (Rp/kg)</th><th class="num">Per Roll (Rp/Roll)</th><th class="num" data-i18n="thShare">Cost Share (%)</th><th data-i18n="thNotes">Notes</th></tr></thead>
                 <tbody id="hppRecapBody"></tbody>
               </table>
             </div>
@@ -450,7 +511,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Saved Formula Catalog (3L ABC &amp; 5L CABAC)</h3>
+                <h3 data-i18n="catTitle">Saved Formula Catalog (3L ABC &amp; 5L CABAC)</h3>
                 <p class="muted" id="catalogSubtitle">Saved outputs from Formulation 3L &amp; 5L — synced with Firestore</p>
               </div>
               <div class="toolbar-actions">
@@ -466,12 +527,12 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Product / Blend Type</th><th>Layer</th><th>Source</th>
+                    <th data-i18n="thProdBlend">Product / Blend Type</th><th>Layer</th><th data-i18n="thSource">Source</th>
                     <th class="num">C4 %</th><th class="num">C6 %</th><th class="num">mLLDPE %</th>
                     <th class="num">Cling %</th><th class="num">Filler %</th><th class="num">Density</th>
                     <th class="num">Opt. Stretch</th><th class="num">Elong</th><th class="num">Tensile</th>
                     <th class="num">Dart</th><th class="num">Puncture</th><th class="num">Peel Cling</th>
-                    <th>Action</th>
+                    <th data-i18n="thAction">Action</th>
                   </tr>
                 </thead>
                 <tbody id="dbRecipeBody"></tbody>
@@ -484,7 +545,7 @@
         <section class="page" id="page-daily-report">
           <div class="card">
             <div class="card-header">
-              <div><h3>Daily Production &amp; Capacity Report — Stretch Film Division</h3></div>
+              <div><h3 data-i18n="drTitle">Daily Production &amp; Capacity Report — Stretch Film Division</h3></div>
               <div class="toolbar-actions">
                 <select id="drShiftFilter" class="select-compact">
                   <option value="ALL">All Shifts</option>
@@ -492,15 +553,15 @@
                   <option value="2">Shift 2</option>
                   <option value="3">Shift 3</option>
                 </select>
-                <button class="btn-primary" id="btnOpenAddReport">+ Add Shift Log</button>
+                <button class="btn-primary" id="btnOpenAddReport" data-i18n="btnAddLog">+ Add Shift Log</button>
               </div>
             </div>
             <div class="pill-tabs" id="drColumnTabs">
-              <button class="pill-tab active" data-group="all">Main Summary</button>
-              <button class="pill-tab" data-group="weight">Weight, Rolls &amp; Waste</button>
-              <button class="pill-tab" data-group="target">Runtime &amp; Target</button>
-              <button class="pill-tab" data-group="dt">Lost Time &amp; Downtime</button>
-              <button class="pill-tab" data-group="energy">Speed, Efficiency, Power &amp; Issues</button>
+              <button class="pill-tab active" data-group="all" data-i18n="tabMain">Main Summary</button>
+              <button class="pill-tab" data-group="weight" data-i18n="tabWeight">Weight, Rolls &amp; Waste</button>
+              <button class="pill-tab" data-group="target" data-i18n="tabTarget">Runtime &amp; Target</button>
+              <button class="pill-tab" data-group="dt" data-i18n="tabDt">Lost Time &amp; Downtime</button>
+              <button class="pill-tab" data-group="energy" data-i18n="tabEnergy">Speed, Efficiency, Power &amp; Issues</button>
             </div>
             <div class="table-wrap">
               <table class="data-table" id="dailyReportTable">
@@ -513,10 +574,10 @@
 
         <!-- CAPACITY & SPECS -->
         <section class="page" id="page-kapasitas">
-          <div class="card"><div class="card-header"><h3>A. Machine Line Database &amp; Capacity</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Status</th><th>Machine Model</th><th>Layer Structure</th><th class="num">Effective Width (mm)</th><th class="num">Max Cap (kg/h)</th><th class="num">Active Output (kg/h)</th><th class="num">Power (kW)</th><th class="num">Hrs/Mo</th><th class="num">Daily Output (kg)</th><th class="num">Monthly Output (kg)</th></tr></thead><tbody id="capLineBody"></tbody></table></div></div>
-          <div class="card"><div class="card-header"><h3>B. Capacity Projection &amp; Power Utilization</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Plant Scenario</th><th class="num">Lines</th><th class="num">Output (kg/h)</th><th class="num">Daily (Ton)</th><th class="num">Monthly (Ton)</th><th class="num">Resin/Mo (Ton)</th><th class="num">Power Load (kW)</th><th class="num">vs 1.730 kVA</th><th>Notes</th></tr></thead><tbody id="capExpansionBody"></tbody></table></div></div>
-          <div class="card"><div class="card-header"><h3>C. Conversion Cost, FOH &amp; Waste Parameters per Line</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th class="num">Waste</th><th class="num">Operators</th><th class="num">Indirect/Mo</th><th class="num">Maint</th><th class="num">Depreciation</th><th class="num">Overhead</th><th class="num">Packaging</th><th class="num">Power/Hr</th><th class="num">Total FOH/Mo</th><th class="num">Conv. / kg</th></tr></thead><tbody id="capFohBody"></tbody></table></div></div>
-          <div class="card"><div class="card-header"><h3>D. Machine Specifications — XHD-65/90/65-1850</h3></div><div class="spec-cards-grid" id="capMachineSpecs"></div></div>
+          <div class="card"><div class="card-header"><h3 data-i18n="capA">A. Machine Line Database &amp; Capacity</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Status</th><th data-i18n="thModel">Machine Model</th><th>Layer Structure</th><th class="num">Effective Width (mm)</th><th class="num">Max Cap (kg/h)</th><th class="num">Active Output (kg/h)</th><th class="num">Power (kW)</th><th class="num">Hrs/Mo</th><th class="num">Daily Output (kg)</th><th class="num">Monthly Output (kg)</th></tr></thead><tbody id="capLineBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3 data-i18n="capB">B. Capacity Projection &amp; Power Utilization</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th data-i18n="thScenario">Plant Scenario</th><th class="num">Lines</th><th class="num">Output (kg/h)</th><th class="num">Daily (Ton)</th><th class="num">Monthly (Ton)</th><th class="num">Resin/Mo (Ton)</th><th class="num">Power Load (kW)</th><th class="num">vs 1.730 kVA</th><th data-i18n="thNotes">Notes</th></tr></thead><tbody id="capExpansionBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3 data-i18n="capC">C. Conversion Cost, FOH &amp; Waste Parameters per Line</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th class="num">Waste</th><th class="num">Operators</th><th class="num">Indirect/Mo</th><th class="num">Maint</th><th class="num">Depreciation</th><th class="num">Overhead</th><th class="num">Packaging</th><th class="num">Power/Hr</th><th class="num">Total FOH/Mo</th><th class="num">Conv. / kg</th></tr></thead><tbody id="capFohBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3 data-i18n="capD">D. Machine Specifications — XHD-65/90/65-1850</h3></div><div class="spec-cards-grid" id="capMachineSpecs"></div></div>
         </section>
       </main>
     </div>
@@ -531,13 +592,13 @@
       </div>
       <form id="passwordForm" class="form-grid">
         <div class="field">
-          <label for="passwordInput">Enter Password</label>
+          <label for="passwordInput" data-i18n="lblEnterPw">Enter Password</label>
           <input type="password" id="passwordInput" autocomplete="off" required />
         </div>
-        <div id="passwordError" style="color:var(--danger);font-size:12.5px;font-weight:700;display:none;">Incorrect password!</div>
+        <div id="passwordError" style="color:var(--danger);font-size:12.5px;font-weight:700;display:none;" data-i18n="errWrongPw">Incorrect password!</div>
         <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="cancelPasswordModal">Cancel</button>
-          <button type="submit" class="btn-primary">Unlock</button>
+          <button type="button" class="btn-ghost" id="cancelPasswordModal" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-i18n="btnUnlock">Unlock</button>
         </div>
       </form>
     </div>
@@ -547,18 +608,18 @@
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>Add Daily Production Log</h3>
+        <h3 data-i18n="modalAddLogTitle">Add Daily Production Log</h3>
         <button class="icon-btn" id="closeReportModal">&times;</button>
       </div>
       <form id="addReportForm" class="form-grid cols-3">
-        <div class="field"><label>Date</label><input type="date" id="mrDate" value="2026-12-21" required /></div>
-        <div class="field"><label>Machine / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
+        <div class="field"><label data-i18n="lblDate">Date</label><input type="date" id="mrDate" value="2026-12-21" required /></div>
+        <div class="field"><label data-i18n="lblLine">Machine / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
         <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
-        <div class="field"><label>Shift Coordinator</label><select id="mrCoord"><option>BUDI SANTOSO</option><option>HENDRI WIJAYA</option><option>RAYA KUSUMA</option></select></div>
+        <div class="field"><label data-i18n="thCoord">Shift Coordinator</label><select id="mrCoord"><option>BUDI SANTOSO</option><option>HENDRI WIJAYA</option><option>RAYA KUSUMA</option></select></div>
         <div class="field"><label>Operator</label><input type="text" id="mrOp" value="ANDI PRATAMA" required /></div>
         <div class="field"><label>Helper</label><input type="text" id="mrHelper" value="RIKI SAPUTRA" required /></div>
         <div class="field"><label>SPK No.</label><input type="text" id="mrSpk" value="SPK-1221-01" required /></div>
-        <div class="field span-2"><label>Product</label><select id="mrProduct"><option>Hand Roll Stretch Film (17µm)</option><option>Machine Roll Stretch Film (23µm)</option><option>Down-Gauge Film (12µm)</option><option>Super Pre-Stretch Film (20µm)</option><option>Economy / Filler Film (18µm)</option><option>Baby Roll Stretch Film (15µm)</option></select></div>
+        <div class="field span-2"><label data-i18n="lblProduct">Product</label><select id="mrProduct"><option>Hand Roll Stretch Film (17µm)</option><option>Machine Roll Stretch Film (23µm)</option><option>Down-Gauge Film (12µm)</option><option>Super Pre-Stretch Film (20µm)</option><option>Economy / Filler Film (18µm)</option><option>Baby Roll Stretch Film (15µm)</option></select></div>
         <div class="field"><label>Gross / Roll (kg)</label><input type="number" id="mrGross" value="2.5" step="0.1" required /></div>
         <div class="field"><label>Core / Roll (kg)</label><input type="number" id="mrCore" value="0.5" step="0.05" required /></div>
         <div class="field"><label>Qty (Rolls)</label><input type="number" id="mrQty" value="600" required /></div>
@@ -568,8 +629,8 @@
         <div class="field"><label>Change Order LT (min)</label><input type="number" id="mrCoLt" value="10" /></div>
         <div class="field"><label>Maintenance DT (min)</label><input type="number" id="mrMaintDt" value="5" /></div>
         <div class="field"><label>Power Coeff (kWh/kg)</label><input type="number" id="mrCoeff" value="0.41" step="0.01" /></div>
-        <div class="field span-3"><label>Main Problems</label><input type="text" id="mrProblem" value="Normal operation" /></div>
-        <div class="modal-actions span-3"><button type="button" class="btn-ghost" id="cancelReportModal">Cancel</button><button type="submit" class="btn-primary">Save to Daily Report</button></div>
+        <div class="field span-3"><label data-i18n="lblProblems">Main Problems</label><input type="text" id="mrProblem" value="Normal operation" /></div>
+        <div class="modal-actions span-3"><button type="button" class="btn-ghost" id="cancelReportModal" data-i18n="btnCancel">Cancel</button><button type="submit" class="btn-primary" data-i18n="btnSaveLog">Save to Daily Report</button></div>
       </form>
     </div>
   </div>
