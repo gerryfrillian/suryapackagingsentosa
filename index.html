@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PT Surya Packaging Sentosa — Production MES </title>
+  <title>PT Surya Packaging Sentosa — Production MES</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -20,7 +20,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">PT. Surya Packaging Sentosa</span>
-          <span class="brand-sub">Stretch Film MES </span>
+          <span class="brand-sub">Stretch Film MES</span>
         </div>
         <button class="icon-btn mobile-only" id="closeSidebar" aria-label="Tutup Menu">&times;</button>
       </div>
@@ -28,11 +28,12 @@
       <nav class="nav-scroll">
         <div class="nav-group">
           <div class="nav-label">Executive & Simulasi</div>
-          <button class="nav-item active" data-page="page-dashboard">
+          <button class="nav-item" data-page="page-dashboard">
             <span class="nav-dot"></span>
             <span>Dashboard</span>
+            <span class="nav-lock" id="lockIcon-dashboard" title="Terkunci">🔒</span>
           </button>
-          <button class="nav-item" data-page="page-simulasi">
+          <button class="nav-item active" data-page="page-simulasi">
             <span class="nav-dot"></span>
             <span>Kalkulator Simulasi</span>
           </button>
@@ -51,6 +52,7 @@
           <button class="nav-item" data-page="page-hpp">
             <span class="nav-dot"></span>
             <span>HPP & Harga</span>
+            <span class="nav-lock" id="lockIcon-hpp" title="Terkunci">🔒</span>
           </button>
           <button class="nav-item" data-page="page-database-qc">
             <span class="nav-dot"></span>
@@ -79,8 +81,11 @@
         <div class="active-context-box">
           <div class="context-label">Formulasi Aktif (Live)</div>
           <div class="context-val" id="sidebarActiveLayer">3 Layer (ABC)</div>
-          <div class="context-sub" id="sidebarActiveHpp">HPP: Rp 20.125 / kg</div>
+          <div class="context-sub" id="sidebarActiveHpp">HPP: Terkunci 🔒</div>
         </div>
+        <button class="btn-lock-toggle" id="btnLockApp" style="display:none;">
+          🔒 Kunci Menu Executive
+        </button>
       </div>
     </aside>
 
@@ -91,8 +96,8 @@
         <div class="topbar-left">
           <button class="icon-btn mobile-only" id="openSidebar" aria-label="Buka Menu">&#9776;</button>
           <div>
-            <h1 class="page-title" id="topbarTitle">Master Executive Dashboard</h1>
-            <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Divisi Stretch Film</p>
+            <h1 class="page-title" id="topbarTitle">Kalkulator Simulasi What-If</h1>
+            <p class="page-subtitle" id="topbarSubtitle">Simulasi Harga Jual, Target Uji QC & Proyeksi Finansial</p>
           </div>
         </div>
         <div class="topbar-right">
@@ -109,9 +114,9 @@
 
       <main class="content">
         <!-- ========================================================= -->
-        <!-- PAGE 1: DASHBOARD                                         -->
+        <!-- PAGE 1: DASHBOARD (TERKUNCI PASSWORD)                     -->
         <!-- ========================================================= -->
-        <section class="page active" id="page-dashboard">
+        <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
               <div class="field">
@@ -297,9 +302,9 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- PAGE 2: KALKULATOR SIMULASI                               -->
+        <!-- PAGE 2: KALKULATOR SIMULASI (HALAMAN DEFAULT)             -->
         <!-- ========================================================= -->
-        <section class="page" id="page-simulasi">
+        <section class="page active" id="page-simulasi">
           <div class="grid-sim-top">
             <div class="card">
               <div class="card-header">
@@ -471,7 +476,7 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- PAGE 5: HPP & HARGA                                       -->
+        <!-- PAGE 5: HPP & HARGA (TERKUNCI PASSWORD)                   -->
         <!-- ========================================================= -->
         <section class="page" id="page-hpp">
           <div class="kpi-grid cols-4">
@@ -860,6 +865,26 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- MODAL PASSWORD AKSES MENU TERKUNCI -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal modal-auth">
+      <div class="auth-icon-wrap">🔒</div>
+      <h3>Akses Menu Terkunci</h3>
+      <p class="muted" id="authModalDesc">Masukkan password untuk membuka menu Executive.</p>
+      <form id="authForm" class="auth-form">
+        <div class="field">
+          <label for="authPasswordInput">Password Akses</label>
+          <input type="password" id="authPasswordInput" placeholder="Masukkan password..." autocomplete="off" required />
+        </div>
+        <div class="auth-error" id="authError">Password salah. Silakan coba lagi.</div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelAuthModal">Batal</button>
+          <button type="submit" class="btn-primary">Buka Akses</button>
+        </div>
+      </form>
     </div>
   </div>
 
