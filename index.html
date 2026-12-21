@@ -27,8 +27,16 @@
 
       <nav class="nav-scroll">
         <div class="nav-group">
+          <div class="nav-label">Beranda & Akses</div>
+          <button class="nav-item active" data-page="page-home">
+            <span class="nav-dot"></span>
+            <span>Beranda</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
           <div class="nav-label">Executive & Simulasi</div>
-          <button class="nav-item active" data-page="page-dashboard">
+          <button class="nav-item" data-page="page-dashboard">
             <span class="nav-dot"></span>
             <span>Dashboard</span>
             <span class="nav-lock" id="lock-page-dashboard">🔒</span>
@@ -93,8 +101,8 @@
         <div class="topbar-left">
           <button class="icon-btn mobile-only" id="openSidebar" aria-label="Buka Menu">&#9776;</button>
           <div>
-            <h1 class="page-title" id="topbarTitle">Master Executive Dashboard</h1>
-            <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Divisi Stretch Film</p>
+            <h1 class="page-title" id="topbarTitle">Selamat Datang</h1>
+            <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Portal Stretch Film MES</p>
           </div>
         </div>
         <div class="topbar-right">
@@ -111,9 +119,96 @@
 
       <main class="content">
         <!-- ========================================================= -->
+        <!-- PAGE 0: BERANDA / GREETING                                -->
+        <!-- ========================================================= -->
+        <section class="page active" id="page-home">
+          <div class="profile-hero">
+            <div>
+              <span class="badge-light">PORTAL OPERASIONAL</span>
+              <h2>Selamat Datang di PT Surya Packaging Sentosa</h2>
+              <p class="tagline">"Wrapping Your Trust" — Stretch Film Manufacturing Execution System</p>
+              <div class="welcome-actions">
+                <button class="btn-primary" id="btnHomeUnlockDashboard">🔒 Buka Dashboard (Password)</button>
+                <button class="btn-ghost btn-light-ghost" data-jump="page-daily-report">Input Daily Report</button>
+                <button class="btn-ghost btn-light-ghost" data-jump="page-simulasi">Kalkulator Simulasi</button>
+              </div>
+            </div>
+            <div class="profile-stats">
+              <div><strong>Line 1 Aktif</strong><span>XHD-65/90/65-1850</span></div>
+              <div><strong>2 Menu Terkunci</strong><span>Dashboard & HPP</span></div>
+              <div><strong>Realtime Sync</strong><span>Firestore Aktif</span></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Akses Terproteksi Password</h3>
+                  <p class="muted">Menu sensitif memerlukan verifikasi password sebelum ditampilkan</p>
+                </div>
+              </div>
+              <div class="sop-list">
+                <div class="sop-item">
+                  <div class="sop-top">
+                    <strong>Master Executive Dashboard</strong>
+                    <span class="pill pill-burgundy" id="homeBadgeDashboard">🔒 Terkunci</span>
+                  </div>
+                  <div class="sop-meta">
+                    <span>Rekap produksi, OEE, nilai HPP, dan grafik performa per line.</span>
+                  </div>
+                  <div style="margin-top:10px;">
+                    <button class="btn-primary" id="btnHomeOpenDashboard">Masuk Dashboard</button>
+                  </div>
+                </div>
+                <div class="sop-item">
+                  <div class="sop-top">
+                    <strong>Kalkulator HPP & Harga</strong>
+                    <span class="pill pill-burgundy" id="homeBadgeHpp">🔒 Terkunci</span>
+                  </div>
+                  <div class="sop-meta">
+                    <span>Pengaturan harga resin, biaya FOH/konversi, dan rekomendasi harga jual.</span>
+                  </div>
+                  <div style="margin-top:10px;">
+                    <button class="btn-ghost" id="btnHomeOpenHpp">Masuk HPP & Harga</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Modul Operasional Terbuka</h3>
+                  <p class="muted">Dapat langsung diakses tim produksi, QC, dan engineering</p>
+                </div>
+              </div>
+              <div class="welcome-grid">
+                <button class="quick-tile" data-jump="page-formulasi-3l">
+                  <strong>Formulasi 3L (ABC)</strong>
+                  <span>Struktur & beban screw 3-layer</span>
+                </button>
+                <button class="quick-tile" data-jump="page-formulasi-5l">
+                  <strong>Formulasi 5L (CABAC)</strong>
+                  <span>Struktur & beban screw 5-layer</span>
+                </button>
+                <button class="quick-tile" data-jump="page-database-qc">
+                  <strong>Simulasi QC & Harga</strong>
+                  <span>Katalog 12 resep & prediksi uji</span>
+                </button>
+                <button class="quick-tile" data-jump="page-kapasitas">
+                  <strong>Kapasitas & Spesifikasi</strong>
+                  <span>Data L1–L4 & trafo 1.730 kVA</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
         <!-- PAGE 1: DASHBOARD                                         -->
         <!-- ========================================================= -->
-        <section class="page active" id="page-dashboard">
+        <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
               <div class="field">
