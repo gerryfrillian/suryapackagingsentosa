@@ -34,7 +34,7 @@ const I18N = {
     menuPpicDept: "PPIC Dept",
     menuQcDept: "QC Dept",
     deptEmptyNote: "No sub-menus configured yet.",
-    pageHome: ["PT Surya Packaging Sentosa",""],
+    pageHome: ["PT. Surya Packaging Sentosa", ""],
     pageDashboard: "Dashboard",
     pageDashboardMeta: ["Master Executive Dashboard", "Production Monitoring, Efficiency, OEE & Live Cost"],
     pageSimulation: "Simulation Calculator",
@@ -63,8 +63,8 @@ const I18N = {
     syncError: "Firestore Save Error",
     syncLocal: "Local Mode",
     syncRules: "Local Mode (Check Rules)",
-    homeBadge: "OPERATIONAL PORTAL",
-    homeTitle: 'Welcome! - "Wrapping Your Trust"',
+    homeBadge: "Operational Portal",
+    homeTitle: 'Welcome! - <em>"Wrapping Your Trust"</em>',
     homeTagline: "Manufacturing Executive System",
     btnOpenDash: "🔒 Open Dashboard",
     btnOpenSim: "🔒 Simulation Calculator",
@@ -214,8 +214,8 @@ const I18N = {
     syncError: "Gagal Simpan Firestore",
     syncLocal: "Mode Lokal",
     syncRules: "Mode Lokal (Cek Rules)",
-    homeBadge: "PORTAL OPERASIONAL",
-    homeTitle: 'Selamat Datang! - "Wrapping Your Trust"',
+    homeBadge: "Portal Operasional",
+    homeTitle: 'Selamat Datang! - <em>"Wrapping Your Trust"</em>',
     homeTagline: "Sistem Eksekutif Manufaktur",
     btnOpenDash: "🔒 Buka Dasbor",
     btnOpenSim: "🔒 Kalkulator Simulasi",
@@ -352,8 +352,12 @@ function applyLanguage(lang) {
 
   document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === currentLang));
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const val = t(el.dataset.i18n);
-    if (typeof val === "string") el.textContent = val;
+    const key = el.dataset.i18n;
+    const val = t(key);
+    if (typeof val === "string") {
+      if (key === "homeTitle") el.innerHTML = val;
+      else el.textContent = val;
+    }
   });
 
   const sel = document.getElementById("globalLayerSwitch");
@@ -368,13 +372,61 @@ function applyLanguage(lang) {
   const activePage = document.querySelector(".page.active")?.id || "page-home";
   const [title, sub] = getPageMeta(activePage);
   document.getElementById("topbarTitle").textContent = title;
-  document.getElementById("topbarSubtitle").textContent = sub;
+  const topbarSubEl = document.getElementById("topbarSubtitle");
+  if (topbarSubEl) {
+    topbarSubEl.textContent = sub;
+    topbarSubEl.style.display = sub ? "" : "none";
+  }
 
   refreshAllCalculatedViews();
 }
 
+function hideHomeSections() {
+  const hideEl = (el) => {
+    if (el) el.style.display = "none";
+  };
+
+  // Sembunyikan bubble "Line 1 Active" dan "3 Menu Terkunci" di hero beranda
+  document.querySelectorAll("#page-home [data-i18n='homeLockedCount']").forEach((el) => {
+    const bubble = el.closest(".hero-pill, .hero-stat, .stat-pill, .mini-card, .kpi-pill, .badge-card, div");
+    if (bubble && bubble.id !== "page-home") hideEl(bubble);
+  });
+  document.querySelectorAll("#page-home *").forEach((el) => {
+    if (el.children.length === 0) {
+      const txt = (el.textContent || "").trim();
+      if (txt === "Line 1 Active" || txt === "3 Menu Terkunci") {
+        const bubble = el.closest(".hero-pill, .hero-stat, .stat-pill, .mini-card, .kpi-pill, .badge-card, .card") || el.parentElement;
+        hideEl(bubble);
+      }
+    }
+  });
+
+  // Sembunyikan blok "Akses Terlindungi Kata Sandi" ke bawah & "Modul Operasional Terbuka" ke bawah
+  const pwTitle = document.querySelector("#page-home [data-i18n='homePwTitle']");
+  if (pwTitle) {
+    const block = pwTitle.closest(".card, .section, .panel, .grid-col") || pwTitle.parentElement;
+    hideEl(block);
+    let next = block?.nextElementSibling;
+    while (next) {
+      hideEl(next);
+      next = next.nextElementSibling;
+    }
+  }
+
+  const openTitle = document.querySelector("#page-home [data-i18n='homeOpenTitle']");
+  if (openTitle) {
+    const block = openTitle.closest(".card, .section, .panel, .grid-col") || openTitle.parentElement;
+    hideEl(block);
+    let next = block?.nextElementSibling;
+    while (next) {
+      hideEl(next);
+      next = next.nextElementSibling;
+    }
+  }
+}
+
 const PROTECTED_PAGES = ["page-dashboard", "page-simulasi", "page-hpp"];
-const MENU_PASSWORD = "spsfilm";
+const MENU_PASSWORD = "Spsfilm123";
 let unlockedPages = {};
 let pendingProtectedPage = null;
 
@@ -550,8 +602,13 @@ function openPageDirectly(target) {
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === target));
   const [title, sub] = getPageMeta(target);
   document.getElementById("topbarTitle").textContent = title;
-  document.getElementById("topbarSubtitle").textContent = sub;
+  const topbarSubEl = document.getElementById("topbarSubtitle");
+  if (topbarSubEl) {
+    topbarSubEl.textContent = sub;
+    topbarSubEl.style.display = sub ? "" : "none";
+  }
   document.getElementById("sidebar").classList.remove("open");
+  if (target === "page-home") hideHomeSections();
   if (target === "page-dashboard") renderDashboard();
   if (target === "page-simulasi") renderSimulasi();
   if (target === "page-hpp") renderHppPage();
@@ -603,6 +660,7 @@ async function saveConfigToFirebase() {
   } catch (err) { console.error(err); setSyncStatus(t("syncError")); }
 }
 async function saveCatalogEntryToFirebase(entry) { if (!db) return; try { await db.collection("formula_catalog").doc(encodeURIComponent(entry.id)).set(entry, { merge: true }); } catch (err) { console.error(err); } }
+async function deleteCatalogEntryFromFirebase(id) { if (!db) return; try { setSyncStatus(t("syncSaving")); await db.collection("formula_catalog").doc(encodeURIComponent(id)).delete(); setSyncStatus(t("syncSynced")); } catch (err) { console.error(err); setSyncStatus(t("syncError")); } }
 async function saveDailyReportToFirebase(newEntry) { if (!db) return; try { setSyncStatus(t("syncSaving")); await db.collection("daily_reports").add({ ...newEntry, createdAt: Date.now() }); setSyncStatus(t("syncSynced")); } catch (err) { console.error(err); } }
 
 async function initFirebaseSync() {
@@ -650,7 +708,7 @@ async function initFirebaseSync() {
     reportsRef.onSnapshot((snapshot) => {
       const rows = [];
       snapshot.forEach((doc) => rows.push({ _id: doc.id, ...doc.data() }));
-      rows.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.shift || 0) - (b.shift || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+      rows.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.shift || 0) - (a.shift || 0) || (a.createdAt || 0) - (a.createdAt || 0));
       state.dailyReports = rows;
       refreshAllCalculatedViews();
       setSyncStatus(t("syncSynced"));
@@ -763,6 +821,7 @@ function renderHomeMetrics() {
   document.getElementById("homeKpiWasteSub").textContent = `Waste: ${fmtNum(m.totWaste)} kg`;
   document.getElementById("homeKpiEnergy").textContent = `${fmtNum(m.kwhPerTon, 1)} kWh/T`;
   document.getElementById("homeKpiDtSub").textContent = `Downtime: ${fmtNum(m.totalDt)} min`;
+  hideHomeSections();
 }
 
 let chartTargetActual = null, chartEfficiency = null;
@@ -1201,6 +1260,7 @@ function renderHppPage() {
 
 function renderDatabaseQc() {
   const layerFilter = document.getElementById("dbLayerFilter").value, q = document.getElementById("dbSearch").value.toLowerCase();
+  const isId = currentLang === "id";
   const rows = getAllCatalogCalculations().filter((d) => (layerFilter === "ALL" || d.layerLabel === layerFilter) && (!q || d.name.toLowerCase().includes(q) || d.layerLabel.toLowerCase().includes(q) || d.source.toLowerCase().includes(q)));
   document.getElementById("catalogSubtitle").textContent = `${rows.length} saved formulas (3L ABC & 5L CABAC) — synced with Formulation 3L & 5L`;
   document.getElementById("dbRecipeBody").innerHTML = rows.map((d) => `
@@ -1212,7 +1272,12 @@ function renderDatabaseQc() {
       <td class="num">${fmtPct(d.calc.wMap.cling)}</td><td class="num">${fmtPct(d.calc.wMap.filler)}</td><td class="num">${fmtNum(d.calc.density, 3)}</td>
       <td class="num">${d.calc.qc.optStretch}%</td><td class="num">${d.calc.qc.elongation}%</td><td class="num">${d.calc.qc.tensile} N</td>
       <td class="num">${d.calc.qc.dart} N</td><td class="num">${d.calc.qc.puncture} N</td><td class="num">${d.calc.qc.peelCling} N</td>
-      <td><button type="button" class="btn-ghost btn-sm" data-load-catalog="${d.id}">${currentLang === "id" ? "Muat" : "Load"}</button></td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-ghost btn-sm" data-load-catalog="${d.id}">${isId ? "Muat" : "Load"}</button>
+          <button type="button" class="btn-ghost btn-sm" data-delete-catalog="${d.id}">${isId ? "Hapus" : "Delete"}</button>
+        </div>
+      </td>
     </tr>
   `).join("");
   document.querySelectorAll("[data-load-catalog]").forEach((btn) => btn.addEventListener("click", () => {
@@ -1223,6 +1288,16 @@ function renderDatabaseQc() {
     state.modifyUnlocked[item.layerKey] = false;
     refreshAllCalculatedViews();
     openPageDirectly(item.layerKey === "3L" ? "page-formulasi-3l" : "page-formulasi-5l");
+  }));
+  document.querySelectorAll("[data-delete-catalog]").forEach((btn) => btn.addEventListener("click", async () => {
+    const id = btn.dataset.deleteCatalog;
+    const item = state.catalog.find((c) => c.id === id);
+    if (!item) return;
+    const msg = isId ? `Hapus formulasi "${item.name}" (${item.layerLabel}) dari katalog?` : `Delete formula "${item.name}" (${item.layerLabel}) from catalog?`;
+    if (!confirm(msg)) return;
+    state.catalog = state.catalog.filter((c) => c.id !== id);
+    await deleteCatalogEntryFromFirebase(id);
+    refreshAllCalculatedViews();
   }));
 }
 
@@ -1409,5 +1484,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupEvents();
   startLiveClock();
   applyLanguage(currentLang);
+  hideHomeSections();
   initFirebaseSync();
 });
