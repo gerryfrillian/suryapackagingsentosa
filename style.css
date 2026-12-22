@@ -483,17 +483,23 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
 .text-danger { color: var(--danger) !important; }
 .text-burgundy { color: var(--burgundy-800) !important; }
 
-/* METRIC LISTS & CHARTS */
+/* METRIC LISTS, SIMULATION GRID & CHARTS */
 .kv-list { display: grid; gap: 8px; }
 .kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--burgundy-50); border-radius: 10px; font-size: 13px; }
 .kv-row span { color: var(--text-muted); }
 .kv-row strong { color: var(--burgundy-900); }
 
-.live-metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.mini-metric { border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; background: #fff; }
+.live-metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mini-metric { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: #fff; }
 .mini-metric.highlight { background: var(--burgundy-50); border-color: var(--border-strong); }
-.mini-metric span { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; }
-.mini-metric strong { display: block; font-size: 15px; font-weight: 800; color: var(--burgundy-900); margin-top: 3px; }
+.mini-metric.accent { background: var(--burgundy-50); border: 1px solid var(--border-strong); border-top: 3px solid var(--burgundy-800); }
+.mini-metric.dark { background: linear-gradient(135deg, var(--burgundy-900), var(--burgundy-700)); border: none; color: #fff; }
+.mini-metric span { display: block; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+.mini-metric strong { display: block; font-size: 16px; font-weight: 800; color: var(--burgundy-900); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.mini-metric small { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+.mini-metric.dark span { color: rgba(255, 255, 255, 0.78); }
+.mini-metric.dark strong { color: #fff; }
+.mini-metric.dark small { color: rgba(255, 255, 255, 0.8); }
 
 .chart-box { position: relative; height: 290px; }
 
