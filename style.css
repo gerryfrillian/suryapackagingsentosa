@@ -331,10 +331,14 @@ body {
 .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .data-table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
 .data-table thead th { background: var(--burgundy-900); color: #fff; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; padding: 11px 12px; text-align: left; }
+.data-table thead th.col-sim-highlight { background: var(--burgundy-700); color: #ffe4ec; }
 .data-table tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+.data-table tbody td.col-sim-highlight { background: var(--burgundy-50); color: var(--burgundy-900); font-weight: 700; }
 .data-table tbody tr:last-child td { border-bottom: none; }
 .data-table tbody tr:hover { background: var(--burgundy-50); }
+.data-table tbody tr:hover td.col-sim-highlight { background: var(--burgundy-100); }
 .data-table tfoot td { background: var(--burgundy-100); color: var(--burgundy-900); font-weight: 800; padding: 11px 12px; border-top: 2px solid var(--burgundy-700); }
+.data-table tfoot td.col-sim-highlight { background: #f3d5de; color: var(--burgundy-950); }
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .data-table .wrap-col { white-space: normal; min-width: 180px; }
 
