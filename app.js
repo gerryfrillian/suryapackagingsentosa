@@ -1,7 +1,7 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — PRODUCTION & COST WEB SYSTEM
-   Integrated MES: Unified Formulation Simulation 3L&5L,
-   DR-Sourced Production Cost Reference, Actual Production Cost Report,
+   Integrated MES: Formulation Simulation 3L&5L, Production Cost Report (3 Pts),
+   Customer Margin Master, Pure Price Production Cost Reference,
    PPIC Planning (OTD Service Level), Manual FG ACC, Excel Upload & Firestore
    >>> BAGIAN 1 / 2 <<<
 ============================================================================ */
@@ -267,6 +267,7 @@ const I18N = {
     nav_dashboard: "Dashboard",
     nav_form_sim: "Formulation Simulation 3L&5L",
     nav_cost_report: "Production Cost Report",
+    nav_cust_margin: "Customer Margin",
     sub_ops_specs: "Catalog, Operations & Specs",
     nav_catalog: "Formula Catalog",
     nav_daily: "Daily Report",
@@ -299,13 +300,9 @@ const I18N = {
     to_date: "To Date",
     line_filter: "Line Filter",
     zone_a_title: "Production, Capacity & Cost Value Dashboard",
-    zone_b_title: "Live Formulation Monitor & Cost / QC Breakdown",
-    zone_b_meta: "Linked to Formulation Simulation & Production Cost Reference",
     dash_t1: "1. Production Breakdown & Estimated Cost Value by Product",
     dash_t2: "2. Summary by Machine",
     dash_t3: "3. Lost Time, Downtime & Shift Coordinator",
-    dash_t4: "4. Active Formulation Specs",
-    dash_t5: "5. Cost Breakdown & Predicted QC (Live)",
     col_product: "Stretch Film Product",
     col_qty: "Qty (Rolls)",
     col_nett_ton: "Nett (Ton)",
@@ -334,23 +331,22 @@ const I18N = {
     fin_tag: "Margin / VAT",
     cr_period_mode: "Report Granularity",
     cr_job_filter: "PPIC Job Order",
+    btn_manage_margin: "Set Customer Margin",
     cr_kpi_ton: "Actual Output (DR)",
     cr_kpi_resin: "Actual Resin + Waste Cost",
     cr_kpi_foh: "Actual Conversion & FOH",
     cr_kpi_hpp: "Total Actual HPP Out",
     cr_kpi_profit: "Est. Gross Profit (Actual)",
+    cr_kpi_nett_profit: "Nett Profit Total (Actual)",
     cr_t1: "1. Actual Cost & Profit Summary by Period",
     cr_t2: "2. Actual Cost & Profit Breakdown by Product & PPIC Job Order",
+    cr_t3: "3. Detailed Conversion Cost & FOH Breakdown by Period",
     cr_chart_1: "Actual HPP vs Est. Profit by Period",
     cr_chart_2: "Actual Tonnage (Ton) by Product Type",
-    hpp_kpi_resin: "Net Raw Material Cost (DR)",
-    hpp_kpi_foh: "Conversion & FOH Cost (DR)",
-    hpp_kpi_tot: "Total All-In Cost / kg (DR)",
-    hpp_kpi_sell: "Final Selling Price (+11% VAT)",
+    cm_title: "Customer & Product Margin Matrix",
     hpp_a: "A. Raw Material & Additive Purchase Prices",
-    hpp_b: "B. Conversion & Factory Overhead (FOH)",
-    hpp_b_sub: "Point 1 (Power/Ampere per µm & Speed), Point 2–3 (OS/HL1/HL2 Manpower), Point 7 (Carton/Product) & Waste auto-sync with Daily Report",
-    hpp_c: "C. All-In Production Cost Summary & Recommended Price (DR Sourced)",
+    hpp_b: "B. Conversion & Factory Overhead (FOH) Reference",
+    hpp_b_sub: "Pure unit cost & rate reference (Power/Ampere, Per-Person Manpower OS/HL1/HL2, Fixed Monthly FOH & Packaging/Roll)",
     cat_title: "Saved Formula Catalog (3L ABC & 5L CABAC)",
     dr_title: "Daily Production & Capacity Report — Stretch Film Division",
     btn_add_log: "+ Add Shift Log",
@@ -369,7 +365,7 @@ const I18N = {
     ren_cat_label: "New Product / Blend Name",
     save_name: "Save Name",
     del_cat_title: "Delete Formula from Firebase",
-    del_cat_desc: "Are you sure you want to permanently delete this formula from Firestore? It will also be removed from Formulation Simulation, Production Cost Reference, and Dashboard dropdowns.",
+    del_cat_desc: "Are you sure you want to permanently delete this formula from Firestore? It will also be removed from Formulation Simulation and Dashboard dropdowns.",
     confirm_delete: "Delete Permanently",
     add_log_title: "Add Daily Production Log",
     save_dr: "Save to Daily Report"
@@ -382,6 +378,7 @@ const I18N = {
     nav_dashboard: "Dasbor",
     nav_form_sim: "Formulation Simulation 3L&5L",
     nav_cost_report: "Production Cost Report",
+    nav_cust_margin: "Customer Margin",
     sub_ops_specs: "Katalog, Operasional & Spek",
     nav_catalog: "Katalog Formula",
     nav_daily: "Laporan Harian",
@@ -414,13 +411,9 @@ const I18N = {
     to_date: "Sampai Tanggal",
     line_filter: "Filter Line",
     zone_a_title: "Dasbor Produksi, Kapasitas & Nilai Biaya",
-    zone_b_title: "Monitor Formulasi Live & Rincian Biaya / QC",
-    zone_b_meta: "Terhubung ke Formulation Simulation & Production Cost Reference",
     dash_t1: "1. Rincian Produksi & Estimasi Nilai Biaya per Produk",
     dash_t2: "2. Ringkasan per Mesin",
     dash_t3: "3. Lost Time, Downtime & Koordinator Shift",
-    dash_t4: "4. Spesifikasi Formulasi Aktif",
-    dash_t5: "5. Rincian Biaya & Prediksi QC (Live)",
     col_product: "Produk Stretch Film",
     col_qty: "Qty (Roll)",
     col_nett_ton: "Netto (Ton)",
@@ -449,23 +442,22 @@ const I18N = {
     fin_tag: "Margin / PPN",
     cr_period_mode: "Mode Periode",
     cr_job_filter: "Job Order PPIC",
+    btn_manage_margin: "Atur Customer Margin",
     cr_kpi_ton: "Output Aktual (DR)",
     cr_kpi_resin: "Biaya Resin + Waste Aktual",
     cr_kpi_foh: "Biaya Konversi & FOH Aktual",
     cr_kpi_hpp: "Total HPP Aktual Keluar",
     cr_kpi_profit: "Est. Laba Kotor (Aktual)",
+    cr_kpi_nett_profit: "Nett Profit Total (Aktual)",
     cr_t1: "1. Ringkasan Biaya & Laba Aktual per Periode",
     cr_t2: "2. Rincian Biaya & Laba Aktual per Produk & Job Order PPIC",
+    cr_t3: "3. Rincian Detail Conversion Cost & FOH per Periode",
     cr_chart_1: "HPP Aktual vs Est. Laba per Periode",
     cr_chart_2: "Tonase Aktual (Ton) per Tipe Produk",
-    hpp_kpi_resin: "Biaya Bahan Baku Bersih (DR)",
-    hpp_kpi_foh: "Biaya Konversi & FOH (DR)",
-    hpp_kpi_tot: "Total Biaya All-In / kg (DR)",
-    hpp_kpi_sell: "Harga Jual Akhir (+PPN 11%)",
+    cm_title: "Matriks Margin per Customer & Produk",
     hpp_a: "A. Harga Pembelian Bahan Baku & Aditif",
-    hpp_b: "B. Konversi & Factory Overhead (FOH)",
-    hpp_b_sub: "Poin 1 (Daya/Ampere per µm & Speed), Poin 2–3 (Manpower OS/HL1/HL2), Poin 7 (Karton/Produk) & Waste sinkron otomatis dari Daily Report",
-    hpp_c: "C. Ringkasan Biaya All-In & Rekomendasi Harga (Sumber DR)",
+    hpp_b: "B. Referensi Harga Konversi & Factory Overhead (FOH)",
+    hpp_b_sub: "Acuan harga murni (Daya/Ampere, Tarif Manpower Per Orang OS/HL1/HL2, FOH Tetap/Bulan & Packaging/Roll)",
     cat_title: "Katalog Formula Tersimpan (3L ABC & 5L CABAC)",
     dr_title: "Laporan Produksi & Kapasitas Harian — Divisi Stretch Film",
     btn_add_log: "+ Tambah Log Shift",
@@ -484,7 +476,7 @@ const I18N = {
     ren_cat_label: "Nama Produk / Blend Baru",
     save_name: "Simpan Nama",
     del_cat_title: "Hapus Formula dari Firebase",
-    del_cat_desc: "Yakin ingin menghapus permanen formula ini dari Firestore? Formula juga akan hilang dari Formulation Simulation, Production Cost Reference, dan Dashboard.",
+    del_cat_desc: "Yakin ingin menghapus permanen formula ini dari Firestore? Formula juga akan hilang dari Formulation Simulation dan Dashboard.",
     confirm_delete: "Hapus Permanen",
     add_log_title: "Tambah Log Produksi Harian",
     save_dr: "Simpan ke Laporan Harian"
@@ -496,12 +488,13 @@ const PAGE_META_I18N = {
     "page-home": ["Welcome", "PT Surya Packaging Sentosa — Operations Summary (Non-Financial)"],
     "page-dashboard": ["Master Executive Dashboard", "Production Monitoring, Efficiency, OEE & Live Cost"],
     "page-simulasi": ["Formulation Simulation 3L & 5L", "Unified 3L/5L Formulation, Speed-Driven Capacity (Max 150 mpm) & Price Simulation"],
-    "page-cost-report": ["Production Cost Report", "Actual Daily, Monthly & Yearly Costing & Profit — Synced with Daily Report & PPIC"],
-    "page-hpp": ["Production Cost Reference", "Master Resin Pricing & DR-Sourced FOH Reference (Actual DR & Simulasi Batch)"],
+    "page-cost-report": ["Production Cost Report", "Actual Daily, Monthly & Yearly Costing, FOH Detail & Nett Profit — Synced with DR & PPIC"],
+    "page-customer-margin": ["Customer Margin Master", "Set Target Margin (%) per Customer & Product — Synced with PPIC & Cost Report"],
+    "page-hpp": ["Production Cost Reference", "Pure Master Unit Price Reference (Raw Material, Power, Per-Person Manpower & Packaging)"],
     "page-database-qc": ["Formula Catalog", "Saved Outputs from Formulation Simulation 3L (ABC) & 5L (CABAC) + QC"],
-    "page-daily-report": ["Daily Production & Capacity Report", "Multi-Product Shift Logs, Micron & Speed Ampere, Lost Time, DT & Power"],
+    "page-daily-report": ["Daily Production & Capacity Report", "Multi-Product Shift Logs, Micron & Speed Ampere, Headcount, Lost Time & DT"],
     "page-kapasitas": ["Capacity & Specifications", "L1–L4 Line Database, 1.730 kVA Projection & XHD-65/90/65-1850 Specs"],
-    "page-ppic-planning": ["PPIC — Planning Production", "Job Order Schedule, Daily Report Sync & OTD Service Level KPI"],
+    "page-ppic-planning": ["PPIC — Planning Production", "Job Order Schedule, Customer Margin, Daily Report Sync & OTD Service Level KPI"],
     "page-ppic-rm": ["PPIC — Raw Material Stock", "Resin & Polymer Inventory — Excel Upload & Firestore Sync"],
     "page-ppic-aux": ["PPIC — Bahan Pembantu", "Core, Additives, Cartons & Packaging Materials Stock"],
     "page-ppic-fg": ["PPIC — Finish Good Stock", "Manual PPIC ACC Handover from Daily Report & FG Warehouse Stock"],
@@ -512,12 +505,13 @@ const PAGE_META_I18N = {
     "page-home": ["Selamat Datang", "PT Surya Packaging Sentosa — Ringkasan Operasional (Non-Finansial)"],
     "page-dashboard": ["Dasbor Eksekutif Utama", "Monitoring Produksi, Efisiensi, OEE & Biaya Live"],
     "page-simulasi": ["Formulation Simulation 3L & 5L", "Formulasi 3L/5L Terpadu, Kapasitas Berbasis Speed (Maks 150 mpm) & Simulasi Harga"],
-    "page-cost-report": ["Production Cost Report", "Laporan Biaya & Laba Aktual Harian, Bulanan & Tahunan — Sinkron DR & PPIC"],
-    "page-hpp": ["Production Cost Reference", "Acuan Harga Resin & FOH Sumber Daily Report (Actual DR & Simulasi Batch)"],
+    "page-cost-report": ["Production Cost Report", "Laporan Biaya, Detail FOH & Nett Profit Aktual Harian/Bulanan/Tahunan — Sinkron DR & PPIC"],
+    "page-customer-margin": ["Master Customer Margin", "Pengaturan Margin (%) per Customer & Produk — Sinkron ke PPIC & Cost Report"],
+    "page-hpp": ["Production Cost Reference", "Referensi Harga Satuan Murni (Resin, Daya, Tarif Manpower Per Orang & Packaging)"],
     "page-database-qc": ["Katalog Formula", "Output Tersimpan dari Formulation Simulation 3L (ABC) & 5L (CABAC) + QC"],
-    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Log Shift Multi-Produk, Ampere Mikron & Speed, Lost Time, DT & Daya"],
+    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Log Shift Multi-Produk, Ampere Mikron & Speed, Jumlah Operator, Lost Time & DT"],
     "page-kapasitas": ["Kapasitas & Spesifikasi", "Database Line L1–L4, Proyeksi 1.730 kVA & Spesifikasi XHD-65/90/65-1850"],
-    "page-ppic-planning": ["PPIC — Planning Production", "Jadwal Job Order, Sinkronisasi Daily Report & KPI Service Level (OTD)"],
+    "page-ppic-planning": ["PPIC — Planning Production", "Jadwal Job Order, Customer Margin, Sinkronisasi Daily Report & KPI Service Level"],
     "page-ppic-rm": ["PPIC — Raw Material Stock", "Stok Resin & Polimer — Upload Excel & Sinkron Firestore"],
     "page-ppic-aux": ["PPIC — Bahan Pembantu", "Stok Core, Aditif, Karton & Material Pendukung"],
     "page-ppic-fg": ["PPIC — Finish Good Stock", "ACC Manual Hasil Produksi DR ke Job Order & Stok Barang Jadi"],
@@ -526,7 +520,7 @@ const PAGE_META_I18N = {
   }
 };
 
-const PROTECTED_PAGES = ["page-dashboard", "page-simulasi", "page-cost-report", "page-hpp"];
+const PROTECTED_PAGES = ["page-dashboard", "page-simulasi", "page-cost-report", "page-customer-margin", "page-hpp"];
 const MENU_PASSWORD = "spsfilm";
 let unlockedPages = {};
 let pendingProtectedPage = null;
@@ -600,28 +594,32 @@ const DEFAULT_PACKAGING_BY_PRODUCT = {
   "Baby Roll Stretch Film (15µm)": { rollsPerCarton: 12, cartonPrice: 13500, corePrice: 1100, deliveryRollsMo: 15000 }
 };
 
+const DEFAULT_CUSTOMER_MARGINS = [
+  { id: "CVT - PT. Sun Paper Source|ALL", customer: "CVT - PT. Sun Paper Source", product: "ALL", marginPct: 17, notes: "Internal Converting Contract", updatedAt: 1 },
+  { id: "PM - PT. Sun Paper Source|ALL", customer: "PM - PT. Sun Paper Source", product: "ALL", marginPct: 14, notes: "Paper Mill Internal Rate", updatedAt: 2 },
+  { id: "PT Maju Logistik Nusantara|Hand Roll Stretch Film (17µm)", customer: "PT Maju Logistik Nusantara", product: "Hand Roll Stretch Film (17µm)", marginPct: 18, notes: "Regular pallet wrap", updatedAt: 3 },
+  { id: "CV Karya Kemasan Jaya|Machine Roll Stretch Film (23µm)", customer: "CV Karya Kemasan Jaya", product: "Machine Roll Stretch Film (23µm)", marginPct: 16, notes: "Heavy duty machine roll", updatedAt: 4 },
+  { id: "PT Indo Ekspor Sejahtera|Down-Gauge Film (12µm)", customer: "PT Indo Ekspor Sejahtera", product: "Down-Gauge Film (12µm)", marginPct: 20, notes: "Export down-gauge margin", updatedAt: 5 }
+];
+
 const DEFAULT_JOB_ORDERS = [
-  { id: "SPK-1215-01", spk: "SPK-1215-01", customer: "PT Maju Logistik Nusantara", product: "Hand Roll Stretch Film (17µm)", line: "Line 1", micron: 17, width: 500, length: 300, qtyRolls: 620, scheduleDate: "2026-12-15", dueDate: "2026-12-16", notes: "Standard pallet wrap", updatedAt: 1 },
-  { id: "SPK-1215-02", spk: "SPK-1215-02", customer: "CV Karya Kemasan Jaya", product: "Machine Roll Stretch Film (23µm)", line: "Line 1", micron: 23, width: 500, length: 1500, qtyRolls: 118, scheduleDate: "2026-12-15", dueDate: "2026-12-16", notes: "Heavy duty machine roll", updatedAt: 2 },
-  { id: "SPK-1216-01", spk: "SPK-1216-01", customer: "PT Indo Ekspor Sejahtera", product: "Down-Gauge Film (12µm)", line: "Line 1", micron: 12, width: 500, length: 300, qtyRolls: 690, scheduleDate: "2026-12-16", dueDate: "2026-12-16", notes: "Urgent export batch", updatedAt: 3 },
-  { id: "SPK-1217-01", spk: "SPK-1217-01", customer: "PT Sentosa Distribusi", product: "Hand Roll Stretch Film (17µm)", line: "Line 1", micron: 17, width: 500, length: 300, qtyRolls: 660, scheduleDate: "2026-12-17", dueDate: "2026-12-18", notes: "Delivery dock 2", updatedAt: 4 },
-  { id: "SPK-1218-01A", spk: "SPK-1218-01A", customer: "PT Prima Pangan Abadi", product: "Hand Roll Stretch Film (17µm)", line: "Line 1", micron: 17, width: 500, length: 300, qtyRolls: 500, scheduleDate: "2026-12-18", dueDate: "2026-12-19", notes: "Check partial handover ACC", updatedAt: 5 },
-  { id: "SPK-1222-01", spk: "SPK-1222-01", customer: "PT Surya Mandiri Perkasa", product: "Hand Roll Stretch Film (17µm)", line: "Line 1", micron: 17, width: 500, length: 300, qtyRolls: 600, scheduleDate: "2026-12-22", dueDate: "2026-12-24", notes: "Scheduled priority run", updatedAt: 6 }
+  { id: "SPK-1215-01", spk: "SPK-1215-01", customer: "PT Maju Logistik Nusantara", product: "Hand Roll Stretch Film (17µm)", line: "Line 1", micron: 17, width: 500, length: 300, qtyRolls: 620, marginPct: 18, scheduleDate: "2026-12-15", dueDate: "2026-12-16", notes: "Standard pallet wrap", updatedAt: 1 },
+  { id: "SPK-1215-02", spk: "SPK-1215-02", customer: "CV Karya Kemasan Jaya", product: "Machine Roll Stretch Film (23µm)", line: "Line 1", micron: 23, width: 500, length: 1500, qtyRolls: 118, marginPct: 16, scheduleDate: "2026-12-15", dueDate: "2026-12-16", notes: "Heavy duty machine roll", updatedAt: 2 },
+  { id: "SPK-1216-01", spk: "SPK-1216-01", customer: "PT Indo Ekspor Sejahtera", product: "Down-Gauge Film (12µm)", line: "Line 1", micron: 12, width: 500, length: 300, qtyRolls: 690, marginPct: 20, scheduleDate: "2026-12-16", dueDate: "2026-12-16", notes: "Urgent export batch", updatedAt: 3 },
+  { id: "SPK-1217-01", spk: "SPK-1217-01", customer: "CVT - PT. Sun Paper Source", product: "Hand Roll Stretch Film (17µm)", line: "Line 1", micron: 17, width: 500, length: 300, qtyRolls: 660, marginPct: 17, scheduleDate: "2026-12-17", dueDate: "2026-12-18", notes: "Delivery dock 2", updatedAt: 4 },
+  { id: "SPK-1218-01A", spk: "SPK-1218-01A", customer: "PM - PT. Sun Paper Source", product: "Hand Roll Stretch Film (17µm)", line: "Line 1", micron: 17, width: 500, length: 300, qtyRolls: 500, marginPct: 14, scheduleDate: "2026-12-18", dueDate: "2026-12-19", notes: "Check partial handover ACC", updatedAt: 5 },
+  { id: "SPK-1222-01", spk: "SPK-1222-01", customer: "CVT - PT. Sun Paper Source", product: "Hand Roll Stretch Film (17µm)", line: "Line 1", micron: 17, width: 500, length: 300, qtyRolls: 600, marginPct: 17, scheduleDate: "2026-12-22", dueDate: "2026-12-24", notes: "Scheduled priority run", updatedAt: 6 }
 ];
 
 const DEFAULT_INVENTORY = [
-  // Raw Materials (rm)
   { id: "rm__RM-C4-01", type: "rm", code: "RM-C4-01", name: "LLDPE C4 (Butene)", category: "Base Resin", supplier: "PT Chandra Asri", qty: 18500, unit: "kg", minStock: 5000, price: 17500, updatedAt: 1 },
   { id: "rm__RM-C6-01", type: "rm", code: "RM-C6-01", name: "LLDPE C6 (Hexene)", category: "High Toughness", supplier: "Lotte Chemical", qty: 6200, unit: "kg", minStock: 3000, price: 18800, updatedAt: 2 },
   { id: "rm__RM-ML-01", type: "rm", code: "RM-ML-01", name: "mLLDPE (Metallocene)", category: "Elastic & Puncture", supplier: "ExxonMobil", qty: 1400, unit: "kg", minStock: 2000, price: 21500, updatedAt: 3 },
-  // Bahan Pembantu (aux)
   { id: "aux__AUX-CR-01", type: "aux", code: "AUX-CR-01", name: "Paper Core 3\" (Hand Roll 0.5kg)", category: "Paper Core", supplier: "PT Core Indo", qty: 9200, unit: "pcs", minStock: 3000, price: 2200, updatedAt: 4 },
   { id: "aux__AUX-CL-01", type: "aux", code: "AUX-CL-01", name: "Cling Masterbatch / PIB", category: "Additive", supplier: "PT Poly Additif", qty: 850, unit: "kg", minStock: 500, price: 24500, updatedAt: 5 },
   { id: "aux__AUX-CT-01", type: "aux", code: "AUX-CT-01", name: "Carton Box Hand Roll (6 Rolls)", category: "Packaging", supplier: "PT Karton Jaya", qty: 420, unit: "pcs", minStock: 500, price: 12000, updatedAt: 6 },
-  // Finish Good Stock (fg) — price stores avg nett kg per roll for reference
   { id: "fg__SPK-1215-01", type: "fg", code: "SPK-1215-01", name: "Hand Roll Stretch Film (17µm)", category: "17µm / 500mm / Std", supplier: "Rack A-01", qty: 620, unit: "Rolls", minStock: 200, price: 1240, updatedAt: 7 },
   { id: "fg__SPK-1215-02", type: "fg", code: "SPK-1215-02", name: "Machine Roll Stretch Film (23µm)", category: "23µm / 500mm / Heavy", supplier: "Rack B-02", qty: 118, unit: "Rolls", minStock: 50, price: 1770, updatedAt: 8 },
-  // Gudang Teknik (tech)
   { id: "tech__SP-SCR-40", type: "tech", code: "SP-SCR-40", name: "Screen Changer Mesh 40/80/40", category: "Wearpart", supplier: "Extruder A/B/C", qty: 35, unit: "pcs", minStock: 20, price: 85000, updatedAt: 9 },
   { id: "tech__SP-HTR-65", type: "tech", code: "SP-HTR-65", name: "Ceramic Band Heater Ø65mm 220V", category: "Sparepart", supplier: "Rack T-04", qty: 2, unit: "pcs", minStock: 4, price: 420000, updatedAt: 10 },
   { id: "tech__SP-BLD-01", type: "tech", code: "SP-BLD-01", name: "Slitter Blade Edge Trim", category: "Wearpart", supplier: "Winder Area", qty: 120, unit: "pcs", minStock: 50, price: 18500, updatedAt: 11 }
@@ -714,6 +712,44 @@ function getAmpereForMicronSpeed(micron, speed = MAX_LINE_SPEED_MPM) {
   return Math.max(40, Math.round(baseAmp150 * (0.35 + 0.65 * (s / MAX_LINE_SPEED_MPM))));
 }
 
+function normalizeCustomerMargin(cm) {
+  const customer = String(cm?.customer || "").trim();
+  const product = String(cm?.product || "ALL").trim() || "ALL";
+  const id = String(cm?.id || `${customer}|${product}`);
+  return {
+    _id: cm?._id || id,
+    id,
+    customer,
+    product,
+    marginPct: Math.min(80, Math.max(0, Number(cm?.marginPct) || 0)),
+    notes: String(cm?.notes || "").trim(),
+    updatedAt: Number(cm?.updatedAt) || Date.now()
+  };
+}
+
+function resolveMarginPct(customer, product, jobOrderMarginOverride = null) {
+  if (jobOrderMarginOverride !== null && jobOrderMarginOverride !== undefined && jobOrderMarginOverride !== "") {
+    const ov = Number(jobOrderMarginOverride);
+    if (Number.isFinite(ov) && ov >= 0) return Math.min(80, ov);
+  }
+  const cKey = String(customer || "").trim().toLowerCase();
+  const pKey = String(product || "").trim().toLowerCase();
+  const rules = state.customerMargins || [];
+
+  if (cKey) {
+    const exact = rules.find(
+      (r) => r.customer.toLowerCase() === cKey && r.product.toLowerCase() === pKey
+    );
+    if (exact) return exact.marginPct;
+
+    const custAll = rules.find(
+      (r) => r.customer.toLowerCase() === cKey && r.product.toUpperCase() === "ALL"
+    );
+    if (custAll) return custAll.marginPct;
+  }
+  return Number.isFinite(Number(state.hpp?.defaultMarginPct)) ? Number(state.hpp.defaultMarginPct) : 15;
+}
+
 function normalizeDailyReport(r) {
   const product = String(r?.product || PRODUCT_CATALOG[0]).trim();
   const thickness = Number(r?.thickness) > 0 ? Number(r.thickness) : parseMicronFromProduct(product);
@@ -724,6 +760,12 @@ function normalizeDailyReport(r) {
   const qty = Number(r?.qty) || 0;
   const ppicAccStatus = String(r?.ppicAccStatus || "PENDING").toUpperCase();
   const ppicAccQty = Number.isFinite(Number(r?.ppicAccQty)) ? Math.max(0, Number(r.ppicAccQty)) : null;
+  const directOps = (r?.directOps !== undefined && r?.directOps !== null && r?.directOps !== "" && Number.isFinite(Number(r.directOps)))
+    ? Math.max(0, Number(r.directOps))
+    : null;
+  const indirectOps = (r?.indirectOps !== undefined && r?.indirectOps !== null && r?.indirectOps !== "" && Number.isFinite(Number(r.indirectOps)))
+    ? Math.max(0, Number(r.indirectOps))
+    : null;
 
   return {
     ...r,
@@ -738,6 +780,8 @@ function normalizeDailyReport(r) {
     thickness,
     speed,
     ampere,
+    directOps,
+    indirectOps,
     gross: Number(r?.gross) || 0,
     core: Number(r?.core) || 0,
     qty,
@@ -760,6 +804,9 @@ function normalizeDailyReport(r) {
 function normalizeJobOrder(jo) {
   const spk = String(jo?.spk || jo?.id || "").trim();
   const product = String(jo?.product || PRODUCT_CATALOG[0]).trim();
+  const marginPct = (jo?.marginPct !== undefined && jo?.marginPct !== null && jo?.marginPct !== "" && Number.isFinite(Number(jo.marginPct)))
+    ? Math.min(80, Math.max(0, Number(jo.marginPct)))
+    : null;
   return {
     _id: jo?._id || spk,
     id: spk,
@@ -771,6 +818,7 @@ function normalizeJobOrder(jo) {
     width: Number(jo?.width) || 500,
     length: Number(jo?.length) || 300,
     qtyRolls: Math.max(0, Number(jo?.qtyRolls) || 0),
+    marginPct,
     scheduleDate: String(jo?.scheduleDate || getLocalTodayStr()).trim(),
     dueDate: String(jo?.dueDate || jo?.scheduleDate || getLocalTodayStr()).trim(),
     notes: String(jo?.notes || "").trim(),
@@ -813,6 +861,13 @@ function getAllKnownProducts() {
   return Array.from(set);
 }
 
+function getAllKnownCustomers() {
+  const set = new Set();
+  (state.customerMargins || []).forEach((c) => { if (c?.customer) set.add(c.customer); });
+  (state.ppicJobOrders || []).forEach((j) => { if (j?.customer && j.customer !== "-") set.add(j.customer); });
+  return Array.from(set).sort();
+}
+
 /* ============================================================================
    APPLICATION STATE
 ============================================================================ */
@@ -825,6 +880,7 @@ const state = {
   newProductDraft: { "3L": "", "5L": "" },
   deletedCatalogIds: [],
   catalog: buildDefaultCatalog(),
+  customerMargins: DEFAULT_CUSTOMER_MARGINS.map((cm) => normalizeCustomerMargin(cm)),
   ppicJobOrders: DEFAULT_JOB_ORDERS.map((jo) => normalizeJobOrder(jo)),
   ppicInventory: DEFAULT_INVENTORY.map((it) => normalizeInvItem(it)),
   form3L: {
@@ -883,24 +939,26 @@ const state = {
     overheadMonth: 5000000,
     includePackaging: true,
     packagingByProduct: JSON.parse(JSON.stringify(DEFAULT_PACKAGING_BY_PRODUCT)),
-    targetMargin: 0.35
+    targetMargin: 0.15,
+    defaultMarginPct: 15,
+    nettDeductionPct: 0
   },
   dailyReports: [
-    { date: "2026-12-15", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1215-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 620, waste: 32, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Startup & roll tension adjustment", ppicAccStatus: "ACC", ppicAccQty: 620 },
-    { date: "2026-12-15", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1215-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 118, waste: 38, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal, gauge change to 23µm", ppicAccStatus: "ACC", ppicAccQty: 118 },
-    { date: "2026-12-15", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1215-03", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 650, waste: 30, runtime: 470, procLt: 10, coLt: 0, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Smooth operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1216-01", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 690, waste: 48, runtime: 420, procLt: 20, coLt: 20, maintDt: 20, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.45, problem: "Die lip cleaning & screen change", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1216-02", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 122, waste: 29, runtime: 460, procLt: 10, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Stable operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1216-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 610, waste: 52, runtime: 435, procLt: 25, coLt: 20, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Edge trim tear at high speed", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1217-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 660, waste: 30, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1217-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 125, waste: 34, runtime: 460, procLt: 5, coLt: 0, maintDt: 15, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Chill roll temp check", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1217-03", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 1180, waste: 40, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Baby roll rewinder mandrel swap", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01A", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 420, waste: 14, runtime: 180, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Batch 1: Hand Roll 17µm (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01B", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 410, waste: 22, runtime: 160, procLt: 10, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Batch 2: Change order to 12µm (160 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01C", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 510, waste: 16, runtime: 110, procLt: 0, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Batch 3: Rush Baby Roll (110 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02A", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 82, waste: 20, runtime: 280, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 1: Machine Roll 23µm (280 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02B", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 56, waste: 15, runtime: 180, procLt: 0, coLt: 5, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 2: Super Pre-Stretch (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 740, waste: 36, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm", ppicAccStatus: "PENDING", ppicAccQty: null }
+    { date: "2026-12-15", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1215-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, directOps: 4, indirectOps: 3, gross: 2.5, core: 0.5, qty: 620, waste: 32, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Startup & roll tension adjustment", ppicAccStatus: "ACC", ppicAccQty: 620 },
+    { date: "2026-12-15", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1215-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, directOps: 4, indirectOps: 3, gross: 16.2, core: 1.2, qty: 118, waste: 38, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal, gauge change to 23µm", ppicAccStatus: "ACC", ppicAccQty: 118 },
+    { date: "2026-12-15", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1215-03", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, directOps: 4, indirectOps: 3, gross: 2.5, core: 0.5, qty: 650, waste: 30, runtime: 470, procLt: 10, coLt: 0, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Smooth operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1216-01", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, directOps: 4, indirectOps: 3, gross: 2.1, core: 0.5, qty: 690, waste: 48, runtime: 420, procLt: 20, coLt: 20, maintDt: 20, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.45, problem: "Die lip cleaning & screen change", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1216-02", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, directOps: 4, indirectOps: 3, gross: 15.8, core: 1.2, qty: 122, waste: 29, runtime: 460, procLt: 10, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Stable operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1216-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, directOps: 3, indirectOps: 3, gross: 2.6, core: 0.5, qty: 610, waste: 52, runtime: 435, procLt: 25, coLt: 20, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Edge trim tear at high speed", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1217-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, directOps: 4, indirectOps: 3, gross: 2.5, core: 0.5, qty: 660, waste: 30, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1217-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, directOps: 4, indirectOps: 3, gross: 16.2, core: 1.2, qty: 125, waste: 34, runtime: 460, procLt: 5, coLt: 0, maintDt: 15, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Chill roll temp check", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1217-03", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, directOps: 4, indirectOps: 3, gross: 1.2, core: 0.25, qty: 1180, waste: 40, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Baby roll rewinder mandrel swap", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01A", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, directOps: 4, indirectOps: 3, gross: 2.5, core: 0.5, qty: 420, waste: 14, runtime: 180, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Batch 1: Hand Roll 17µm (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01B", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, directOps: 4, indirectOps: 3, gross: 2.1, core: 0.5, qty: 410, waste: 22, runtime: 160, procLt: 10, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Batch 2: Change order to 12µm (160 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01C", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, directOps: 4, indirectOps: 3, gross: 1.2, core: 0.25, qty: 510, waste: 16, runtime: 110, procLt: 0, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Batch 3: Rush Baby Roll (110 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02A", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, directOps: 4, indirectOps: 3, gross: 16.2, core: 1.2, qty: 82, waste: 20, runtime: 280, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 1: Machine Roll 23µm (280 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02B", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, directOps: 4, indirectOps: 3, gross: 15.8, core: 1.2, qty: 56, waste: 15, runtime: 180, procLt: 0, coLt: 5, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 2: Super Pre-Stretch (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, directOps: 5, indirectOps: 3, gross: 2.6, core: 0.5, qty: 740, waste: 36, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm", ppicAccStatus: "PENDING", ppicAccQty: null }
   ]
 };
 
@@ -963,6 +1021,22 @@ function syncProductSelectOptions() {
     sel.innerHTML = products.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
     if (prev && products.includes(prev)) sel.value = prev;
   });
+
+  const cmProdSel = document.getElementById("cmProductSelect");
+  if (cmProdSel) {
+    const prev = cmProdSel.value || "ALL";
+    cmProdSel.innerHTML =
+      '<option value="ALL">ALL PRODUCTS (Default for this Customer)</option>' +
+      products.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+    cmProdSel.value = (prev === "ALL" || products.includes(prev)) ? prev : "ALL";
+  }
+
+  const custList = document.getElementById("customerSuggestionsList");
+  if (custList) {
+    custList.innerHTML = getAllKnownCustomers()
+      .map((c) => `<option value="${escapeHtml(c)}"></option>`)
+      .join("");
+  }
 
   const mrJo = document.getElementById("mrJobOrder");
   if (mrJo) {
@@ -1143,7 +1217,6 @@ async function renameCatalogEntryInFirebase(catalogId, rawNewName) {
     delete state.hpp.packagingByProduct[oldName];
   }
 
-  // Sync renamed product in Job Orders & Inventory if matched identically
   state.ppicJobOrders = state.ppicJobOrders.map((jo) =>
     jo.product === oldName ? { ...jo, product: newName } : jo
   );
@@ -1286,6 +1359,7 @@ function openPageDirectly(target) {
   if (target === "page-dashboard") renderDashboard();
   if (target === "page-simulasi") renderFormulationSimulationPage();
   if (target === "page-cost-report") renderCostReportPage();
+  if (target === "page-customer-margin") renderCustomerMarginPage();
   if (target === "page-hpp") renderHppPage();
   if (target === "page-database-qc") renderDatabaseQc();
   if (target === "page-ppic-planning") renderPpicPlanningPage();
@@ -1301,6 +1375,7 @@ function openPasswordModal(targetPage) {
     "page-dashboard": "Dashboard",
     "page-simulasi": "Formulation Simulation 3L&5L",
     "page-cost-report": "Production Cost Report",
+    "page-customer-margin": "Customer Margin",
     "page-hpp": "Production Cost Reference"
   };
   const label = labelMap[targetPage] || "Protected Menu";
@@ -1325,7 +1400,7 @@ function navigateToPage(target) {
 }
 
 /* ============================================================================
-   FIRESTORE SYNC (CONFIG, CATALOG, DAILY REPORTS, PPIC JOB ORDERS & STOCK)
+   FIRESTORE SYNC (CONFIG, CATALOG, DR, CUSTOMER MARGINS, PPIC JO & STOCK)
 ============================================================================ */
 function setSyncStatus(text) {
   const pillText = document.querySelector(".live-pill span:last-child");
@@ -1355,13 +1430,14 @@ function syncStaticInputsFromState() {
   setVal("globalLangSwitch", state.lang);
   setVal("hppHoursMonth", state.hpp.hoursMonth);
   setVal("hppPlnRate", state.hpp.plnRate);
-  setVal("hppTargetMargin", +(state.hpp.targetMargin * 100).toFixed(2));
   setVal("hppPowerVoltage", state.hpp.voltage);
   setVal("hppPowerPf", state.hpp.powerFactor);
   setVal("rateOs", state.hpp.laborRates.os);
   setVal("rateHl1", state.hpp.laborRates.hl1);
   setVal("rateHl2", state.hpp.laborRates.hl2);
   setVal("hppLaborBasis", state.hpp.laborBasis);
+  setVal("cmDefaultMargin", state.hpp.defaultMarginPct ?? 15);
+  setVal("cmNettDeduction", state.hpp.nettDeductionPct ?? 0);
 
   const incPack = document.getElementById("hppIncludePackaging");
   if (incPack) incPack.checked = !!state.hpp.includePackaging;
@@ -1495,6 +1571,110 @@ async function saveCatalogEntryToFirebase(entry) {
   }
 }
 
+async function saveCustomerMarginToFirebase(cmObj, oldId = null) {
+  const norm = normalizeCustomerMargin(cmObj);
+  const label = `Customer Margin "${norm.customer}" (${norm.marginPct}%)`;
+
+  if (oldId && oldId !== norm.id) {
+    state.customerMargins = state.customerMargins.filter((c) => c.id !== oldId);
+  }
+  const idx = state.customerMargins.findIndex((c) => c.id === norm.id);
+  if (idx >= 0) state.customerMargins[idx] = norm;
+  else state.customerMargins.unshift(norm);
+  refreshAllCalculatedViews();
+
+  if (!db) {
+    notifySaveSuccess(label + " (Local)");
+    return true;
+  }
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    setSyncStatus("Offline — Not Saved");
+    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
+    return false;
+  }
+  try {
+    setSyncStatus("Saving Margin...");
+    const ops = [
+      writeWithTimeout(
+        db.collection("customer_margins").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })
+      )
+    ];
+    if (oldId && oldId !== norm.id) {
+      ops.push(writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(oldId)).delete()));
+    }
+    await Promise.all(ops);
+    setSyncStatus("Firestore Synced");
+    notifySaveSuccess(label);
+    return true;
+  } catch (err) {
+    console.error(err);
+    setSyncStatus("Margin Save Error");
+    notifySaveError(label, getFirebaseErrorReason(err));
+    return false;
+  }
+}
+
+async function deleteCustomerMarginFromFirebase(cmId) {
+  const target = state.customerMargins.find((c) => c.id === cmId);
+  const label = target ? `Margin "${target.customer}"` : cmId;
+  state.customerMargins = state.customerMargins.filter((c) => c.id !== cmId);
+  refreshAllCalculatedViews();
+
+  if (!db) {
+    notifyDeleteSuccess(label + " (Local)");
+    return true;
+  }
+  try {
+    setSyncStatus("Deleting Margin...");
+    await writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(cmId)).delete());
+    setSyncStatus("Firestore Synced");
+    notifyDeleteSuccess(label);
+    return true;
+  } catch (err) {
+    console.error(err);
+    setSyncStatus("Delete Error");
+    notifySaveError(label, getFirebaseErrorReason(err));
+    return false;
+  }
+}
+
+async function batchSaveCustomerMarginsToFirebase(cmList) {
+  const clean = cmList.map((c) => normalizeCustomerMargin(c)).filter((c) => c.customer);
+  if (!clean.length) return false;
+  const label = state.lang === "id"
+    ? `Upload Excel (${clean.length} Customer Margin)`
+    : `Excel Upload (${clean.length} Customer Margins)`;
+
+  const map = new Map(state.customerMargins.map((c) => [c.id, c]));
+  clean.forEach((c) => map.set(c.id, c));
+  state.customerMargins = Array.from(map.values());
+  refreshAllCalculatedViews();
+
+  if (!db) {
+    notifySaveSuccess(label + " (Local)");
+    return true;
+  }
+  try {
+    setSyncStatus("Uploading Margins...");
+    for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
+      const batch = db.batch();
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((cm) => {
+        const ref = db.collection("customer_margins").doc(makeSafeDocId(cm.id));
+        batch.set(ref, sanitizeForFirestore({ ...cm, updatedBy: SESSION_CLIENT_ID }), { merge: true });
+      });
+      await writeWithTimeout(batch.commit());
+    }
+    setSyncStatus("Firestore Synced");
+    notifySaveSuccess(label);
+    return true;
+  } catch (err) {
+    console.error(err);
+    setSyncStatus("Upload Error");
+    notifySaveError(label, getFirebaseErrorReason(err));
+    return false;
+  }
+}
+
 async function saveDailyReportToFirebase(newEntry) {
   const saveLabel = state.lang === "id"
     ? `Laporan Harian (${newEntry.spk || newEntry.date})`
@@ -1536,7 +1716,6 @@ async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
   const netPerRoll = drRow.qty > 0 ? Math.max(0, drRow.gross - drRow.core) : 0;
   const fgId = `fg__${drRow.spk}`;
 
-  // Local immediate update on matching DR row
   const idx = state.dailyReports.findIndex((r) => (r._id && r._id === reportDocId) || (!r._id && r === drRow));
   const prevAccQty = idx >= 0 && state.dailyReports[idx].ppicAccStatus === "ACC"
     ? (Number(state.dailyReports[idx].ppicAccQty) || 0)
@@ -1550,7 +1729,6 @@ async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
     };
   }
 
-  // Update FG Inventory delta automatically (so repeated ACC adjustments stay accurate)
   const deltaRolls = accQty - prevAccQty;
   const deltaNettKg = deltaRolls * netPerRoll;
   const existingFg = state.ppicInventory.find((it) => it.id === fgId);
@@ -1824,6 +2002,7 @@ async function initFirebaseSync() {
     const catalogRef = db.collection("formula_catalog");
     const jobOrdersRef = db.collection("ppic_job_orders");
     const inventoryRef = db.collection("ppic_inventory");
+    const marginsRef = db.collection("customer_margins");
 
     const configSnap = await writeWithTimeout(configRef.get());
     if (!configSnap.exists) {
@@ -1869,6 +2048,16 @@ async function initFirebaseSync() {
       DEFAULT_INVENTORY.forEach((it) => {
         const norm = normalizeInvItem(it);
         batch.set(inventoryRef.doc(makeSafeDocId(norm.id)), sanitizeForFirestore(norm));
+      });
+      await writeWithTimeout(batch.commit());
+    }
+
+    const cmCheck = await writeWithTimeout(marginsRef.limit(1).get());
+    if (cmCheck.empty) {
+      const batch = db.batch();
+      DEFAULT_CUSTOMER_MARGINS.forEach((cm) => {
+        const norm = normalizeCustomerMargin(cm);
+        batch.set(marginsRef.doc(makeSafeDocId(norm.id)), sanitizeForFirestore(norm));
       });
       await writeWithTimeout(batch.commit());
     }
@@ -1926,6 +2115,8 @@ async function initFirebaseSync() {
           ...JSON.parse(JSON.stringify(DEFAULT_PACKAGING_BY_PRODUCT)),
           ...(data.hpp.packagingByProduct || {})
         };
+        if (!Number.isFinite(Number(state.hpp.defaultMarginPct))) state.hpp.defaultMarginPct = 15;
+        if (!Number.isFinite(Number(state.hpp.nettDeductionPct))) state.hpp.nettDeductionPct = 0;
       }
       ensureValidActiveRecipes();
       syncStaticInputsFromState();
@@ -1935,7 +2126,6 @@ async function initFirebaseSync() {
     }, (err) => {
       console.error(err);
       setSyncStatus("Config Sync Error");
-      notifySaveError(state.lang === "id" ? "Sinkronisasi Pengaturan" : "Settings Sync", getFirebaseErrorReason(err));
     });
 
     catalogRef.onSnapshot((snap) => {
@@ -1996,6 +2186,17 @@ async function initFirebaseSync() {
       console.error(err);
       setSyncStatus("Inventory Sync Error");
     });
+
+    marginsRef.onSnapshot((snapshot) => {
+      const rows = [];
+      snapshot.forEach((doc) => rows.push(normalizeCustomerMargin({ _id: doc.id, ...doc.data() })));
+      rows.sort((a, b) => (a.customer || "").localeCompare(b.customer || "") || (a.product || "").localeCompare(b.product || ""));
+      state.customerMargins = rows;
+      refreshAllCalculatedViews();
+    }, (err) => {
+      console.error(err);
+      setSyncStatus("Margin Sync Error");
+    });
   } catch (err) {
     console.error(err);
     isApplyingRemote = false;
@@ -2007,8 +2208,7 @@ async function initFirebaseSync() {
 /* ============================================================================
    CORE CALCULATION ENGINE
    - Speed-Driven Capacity (Max 150 mpm) & Micron Dependency
-   - DR-Sourced Production Cost Reference (Actual DR Basis)
-   - Order/Batch & Speed FOH (Cost/kg Simulasi)
+   - Pure Unit Price Reference + Simulasi Batch Calculation
    - PPIC Job Order Status & OTD Service Level Sync
 ============================================================================ */
 function calcKwFromAmpere(ampere, voltage = state.hpp.voltage, pf = state.hpp.powerFactor) {
@@ -2098,14 +2298,12 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
         speed: Math.round(r.speed),
         rolls: 0,
         nettKg: 0,
-        runtimeMin: 0,
-        ampSumWeighted: 0
+        runtimeMin: 0
       };
     }
     micronSpeedAgg[msKey].rolls += r.qty;
     micronSpeedAgg[msKey].nettKg += nettKg;
     micronSpeedAgg[msKey].runtimeMin += r.runtime;
-    micronSpeedAgg[msKey].ampSumWeighted += r.ampere * Math.max(1, r.runtime);
 
     if (!prodAgg[r.product]) prodAgg[r.product] = { rolls: 0, nettKg: 0 };
     prodAgg[r.product].rolls += r.qty;
@@ -2137,16 +2335,16 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
     .filter((o) => Number.isFinite(o.micron) && o.micron > 0 && Number.isFinite(o.speed) && o.speed > 0)
     .sort((a, b) => a.micron - b.micron || a.speed - b.speed);
 
-  let powerTotRolls = 0;
-  let powerTotNettKg = 0;
   let powerTotRunHr = 0;
   let powerTotKwh = 0;
   let powerTotCostRp = 0;
+  let powerTotNettKg = 0;
 
   const micronPowerRows = sortedKeys.map(({ key, micron, speed }) => {
     const agg = micronSpeedAgg[key] || { rolls: 0, nettKg: 0, runtimeMin: 0 };
     const amp = Number(state.hpp.micronSpeedAmperes?.[key]) || getAmpereForMicronSpeed(micron, speed);
     const kw = calcKwFromAmpere(amp, state.hpp.voltage, state.hpp.powerFactor);
+    const costPerHr = kw * state.hpp.plnRate;
     const runHr = agg.runtimeMin / 60;
     const energyKwh = kw * runHr;
     const costRp = energyKwh * state.hpp.plnRate;
@@ -2154,50 +2352,51 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
 
     const simCapKgHr = (speed * 60 * micron * simDieWidth * simDensity) / 1000000;
     const simBatchHr = simCapKgHr > 0 ? simBatchKg / simCapKgHr : 0;
-    const simBatchEnergyKwh = kw * simBatchHr;
-    const simBatchPowerCostRp = simBatchEnergyKwh * state.hpp.plnRate;
-    const simCostPerKg = simBatchKg > 0 ? simBatchPowerCostRp / simBatchKg : 0;
+    const simCostPerKg = simBatchKg > 0 ? (kw * simBatchHr * state.hpp.plnRate) / simBatchKg : 0;
 
-    powerTotRolls += agg.rolls;
-    powerTotNettKg += agg.nettKg;
     powerTotRunHr += runHr;
     powerTotKwh += energyKwh;
     powerTotCostRp += costRp;
+    powerTotNettKg += agg.nettKg;
 
     return {
-      key, micron, speed, amp, kw,
+      key, micron, speed, amp, kw, costPerHr,
       rolls: agg.rolls, nettKg: agg.nettKg, runHr, energyKwh, costRp, costPerKg,
-      simCapKgHr, simBatchHr, simBatchPowerCostRp, simCostPerKg
+      simCapKgHr, simBatchHr, simCostPerKg
     };
   });
 
   const avgDrKw = powerTotRunHr > 0 ? powerTotKwh / powerTotRunHr : (Number(state.hpp.kwLoad) || 145);
   const drPowerCostPerKg = powerTotNettKg > 0 ? powerTotCostRp / powerTotNettKg : 0;
-  const activeMicronPowerRow = micronPowerRows.find((r) => r.key === activeMicronSpeedKey) || micronPowerRows[0];
-  const simPowerCostPerKg = activeMicronPowerRow ? activeMicronPowerRow.simCostPerKg : 0;
 
+  // Per-person manpower reference (no forced per-shift multiplication in display)
   const rates = state.hpp.laborRates || { os: 94500, hl1: 109500, hl2: 131250 };
   const daysPerMonth = (Number(state.hpp.hoursMonth) || 572) / 22;
   const calcLaborGroup = (key, label, counts) => {
     const os = Number(counts?.os) || 0;
     const hl1 = Number(counts?.hl1) || 0;
     const hl2 = Number(counts?.hl2) || 0;
-    const totalStaffShift = os + hl1 + hl2;
-    const costPerShift = os * rates.os + hl1 * rates.hl1 + hl2 * rates.hl2;
-    const costPerDay = costPerShift * 3;
+    const totalPeople = os + hl1 + hl2;
+    const totalUnitCost = os * rates.os + hl1 * rates.hl1 + hl2 * rates.hl2;
+    const avgRatePerPerson = totalPeople > 0 ? totalUnitCost / totalPeople : 0;
+    const costPerDay = state.hpp.laborBasis === "day" ? totalUnitCost : totalUnitCost * 3;
     const costPerMonth = costPerDay * daysPerMonth;
     const costPerHour = (Number(state.hpp.hoursMonth) || 572) > 0 ? costPerMonth / state.hpp.hoursMonth : 0;
-
     const totalDrCost = state.hpp.laborBasis === "day"
-      ? costPerDay * drDayCount
-      : costPerShift * drShiftCount;
+      ? totalUnitCost * drDayCount
+      : totalUnitCost * drShiftCount;
     const costPerKgDr = totNettKg > 0 ? totalDrCost / totNettKg : 0;
 
-    return { key, label, os, hl1, hl2, totalStaffShift, totalStaff3Shifts: totalStaffShift * 3, costPerShift, costPerDay, costPerMonth, costPerHour, totalDrCost, costPerKgDr };
+    return {
+      key, label, os, hl1, hl2,
+      totalPeople, avgRatePerPerson, totalUnitCost,
+      costPerShift: totalUnitCost,
+      costPerDay, costPerMonth, costPerHour, totalDrCost, costPerKgDr
+    };
   };
 
-  const directLabor = calcLaborGroup("directStaff", "Direct Operators (per Shift)", state.hpp.directStaff);
-  const indirectLabor = calcLaborGroup("indirectStaff", "Indirect Staff (per Shift)", state.hpp.indirectStaff);
+  const directLabor = calcLaborGroup("directStaff", "Direct Operators", state.hpp.directStaff);
+  const indirectLabor = calcLaborGroup("indirectStaff", "Indirect Staff", state.hpp.indirectStaff);
 
   const allProducts = [...new Set([
     ...PRODUCT_CATALOG,
@@ -2205,10 +2404,8 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
     ...Object.keys(prodAgg)
   ])];
 
-  let packTotDrRolls = 0;
-  let packTotDeliveryRolls = 0;
-  let packTotCartonsMo = 0;
   let packTotCostMo = 0;
+  let packTotDeliveryRolls = 0;
   let packTotEstNettKgMo = 0;
 
   const packagingRows = allProducts.map((product) => {
@@ -2220,32 +2417,28 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
 
     const drInfo = prodAgg[product] || { rolls: 0, nettKg: 0 };
     const avgNetRollKg = drInfo.rolls > 0 ? drInfo.nettKg / drInfo.rolls : 2.0;
-    const cartonsMo = Math.ceil(deliveryRollsMo / rollsPerCarton);
     const cartonPerRoll = cartonPrice / rollsPerCarton;
     const totalPackPerRoll = corePrice + cartonPerRoll;
     const packCostMo = deliveryRollsMo * totalPackPerRoll;
-    const costPerKg = avgNetRollKg > 0 ? totalPackPerRoll / avgNetRollKg : 0;
 
-    packTotDrRolls += drInfo.rolls;
     packTotDeliveryRolls += deliveryRollsMo;
-    packTotCartonsMo += cartonsMo;
     packTotCostMo += packCostMo;
     packTotEstNettKgMo += deliveryRollsMo * avgNetRollKg;
 
-    return { product, rollsPerCarton, cartonPrice, corePrice, drRolls: drInfo.rolls, deliveryRollsMo, cartonsMo, cartonPerRoll, totalPackPerRoll, packCostMo, avgNetRollKg, costPerKg };
+    return { product, rollsPerCarton, cartonPrice, corePrice, cartonPerRoll, totalPackPerRoll, packCostMo, avgNetRollKg };
   });
 
-  const avgPackPerRoll = packTotDeliveryRolls > 0 ? packTotCostMo / packTotDeliveryRolls : 0;
+  const avgPackPerRoll = packagingRows.length > 0
+    ? packagingRows.reduce((s, p) => s + p.totalPackPerRoll, 0) / packagingRows.length
+    : 0;
   const avgPackPerKg = packTotEstNettKgMo > 0 ? packTotCostMo / packTotEstNettKgMo : 0;
 
   return {
     totNettKg, totRolls, totWasteKg, totRuntimeMin,
     drShiftCount, drDayCount, drWastePct, drAvgOutHr, drAvgNetRollKg,
-    simBatchKg, micronPowerRows, activeMicronPowerRow,
-    powerTotRolls, powerTotNettKg, powerTotRunHr, powerTotKwh, powerTotCostRp,
-    avgDrKw, drPowerCostPerKg, simPowerCostPerKg,
+    simBatchKg, micronPowerRows, avgDrKw, drPowerCostPerKg,
     directLabor, indirectLabor,
-    packagingRows, packTotDrRolls, packTotDeliveryRolls, packTotCartonsMo, packTotCostMo, avgPackPerRoll, avgPackPerKg
+    packagingRows, packTotCostMo, avgPackPerRoll, avgPackPerKg
   };
 }
 
@@ -2255,25 +2448,21 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   const drCtx = computeDailyReportCostContext(activeFormObj, f);
   const hoursMo = Number(h.hoursMonth) || 572;
 
-  // Actual basis sourced directly from Daily Report when DR logs exist
   const drBaseOutHr = drCtx.drAvgOutHr > 0 ? drCtx.drAvgOutHr : (f.output > 0 ? f.output : 200);
   const outAct = opts.outputOverride > 0 ? opts.outputOverride : drBaseOutHr;
   const wasteAct = opts.wasteOverride !== undefined && opts.wasteOverride !== null ? opts.wasteOverride : drCtx.drWastePct;
   const drNetRollKg = drCtx.drAvgNetRollKg > 0 ? drCtx.drAvgNetRollKg : f.netRoll;
 
-  // Order/Batch & Speed parameters strictly for Cost/kg (Simulasi)
   const simBatchKg = Math.max(1, Number(activeFormObj.batchKg) || 1000);
   const simCapKgHr = f.output > 0 ? f.output : drBaseOutHr;
   const simBatchHours = simCapKgHr > 0 ? simBatchKg / simCapKgHr : 0;
   const simBatchShifts = Math.max(1, Math.ceil(simBatchHours / 8));
   const simBatchDays = Math.max(1, Math.ceil(simBatchHours / 22));
 
-  // Point 1: Power (Actual DR vs Simulasi Batch by Micron & Speed Ampere)
   let powerKw = drCtx.avgDrKw;
   let powerHr = powerKw * h.plnRate;
   let powerMo = powerHr * hoursMo;
   let powerKg = drCtx.totNettKg > 0 ? drCtx.drPowerCostPerKg : (powerHr / outAct);
-  let powerNote = `DR synced (${fmtNum(drCtx.avgDrKw, 1)} kW avg) | Sim ${activeFormObj.thickness}µm @ ${fmtNum(f.lineSpeed, 0)} mpm (${fmtNum(simBatchKg)} kg)`;
 
   if (opts.kwOverride !== undefined && opts.kwOverride !== null) {
     powerKw = opts.kwOverride;
@@ -2287,7 +2476,6 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   const simPowerBatchCost = simPowerKw * simBatchHours * h.plnRate;
   const simPowerKg = simBatchKg > 0 ? simPowerBatchCost / simBatchKg : 0;
 
-  // Point 2 & 3: Direct & Indirect Labor (Actual DR vs Simulasi Batch)
   const dirMo = drCtx.directLabor.costPerMonth;
   const dirHr = drCtx.directLabor.costPerHour;
   const dirKg = drCtx.totNettKg > 0 ? drCtx.directLabor.costPerKgDr : (outAct > 0 ? dirHr / outAct : 0);
@@ -2304,7 +2492,6 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
     : drCtx.indirectLabor.costPerShift * simBatchShifts;
   const indSimKg = simBatchKg > 0 ? indSimBatchCost / simBatchKg : 0;
 
-  // Point 4, 5, 6: Fixed Monthly FOH (Actual DR output vs Simulasi Batch)
   const maintHr = h.maintMonth / hoursMo;
   const deprHr = h.deprMonth / hoursMo;
   const ovhHr = h.overheadMonth / hoursMo;
@@ -2313,14 +2500,10 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   const deprSimKg = simBatchKg > 0 ? (deprHr * simBatchHours) / simBatchKg : 0;
   const ovhSimKg = simBatchKg > 0 ? (ovhHr * simBatchHours) / simBatchKg : 0;
 
-  // Point 7: Packaging & Carton
   const packMo = h.includePackaging ? drCtx.packTotCostMo : 0;
   const packHr = h.includePackaging ? (packMo / hoursMo) : 0;
   const packKg = h.includePackaging ? drCtx.avgPackPerKg : 0;
   const packParam = drCtx.avgPackPerRoll;
-  const packNote = h.includePackaging
-    ? `${fmtNum(drCtx.packTotCartonsMo)} cartons/mo (${fmtNum(drCtx.packTotDeliveryRolls)} rolls)`
-    : "Disabled in Packaging tab";
 
   let packSimKg = 0;
   if (h.includePackaging) {
@@ -2339,13 +2522,13 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   }
 
   const rows = [
-    { name: "1. Machine & Utility Power", param: powerKw, unit: "kW (DR/µm/mpm)", mo: powerMo, hr: powerHr, kg: powerKg, simKg: simPowerKg, simKw: simPowerKw, note: powerNote, tabLink: "power" },
-    { name: "2. Direct Operators (OS/HL1/HL2)", param: drCtx.directLabor.totalStaff3Shifts, unit: "Staff (3S)", mo: dirMo, hr: dirHr, kg: dirKg, simKg: dirSimKg, note: `DR: ${state.hpp.laborBasis === "day" ? drCtx.drDayCount + "d" : drCtx.drShiftCount + "S"} | Sim Batch: ${state.hpp.laborBasis === "day" ? simBatchDays + "d" : simBatchShifts + "S"}`, tabLink: "labor" },
-    { name: "3. Indirect Staff (OS/HL1/HL2)", param: drCtx.indirectLabor.totalStaff3Shifts, unit: "Staff (3S)", mo: indMo, hr: indHr, kg: indKg, simKg: indSimKg, note: `OS:${drCtx.indirectLabor.os} HL1:${drCtx.indirectLabor.hl1} HL2:${drCtx.indirectLabor.hl2}/shift`, tabLink: "labor" },
-    { name: "4. Spare Parts, Oil & Maintenance", param: 1, unit: "Pkg", mo: h.maintMonth, hr: maintHr, kg: maintHr / outAct, simKg: maintSimKg, note: "DR-allocated screen mesh & heaters", editMoneyKey: "maintMonth" },
-    { name: "5. Machine & Building Depreciation", param: 1, unit: "Pkg", mo: h.deprMonth, hr: deprHr, kg: deprHr / outAct, simKg: deprSimKg, note: "DR-allocated line & facility depr.", editMoneyKey: "deprMonth" },
-    { name: "6. Plant Overhead (Forklift/EHS/GA)", param: 1, unit: "Pkg", mo: h.overheadMonth, hr: ovhHr, kg: ovhHr / outAct, simKg: ovhSimKg, note: "DR-allocated fuel, water, EHS & admin", editMoneyKey: "overheadMonth" },
-    { name: "7. Packaging (Core + Carton/Product)", param: packParam, unit: "Rp/Roll", mo: packMo, hr: packHr, kg: packKg, simKg: packSimKg, note: packNote, tabLink: "packaging" }
+    { name: "1. Machine & Utility Power", param: powerKw, unit: "kW (Ref)", mo: powerMo, hr: powerHr, kg: powerKg, simKg: simPowerKg, note: `PLN ${fmtRp(h.plnRate)}/kWh | ${h.voltage}V cos φ ${h.powerFactor}`, tabLink: "power" },
+    { name: "2. Direct Operators (Per Person)", param: drCtx.directLabor.totalPeople, unit: "Orang", mo: dirMo, hr: dirHr, kg: dirKg, simKg: dirSimKg, note: `Avg ${fmtRp(drCtx.directLabor.avgRatePerPerson)}/org | OS:${drCtx.directLabor.os} HL1:${drCtx.directLabor.hl1} HL2:${drCtx.directLabor.hl2}`, tabLink: "labor" },
+    { name: "3. Indirect Staff (Per Person)", param: drCtx.indirectLabor.totalPeople, unit: "Orang", mo: indMo, hr: indHr, kg: indKg, simKg: indSimKg, note: `Avg ${fmtRp(drCtx.indirectLabor.avgRatePerPerson)}/org | OS:${drCtx.indirectLabor.os} HL1:${drCtx.indirectLabor.hl1} HL2:${drCtx.indirectLabor.hl2}`, tabLink: "labor" },
+    { name: "4. Spare Parts, Oil & Maintenance", param: 1, unit: "Pkg/Mo", mo: h.maintMonth, hr: maintHr, kg: maintHr / outAct, simKg: maintSimKg, note: "Screen mesh, heaters & maintenance", editMoneyKey: "maintMonth" },
+    { name: "5. Machine & Building Depreciation", param: 1, unit: "Pkg/Mo", mo: h.deprMonth, hr: deprHr, kg: deprHr / outAct, simKg: deprSimKg, note: "Line & facility depreciation", editMoneyKey: "deprMonth" },
+    { name: "6. Plant Overhead (Forklift/EHS/GA)", param: 1, unit: "Pkg/Mo", mo: h.overheadMonth, hr: ovhHr, kg: ovhHr / outAct, simKg: ovhSimKg, note: "Fuel, water, EHS & admin", editMoneyKey: "overheadMonth" },
+    { name: "7. Packaging (Core + Carton/Product)", param: packParam, unit: "Rp/Roll", mo: packMo, hr: packHr, kg: packKg, simKg: packSimKg, note: h.includePackaging ? "Active in Costing (Avg Rp/Roll)" : "Disabled in Packaging tab", tabLink: "packaging" }
   ];
 
   const totalMo = rows.reduce((s, r) => s + r.mo, 0);
@@ -2355,8 +2538,6 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   const wasteKg = wasteAct < 0.99 ? f.resinNet * (wasteAct / (1 - wasteAct)) : 0;
   const hppAllIn = f.resinNet + wasteKg + totalKg;
   const simHppAllIn = f.resinNet + wasteKg + totalSimKg;
-  const sellExcl = hppAllIn / (1 - h.targetMargin);
-  const sellIncl = sellExcl * 1.11;
 
   return {
     form: f, drCtx, rows,
@@ -2364,7 +2545,7 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
     totalMo, totalHr, totalKg, totalSimKg,
     simBatchKg, simBatchHours, simBatchShifts, simBatchDays,
     simPowerAmp: mAmp, simPowerKw, simPowerKg,
-    wasteAct, wasteKg, hppAllIn, simHppAllIn, sellExcl, sellIncl
+    wasteAct, wasteKg, hppAllIn, simHppAllIn
   };
 }
 
@@ -2502,7 +2683,7 @@ function computeJobOrderStatus(jo) {
 }
 /* ============================================================================
    >>> BAGIAN 2 / 2 <<<
-   RENDERERS — SIDEBAR, HOME & DASHBOARD
+   RENDERERS — SIDEBAR, HOME & DASHBOARD (ZONE B REMOVED)
 ============================================================================ */
 function renderSidebarTonnage() {
   const now = new Date();
@@ -2577,9 +2758,8 @@ function renderDashboard() {
     kwOverride: actualKwLoad
   });
   const liveHpp = hppCalc.hppAllIn;
-  const dashMargin = 0.15;
-  const dashSellExcl = liveHpp / (1 - dashMargin);
-  const dashProfitKg = dashSellExcl - liveHpp;
+  const dashMargin = (Number(state.hpp.defaultMarginPct) || 15) / 100;
+  const dashSellExcl = dashMargin < 0.99 ? liveHpp / (1 - dashMargin) : liveHpp;
 
   const estValHpp = m.totNett * liveHpp;
   document.getElementById("dashFilterLabel").textContent = `${lineFilter === "ALL" ? "ALL LINES" : lineFilter} (${from} to ${to})`;
@@ -2593,7 +2773,7 @@ function renderDashboard() {
   document.getElementById("kpiHpp").textContent = fmtRp(liveHpp);
   document.getElementById("kpiHppSub").textContent = `Resin Net: ${fmtRp(hppCalc.form.resinNet)}/kg`;
   document.getElementById("kpiValue").textContent = fmtRp(estValHpp);
-  document.getElementById("kpiValueSub").textContent = `Est. Sales (15%): ${fmtRp(m.totNett * dashSellExcl)}`;
+  document.getElementById("kpiValueSub").textContent = `Est. Sales (${fmtPct(dashMargin)}): ${fmtRp(m.totNett * dashSellExcl)}`;
 
   const productKeys = Object.keys(m.prodMap);
   document.getElementById("dashProductBody").innerHTML = productKeys.map((name) => {
@@ -2610,33 +2790,6 @@ function renderDashboard() {
   document.getElementById("dashCoordBody").innerHTML = Object.entries(m.coordMap).map(([c, v]) => `<tr><td>${escapeHtml(c)}</td><td class="num"><strong>${fmtNum(v)}</strong></td></tr>`).join("") + `<tr style="background:var(--burgundy-100);font-weight:800"><td>TOTAL</td><td class="num">${fmtNum(m.totNett)}</td></tr>`;
 
   renderDashboardCharts(m.prodMap);
-
-  const f = hppCalc.form;
-  document.getElementById("dashSpecList").innerHTML = [
-    ["Active Layer", state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)"],
-    ["Product Type", f.recipe],
-    ["Line Speed (Max 150)", `${fmtNum(f.lineSpeed, 1)} m/min`],
-    ["Film Thickness (µm)", `${activeForm.thickness} µm`],
-    ["Roll Width (mm)", `${activeForm.rollWidth} mm`],
-    ["Speed-Driven Cap", `${fmtNum(f.output, 1)} kg/hr`],
-    ["Actual DR Output", `${fmtNum(actualOutputHr, 1)} kg/hr`],
-    ["Target Margin", `${fmtPct(dashMargin)}`]
-  ].map(([k, v]) => `<div class="kv-row"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`).join("");
-
-  document.getElementById("dashLiveCostGrid").innerHTML = [
-    ["Net Resin Cost / kg", fmtRp(f.resinNet), false],
-    ["Waste Cost / kg", fmtRp(hppCalc.wasteKg), false],
-    ["Conv. Cost / FOH / kg", fmtRp(hppCalc.totalKg), false],
-    ["All-In Cost / kg", fmtRp(liveHpp), true],
-    ["All-In Cost / Roll (DR)", fmtRp(liveHpp * hppCalc.drNetRollKg), false],
-    ["Rec. Price (Excl. VAT)", fmtRp(dashSellExcl), true],
-    ["Net Profit / kg", fmtRp(dashProfitKg), true],
-    ["Daily Output (22h)", `${fmtNum(actualOutputHr * 22)} kg`, false],
-    ["Net / Gross Roll", `${fmtNum(f.netRoll, 2)} / ${fmtNum(f.grossRoll, 2)} kg`, false],
-    ["Opt. Stretch / Elong", `${f.qc.optStretch}% / ${f.qc.elongation}%`, false],
-    ["Tensile / Dart Impact", `${f.qc.tensile} N / ${f.qc.dart} N`, false],
-    ["Puncture / Peel Cling", `${f.qc.puncture} N / ${f.qc.peelCling} N`, false]
-  ].map(([k, v, hl]) => `<div class="mini-metric ${hl ? "highlight" : ""}"><span>${k}</span><strong>${v}</strong></div>`).join("");
 }
 
 function renderDashboardCharts(prodMap) {
@@ -2732,78 +2885,18 @@ function updateSimCommercialOutputs() {
   }
 
   const simCards = [
-    {
-      label: "Speed-Driven Capacity",
-      value: `${fmtNum(capKgHr, 1)} kg/h`,
-      sub: `Daily (22h): ${fmtNum(capKgHr * 22)} kg | Speed: ${fmtNum(f.lineSpeed, 1)} mpm`,
-      cls: ""
-    },
-    {
-      label: "Output / Hour (Rolls)",
-      value: `${fmtNum(rollsPerHr, 1)} Rolls`,
-      sub: `Daily (22h): ${fmtNum(rollsPerHr * 22)} Rolls`,
-      cls: ""
-    },
-    {
-      label: "Net Weight / Roll",
-      value: `${fmtNum(netRoll, 2)} kg`,
-      sub: rollMode === "gross" ? `Basis: Gross (${fmtNum(formObj.grossRoll, 2)} kg) − Core (${fmtNum(formObj.coreWeight, 2)} kg)` : `Basis: ${fmtNum(length)} m × ${formObj.rollWidth} mm × ${formObj.thickness} µm`,
-      cls: ""
-    },
-    {
-      label: "Gross Weight (+Core)",
-      value: `${fmtNum(grossRoll, 2)} kg`,
-      sub: `Core Weight: ${fmtNum(formObj.coreWeight, 2)} kg`,
-      cls: ""
-    },
-    {
-      label: "Waste (Sim)",
-      value: fmtPct(wasteRate, 2),
-      sub: `Waste Cost: ${fmtRp(hppCalc.wasteKg)} / kg (DR Synced)`,
-      cls: ""
-    },
-    {
-      label: `Power Load (${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 0)} mpm)`,
-      value: `${fmtNum(hppCalc.simPowerKw, 1)} kW (${fmtRp(hppCalc.simPowerKg)}/kg)`,
-      sub: `Ampere ${formObj.thickness} µm / ${fmtNum(f.lineSpeed, 0)} mpm: ${fmtNum(hppCalc.simPowerAmp)} A`,
-      cls: ""
-    },
-    {
-      label: "All-In Cost / Roll",
-      value: fmtRp(hppAllIn * netRoll),
-      sub: `Net ${fmtNum(netRoll, 2)} kg / Roll`,
-      cls: "sim-featured"
-    },
-    {
-      label: "All-In Cost / kg",
-      value: fmtRp(hppAllIn),
-      sub: `Resin Net: ${fmtRp(resinNet)} / kg | FOH (Sim): ${fmtRp(fohSimKg)} / kg`,
-      cls: "sim-featured"
-    },
-    {
-      label: "Conv. Cost / FOH / kg (Sim)",
-      value: fmtRp(fohSimKg),
-      sub: `Order/Batch: ${fmtNum(hppCalc.simBatchKg)} kg (${fmtNum(hppCalc.simBatchHours, 1)} hr)`,
-      cls: ""
-    },
-    {
-      label: "Rec. Price (Excl. VAT) / kg",
-      value: fmtRp(sellExcl),
-      sub: `Incl. ${fmtPct(ppn, 1)} VAT: ${fmtRp(sellIncl)} / kg`,
-      cls: ""
-    },
-    {
-      label: "Rec. Price (Excl. VAT) / Roll",
-      value: fmtRp(sellExcl * netRoll),
-      sub: `Incl. ${fmtPct(ppn, 1)} VAT: ${fmtRp(sellIncl * netRoll)} / Roll`,
-      cls: ""
-    },
-    {
-      label: "Net Profit / kg",
-      value: fmtRp(profitKg),
-      sub: `Target Margin: ${fmtPct(margin, 1)} | ${fmtRp(profitKg * netRoll)} / Roll`,
-      cls: ""
-    }
+    { label: "Speed-Driven Capacity", value: `${fmtNum(capKgHr, 1)} kg/h`, sub: `Daily (22h): ${fmtNum(capKgHr * 22)} kg | Speed: ${fmtNum(f.lineSpeed, 1)} mpm`, cls: "" },
+    { label: "Output / Hour (Rolls)", value: `${fmtNum(rollsPerHr, 1)} Rolls`, sub: `Daily (22h): ${fmtNum(rollsPerHr * 22)} Rolls`, cls: "" },
+    { label: "Net Weight / Roll", value: `${fmtNum(netRoll, 2)} kg`, sub: rollMode === "gross" ? `Basis: Gross (${fmtNum(formObj.grossRoll, 2)} kg) − Core (${fmtNum(formObj.coreWeight, 2)} kg)` : `Basis: ${fmtNum(length)} m × ${formObj.rollWidth} mm × ${formObj.thickness} µm`, cls: "" },
+    { label: "Gross Weight (+Core)", value: `${fmtNum(grossRoll, 2)} kg`, sub: `Core Weight: ${fmtNum(formObj.coreWeight, 2)} kg`, cls: "" },
+    { label: "Waste (Sim)", value: fmtPct(wasteRate, 2), sub: `Waste Cost: ${fmtRp(hppCalc.wasteKg)} / kg (DR Synced)`, cls: "" },
+    { label: `Power Load (${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 0)} mpm)`, value: `${fmtNum(hppCalc.simPowerKw, 1)} kW (${fmtRp(hppCalc.simPowerKg)}/kg)`, sub: `Ampere ${formObj.thickness} µm / ${fmtNum(f.lineSpeed, 0)} mpm: ${fmtNum(hppCalc.simPowerAmp)} A`, cls: "" },
+    { label: "All-In Cost / Roll", value: fmtRp(hppAllIn * netRoll), sub: `Net ${fmtNum(netRoll, 2)} kg / Roll`, cls: "sim-featured" },
+    { label: "All-In Cost / kg", value: fmtRp(hppAllIn), sub: `Resin Net: ${fmtRp(resinNet)} / kg | FOH (Sim): ${fmtRp(fohSimKg)} / kg`, cls: "sim-featured" },
+    { label: "Conv. Cost / FOH / kg (Sim)", value: fmtRp(fohSimKg), sub: `Order/Batch: ${fmtNum(hppCalc.simBatchKg)} kg (${fmtNum(hppCalc.simBatchHours, 1)} hr)`, cls: "" },
+    { label: "Rec. Price (Excl. VAT) / kg", value: fmtRp(sellExcl), sub: `Incl. ${fmtPct(ppn, 1)} VAT: ${fmtRp(sellIncl)} / kg`, cls: "" },
+    { label: "Rec. Price (Excl. VAT) / Roll", value: fmtRp(sellExcl * netRoll), sub: `Incl. ${fmtPct(ppn, 1)} VAT: ${fmtRp(sellIncl * netRoll)} / Roll`, cls: "" },
+    { label: "Net Profit / kg", value: fmtRp(profitKg), sub: `Target Margin: ${fmtPct(margin, 1)} | ${fmtRp(profitKg * netRoll)} / Roll`, cls: "" }
   ];
 
   const gridEl = document.getElementById("simResultGrid");
@@ -2938,7 +3031,6 @@ function updateFormSimLiveNumbers(layerKey) {
 
   updateSimCommercialOutputs();
   renderDashboard();
-  renderHppPage();
   renderCostReportPage();
   renderDatabaseQc();
 }
@@ -3322,7 +3414,8 @@ function renderFormulationSimulationPage() {
 }
 
 /* ============================================================================
-   NEW: PRODUCTION COST REPORT (100% ACTUAL DR + COST REFERENCE + PPIC JO)
+   PRODUCTION COST REPORT (3 POINTS: PERIOD, JOB ORDER/MARGIN, FOH DETAIL)
+   + NETT PROFIT TOTAL KPI BUBBLE
 ============================================================================ */
 function computeCostReportData() {
   const mode = document.getElementById("crPeriodMode")?.value || "daily";
@@ -3336,14 +3429,16 @@ function computeCostReportData() {
   const refResinPerKg = refCalc.form.resinNet;
   const refPlnRate = Number(state.hpp.plnRate) || 1160;
   const refHoursMo = Number(state.hpp.hoursMonth) || 572;
-  const refFixedHr = (
-    (Number(state.hpp.maintMonth) || 0) +
-    (Number(state.hpp.deprMonth) || 0) +
-    (Number(state.hpp.overheadMonth) || 0)
-  ) / refHoursMo;
-  const refLaborShift = refCalc.drCtx.directLabor.costPerShift + refCalc.drCtx.indirectLabor.costPerShift;
-  const refLaborDay = refCalc.drCtx.directLabor.costPerDay + refCalc.drCtx.indirectLabor.costPerDay;
-  const refMargin = Math.min(0.95, Math.max(0, Number(state.hpp.targetMargin) || 0.35));
+
+  const maintHr = (Number(state.hpp.maintMonth) || 0) / refHoursMo;
+  const deprHr = (Number(state.hpp.deprMonth) || 0) / refHoursMo;
+  const ovhHr = (Number(state.hpp.overheadMonth) || 0) / refHoursMo;
+
+  const defaultDirPeople = refCalc.drCtx.directLabor.totalPeople;
+  const defaultIndPeople = refCalc.drCtx.indirectLabor.totalPeople;
+  const dirRatePerPerson = refCalc.drCtx.directLabor.avgRatePerPerson;
+  const indRatePerPerson = refCalc.drCtx.indirectLabor.avgRatePerPerson;
+  const nettDeductionPct = Math.min(50, Math.max(0, Number(state.hpp.nettDeductionPct) || 0));
 
   const packPerRollMap = {};
   refCalc.drCtx.packagingRows.forEach((p) => {
@@ -3359,7 +3454,7 @@ function computeCostReportData() {
       (jobFilter === "ALL" || r.spk === jobFilter)
     );
 
-  // Build runtime totals per shift and per day to allocate labor without double-counting
+  // Build runtime totals per shift and per day to allocate labor cleanly without double-counting
   const shiftRunMap = {};
   const shiftCntMap = {};
   const dayRunMap = {};
@@ -3381,40 +3476,59 @@ function computeCostReportData() {
   });
 
   let totLogs = 0, totRolls = 0, totNettKg = 0, totWasteKg = 0;
-  let totResinWaste = 0, totFoh = 0, totHpp = 0, totSales = 0, totProfit = 0;
+  let totResinWaste = 0, totFoh = 0, totHpp = 0, totSales = 0, totProfit = 0, totNettProfit = 0;
+  let totKwh = 0, totPowerCost = 0, totDirPeople = 0, totDirCost = 0, totIndPeople = 0, totIndCost = 0;
+  let totMaintCost = 0, totDeprCost = 0, totOvhCost = 0, totPackCost = 0;
 
   filteredLogs.forEach((r) => {
     const nettKg = Math.max(0, (r.gross - r.core) * r.qty);
-    const resinCost = nettKg * refResinPerKg;
-    const wasteCost = r.waste * refResinPerKg;
-    const resinPlusWaste = resinCost + wasteCost;
+    const resinPlusWaste = (nettKg + r.waste) * refResinPerKg;
 
     const kw = calcKwFromAmpere(r.ampere, state.hpp.voltage, state.hpp.powerFactor);
     const kwh = r.runtime > 0 ? kw * (r.runtime / 60) : nettKg * r.coeff;
     const powerCost = kwh * refPlnRate;
 
-    let laborCost = 0;
+    // Headcount per log (can vary if operator added/reduced on a given shift/day)
+    const logDirPeople = r.directOps !== null ? r.directOps : defaultDirPeople;
+    const logIndPeople = r.indirectOps !== null ? r.indirectOps : defaultIndPeople;
+
+    let allocShare = 1;
     if (state.hpp.laborBasis === "day") {
       const dRun = dayRunMap[r.date] || 0;
-      const share = dRun > 0 ? (r.runtime / dRun) : (1 / (dayCntMap[r.date] || 1));
-      laborCost = refLaborDay * share;
+      allocShare = dRun > 0 ? (r.runtime / dRun) : (1 / (dayCntMap[r.date] || 1));
     } else {
       const sKey = `${r.date}|S${r.shift}`;
       const sRun = shiftRunMap[sKey] || 0;
-      const share = sRun > 0 ? (r.runtime / sRun) : (1 / (shiftCntMap[sKey] || 1));
-      laborCost = refLaborShift * share;
+      allocShare = sRun > 0 ? (r.runtime / sRun) : (1 / (shiftCntMap[sKey] || 1));
     }
 
-    const fixedFohCost = (r.runtime / 60) * refFixedHr;
+    const allocDirPeople = logDirPeople * allocShare;
+    const allocIndPeople = logIndPeople * allocShare;
+    const directLaborCost = allocDirPeople * dirRatePerPerson;
+    const indirectLaborCost = allocIndPeople * indRatePerPerson;
+
+    const runHr = r.runtime / 60;
+    const maintCost = runHr * maintHr;
+    const deprCost = runHr * deprHr;
+    const ovhCost = runHr * ovhHr;
+
     const packPerRoll = state.hpp.includePackaging
       ? (packPerRollMap[r.product] ?? refCalc.drCtx.avgPackPerRoll)
       : 0;
     const packCost = r.qty * packPerRoll;
-    const fohActual = powerCost + laborCost + fixedFohCost + packCost;
 
+    const fohActual = powerCost + directLaborCost + indirectLaborCost + maintCost + deprCost + ovhCost + packCost;
     const totalHpp = resinPlusWaste + fohActual;
-    const estSales = refMargin < 0.99 ? totalHpp / (1 - refMargin) : totalHpp;
+
+    const spkUpper = String(r.spk || "-").trim().toUpperCase();
+    const matchedJo = joLookup[spkUpper] || null;
+    const customerName = matchedJo ? matchedJo.customer : "Unscheduled / Direct";
+    const marginPct = resolveMarginPct(customerName, r.product, matchedJo?.marginPct);
+    const marginFrac = Math.min(0.95, Math.max(0, marginPct / 100));
+
+    const estSales = marginFrac < 0.99 ? totalHpp / (1 - marginFrac) : totalHpp;
     const estProfit = estSales - totalHpp;
+    const nettProfit = estProfit * (1 - nettDeductionPct / 100);
 
     totLogs += 1;
     totRolls += r.qty;
@@ -3425,6 +3539,18 @@ function computeCostReportData() {
     totHpp += totalHpp;
     totSales += estSales;
     totProfit += estProfit;
+    totNettProfit += nettProfit;
+
+    totKwh += kwh;
+    totPowerCost += powerCost;
+    totDirPeople += allocDirPeople;
+    totDirCost += directLaborCost;
+    totIndPeople += allocIndPeople;
+    totIndCost += indirectLaborCost;
+    totMaintCost += maintCost;
+    totDeprCost += deprCost;
+    totOvhCost += ovhCost;
+    totPackCost += packCost;
 
     const pKey = mode === "yearly"
       ? (r.date || "Unknown").slice(0, 4)
@@ -3433,20 +3559,29 @@ function computeCostReportData() {
         : (r.date || "Unknown");
 
     if (!periodMap[pKey]) {
-      periodMap[pKey] = { key: pKey, logs: 0, rolls: 0, nettKg: 0, wasteKg: 0, resinWaste: 0, foh: 0, hpp: 0, sales: 0, profit: 0 };
+      periodMap[pKey] = {
+        key: pKey, logs: 0, rolls: 0, nettKg: 0, wasteKg: 0,
+        resinWaste: 0, foh: 0, hpp: 0, sales: 0, profit: 0, nettProfit: 0,
+        kwh: 0, powerCost: 0, dirPeople: 0, dirCost: 0, indPeople: 0, indCost: 0,
+        maintCost: 0, deprCost: 0, ovhCost: 0, packCost: 0
+      };
     }
     const p = periodMap[pKey];
     p.logs += 1; p.rolls += r.qty; p.nettKg += nettKg; p.wasteKg += r.waste;
-    p.resinWaste += resinPlusWaste; p.foh += fohActual; p.hpp += totalHpp; p.sales += estSales; p.profit += estProfit;
+    p.resinWaste += resinPlusWaste; p.foh += fohActual; p.hpp += totalHpp;
+    p.sales += estSales; p.profit += estProfit; p.nettProfit += nettProfit;
+    p.kwh += kwh; p.powerCost += powerCost;
+    p.dirPeople += allocDirPeople; p.dirCost += directLaborCost;
+    p.indPeople += allocIndPeople; p.indCost += indirectLaborCost;
+    p.maintCost += maintCost; p.deprCost += deprCost; p.ovhCost += ovhCost; p.packCost += packCost;
 
-    const spkUpper = String(r.spk || "-").trim().toUpperCase();
-    const matchedJo = joLookup[spkUpper] || null;
     const jKey = r.spk || "-";
     if (!jobMap[jKey]) {
       jobMap[jKey] = {
         spk: jKey,
-        customer: matchedJo ? matchedJo.customer : "Unscheduled / Direct",
+        customer: customerName,
         product: matchedJo ? matchedJo.product : r.product,
+        marginPct,
         orderRolls: matchedJo ? matchedJo.qtyRolls : 0,
         matchedJo,
         drRolls: 0,
@@ -3470,8 +3605,10 @@ function computeCostReportData() {
   const jobRows = Object.values(jobMap).sort((a, b) => b.nettKg - a.nettKg);
 
   return {
-    mode, from, to, lineFilter, jobFilter, refMargin, refResinPerKg,
-    totLogs, totRolls, totNettKg, totWasteKg, totResinWaste, totFoh, totHpp, totSales, totProfit,
+    mode, from, to, lineFilter, jobFilter, refResinPerKg, nettDeductionPct,
+    totLogs, totRolls, totNettKg, totWasteKg, totResinWaste, totFoh, totHpp, totSales, totProfit, totNettProfit,
+    totKwh, totPowerCost, totDirPeople, totDirCost, totIndPeople, totIndCost,
+    totMaintCost, totDeprCost, totOvhCost, totPackCost,
     periodRows, jobRows, prodTonMap
   };
 }
@@ -3483,6 +3620,7 @@ function renderCostReportPage() {
   const d = computeCostReportData();
   const avgHppKg = d.totNettKg > 0 ? d.totHpp / d.totNettKg : 0;
   const avgResinKg = d.totNettKg > 0 ? d.totResinWaste / d.totNettKg : 0;
+  const avgFohKg = d.totNettKg > 0 ? d.totFoh / d.totNettKg : 0;
   const actualMarginPct = d.totSales > 0 ? d.totProfit / d.totSales : 0;
 
   document.getElementById("crKpiTon").textContent = `${fmtNum(d.totNettKg / 1000, 2)} Ton`;
@@ -3490,19 +3628,25 @@ function renderCostReportPage() {
   document.getElementById("crKpiResinCost").textContent = fmtRp(d.totResinWaste);
   document.getElementById("crKpiResinSub").textContent = `Avg ${fmtRp(avgResinKg)} / kg (Waste: ${fmtNum(d.totWasteKg, 0)} kg)`;
   document.getElementById("crKpiFohCost").textContent = fmtRp(d.totFoh);
-  document.getElementById("crKpiFohSub").textContent = `Power, Labor (${state.hpp.laborBasis}), Fixed, Pack`;
+  document.getElementById("crKpiFohSub").textContent = `Avg FOH: ${fmtRp(avgFohKg)} / kg`;
   document.getElementById("crKpiTotalHpp").textContent = fmtRp(d.totHpp);
   document.getElementById("crKpiHppKg").textContent = `Avg HPP: ${fmtRp(avgHppKg)} / kg`;
   document.getElementById("crKpiProfit").textContent = fmtRp(d.totProfit);
-  document.getElementById("crKpiProfitSub").textContent = `Sales: ${fmtRp(d.totSales)} | Margin: ${fmtPct(actualMarginPct)}`;
+  document.getElementById("crKpiProfitSub").textContent = `Sales: ${fmtRp(d.totSales)} | Avg Margin: ${fmtPct(actualMarginPct)}`;
+  document.getElementById("crKpiNettProfit").textContent = fmtRp(d.totNettProfit);
+  document.getElementById("crKpiNettProfitSub").textContent = d.nettDeductionPct > 0
+    ? `After ${fmtNum(d.nettDeductionPct, 1)}% Tax/Opex Deduction`
+    : `Nett Margin: ${fmtPct(d.totSales > 0 ? d.totNettProfit / d.totSales : 0)} (0% Deduction)`;
 
   const modeLbl = d.mode === "yearly" ? "Yearly" : d.mode === "monthly" ? "Monthly" : "Daily";
-  document.getElementById("crPeriodSubtitle").textContent = `${modeLbl} actual cost summary (${d.from || "All"} to ${d.to || "All"}) — synced with Production Cost Reference (Resin ${fmtRp(d.refResinPerKg)}/kg, Margin ${fmtPct(d.refMargin)})`;
-  document.getElementById("crRefSyncBadge").textContent = `Ref Synced: ${state.activeLayerKey === "3L" ? "3L ABC" : "5L CABAC"} (${fmtPct(d.refMargin)} Margin)`;
+  document.getElementById("crPeriodSubtitle").textContent = `${modeLbl} actual cost summary (${d.from || "All"} to ${d.to || "All"}) — synced with Production Cost Reference & per-Customer Margin`;
+  document.getElementById("crRefSyncBadge").textContent = `Ref Synced: ${state.customerMargins.length} Customer Margin Rules`;
+  document.getElementById("crFohDetailMeta").textContent = `Period: ${modeLbl} | Labor Rate: Per Orang (${state.hpp.laborBasis})`;
 
+  // POINT 1: SUMMARY BY PERIOD
   const pBody = document.getElementById("crPeriodBody");
   if (!d.periodRows.length) {
-    pBody.innerHTML = `<tr><td colspan="11" class="table-empty">No Daily Report logs found for the selected period &amp; filters.</td></tr>`;
+    pBody.innerHTML = `<tr><td colspan="12" class="table-empty">No Daily Report logs found for the selected period &amp; filters.</td></tr>`;
   } else {
     pBody.innerHTML = d.periodRows.map((p) => `
       <tr>
@@ -3517,6 +3661,7 @@ function renderCostReportPage() {
         <td class="num">${fmtRp(p.nettKg > 0 ? p.hpp / p.nettKg : 0)}</td>
         <td class="num">${fmtRp(p.sales)}</td>
         <td class="num text-success"><strong>${fmtRp(p.profit)}</strong></td>
+        <td class="num text-burgundy"><strong>${fmtRp(p.nettProfit)}</strong></td>
       </tr>
     `).join("");
   }
@@ -3533,12 +3678,14 @@ function renderCostReportPage() {
       <td class="num">${fmtRp(avgHppKg)}</td>
       <td class="num">${fmtRp(d.totSales)}</td>
       <td class="num text-success">${fmtRp(d.totProfit)}</td>
+      <td class="num text-burgundy">${fmtRp(d.totNettProfit)}</td>
     </tr>
   `;
 
+  // POINT 2: BREAKDOWN BY PRODUCT & PPIC JOB ORDER (WITH PER-CUSTOMER MARGIN)
   const jBody = document.getElementById("crJobBody");
   if (!d.jobRows.length) {
-    jBody.innerHTML = `<tr><td colspan="11" class="table-empty">No Job Order / SPK production logs found in this range.</td></tr>`;
+    jBody.innerHTML = `<tr><td colspan="12" class="table-empty">No Job Order / SPK production logs found in this range.</td></tr>`;
   } else {
     jBody.innerHTML = d.jobRows.map((j) => {
       let badgeHtml = `<span class="pill pill-neutral">NO JO</span>`;
@@ -3547,11 +3694,13 @@ function renderCostReportPage() {
         const cls = info.status === "COMPLETED" ? "pill-success" : info.status === "DELAYED" ? "pill-danger" : info.status === "IN PROGRESS" ? "pill-info" : "pill-neutral";
         badgeHtml = `<span class="pill ${cls}">${info.status}</span>`;
       }
+      const effMarginPct = j.sales > 0 ? (j.profit / j.sales) * 100 : j.marginPct;
       return `
         <tr>
           <td><strong>${escapeHtml(j.spk)}</strong></td>
           <td>${escapeHtml(j.customer)}</td>
           <td>${escapeHtml(j.product)}</td>
+          <td class="num"><span class="pill pill-burgundy">${fmtNum(effMarginPct, 1)}%</span></td>
           <td class="num">${j.orderRolls > 0 ? fmtNum(j.orderRolls) : "—"}</td>
           <td class="num">${fmtNum(j.drRolls)}</td>
           <td class="num"><strong>${fmtNum(j.nettKg / 1000, 2)}</strong></td>
@@ -3566,7 +3715,9 @@ function renderCostReportPage() {
   }
   document.getElementById("crJobFoot").innerHTML = `
     <tr>
-      <td colspan="4">TOTAL ALL SPK / JOB ORDERS</td>
+      <td colspan="3">TOTAL ALL SPK / JOB ORDERS</td>
+      <td class="num">${fmtPct(actualMarginPct)}</td>
+      <td class="num">—</td>
       <td class="num">${fmtNum(d.totRolls)}</td>
       <td class="num">${fmtNum(d.totNettKg / 1000, 2)}</td>
       <td class="num">${fmtRp(avgHppKg)}</td>
@@ -3574,6 +3725,48 @@ function renderCostReportPage() {
       <td class="num">${fmtRp(d.totSales)}</td>
       <td class="num text-success">${fmtRp(d.totProfit)}</td>
       <td>—</td>
+    </tr>
+  `;
+
+  // POINT 3: DETAILED CONVERSION COST & FOH BY PERIOD
+  const fBody = document.getElementById("crFohDetailBody");
+  if (!d.periodRows.length) {
+    fBody.innerHTML = `<tr><td colspan="12" class="table-empty">No FOH breakdown records for this period.</td></tr>`;
+  } else {
+    fBody.innerHTML = d.periodRows.map((p) => {
+      const fohPerKg = p.nettKg > 0 ? p.foh / p.nettKg : 0;
+      return `
+        <tr>
+          <td><strong>${escapeHtml(p.key)}</strong></td>
+          <td class="num"><strong>${fmtNum(p.nettKg / 1000, 2)}</strong></td>
+          <td class="num">${fmtNum(p.kwh, 1)}</td>
+          <td class="num">${fmtRp(p.powerCost)}</td>
+          <td class="num">${fmtNum(p.dirPeople, 0)} org / <strong>${fmtRp(p.dirCost)}</strong></td>
+          <td class="num">${fmtNum(p.indPeople, 0)} org / <strong>${fmtRp(p.indCost)}</strong></td>
+          <td class="num">${fmtRp(p.maintCost)}</td>
+          <td class="num">${fmtRp(p.deprCost)}</td>
+          <td class="num">${fmtRp(p.ovhCost)}</td>
+          <td class="num">${fmtRp(p.packCost)}</td>
+          <td class="num"><strong>${fmtRp(p.foh)}</strong></td>
+          <td class="num col-sim-highlight"><strong>${fmtRp(fohPerKg)}</strong></td>
+        </tr>
+      `;
+    }).join("");
+  }
+  document.getElementById("crFohDetailFoot").innerHTML = `
+    <tr>
+      <td>TOTAL FOH ACTUAL</td>
+      <td class="num">${fmtNum(d.totNettKg / 1000, 2)}</td>
+      <td class="num">${fmtNum(d.totKwh, 1)}</td>
+      <td class="num">${fmtRp(d.totPowerCost)}</td>
+      <td class="num">${fmtNum(d.totDirPeople, 0)} org / ${fmtRp(d.totDirCost)}</td>
+      <td class="num">${fmtNum(d.totIndPeople, 0)} org / ${fmtRp(d.totIndCost)}</td>
+      <td class="num">${fmtRp(d.totMaintCost)}</td>
+      <td class="num">${fmtRp(d.totDeprCost)}</td>
+      <td class="num">${fmtRp(d.totOvhCost)}</td>
+      <td class="num">${fmtRp(d.totPackCost)}</td>
+      <td class="num">${fmtRp(d.totFoh)}</td>
+      <td class="num col-sim-highlight">${fmtRp(avgFohKg)}</td>
     </tr>
   `;
 
@@ -3628,12 +3821,14 @@ function exportCostReportExcel() {
     Total_HPP_Rp: Math.round(p.hpp),
     HPP_per_kg: Math.round(p.nettKg > 0 ? p.hpp / p.nettKg : 0),
     Est_Sales_Rp: Math.round(p.sales),
-    Est_Profit_Rp: Math.round(p.profit)
+    Est_Profit_Rp: Math.round(p.profit),
+    Nett_Profit_Rp: Math.round(p.nettProfit)
   }));
   const sheet2Data = d.jobRows.map((j) => ({
     SPK_JobOrder: j.spk,
     Customer: j.customer,
     Product: j.product,
+    Margin_Pct: +(j.sales > 0 ? (j.profit / j.sales) * 100 : j.marginPct).toFixed(2),
     Order_Rolls: j.orderRolls,
     Actual_DR_Rolls: j.drRolls,
     Actual_Nett_Ton: +(j.nettKg / 1000).toFixed(3),
@@ -3643,51 +3838,155 @@ function exportCostReportExcel() {
     Est_Profit_Rp: Math.round(j.profit),
     PPIC_Status: j.matchedJo ? computeJobOrderStatus(j.matchedJo).status : "NO JO"
   }));
+  const sheet3Data = d.periodRows.map((p) => ({
+    Period: p.key,
+    Actual_Nett_Ton: +(p.nettKg / 1000).toFixed(3),
+    Power_kWh: +p.kwh.toFixed(1),
+    Power_Cost_Rp: Math.round(p.powerCost),
+    Direct_Ops_Orang: Math.round(p.dirPeople),
+    Direct_Ops_Rp: Math.round(p.dirCost),
+    Indirect_Staff_Orang: Math.round(p.indPeople),
+    Indirect_Staff_Rp: Math.round(p.indCost),
+    Maint_Rp: Math.round(p.maintCost),
+    Depr_Rp: Math.round(p.deprCost),
+    Overhead_Rp: Math.round(p.ovhCost),
+    Packaging_Rp: Math.round(p.packCost),
+    Total_FOH_Rp: Math.round(p.foh),
+    FOH_per_kg_Rp: Math.round(p.nettKg > 0 ? p.foh / p.nettKg : 0)
+  }));
 
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Data), "Period_Summary");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "JobOrder_Breakdown");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Data), "1_Period_Summary");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "2_JobOrder_Margin");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3Data), "3_FOH_Detail");
   XLSX.writeFile(wb, `Production_Cost_Report_${d.from || "start"}_to_${d.to || "end"}.xlsx`);
-  showToast("success", "Excel Exported", "Production Cost Report berhasil diunduh (.xlsx).");
+  showToast("success", "Excel Exported", "Production Cost Report (3 sheet) berhasil diunduh (.xlsx).");
 }
 
 /* ============================================================================
-   PRODUCTION COST REFERENCE RENDERERS (100% DR-SOURCED ACTUAL + SIM BATCH)
+   CUSTOMER MARGIN MASTER PAGE
 ============================================================================ */
-function buildHppRecapRowsHtml(calc) {
-  const f = calc.form;
-  const rollKgDr = calc.drNetRollKg > 0 ? calc.drNetRollKg : f.netRoll;
-  const recapRows = [
-    ["1. Net Raw Material Cost (DR)", f.resinNet, calc.hppAllIn > 0 ? f.resinNet / calc.hppAllIn : 0, `Active blend (${state.activeLayerKey === "3L" ? "3L ABC" : "5L CABAC"})`, ""],
-    ["2. Waste / Scrap Cost (DR Synced)", calc.wasteKg, calc.hppAllIn > 0 ? calc.wasteKg / calc.hppAllIn : 0, `DR Waste ${fmtPct(calc.wasteAct, 2)} (${fmtNum(calc.drCtx.totWasteKg)} kg / ${fmtNum(calc.drCtx.totNettKg, 0)} kg)`, ""],
-    ["3. Conversion & FOH Cost (DR Actual)", calc.totalKg, calc.hppAllIn > 0 ? calc.totalKg / calc.hppAllIn : 0, `DR Out: ${fmtNum(calc.outAct, 1)} kg/hr | Sim Batch (${fmtNum(calc.simBatchKg)} kg): ${fmtRp(calc.totalSimKg)}/kg`, ""],
-    ["TOTAL ALL-IN COST (DR SOURCED)", calc.hppAllIn, 1, `Roll Avg DR: ${fmtNum(rollKgDr, 2)} kg/roll`, "row-total"],
-    ["REC. SELLING PRICE (EXCL. VAT)", calc.sellExcl, null, `Margin ${fmtPct(state.hpp.targetMargin)}`, "row-accent"],
-    ["FINAL SELLING PRICE (+11% VAT)", calc.sellIncl, null, "Includes 11% VAT", "row-dark"]
-  ];
-  return recapRows.map(([lbl, kg, pct, note, style]) => {
-    const bg = style === "row-total" ? "background:var(--burgundy-100);font-weight:800" : style === "row-accent" ? "background:var(--burgundy-50);font-weight:800" : style === "row-dark" ? "background:var(--burgundy-900);color:#fff;font-weight:800" : "";
-    const tdStyle = style === "row-dark" ? "color:#fff;" : "";
-    return `<tr style="${bg}"><td style="${tdStyle}"><strong>${lbl}</strong></td><td class="num" style="${tdStyle}"><strong>${fmtRp(kg)}</strong></td><td class="num" style="${tdStyle}"><strong>${fmtRp(kg * rollKgDr)}</strong></td><td class="num" style="${tdStyle}">${pct !== null ? fmtPct(pct) : "—"}</td><td style="${tdStyle}">${note}</td></tr>`;
+function renderCustomerMarginPage() {
+  const body = document.getElementById("cmTableBody");
+  if (!body) return;
+
+  const q = (document.getElementById("cmSearch")?.value || "").toLowerCase();
+  const all = state.customerMargins || [];
+  const badge = document.getElementById("cmCountBadge");
+  if (badge) badge.textContent = `${all.length} Customer Rules Saved`;
+
+  const visible = all.filter((c) =>
+    !q ||
+    c.customer.toLowerCase().includes(q) ||
+    c.product.toLowerCase().includes(q) ||
+    (c.notes || "").toLowerCase().includes(q)
+  );
+
+  if (!visible.length) {
+    body.innerHTML = `<tr><td colspan="6" class="table-empty">No customer margin rules found. Click "+ Add Customer Margin" or "Upload Excel".</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = visible.map((c) => {
+    const updStr = c.updatedAt ? new Date(c.updatedAt).toLocaleDateString("id-ID") : "—";
+    const prodLabel = c.product === "ALL" ? "ALL PRODUCTS (Customer Default)" : c.product;
+    return `
+      <tr>
+        <td><strong>${escapeHtml(c.customer)}</strong></td>
+        <td><span class="pill ${c.product === "ALL" ? "pill-info" : "pill-burgundy"}">${escapeHtml(prodLabel)}</span></td>
+        <td class="num"><strong class="text-burgundy">${fmtNum(c.marginPct, 1)}%</strong></td>
+        <td class="wrap-col">${escapeHtml(c.notes || "—")}</td>
+        <td>${updStr}</td>
+        <td>
+          <div class="action-group">
+            <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-cm="${escapeHtml(c.id)}">Edit</button>
+            <button type="button" class="btn-danger-ghost btn-sm" data-del-cm="${escapeHtml(c.id)}">Del</button>
+          </div>
+        </td>
+      </tr>
+    `;
   }).join("");
+
+  body.querySelectorAll("[data-edit-cm]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = state.customerMargins.find((c) => c.id === btn.dataset.editCm);
+      if (target) openCustomerMarginModal(target);
+    });
+  });
+
+  body.querySelectorAll("[data-del-cm]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.delCm;
+      if (!confirm("Hapus aturan Customer Margin ini dari Firestore?")) return;
+      await deleteCustomerMarginFromFirebase(id);
+    });
+  });
 }
 
+function openCustomerMarginModal(cm = null) {
+  syncProductSelectOptions();
+  document.getElementById("customerMarginModalTitle").textContent = cm ? "Edit Customer Margin Rule" : "Add Customer Margin Rule";
+  document.getElementById("cmEditId").value = cm ? cm.id : "";
+  document.getElementById("cmCustomerInput").value = cm ? cm.customer : "";
+  document.getElementById("cmProductSelect").value = cm ? cm.product : "ALL";
+  document.getElementById("cmMarginInput").value = cm ? cm.marginPct : (state.hpp.defaultMarginPct ?? 15);
+  document.getElementById("cmNotesInput").value = cm ? (cm.notes || "") : "";
+  document.getElementById("customerMarginModal").classList.add("open");
+  document.getElementById("cmCustomerInput").focus();
+}
+
+function closeCustomerMarginModal() {
+  document.getElementById("customerMarginModal")?.classList.remove("open");
+}
+
+function downloadCustomerMarginTemplate() {
+  if (typeof XLSX === "undefined") {
+    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat.");
+    return;
+  }
+  const rows = [
+    { Customer: "CVT - PT. Sun Paper Source", Product: "ALL", Margin_Pct: 17, Notes: "Internal Converting Rate" },
+    { Customer: "PM - PT. Sun Paper Source", Product: "Hand Roll Stretch Film (17µm)", Margin_Pct: 14, Notes: "Paper Mill Hand Roll" }
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Customer_Margins");
+  XLSX.writeFile(wb, "Template_Customer_Margin.xlsx");
+}
+
+function handleCustomerMarginExcelUpload(file) {
+  if (typeof XLSX === "undefined") {
+    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat.");
+    return;
+  }
+  readExcelFileToJson(file, async (rows) => {
+    const parsed = rows.map((row) => {
+      const nr = {};
+      Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; });
+      const customer = String(pickRowField(nr, ["customer", "customername", "pelanggan", "client", "buyer"], "")).trim();
+      if (!customer) return null;
+      const product = String(pickRowField(nr, ["product", "produk", "productscope", "tipe"], "ALL")).trim() || "ALL";
+      const marginPct = Number(pickRowField(nr, ["marginpct", "margin", "targetmargin", "persenmargin"], 15)) || 0;
+      const notes = String(pickRowField(nr, ["notes", "keterangan", "catatan", "remarks"], "")).trim();
+      return { customer, product, marginPct, notes, updatedAt: Date.now() };
+    }).filter(Boolean);
+
+    if (!parsed.length) {
+      showToast("warning", "Format Tidak Sesuai", "Pastikan kolom Customer & Margin_Pct tersedia.");
+      return;
+    }
+    await batchSaveCustomerMarginsToFirebase(parsed);
+  });
+}
+
+/* ============================================================================
+   PRODUCTION COST REFERENCE RENDERERS (PURE PRICE ONLY — NO /KG, NO LAYER %, NO SEC C)
+============================================================================ */
 function renderHppSubModules(calc) {
   const drCtx = calc.drCtx;
-  const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
-
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  setText("hppDrTonBadge", `DR Nett: ${fmtNum(drCtx.totNettKg / 1000, 2)} Ton`);
-  setText("hppDrRollBadge", `DR Rolls: ${fmtNum(drCtx.totRolls)}`);
-  setText("hppDrWasteBadge", `DR Waste: ${fmtPct(drCtx.drWastePct, 2)}`);
-  setText("hppSimBatchBadge", `Sim Batch: ${fmtNum(calc.simBatchKg)} kg`);
-  setText("hppDrPeriodInfo", `DR Sourced: ${fmtNum(drCtx.totNettKg / 1000, 2)} Ton | ${fmtNum(drCtx.drShiftCount)} Shifts (${fmtNum(drCtx.drDayCount)} Days) | Avg Out ${fmtNum(drCtx.drAvgOutHr, 1)} kg/hr | Avg ${fmtNum(calc.drNetRollKg, 2)} kg/roll`);
 
-  const wasteInput = document.getElementById("hppWastePct");
-  if (wasteInput) wasteInput.value = (drCtx.drWastePct * 100).toFixed(2);
-
-  setText("hppPowerDrSummary", `DR Avg: ${fmtNum(drCtx.avgDrKw, 1)} kW (${fmtRp(drCtx.drPowerCostPerKg)}/kg) | Sim ${activeForm.thickness}µm @ ${fmtNum(activeForm.lineSpeed, 0)} mpm (${fmtNum(calc.simBatchKg)} kg): ${fmtRp(calc.simPowerKg)}/kg`);
-
+  // PANEL 1: PURE POWER & AMPERE REFERENCE BY MICRON & SPEED
+  setText("hppPowerDrSummary", `Pure Power Reference: ${state.hpp.voltage}V 3Φ | cos φ ${state.hpp.powerFactor} | PLN ${fmtRp(state.hpp.plnRate)}/kWh`);
   const mpBody = document.getElementById("hppMicronPowerBody");
   if (mpBody) {
     mpBody.innerHTML = drCtx.micronPowerRows.map((row) => `
@@ -3696,13 +3995,8 @@ function renderHppSubModules(calc) {
         <td class="num"><strong>${fmtNum(row.speed)} m/min</strong></td>
         <td class="num"><input type="number" class="input-table sm" data-micron-speed-amp="${row.key}" value="${row.amp}" min="10" max="1000" step="1" /></td>
         <td class="num">${fmtNum(row.kw, 1)} kW</td>
-        <td class="num">${fmtNum(row.rolls)}</td>
-        <td class="num">${fmtNum(row.nettKg, 1)}</td>
-        <td class="num">${fmtNum(row.runHr, 1)}</td>
-        <td class="num">${fmtNum(row.energyKwh, 1)}</td>
-        <td class="num">${fmtRp(row.costRp)}</td>
-        <td class="num"><strong>${row.nettKg > 0 ? fmtRp(row.costPerKg) : "—"}</strong></td>
-        <td class="num col-sim-highlight" title="Batch ${fmtNum(drCtx.simBatchKg)} kg @ ${fmtNum(row.simCapKgHr, 1)} kg/h (${fmtNum(row.simBatchHr, 1)} hr)"><strong>${fmtRp(row.simCostPerKg)}</strong></td>
+        <td class="num">${fmtRp(state.hpp.plnRate)}</td>
+        <td class="num"><strong>${fmtRp(row.costPerHr)}</strong></td>
       </tr>
     `).join("");
 
@@ -3724,26 +4018,11 @@ function renderHppSubModules(calc) {
       });
     });
   }
-  const mpFoot = document.getElementById("hppMicronPowerFoot");
-  if (mpFoot) {
-    mpFoot.innerHTML = `
-      <tr>
-        <td>TOTAL / AVG (DR)</td>
-        <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num">${fmtNum(drCtx.avgDrKw, 1)} kW</td>
-        <td class="num">${fmtNum(drCtx.powerTotRolls)}</td>
-        <td class="num">${fmtNum(drCtx.powerTotNettKg, 1)}</td>
-        <td class="num">${fmtNum(drCtx.powerTotRunHr, 1)}</td>
-        <td class="num">${fmtNum(drCtx.powerTotKwh, 1)}</td>
-        <td class="num">${fmtRp(drCtx.powerTotCostRp)}</td>
-        <td class="num">${fmtRp(drCtx.drPowerCostPerKg)}</td>
-        <td class="num col-sim-highlight">${fmtRp(calc.simPowerKg)} (${activeForm.thickness}µm/${fmtNum(activeForm.lineSpeed, 0)})</td>
-      </tr>
-    `;
-  }
 
-  setText("hppLaborDrSummary", `DR Basis: ${drCtx.drShiftCount} Shifts | ${drCtx.drDayCount} Days | ${fmtNum(drCtx.totNettKg / 1000, 2)} Ton`);
+  // PANEL 2: PURE PER-PERSON MANPOWER RATE (OS / HL1 / HL2 — NO /KG)
+  const unitLabel = state.hpp.laborBasis === "day" ? "Orang / Hari" : "Orang / Shift";
+  setText("hppLaborDrSummary", `Manpower Rate Reference: Per ${unitLabel} (OS ${fmtRp(state.hpp.laborRates.os)} | HL1 ${fmtRp(state.hpp.laborRates.hl1)} | HL2 ${fmtRp(state.hpp.laborRates.hl2)})`);
+
   const lBody = document.getElementById("hppLaborBody");
   const laborGroups = [drCtx.directLabor, drCtx.indirectLabor];
   if (lBody) {
@@ -3753,11 +4032,10 @@ function renderHppSubModules(calc) {
         <td class="num"><input type="number" class="input-table sm" data-labor-group="${g.key}" data-labor-tier="os" value="${g.os}" min="0" step="1" /></td>
         <td class="num"><input type="number" class="input-table sm" data-labor-group="${g.key}" data-labor-tier="hl1" value="${g.hl1}" min="0" step="1" /></td>
         <td class="num"><input type="number" class="input-table sm" data-labor-group="${g.key}" data-labor-tier="hl2" value="${g.hl2}" min="0" step="1" /></td>
-        <td class="num"><strong>${g.totalStaffShift} / shift</strong> (${g.totalStaff3Shifts} tot)</td>
-        <td class="num">${fmtRp(g.costPerShift)}</td>
-        <td class="num">${fmtRp(g.costPerDay)}</td>
+        <td class="num"><strong>${fmtNum(g.totalPeople)} Orang</strong></td>
+        <td class="num">${fmtRp(g.avgRatePerPerson)}</td>
+        <td class="num"><strong>${fmtRp(g.totalUnitCost)}</strong></td>
         <td class="num">${fmtRp(g.costPerMonth)}</td>
-        <td class="num"><strong>${fmtRp(g.costPerKgDr)}</strong></td>
       </tr>
     `).join("");
 
@@ -3777,27 +4055,26 @@ function renderHppSubModules(calc) {
   }
   const lFoot = document.getElementById("hppLaborFoot");
   if (lFoot) {
-    const totStaffS = drCtx.directLabor.totalStaffShift + drCtx.indirectLabor.totalStaffShift;
-    const totShift = drCtx.directLabor.costPerShift + drCtx.indirectLabor.costPerShift;
-    const totDay = drCtx.directLabor.costPerDay + drCtx.indirectLabor.costPerDay;
+    const totPeople = drCtx.directLabor.totalPeople + drCtx.indirectLabor.totalPeople;
+    const totUnit = drCtx.directLabor.totalUnitCost + drCtx.indirectLabor.totalUnitCost;
+    const avgRate = totPeople > 0 ? totUnit / totPeople : 0;
     const totMo = drCtx.directLabor.costPerMonth + drCtx.indirectLabor.costPerMonth;
-    const totKg = drCtx.directLabor.costPerKgDr + drCtx.indirectLabor.costPerKgDr;
     lFoot.innerHTML = `
       <tr>
-        <td>TOTAL MANPOWER</td>
+        <td>TOTAL MANPOWER REFERENCE</td>
         <td class="num">${drCtx.directLabor.os + drCtx.indirectLabor.os}</td>
         <td class="num">${drCtx.directLabor.hl1 + drCtx.indirectLabor.hl1}</td>
         <td class="num">${drCtx.directLabor.hl2 + drCtx.indirectLabor.hl2}</td>
-        <td class="num">${totStaffS} / shift (${totStaffS * 3} tot)</td>
-        <td class="num">${fmtRp(totShift)}</td>
-        <td class="num">${fmtRp(totDay)}</td>
+        <td class="num">${fmtNum(totPeople)} Orang</td>
+        <td class="num">${fmtRp(avgRate)}</td>
+        <td class="num">${fmtRp(totUnit)}</td>
         <td class="num">${fmtRp(totMo)}</td>
-        <td class="num">${fmtRp(totKg)}</td>
       </tr>
     `;
   }
 
-  setText("hppPackDrSummary", `Total: ${fmtNum(drCtx.packTotCartonsMo)} Cartons/Mo | Avg: ${fmtRp(drCtx.avgPackPerRoll)}/Roll (${fmtRp(drCtx.avgPackPerKg)}/kg)`);
+  // PANEL 3: PURE PACKAGING & CARTON UNIT PRICE PER PRODUCT (NO DR / KG)
+  setText("hppPackDrSummary", `Pure Packaging Unit Price Reference | Avg: ${fmtRp(drCtx.avgPackPerRoll)} / Roll`);
   const pkBody = document.getElementById("hppPackBody");
   if (pkBody) {
     pkBody.innerHTML = drCtx.packagingRows.map((p, idx) => `
@@ -3806,13 +4083,8 @@ function renderHppSubModules(calc) {
         <td class="num"><input type="number" class="input-table sm" data-pack-prod="${idx}" data-pack-field="rollsPerCarton" value="${p.rollsPerCarton}" min="1" step="1" /></td>
         <td class="num"><input type="number" class="input-table" data-pack-prod="${idx}" data-pack-field="cartonPrice" value="${p.cartonPrice}" min="0" step="500" /></td>
         <td class="num"><input type="number" class="input-table" data-pack-prod="${idx}" data-pack-field="corePrice" value="${p.corePrice}" min="0" step="100" /></td>
-        <td class="num">${fmtNum(p.drRolls)}</td>
-        <td class="num"><input type="number" class="input-table" data-pack-prod="${idx}" data-pack-field="deliveryRollsMo" value="${p.deliveryRollsMo}" min="0" step="100" /></td>
-        <td class="num"><strong>${fmtNum(p.cartonsMo)}</strong></td>
         <td class="num">${fmtRp(p.cartonPerRoll)}</td>
         <td class="num"><strong>${fmtRp(p.totalPackPerRoll)}</strong></td>
-        <td class="num">${fmtRp(p.packCostMo)}</td>
-        <td class="num"><strong>${fmtRp(p.costPerKg)}</strong></td>
       </tr>
     `).join("");
 
@@ -3842,17 +4114,12 @@ function renderHppSubModules(calc) {
   if (pkFoot) {
     pkFoot.innerHTML = `
       <tr>
-        <td>TOTAL / WEIGHTED AVG</td>
+        <td>AVERAGE PACKAGING PRICE</td>
         <td class="num">—</td>
         <td class="num">—</td>
         <td class="num">—</td>
-        <td class="num">${fmtNum(drCtx.packTotDrRolls)}</td>
-        <td class="num">${fmtNum(drCtx.packTotDeliveryRolls)}</td>
-        <td class="num">${fmtNum(drCtx.packTotCartonsMo)}</td>
         <td class="num">—</td>
-        <td class="num">${fmtRp(drCtx.avgPackPerRoll)}</td>
-        <td class="num">${fmtRp(drCtx.packTotCostMo)}</td>
-        <td class="num">${fmtRp(drCtx.avgPackPerKg)}</td>
+        <td class="num">${fmtRp(drCtx.avgPackPerRoll)} / Roll</td>
       </tr>
     `;
   }
@@ -3861,38 +4128,20 @@ function renderHppSubModules(calc) {
 function updateHppLiveNumbers(skipSubModuleRebuild = false) {
   const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
   const calc = calcFohAndHpp(state.activeLayerKey, activeForm);
-  const f = calc.form;
-
-  document.getElementById("hppSourceBadge").textContent = `Source: ${state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)"} — ${f.recipe}`;
-  document.getElementById("hppKpiResin").textContent = fmtRp(f.resinNet);
-  document.getElementById("hppKpiResinPct").textContent = `${fmtPct(calc.hppAllIn > 0 ? f.resinNet / calc.hppAllIn : 0)} of All-In Cost (DR)`;
-  document.getElementById("hppKpiFoh").textContent = fmtRp(calc.totalKg);
-  document.getElementById("hppKpiFohSub").textContent = `${fmtRp(calc.totalHr)} / hr | DR Out: ${fmtNum(calc.outAct, 1)} kg/h`;
-  document.getElementById("hppKpiTotal").textContent = fmtRp(calc.hppAllIn);
-  document.getElementById("hppKpiRoll").textContent = `Per Roll (${fmtNum(calc.drNetRollKg, 2)} kg DR): ${fmtRp(calc.hppAllIn * calc.drNetRollKg)}`;
-  document.getElementById("hppKpiFinal").textContent = fmtRp(calc.sellIncl);
-  document.getElementById("hppKpiExcl").textContent = `Excl. VAT: ${fmtRp(calc.sellExcl)} / kg`;
-
-  f.items.forEach((it) => {
-    const cEl = document.getElementById(`hppResinCost_${it.key}`);
-    if (cEl) cEl.innerHTML = `<strong>${fmtRp(it.costPerKg)}</strong>`;
-  });
-  document.getElementById("hppResinFoot").innerHTML = `<tr><td>TOTAL NET RAW MATERIAL</td><td class="num">${fmtRp(f.resinNet)}</td><td class="num">${fmtPct(f.sumA)}</td><td class="num">${fmtPct(f.sumB)}</td><td class="num">${fmtPct(f.sumC)}</td><td class="num">100,0%</td><td class="num">${fmtRp(f.resinNet)}</td></tr>`;
 
   calc.rows.forEach((r, idx) => {
     const paramEl = document.getElementById(`hppFohParam_${idx}`);
     const moEl = document.getElementById(`hppFohMo_${idx}`);
     const hrEl = document.getElementById(`hppFohHr_${idx}`);
-    const kgEl = document.getElementById(`hppFohKg_${idx}`);
-    const simKgEl = document.getElementById(`hppFohSimKg_${idx}`);
     if (paramEl) paramEl.textContent = r.unit.startsWith("Rp") ? fmtRp(r.param) : fmtNum(r.param, r.unit.startsWith("kW") ? 1 : 0);
     if (moEl && !r.editMoneyKey) moEl.textContent = fmtRp(r.mo);
     if (hrEl) hrEl.textContent = fmtRp(r.hr);
-    if (kgEl) kgEl.innerHTML = `<strong>${fmtRp(r.kg)}</strong>`;
-    if (simKgEl) simKgEl.innerHTML = `<strong>${fmtRp(r.simKg)}</strong>`;
   });
-  document.getElementById("hppFohFoot").innerHTML = `<tr><td>TOTAL CONVERSION &amp; FOH</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td class="num">${fmtRp(calc.totalKg)}</td><td class="num col-sim-highlight">${fmtRp(calc.totalSimKg)}</td><td>Actual DR vs Simulasi Batch (${fmtNum(calc.simBatchKg)} kg)</td></tr>`;
-  document.getElementById("hppRecapBody").innerHTML = buildHppRecapRowsHtml(calc);
+
+  const fohFoot = document.getElementById("hppFohFoot");
+  if (fohFoot) {
+    fohFoot.innerHTML = `<tr><td>TOTAL FOH REFERENCE</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td>Pure unit &amp; monthly rate reference</td></tr>`;
+  }
 
   if (!skipSubModuleRebuild) renderHppSubModules(calc);
 
@@ -3905,45 +4154,36 @@ function updateHppLiveNumbers(skipSubModuleRebuild = false) {
 function renderHppPage() {
   const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
   const calc = calcFohAndHpp(state.activeLayerKey, activeForm);
-  const f = calc.form;
 
-  document.getElementById("hppSourceBadge").textContent = `Source: ${state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)"} — ${f.recipe}`;
-  document.getElementById("hppKpiResin").textContent = fmtRp(f.resinNet);
-  document.getElementById("hppKpiResinPct").textContent = `${fmtPct(calc.hppAllIn > 0 ? f.resinNet / calc.hppAllIn : 0)} of All-In Cost (DR)`;
-  document.getElementById("hppKpiFoh").textContent = fmtRp(calc.totalKg);
-  document.getElementById("hppKpiFohSub").textContent = `${fmtRp(calc.totalHr)} / hr | DR Out: ${fmtNum(calc.outAct, 1)} kg/h`;
-  document.getElementById("hppKpiTotal").textContent = fmtRp(calc.hppAllIn);
-  document.getElementById("hppKpiRoll").textContent = `Per Roll (${fmtNum(calc.drNetRollKg, 2)} kg DR): ${fmtRp(calc.hppAllIn * calc.drNetRollKg)}`;
-  document.getElementById("hppKpiFinal").textContent = fmtRp(calc.sellIncl);
-  document.getElementById("hppKpiExcl").textContent = `Excl. VAT: ${fmtRp(calc.sellExcl)} / kg`;
+  // Section A: Pure Raw Material & Additive Buy Prices (No Layer %, No Blend, No Cost Contribution)
+  const resinBody = document.getElementById("hppResinBody");
+  if (resinBody) {
+    resinBody.innerHTML = RESIN_LIST.map((r) => `
+      <tr>
+        <td><strong>${escapeHtml(r.name)}</strong></td>
+        <td class="num"><input type="number" class="input-table wide" data-resin-key="${r.key}" value="${r.price}" step="100" /></td>
+      </tr>
+    `).join("");
+  }
 
-  document.getElementById("hppResinBody").innerHTML = f.items.map((it) => `
-    <tr>
-      <td><strong>${escapeHtml(it.name)}</strong></td>
-      <td class="num"><input type="number" class="input-table wide" data-resin-key="${it.key}" value="${it.price}" step="100" /></td>
-      <td class="num">${fmtPct(it.a)}</td>
-      <td class="num">${fmtPct(it.b)}</td>
-      <td class="num">${fmtPct(it.c)}</td>
-      <td class="num"><strong>${fmtPct(it.weighted)}</strong></td>
-      <td class="num" id="hppResinCost_${it.key}"><strong>${fmtRp(it.costPerKg)}</strong></td>
-    </tr>
-  `).join("");
-  document.getElementById("hppResinFoot").innerHTML = `<tr><td>TOTAL NET RAW MATERIAL</td><td class="num">${fmtRp(f.resinNet)}</td><td class="num">${fmtPct(f.sumA)}</td><td class="num">${fmtPct(f.sumB)}</td><td class="num">${fmtPct(f.sumC)}</td><td class="num">100,0%</td><td class="num">${fmtRp(f.resinNet)}</td></tr>`;
-
-  document.getElementById("hppFohBody").innerHTML = calc.rows.map((r, idx) => `
-    <tr>
-      <td><strong>${r.name}</strong>${r.tabLink ? ` <button type="button" class="btn-ghost btn-sm" data-jump-foh="${r.tabLink}" style="margin-left:6px;">Configure</button>` : ""}</td>
-      <td class="num" id="hppFohParam_${idx}">${r.unit.startsWith("Rp") ? fmtRp(r.param) : fmtNum(r.param, r.unit.startsWith("kW") ? 1 : 0)}</td>
-      <td>${r.unit}</td>
-      <td class="num" id="hppFohMo_${idx}">${r.editMoneyKey ? `<input type="number" class="input-table wide" data-hpp-key="${r.editMoneyKey}" value="${r.mo}" step="500000" />` : fmtRp(r.mo)}</td>
-      <td class="num" id="hppFohHr_${idx}">${fmtRp(r.hr)}</td>
-      <td class="num" id="hppFohKg_${idx}"><strong>${fmtRp(r.kg)}</strong></td>
-      <td class="num col-sim-highlight" id="hppFohSimKg_${idx}"><strong>${fmtRp(r.simKg)}</strong></td>
-      <td class="wrap-col">${r.note}</td>
-    </tr>
-  `).join("");
-  document.getElementById("hppFohFoot").innerHTML = `<tr><td>TOTAL CONVERSION &amp; FOH</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td class="num">${fmtRp(calc.totalKg)}</td><td class="num col-sim-highlight">${fmtRp(calc.totalSimKg)}</td><td>Actual DR vs Simulasi Batch (${fmtNum(calc.simBatchKg)} kg)</td></tr>`;
-  document.getElementById("hppRecapBody").innerHTML = buildHppRecapRowsHtml(calc);
+  // Section B: Pure FOH Summary (No /kg columns)
+  const fohBody = document.getElementById("hppFohBody");
+  if (fohBody) {
+    fohBody.innerHTML = calc.rows.map((r, idx) => `
+      <tr>
+        <td><strong>${r.name}</strong>${r.tabLink ? ` <button type="button" class="btn-ghost btn-sm" data-jump-foh="${r.tabLink}" style="margin-left:6px;">Configure</button>` : ""}</td>
+        <td class="num" id="hppFohParam_${idx}">${r.unit.startsWith("Rp") ? fmtRp(r.param) : fmtNum(r.param, r.unit.startsWith("kW") ? 1 : 0)}</td>
+        <td>${r.unit}</td>
+        <td class="num" id="hppFohMo_${idx}">${r.editMoneyKey ? `<input type="number" class="input-table wide" data-hpp-key="${r.editMoneyKey}" value="${r.mo}" step="500000" />` : fmtRp(r.mo)}</td>
+        <td class="num" id="hppFohHr_${idx}">${fmtRp(r.hr)}</td>
+        <td class="wrap-col">${r.note}</td>
+      </tr>
+    `).join("");
+  }
+  const fohFoot = document.getElementById("hppFohFoot");
+  if (fohFoot) {
+    fohFoot.innerHTML = `<tr><td>TOTAL FOH REFERENCE</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td>Pure unit &amp; monthly rate reference</td></tr>`;
+  }
 
   renderHppSubModules(calc);
 
@@ -4088,8 +4328,8 @@ function renderDailyReport() {
   if (!head || !body) return;
 
   if (group === "all") {
-    head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Speed (mpm)</th><th class="num">Ampere</th><th class="num">Qty Rolls</th><th class="num">Total Nett (kg)</th><th class="num">Waste (%)</th><th class="num">Runtime</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.line)}</td><td>Shift ${r.shift}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.ampere} A</td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${escapeHtml(r.problem)}</td></tr>`).join("");
+    head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Speed (mpm)</th><th class="num">Ampere</th><th class="num">Ops (Dir/Ind)</th><th class="num">Qty Rolls</th><th class="num">Total Nett (kg)</th><th class="num">Waste (%)</th><th class="num">Runtime</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.line)}</td><td>Shift ${r.shift}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.ampere} A</td><td class="num">${r.directOps ?? "—"} / ${r.indirectOps ?? "—"}</td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${escapeHtml(r.problem)}</td></tr>`).join("");
   } else if (group === "weight") {
     head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num">Gross/Roll</th><th class="num">Core/Roll</th><th class="num">Qty</th><th class="num">Gross (kg)</th><th class="num">Gross Todate</th><th class="num">Nett (kg)</th><th class="num">Nett Todate</th><th class="num">Waste (kg)</th><th class="num">Waste (%)</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.gross, 2)}</td><td class="num">${fmtNum(r.core, 2)}</td><td class="num">${fmtNum(r.qty)}</td><td class="num">${fmtNum(r.totGross, 1)}</td><td class="num">${fmtNum(r.grossTodate, 1)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtNum(r.nettTodate, 1)}</td><td class="num">${fmtNum(r.waste, 1)}</td><td class="num">${fmtPct(r.wastePct, 2)}</td></tr>`).join("");
@@ -4170,7 +4410,7 @@ function renderPpicPlanningPage() {
 
   const visible = allEnriched.filter((x) => statusFilter === "ALL" || x.info.status === statusFilter);
   if (!visible.length) {
-    body.innerHTML = `<tr><td colspan="14" class="table-empty">No Job Orders match this filter. Click "+ Add Job Order" or "Upload Excel".</td></tr>`;
+    body.innerHTML = `<tr><td colspan="15" class="table-empty">No Job Orders match this filter. Click "+ Add Job Order" or "Upload Excel".</td></tr>`;
     return;
   }
 
@@ -4179,6 +4419,7 @@ function renderPpicPlanningPage() {
     const statusCls = info.status === "COMPLETED" ? "pill-success" : info.status === "DELAYED" ? "pill-danger" : info.status === "IN PROGRESS" ? "pill-info" : "pill-neutral";
     const otdCls = info.otd === "ON TIME" ? "pill-success" : info.otd === "LATE" || info.otd === "OVERDUE" ? "pill-danger" : "pill-warning";
     const accDisplay = info.hasAccLog ? `<strong>${fmtNum(info.ppicAccRolls)}</strong>` : `<span class="text-muted">Pending</span>`;
+    const effMargin = resolveMarginPct(jo.customer, jo.product, jo.marginPct);
 
     return `
       <tr class="${rowCls}">
@@ -4186,6 +4427,7 @@ function renderPpicPlanningPage() {
         <td>${escapeHtml(jo.customer)}</td>
         <td>${escapeHtml(jo.product)}</td>
         <td>${jo.micron}µm × ${jo.width}mm × ${fmtNum(jo.length)}m</td>
+        <td class="num"><span class="pill pill-burgundy">${fmtNum(effMargin, 1)}%</span></td>
         <td>${escapeHtml(jo.line)}</td>
         <td>${escapeHtml(jo.scheduleDate)}</td>
         <td>${escapeHtml(jo.dueDate)}</td>
@@ -4234,6 +4476,9 @@ function openJobOrderModal(jo = null) {
   document.getElementById("joWidth").value = jo ? jo.width : 500;
   document.getElementById("joLength").value = jo ? jo.length : 300;
   document.getElementById("joQtyRolls").value = jo ? jo.qtyRolls : 600;
+  document.getElementById("joMarginPct").value = jo
+    ? resolveMarginPct(jo.customer, jo.product, jo.marginPct)
+    : (state.hpp.defaultMarginPct ?? 15);
   const today = getLocalTodayStr();
   document.getElementById("joScheduleDate").value = jo ? jo.scheduleDate : today;
   document.getElementById("joDueDate").value = jo ? jo.dueDate : today;
@@ -4266,7 +4511,7 @@ function renderPpicInventoryPage(type) {
   const totalVal = allItems.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
 
   document.getElementById(cfg.itemsId).textContent = fmtNum(allItems.length);
-  document.getElementById(cfg.qtyId).textContent = `${fmtNum(totalQty, type === "rm" ? 0 : 0)}${cfg.unitSuffix}`;
+  document.getElementById(cfg.qtyId).textContent = `${fmtNum(totalQty, 0)}${cfg.unitSuffix}`;
   if (cfg.tonId) document.getElementById(cfg.tonId).textContent = `${fmtNum(totalQty / 1000, 2)} Ton`;
   document.getElementById(cfg.lowId).textContent = fmtNum(lowCount);
   document.getElementById(cfg.valId).textContent = fmtRp(totalVal);
@@ -4329,7 +4574,6 @@ function renderPpicFgPage() {
     return s;
   }, 0);
 
-  // Sort pending logs first, newest date on top
   const sortedDr = [...drRows].sort((a, b) => {
     const pa = a.r.ppicAccStatus === "ACC" ? 1 : 0;
     const pb = b.r.ppicAccStatus === "ACC" ? 1 : 0;
@@ -4385,7 +4629,6 @@ function renderPpicFgPage() {
     });
   }
 
-  // FG Inventory table (item.price stores total Nett kg for FG)
   const q = (document.getElementById("fgSearch")?.value || "").toLowerCase();
   const fgItems = (state.ppicInventory || []).filter((it) => it.type === "fg");
   const totalFgRolls = fgItems.reduce((s, it) => s + (Number(it.qty) || 0), 0);
@@ -4531,7 +4774,7 @@ function downloadPpicPlanTemplate() {
     return;
   }
   const rows = [
-    { SPK: "SPK-1225-01", Customer: "PT Contoh Customer", Product: "Hand Roll Stretch Film (17µm)", Line: "Line 1", Micron: 17, Width_mm: 500, Length_m: 300, Order_Rolls: 600, Schedule_Date: "2026-12-25", Due_Date: "2026-12-27", Notes: "Sample schedule" }
+    { SPK: "SPK-1225-01", Customer: "CVT - PT. Sun Paper Source", Product: "Hand Roll Stretch Film (17µm)", Line: "Line 1", Micron: 17, Width_mm: 500, Length_m: 300, Order_Rolls: 600, Margin_Pct: 17, Schedule_Date: "2026-12-25", Due_Date: "2026-12-27", Notes: "Sample schedule" }
   ];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Planning_Production");
@@ -4586,16 +4829,19 @@ function handlePpicPlanExcelUpload(file) {
       Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; });
       const spk = String(pickRowField(nr, ["spk", "spkn", "spkno", "joborder", "jo", "nojoborder", "kode"], "")).trim();
       if (!spk) return null;
+      const customer = String(pickRowField(nr, ["customer", "pelanggan", "buyer", "client"], "-")).trim();
       const product = String(pickRowField(nr, ["product", "produk", "producttype", "namaproduk", "tipe"], PRODUCT_CATALOG[0])).trim();
+      const rawMargin = pickRowField(nr, ["marginpct", "margin", "targetmargin"], "");
       return {
         spk,
-        customer: String(pickRowField(nr, ["customer", "pelanggan", "buyer", "client"], "-")).trim(),
+        customer,
         product,
         line: String(pickRowField(nr, ["line", "mesin", "machine"], "Line 1")).trim(),
         micron: Number(pickRowField(nr, ["micron", "mikron", "um", "thickness", "tebal"], parseMicronFromProduct(product))) || 17,
         width: Number(pickRowField(nr, ["widthmm", "width", "lebar", "lebarroll"], 500)) || 500,
         length: Number(pickRowField(nr, ["lengthm", "length", "panjang"], 300)) || 300,
         qtyRolls: Number(pickRowField(nr, ["orderrolls", "qtyrolls", "qty", "jumlah", "order", "target"], 0)) || 0,
+        marginPct: rawMargin !== "" ? Number(rawMargin) : resolveMarginPct(customer, product),
         scheduleDate: parseExcelDateValue(pickRowField(nr, ["scheduledate", "schedule", "tglmulai", "tanggaljadwal", "start"], getLocalTodayStr())),
         dueDate: parseExcelDateValue(pickRowField(nr, ["duedate", "maxfinish", "deadline", "tglselesai", "finish", "maxselesai"], getLocalTodayStr())),
         notes: String(pickRowField(nr, ["notes", "keterangan", "catatan", "remarks"], "")).trim(),
@@ -4658,6 +4904,7 @@ function refreshAllCalculatedViews() {
   renderDashboard();
   renderFormulationSimulationPage();
   renderCostReportPage();
+  renderCustomerMarginPage();
   renderHppPage();
   renderDatabaseQc();
   renderDailyReport();
@@ -4778,6 +5025,51 @@ function setupEvents() {
   });
   document.getElementById("btnExportCostReport")?.addEventListener("click", exportCostReportExcel);
 
+  // Customer Margin Master Events
+  document.getElementById("cmSearch")?.addEventListener("input", renderCustomerMarginPage);
+  document.getElementById("btnOpenAddCustomerMargin")?.addEventListener("click", () => openCustomerMarginModal(null));
+  document.getElementById("closeCustomerMarginModal")?.addEventListener("click", closeCustomerMarginModal);
+  document.getElementById("cancelCustomerMarginModal")?.addEventListener("click", closeCustomerMarginModal);
+  document.getElementById("btnDlTplCm")?.addEventListener("click", downloadCustomerMarginTemplate);
+  document.getElementById("btnUploadCm")?.addEventListener("click", () => document.getElementById("uploadCmExcel")?.click());
+  document.getElementById("uploadCmExcel")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) handleCustomerMarginExcelUpload(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("cmDefaultMargin")?.addEventListener("change", (e) => {
+    state.hpp.defaultMarginPct = Math.min(80, Math.max(0, parseFloat(e.target.value) || 0));
+    renderCostReportPage();
+    renderPpicPlanningPage();
+    renderDashboard();
+    scheduleSaveConfigToFirebase("Default Customer Margin");
+  });
+
+  document.getElementById("cmNettDeduction")?.addEventListener("change", (e) => {
+    state.hpp.nettDeductionPct = Math.min(50, Math.max(0, parseFloat(e.target.value) || 0));
+    renderCostReportPage();
+    scheduleSaveConfigToFirebase("Nett Profit Deduction (%)");
+  });
+
+  document.getElementById("customerMarginForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const customer = document.getElementById("cmCustomerInput").value.trim();
+    if (!customer) return;
+    const oldId = document.getElementById("cmEditId").value || null;
+    const btn = document.getElementById("saveCustomerMarginBtn");
+    btn.disabled = true;
+    await saveCustomerMarginToFirebase({
+      customer,
+      product: document.getElementById("cmProductSelect").value || "ALL",
+      marginPct: parseFloat(document.getElementById("cmMarginInput").value) || 0,
+      notes: document.getElementById("cmNotesInput").value.trim(),
+      updatedAt: Date.now()
+    }, oldId);
+    btn.disabled = false;
+    closeCustomerMarginModal();
+  });
+
   // Simulation Line & QC Target Inputs
   ["simLine", "qcTargetElong", "qcTargetTensile", "qcTargetDart", "qcTargetPuncture", "qcTargetCling"].forEach((id) => {
     const el = document.getElementById(id);
@@ -4808,18 +5100,17 @@ function setupEvents() {
 
   bindHppParam("hppHoursMonth", (v) => { state.hpp.hoursMonth = parseFloat(v) || 572; }, "Hours/Month (FOH)");
   bindHppParam("hppPlnRate", (v) => { state.hpp.plnRate = parseFloat(v) || 1160; }, "PLN Rate (FOH)");
-  bindHppParam("hppTargetMargin", (v) => { state.hpp.targetMargin = (parseFloat(v) || 15) / 100; }, "Target Margin (Cost Ref.)");
   bindHppParam("hppPowerVoltage", (v) => { state.hpp.voltage = parseFloat(v) || 380; }, "Voltage 3Φ (Power)");
   bindHppParam("hppPowerPf", (v) => { state.hpp.powerFactor = Math.min(1, Math.max(0.5, parseFloat(v) || 0.85)); }, "Power Factor (Power)");
-  bindHppParam("rateOs", (v) => { state.hpp.laborRates.os = parseFloat(v) || 94500; }, "OS Rate");
-  bindHppParam("rateHl1", (v) => { state.hpp.laborRates.hl1 = parseFloat(v) || 109500; }, "HL1 Rate");
-  bindHppParam("rateHl2", (v) => { state.hpp.laborRates.hl2 = parseFloat(v) || 131250; }, "HL2 Rate");
+  bindHppParam("rateOs", (v) => { state.hpp.laborRates.os = parseFloat(v) || 94500; }, "OS Rate (Per Person)");
+  bindHppParam("rateHl1", (v) => { state.hpp.laborRates.hl1 = parseFloat(v) || 109500; }, "HL1 Rate (Per Person)");
+  bindHppParam("rateHl2", (v) => { state.hpp.laborRates.hl2 = parseFloat(v) || 131250; }, "HL2 Rate (Per Person)");
 
   document.getElementById("hppLaborBasis")?.addEventListener("change", (e) => {
     state.hpp.laborBasis = e.target.value;
     renderHppPage();
     renderCostReportPage();
-    scheduleSaveConfigToFirebase("Manpower Calc Basis");
+    scheduleSaveConfigToFirebase("Manpower Rate Unit");
   });
 
   document.getElementById("hppIncludePackaging")?.addEventListener("change", (e) => {
@@ -4868,7 +5159,7 @@ function setupEvents() {
     });
   });
 
-  // Daily Report Modal (Linked to PPIC Job Orders + Smart Micron/Speed Ampere)
+  // Daily Report Modal (Linked to PPIC Job Orders + Smart Ampere + Headcount)
   const modal = document.getElementById("reportModal");
   const syncReportAmpereDefault = () => {
     const m = parseFloat(document.getElementById("mrThickness")?.value) || 17;
@@ -4912,6 +5203,12 @@ function setupEvents() {
     if (mrSpeedEl) mrSpeedEl.value = MAX_LINE_SPEED_MPM;
     const mrJoEl = document.getElementById("mrJobOrder");
     if (mrJoEl) mrJoEl.value = "";
+    const defDir = (state.hpp.directStaff?.os || 0) + (state.hpp.directStaff?.hl1 || 0) + (state.hpp.directStaff?.hl2 || 0);
+    const defInd = (state.hpp.indirectStaff?.os || 0) + (state.hpp.indirectStaff?.hl1 || 0) + (state.hpp.indirectStaff?.hl2 || 0);
+    const dirEl = document.getElementById("mrDirectOps");
+    const indEl = document.getElementById("mrIndirectOps");
+    if (dirEl) dirEl.value = defDir;
+    if (indEl) indEl.value = defInd;
     syncReportProductDefaults();
     modal.classList.add("open");
   });
@@ -4939,6 +5236,8 @@ function setupEvents() {
       thickness: parseFloat(document.getElementById("mrThickness").value) || 17,
       speed: Math.min(MAX_LINE_SPEED_MPM, parseFloat(document.getElementById("mrSpeed").value) || MAX_LINE_SPEED_MPM),
       ampere: parseFloat(document.getElementById("mrAmpere").value) || 250,
+      directOps: parseInt(document.getElementById("mrDirectOps")?.value, 10),
+      indirectOps: parseInt(document.getElementById("mrIndirectOps")?.value, 10),
       gross: parseFloat(document.getElementById("mrGross").value) || 0,
       core: parseFloat(document.getElementById("mrCore").value) || 0,
       qty: parseInt(document.getElementById("mrQty").value, 10) || 0,
@@ -4976,9 +5275,19 @@ function setupEvents() {
   document.getElementById("btnOpenAddJobOrder")?.addEventListener("click", () => openJobOrderModal(null));
   document.getElementById("closeJobOrderModal")?.addEventListener("click", closeJobOrderModal);
   document.getElementById("cancelJobOrderModal")?.addEventListener("click", closeJobOrderModal);
+
+  const syncJoMarginAuto = () => {
+    const cust = document.getElementById("joCustomer")?.value || "";
+    const prod = document.getElementById("joProduct")?.value || "";
+    const marginEl = document.getElementById("joMarginPct");
+    if (marginEl) marginEl.value = resolveMarginPct(cust, prod);
+  };
+  document.getElementById("joCustomer")?.addEventListener("change", syncJoMarginAuto);
   document.getElementById("joProduct")?.addEventListener("change", (e) => {
     document.getElementById("joMicron").value = parseMicronFromProduct(e.target.value);
+    syncJoMarginAuto();
   });
+
   document.getElementById("btnDlTplPpicPlan")?.addEventListener("click", downloadPpicPlanTemplate);
   document.getElementById("btnUploadPpicPlan")?.addEventListener("click", () => document.getElementById("uploadPpicPlanExcel")?.click());
   document.getElementById("uploadPpicPlanExcel")?.addEventListener("change", (e) => {
@@ -5003,6 +5312,7 @@ function setupEvents() {
       width: parseFloat(document.getElementById("joWidth").value) || 500,
       length: parseFloat(document.getElementById("joLength").value) || 300,
       qtyRolls: parseInt(document.getElementById("joQtyRolls").value, 10) || 0,
+      marginPct: parseFloat(document.getElementById("joMarginPct").value),
       scheduleDate: document.getElementById("joScheduleDate").value,
       dueDate: document.getElementById("joDueDate").value,
       notes: document.getElementById("joNotes").value.trim(),
