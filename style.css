@@ -690,8 +690,8 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
 .pill-tab:hover { border-color: var(--burgundy-700); color: var(--burgundy-900); }
 .pill-tab.active { background: var(--burgundy-800); border-color: var(--burgundy-800); color: #fff; }
 
-.toolbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.input-search { width: 220px; }
+.toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.input-search { width: 210px; max-width: 100%; }
 
 /* SPEC CARDS */
 .spec-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -770,6 +770,6 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
   .layer-toggle-group { width: 100%; }
   .layer-toggle-btn { flex: 1; text-align: center; }
   .subpanel-toolbar { flex-direction: column; align-items: flex-start; }
-  .filter-controls, .filter-controls .field, .filter-bar .toolbar-actions, .input-search { width: 100%; }
+  .filter-controls, .filter-controls .field, .filter-bar .toolbar-actions, .toolbar-actions .input-search, .toolbar-actions .select-compact { width: 100%; }
   .sim-results-grid .mini-metric.sim-featured { transform: none; }
 }
