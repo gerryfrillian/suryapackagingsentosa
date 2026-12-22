@@ -141,7 +141,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Tue, 22 Dec 2026 • 16:12:00 WIB</span>
+            <span id="liveDateTimeText">Tue, 22 Dec 2026 • 17:07:00 WIB</span>
           </div>
         </div>
       </header>
@@ -327,77 +327,27 @@
             </div>
           </div>
 
-          <!-- PART A, B, C: DYNAMIC FORMULATION BUILDER (SPEED-DRIVEN CAPACITY, COMPOSITION + COST CONTRIBUTION, QC PREDICTION) -->
+          <!-- PART A (UNIFIED SETUP + ROLL/MARGIN/VAT INPUTS), PART B (COMPOSITION), PART C (QC PREDICTION) -->
           <div id="formSimBuilderContainer"></div>
 
-          <!-- PART D: WHAT-IF PRICING, ROLL SPECS & SIMULATION RESULTS (SYNCED WITH PRODUCTION COST & SPEED CAPACITY) -->
-          <div class="grid-sim-top">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h3 data-i18n="sim_in_title">D. Commercial &amp; Roll Simulation Inputs</h3>
-                  <p class="muted" data-i18n="sim_in_sub">Thickness, width, core, speed, batch &amp; blend sync automatically from Formulation Setup above</p>
-                </div>
+          <!-- PART D: SIMULATION RESULTS (ORDERED 6x2 GRID SYNCED WITH PRODUCTION COST) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="sim_res_title">D. Simulation Results (Synced with Production Cost)</h3>
+                <p class="muted" id="simResultSourceNote">Conv. Cost / FOH / kg synced from Cost/kg (Simulasi) based on Order/Batch (kg) &amp; Speed Capacity</p>
               </div>
-              <div class="form-grid cols-2">
-                <div class="field span-2">
-                  <label for="simProductName" data-i18n="sim_prod">Product Name (Commercial Label)</label>
-                  <input type="text" id="simProductName" value="Hand Roll Stretch Film (17µm)" />
-                </div>
-                <div class="field">
-                  <label for="simLength" data-i18n="sim_len">Roll Length (m)</label>
-                  <input type="number" id="simLength" value="1500" min="100" max="5000" step="50" />
-                </div>
-                <div class="field">
-                  <label for="simRollCalcMode" data-i18n="sim_roll_mode">Roll Weight Basis</label>
-                  <select id="simRollCalcMode">
-                    <option value="length">By Length × Width × Micron</option>
-                    <option value="gross">By Gross − Core Weight</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="simMargin" data-i18n="sim_margin">Target Margin (%)</label>
-                  <input type="number" id="simMargin" value="15" min="1" max="70" step="0.5" />
-                </div>
-                <div class="field">
-                  <label for="simPpn" data-i18n="sim_ppn">VAT Rate (%)</label>
-                  <input type="number" id="simPpn" value="11" min="0" max="20" step="0.5" />
-                </div>
-                <div class="field span-2">
-                  <div class="kv-row" id="simSyncedSpecStrip">
-                    <span>Synced Spec: 17 µm × 500 mm | Speed: 150 m/min | Batch: 1.000 kg</span>
-                    <strong id="simSyncedDensity">0,918 g/cm³</strong>
-                  </div>
-                </div>
+              <div class="kv-row" id="simSyncedSpecStrip" style="margin:0;">
+                <span>Synced Spec: 17 µm × 500 mm | Speed: 150 m/min | Batch: 1.000 kg</span>
+                <strong id="simSyncedDensity">0,918 g/cm³</strong>
               </div>
             </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h3 data-i18n="sim_res_title">E. Simulation Results (Synced with Production Cost)</h3>
-                  <p class="muted" id="simResultSourceNote">Conv. Cost / FOH / kg synced from Cost/kg (Simulasi) based on Order/Batch (kg) &amp; Speed Capacity</p>
-                </div>
-              </div>
-              <div class="kpi-grid cols-2 mb-16">
-                <div class="kpi-card accent">
-                  <div class="kpi-label" data-i18n="sim_cap">Speed-Driven Capacity</div>
-                  <div class="kpi-value" id="simOutCap">0,0 kg/h</div>
-                  <div class="kpi-meta" id="simOutCapSub">Daily Output (22h): 0 kg</div>
-                </div>
-                <div class="kpi-card dark">
-                  <div class="kpi-label" data-i18n="sim_allin">All-In Cost / kg</div>
-                  <div class="kpi-value" id="simOutHpp">Rp 0</div>
-                  <div class="kpi-meta" id="simOutResinSub">Resin Net: Rp 0 / kg</div>
-                </div>
-              </div>
-              <div class="live-metrics-grid" id="simResultGrid"></div>
-            </div>
+            <div class="live-metrics-grid" id="simResultGrid"></div>
           </div>
 
-          <!-- PART F: QC TARGET SIMULATOR -->
+          <!-- PART E: QC TARGET SIMULATOR -->
           <div class="card">
-            <div class="card-header"><div><h3 data-i18n="sim_qc_title">F. QC Target Simulator → Blend Recommendation</h3></div></div>
+            <div class="card-header"><div><h3 data-i18n="sim_qc_title">E. QC Target Simulator → Blend Recommendation</h3></div></div>
             <div class="qc-sim-bar">
               <div class="field"><label for="qcTargetElong">Target Elong (%)</label><input type="number" id="qcTargetElong" value="220" step="5" /></div>
               <div class="field"><label for="qcTargetTensile">Target Tensile (N)</label><input type="number" id="qcTargetTensile" value="135" step="1" /></div>
@@ -414,9 +364,9 @@
             </div>
           </div>
 
-          <!-- PART G: FINANCIAL PROJECTION -->
+          <!-- PART F: FINANCIAL PROJECTION -->
           <div class="card">
-            <div class="card-header"><div><h3 id="simFinTitle">G. Financial Projection</h3></div></div>
+            <div class="card-header"><div><h3 id="simFinTitle">F. Financial Projection</h3></div></div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
