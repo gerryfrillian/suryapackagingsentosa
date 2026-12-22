@@ -120,8 +120,8 @@
         <div class="topbar-left">
           <button class="icon-btn mobile-only" id="openSidebar" aria-label="Open Menu">&#9776;</button>
           <div>
-            <h1 class="page-title" id="topbarTitle">PT Surya Packaging Sentosa</h1>
-            <p class="page-subtitle" id="topbarSubtitle"> </p>
+            <h1 class="page-title" id="topbarTitle">Welcome</h1>
+            <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Operations Summary (Non-Financial)</p>
           </div>
         </div>
         <div class="topbar-right topbar-right-stack">
@@ -141,7 +141,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Tue, 22 Dec 2026 • 14:30:00 WIB</span>
+            <span id="liveDateTimeText">Tue, 22 Dec 2026 • 16:12:00 WIB</span>
           </div>
         </div>
       </header>
@@ -336,7 +336,7 @@
               <div class="card-header">
                 <div>
                   <h3 data-i18n="sim_in_title">D. Commercial &amp; Roll Simulation Inputs</h3>
-                  <p class="muted" data-i18n="sim_in_sub">Thickness, width, core, speed &amp; blend sync automatically from Formulation Setup above</p>
+                  <p class="muted" data-i18n="sim_in_sub">Thickness, width, core, speed, batch &amp; blend sync automatically from Formulation Setup above</p>
                 </div>
               </div>
               <div class="form-grid cols-2">
@@ -365,7 +365,7 @@
                 </div>
                 <div class="field span-2">
                   <div class="kv-row" id="simSyncedSpecStrip">
-                    <span>Synced Spec: 17 µm × 500 mm | Speed: 150 m/min | Core: 0,40 kg</span>
+                    <span>Synced Spec: 17 µm × 500 mm | Speed: 150 m/min | Batch: 1.000 kg</span>
                     <strong id="simSyncedDensity">0,918 g/cm³</strong>
                   </div>
                 </div>
@@ -376,7 +376,7 @@
               <div class="card-header">
                 <div>
                   <h3 data-i18n="sim_res_title">E. Simulation Results (Synced with Production Cost)</h3>
-                  <p class="muted" id="simResultSourceNote">Capacity derived from Line Speed &amp; Micron; FOH &amp; Resin from Production Cost</p>
+                  <p class="muted" id="simResultSourceNote">Conv. Cost / FOH / kg synced from Cost/kg (Simulasi) based on Order/Batch (kg) &amp; Speed Capacity</p>
                 </div>
               </div>
               <div class="kpi-grid cols-2 mb-16">
@@ -450,6 +450,7 @@
               <span class="pill pill-burgundy" id="hppDrTonBadge">DR Nett: 0,00 Ton</span>
               <span class="pill pill-info" id="hppDrRollBadge">DR Rolls: 0</span>
               <span class="pill pill-warning" id="hppDrWasteBadge">DR Waste: 0,00%</span>
+              <span class="pill pill-success" id="hppSimBatchBadge">Sim Batch: 1.000 kg</span>
             </div>
           </div>
 
@@ -511,7 +512,8 @@
                       <th>Unit</th>
                       <th class="num">Cost / Month (Rp)</th>
                       <th class="num">Cost / Hour (Rp)</th>
-                      <th class="num">Cost / kg (Rp)</th>
+                      <th class="num">Cost / kg (Actual)</th>
+                      <th class="num col-sim-highlight">Cost / kg (Simulasi)</th>
                       <th>Notes</th>
                     </tr>
                   </thead>
@@ -521,7 +523,7 @@
               </div>
             </div>
 
-            <!-- PANEL 1: MACHINE & UTILITY POWER BY MICRON AMPERE (SYNC DAILY REPORT) -->
+            <!-- PANEL 1: MACHINE & UTILITY POWER BY MICRON AMPERE (SYNC DAILY REPORT & SIMULASI BATCH) -->
             <div class="foh-panel" id="hppFohPanelPower">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
@@ -541,7 +543,7 @@
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Micron (µm)</th>
+                      <th>Micron <span style="text-transform:none;">(µm)</span></th>
                       <th class="num">Ampere (A)</th>
                       <th class="num">Power (kW)</th>
                       <th class="num">DR Rolls</th>
@@ -549,7 +551,8 @@
                       <th class="num">DR Runtime (hr)</th>
                       <th class="num">Total Energy (kWh)</th>
                       <th class="num">Power Cost (Rp)</th>
-                      <th class="num">Cost / kg (Rp/kg)</th>
+                      <th class="num">Cost / kg (Actual)</th>
+                      <th class="num col-sim-highlight">Cost / kg (Simulasi)</th>
                     </tr>
                   </thead>
                   <tbody id="hppMicronPowerBody"></tbody>
