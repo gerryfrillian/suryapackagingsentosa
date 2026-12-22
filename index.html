@@ -27,79 +27,94 @@
 
       <nav class="nav-scroll">
         <!-- MAIN MENU 1: HOME & ACCESS -->
-        <div class="nav-group">
-          <div class="nav-main-label" data-i18n="menu_home_access">Home &amp; Access</div>
-          <button class="nav-item active" data-page="page-home">
-            <span class="nav-dot"></span>
-            <span data-i18n="nav_home">Home</span>
+        <div class="nav-group" data-group="home">
+          <button type="button" class="nav-group-toggle" data-toggle-group="home" aria-expanded="true">
+            <span class="nav-main-label" data-i18n="menu_home_access">Home &amp; Access</span>
+            <span class="nav-chevron">▾</span>
           </button>
+          <div class="nav-group-body">
+            <button class="nav-item active" data-page="page-home">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_home">Home</span>
+            </button>
+          </div>
         </div>
 
         <!-- MAIN MENU 2: PRODUCTION DEPT -->
-        <div class="nav-group nav-dept">
-          <div class="nav-main-label" data-i18n="menu_prod_dept">Production Dept</div>
+        <div class="nav-group nav-dept" data-group="prod">
+          <button type="button" class="nav-group-toggle" data-toggle-group="prod" aria-expanded="true">
+            <span class="nav-main-label" data-i18n="menu_prod_dept">Production Dept</span>
+            <span class="nav-chevron">▾</span>
+          </button>
+          <div class="nav-group-body">
+            <div class="nav-subgroup">
+              <div class="nav-label" data-i18n="sub_exec_sim">Executive &amp; Costing</div>
+              <button class="nav-item" data-page="page-dashboard">
+                <span class="nav-dot"></span>
+                <span data-i18n="nav_dashboard">Dashboard</span>
+                <span class="nav-lock" id="lock-page-dashboard">🔒</span>
+              </button>
+              <button class="nav-item" data-page="page-simulasi">
+                <span class="nav-dot"></span>
+                <span data-i18n="nav_form_sim">Formulation Simulation 3L&amp;5L</span>
+                <span class="nav-lock" id="lock-page-simulasi">🔒</span>
+              </button>
+              <button class="nav-item" data-page="page-hpp">
+                <span class="nav-dot"></span>
+                <span data-i18n="nav_hpp">Production Cost</span>
+                <span class="nav-lock" id="lock-page-hpp">🔒</span>
+              </button>
+            </div>
 
-          <div class="nav-subgroup">
-            <div class="nav-label" data-i18n="sub_exec_sim">Executive &amp; Costing</div>
-            <button class="nav-item" data-page="page-dashboard">
-              <span class="nav-dot"></span>
-              <span data-i18n="nav_dashboard">Dashboard</span>
-              <span class="nav-lock" id="lock-page-dashboard">🔒</span>
-            </button>
-            <button class="nav-item" data-page="page-simulasi">
-              <span class="nav-dot"></span>
-              <span data-i18n="nav_form_sim">Formulation Simulation 3L&amp;5L</span>
-              <span class="nav-lock" id="lock-page-simulasi">🔒</span>
-            </button>
-            <button class="nav-item" data-page="page-hpp">
-              <span class="nav-dot"></span>
-              <span data-i18n="nav_hpp">Production Cost</span>
-              <span class="nav-lock" id="lock-page-hpp">🔒</span>
-            </button>
-          </div>
-
-          <div class="nav-subgroup">
-            <div class="nav-label" data-i18n="sub_ops_specs">Catalog, Operations &amp; Specs</div>
-            <button class="nav-item" data-page="page-database-qc">
-              <span class="nav-dot"></span>
-              <span data-i18n="nav_catalog">Formula Catalog</span>
-            </button>
-            <button class="nav-item" data-page="page-daily-report">
-              <span class="nav-dot"></span>
-              <span data-i18n="nav_daily">Daily Report</span>
-            </button>
-            <button class="nav-item" data-page="page-kapasitas">
-              <span class="nav-dot"></span>
-              <span data-i18n="nav_kapasitas">Capacity &amp; Specs</span>
-            </button>
+            <div class="nav-subgroup">
+              <div class="nav-label" data-i18n="sub_ops_specs">Catalog, Operations &amp; Specs</div>
+              <button class="nav-item" data-page="page-database-qc">
+                <span class="nav-dot"></span>
+                <span data-i18n="nav_catalog">Formula Catalog</span>
+              </button>
+              <button class="nav-item" data-page="page-daily-report">
+                <span class="nav-dot"></span>
+                <span data-i18n="nav_daily">Daily Report</span>
+              </button>
+              <button class="nav-item" data-page="page-kapasitas">
+                <span class="nav-dot"></span>
+                <span data-i18n="nav_kapasitas">Capacity &amp; Specs</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- MAIN MENU 3: PPIC DEPT -->
-        <div class="nav-group">
-          <div class="nav-main-label" data-i18n="menu_ppic_dept">PPIC Dept</div>
-          <button class="nav-item" data-page="page-ppic">
-            <span class="nav-dot"></span>
-            <span data-i18n="nav_ppic_home">PPIC Overview</span>
+        <div class="nav-group" data-group="ppic">
+          <button type="button" class="nav-group-toggle" data-toggle-group="ppic" aria-expanded="true">
+            <span class="nav-main-label" data-i18n="menu_ppic_dept">PPIC Dept</span>
+            <span class="nav-chevron">▾</span>
           </button>
+          <div class="nav-group-body">
+            <button class="nav-item" data-page="page-ppic">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_ppic_home">PPIC Overview</span>
+            </button>
+          </div>
         </div>
 
         <!-- MAIN MENU 4: QC DEPT -->
-        <div class="nav-group">
-          <div class="nav-main-label" data-i18n="menu_qc_dept">QC Dept</div>
-          <button class="nav-item" data-page="page-qc">
-            <span class="nav-dot"></span>
-            <span data-i18n="nav_qc_home">QC Overview</span>
+        <div class="nav-group" data-group="qc">
+          <button type="button" class="nav-group-toggle" data-toggle-group="qc" aria-expanded="true">
+            <span class="nav-main-label" data-i18n="menu_qc_dept">QC Dept</span>
+            <span class="nav-chevron">▾</span>
           </button>
+          <div class="nav-group-body">
+            <button class="nav-item" data-page="page-qc">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_qc_home">QC Overview</span>
+            </button>
+          </div>
         </div>
       </nav>
 
       <div class="sidebar-footer">
         <div class="active-context-box">
-          <div class="context-label" data-i18n="active_form_live">Active Formulation (Live)</div>
-          <div class="context-val" id="sidebarActiveLayer">3 Layer (ABC)</div>
-          <div class="context-sub" id="sidebarActiveHpp">Cost: Rp 0 / kg</div>
-          <div class="context-divider"></div>
           <div class="context-tonnage">
             <div class="context-ton-row">
               <span class="context-ton-label" id="sidebarTonTodayLabel">Today</span>
@@ -161,8 +176,6 @@
               </div>
             </div>
             <div class="profile-stats">
-              <div><strong>Line 1 Active</strong><span>XHD-65/90/65-1850 (Max 150 mpm)</span></div>
-              <div><strong data-i18n="hero_locked_count">3 Locked Menus</strong><span data-i18n="hero_locked_sub">Dashboard, Form. Sim &amp; Cost</span></div>
               <div><strong id="homeOeeVal">0,0%</strong><span data-i18n="est_oee">Estimated OEE</span></div>
             </div>
           </div>
@@ -335,14 +348,14 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="sim_res_title">D. Simulation Results (Synced with Production Cost)</h3>
-                <p class="muted" id="simResultSourceNote">Conv. Cost / FOH / kg synced from Cost/kg (Simulasi) based on Order/Batch (kg) &amp; Speed Capacity</p>
+                <p class="muted" id="simResultSourceNote">Conv. Cost / FOH / kg synced from Cost/kg (Simulasi) based on Micron, Order/Batch (kg) &amp; Line Speed</p>
               </div>
               <div class="kv-row" id="simSyncedSpecStrip" style="margin:0;">
                 <span>Synced Spec: 17 µm × 500 mm | Speed: 150 m/min | Batch: 1.000 kg</span>
                 <strong id="simSyncedDensity">0,918 g/cm³</strong>
               </div>
             </div>
-            <div class="live-metrics-grid" id="simResultGrid"></div>
+            <div class="live-metrics-grid sim-results-grid" id="simResultGrid"></div>
           </div>
 
           <!-- PART E: QC TARGET SIMULATOR -->
@@ -393,7 +406,7 @@
             <div class="filter-controls" style="align-items:center;">
               <div>
                 <span class="badge-burgundy">DAILY REPORT SYNC</span>
-                <p class="muted" id="hppDrPeriodInfo" style="margin-top:4px;">FOH Power (Ampere/µm), Direct/Indirect Labor, Packaging &amp; Waste synced from Daily Report</p>
+                <p class="muted" id="hppDrPeriodInfo" style="margin-top:4px;">FOH Power (Ampere / µm &amp; Speed), Direct/Indirect Labor, Packaging &amp; Waste synced from Daily Report</p>
               </div>
             </div>
             <div class="toolbar-actions">
@@ -431,7 +444,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="hpp_b">B. Conversion &amp; Factory Overhead (FOH)</h3>
-                <p class="muted" data-i18n="hpp_b_sub">Point 1 (Power/Ampere per µm), Point 2–3 (OS/HL1/HL2 Manpower), Point 7 (Carton/Product) &amp; Waste auto-sync with Daily Report</p>
+                <p class="muted" data-i18n="hpp_b_sub">Point 1 (Power/Ampere per µm &amp; Speed), Point 2–3 (OS/HL1/HL2 Manpower), Point 7 (Carton/Product) &amp; Waste auto-sync with Daily Report</p>
               </div>
               <div class="inline-params">
                 <div class="field-inline"><label for="hppHoursMonth">Hrs/Month</label><input type="number" id="hppHoursMonth" value="572" step="1" /></div>
@@ -446,7 +459,7 @@
             <!-- SUB-TABS FOR FOH MODULES -->
             <div class="pill-tabs" id="hppFohTabs">
               <button type="button" class="pill-tab active" data-foh-tab="summary">FOH Summary (1–7)</button>
-              <button type="button" class="pill-tab" data-foh-tab="power">1. Power &amp; Ampere / Micron</button>
+              <button type="button" class="pill-tab" data-foh-tab="power">1. Power &amp; Ampere / Micron &amp; Speed</button>
               <button type="button" class="pill-tab" data-foh-tab="labor">2–3. Direct &amp; Indirect (OS/HL1/HL2)</button>
               <button type="button" class="pill-tab" data-foh-tab="packaging">7. Packaging &amp; Carton / Product</button>
             </div>
@@ -473,20 +486,21 @@
               </div>
             </div>
 
-            <!-- PANEL 1: MACHINE & UTILITY POWER BY MICRON AMPERE (SYNC DAILY REPORT & SIMULASI BATCH) -->
+            <!-- PANEL 1: MACHINE & UTILITY POWER BY MICRON & SPEED AMPERE (SYNC DAILY REPORT & SIMULASI BATCH) -->
             <div class="foh-panel" id="hppFohPanelPower">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
                   <div class="field-inline"><label for="hppPowerVoltage">Voltage 3Φ (V)</label><input type="number" id="hppPowerVoltage" value="380" step="10" /></div>
                   <div class="field-inline"><label for="hppPowerPf">Power Factor (cos φ)</label><input type="number" id="hppPowerPf" value="0.85" min="0.5" max="1" step="0.01" /></div>
                 </div>
-                <div class="subpanel-summary-pill" id="hppPowerDrSummary">Synced from Daily Report micron runtime &amp; tonnage</div>
+                <div class="subpanel-summary-pill" id="hppPowerDrSummary">Synced from Daily Report micron &amp; speed runtime &amp; tonnage</div>
               </div>
 
               <div class="create-product-bar">
-                <input type="number" id="newPowerMicron" placeholder="Micron (µm), e.g. 14" min="8" max="60" step="1" style="width:180px;" />
-                <input type="number" id="newPowerAmpere" placeholder="Ampere (A), e.g. 220" min="10" max="1000" step="1" style="width:190px;" />
-                <button type="button" class="btn-primary" id="btnAddMicronPower">+ Add / Update Micron Ampere</button>
+                <input type="number" id="newPowerMicron" placeholder="Micron (µm), e.g. 17" min="8" max="60" step="1" style="width:170px;" />
+                <input type="number" id="newPowerSpeed" placeholder="Speed (m/min), e.g. 150" min="10" max="150" step="5" style="width:185px;" />
+                <input type="number" id="newPowerAmpere" placeholder="Ampere (A), e.g. 250" min="10" max="1000" step="1" style="width:175px;" />
+                <button type="button" class="btn-primary" id="btnAddMicronPower">+ Add / Update Micron &amp; Speed Ampere</button>
               </div>
 
               <div class="table-wrap">
@@ -494,6 +508,7 @@
                   <thead>
                     <tr>
                       <th>Micron <span style="text-transform:none;">(µm)</span></th>
+                      <th class="num">Speed (m/min)</th>
                       <th class="num">Ampere (A)</th>
                       <th class="num">Power (kW)</th>
                       <th class="num">DR Rolls</th>
@@ -599,7 +614,7 @@
           </div>
         </section>
 
-        <!-- FORMULA CATALOG (WITH LOAD & DELETE SYNCED TO FIREBASE) -->
+        <!-- FORMULA CATALOG (WITH RENAME, LOAD & DELETE SYNCED TO FIREBASE) -->
         <section class="page" id="page-database-qc">
           <div class="card">
             <div class="card-header">
@@ -721,6 +736,33 @@
     </div>
   </div>
 
+  <!-- RENAME FORMULA MODAL -->
+  <div class="modal-backdrop" id="renameCatalogModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 data-i18n="ren_cat_title">Edit Product / Formula Name</h3>
+        <button class="icon-btn" id="closeRenameCatalogModal">&times;</button>
+      </div>
+      <form id="renameCatalogForm" class="form-grid">
+        <p style="font-size:13px;color:var(--text-muted);" data-i18n="ren_cat_desc">
+          The updated product name will sync automatically across Formula Catalog, Formulation Simulation 3L&amp;5L, Production Cost, Dashboard, and Firestore.
+        </p>
+        <div class="kv-row">
+          <span id="renameCatalogTargetLayer">3 Layer (ABC)</span>
+          <strong id="renameCatalogOldName">-</strong>
+        </div>
+        <div class="field">
+          <label for="renameCatalogInput" data-i18n="ren_cat_label">New Product / Blend Name</label>
+          <input type="text" id="renameCatalogInput" required autocomplete="off" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelRenameCatalogModal" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" id="confirmRenameCatalogBtn" data-i18n="save_name">Save Name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- DELETE FORMULA CONFIRMATION MODAL -->
   <div class="modal-backdrop" id="deleteCatalogModal">
     <div class="modal" style="max-width:440px;">
@@ -771,6 +813,7 @@
           </select>
         </div>
         <div class="field"><label>Thickness (µm)</label><input type="number" id="mrThickness" value="17" min="8" max="60" step="1" required /></div>
+        <div class="field"><label>Line Speed (m/min)</label><input type="number" id="mrSpeed" value="150" min="10" max="150" step="1" required /></div>
         <div class="field"><label>Actual Ampere (A)</label><input type="number" id="mrAmpere" value="250" min="10" max="1000" step="1" required /></div>
         <div class="field"><label>Power Coeff (kWh/kg)</label><input type="number" id="mrCoeff" value="0.41" step="0.01" /></div>
         <div class="field"><label>Gross / Roll (kg)</label><input type="number" id="mrGross" value="2.5" step="0.1" required /></div>
