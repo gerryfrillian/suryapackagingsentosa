@@ -445,7 +445,7 @@ const I18N = {
 
 const PAGE_META_I18N = {
   en: {
-    "page-home": ["Welcome", "PT Surya Packaging Sentosa — Operations Summary (Non-Financial)"],
+    "page-home": ["PT Surya Packaging Sentosa"],
     "page-dashboard": ["Master Executive Dashboard", "Production Monitoring, Efficiency, OEE & Live Cost"],
     "page-simulasi": ["Formulation Simulation 3L & 5L", "Unified 3L/5L Formulation, Speed-Driven Capacity (Max 150 mpm) & Price Simulation"],
     "page-hpp": ["Production Cost Calculator", "Master Resin Pricing, Daily-Report-Synced FOH (Power, Manpower, Packaging, Waste)"],
@@ -456,7 +456,7 @@ const PAGE_META_I18N = {
     "page-qc": ["QC Dept", "Quality Control Department"]
   },
   id: {
-    "page-home": ["Selamat Datang", "PT Surya Packaging Sentosa — Ringkasan Operasional (Non-Finansial)"],
+    "page-home": ["PT Surya Packaging Sentosa"],
     "page-dashboard": ["Dasbor Eksekutif Utama", "Monitoring Produksi, Efisiensi, OEE & Biaya Live"],
     "page-simulasi": ["Formulation Simulation 3L & 5L", "Formulasi 3L/5L Terpadu, Kapasitas Berbasis Speed (Maks 150 mpm) & Simulasi Harga"],
     "page-hpp": ["Kalkulator Biaya Produksi", "Sumber Harga Resin, FOH Sinkron Daily Report (Daya, Manpower, Karton, Waste)"],
