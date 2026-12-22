@@ -1,8 +1,8 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — PRODUCTION & COST WEB SYSTEM
-   Integrated MES: Formulation Simulation 3L&5L, Production Cost Report (3 Pts
-   + Per-Table Filters), Customer Margin Master, Pure Price Cost Reference,
-   Daily Report (Create/Modify/Delete), PPIC Planning, Manual FG ACC & Firestore
+   Integrated MES: Formulation Simulation 3L&5L, Production Cost Report
+   (Daily Variable + Fixed All-Lines), Customer Margin, Cost Reference,
+   Daily Report (Dynamic Crew + Auto Power), PPIC & Maintenance Dept (BBK/PM)
    >>> BAGIAN 1 / 2 <<<
 ============================================================================ */
 
@@ -47,6 +47,7 @@ if (typeof firebase !== "undefined") {
 const FIREBASE_WRITE_TIMEOUT_MS = 15000;
 const MAX_LINE_SPEED_MPM = 150;
 const FIRESTORE_BATCH_LIMIT = 400;
+const WORK_DAYS_MONTH = 26;
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -280,6 +281,9 @@ const I18N = {
     nav_ppic_aux: "Bahan Pembantu",
     nav_ppic_fg: "Finish Good Stock",
     nav_ppic_tech: "Gudang Teknik",
+    menu_maint_dept: "Maintenance Dept",
+    nav_maint_bbk: "BBK & Monthly Expense",
+    nav_maint_sched: "Downtime & Schedule PM",
     menu_qc_dept: "QC Dept",
     nav_qc_home: "QC Overview",
     badge_portal: "OPERATIONAL PORTAL",
@@ -335,19 +339,19 @@ const I18N = {
     btn_manage_margin: "Set Customer Margin",
     cr_kpi_ton: "Actual Output (DR)",
     cr_kpi_resin: "Actual Resin + Waste Cost",
-    cr_kpi_foh: "Actual Conversion & FOH",
+    cr_kpi_foh: "Actual Conversion & FOH (Daily + Fixed)",
     cr_kpi_hpp: "Total Actual HPP Out",
     cr_kpi_profit: "Est. Gross Profit (Actual)",
     cr_kpi_nett_profit: "Nett Profit Total (Actual)",
     cr_t1: "1. Actual Cost & Profit Summary by Period",
     cr_t2: "2. Actual Cost & Profit Breakdown by Product & PPIC Job Order",
-    cr_t3: "3. Detailed Conversion Cost & FOH Breakdown by Period",
+    cr_t3: "3. Detailed Conversion Cost & FOH Breakdown (Daily vs Fixed All-Lines)",
     cr_chart_1: "Actual HPP vs Est. Profit by Period",
     cr_chart_2: "Actual Tonnage (Ton) by Product Type",
     cm_title: "Customer & Product Margin Matrix",
     hpp_a: "A. Raw Material & Additive Purchase Prices",
     hpp_b: "B. Conversion & Factory Overhead (FOH) Reference",
-    hpp_b_sub: "Pure unit cost & rate reference (Power/Ampere, Per-Person Manpower OS/HL1/HL2, Fixed Monthly FOH & Packaging/Roll)",
+    hpp_b_sub: "Separated into DAILY (Variable per Machine/Product: Power, Direct Labor, BBK Sparepart, Packaging) & FIXED MONTHLY (All Lines: Indirect Labor, Depreciation, Plant Overhead)",
     cat_title: "Saved Formula Catalog (3L ABC & 5L CABAC)",
     dr_title: "Daily Production & Capacity Report — Stretch Film Division",
     btn_add_log: "+ Add Shift Log",
@@ -356,6 +360,10 @@ const I18N = {
     ppic_kpi_late: "Delayed / Late Orders",
     ppic_kpi_shortage: "Remaining Shortage (Rolls)",
     ppic_plan_title: "Production Schedule & Job Order Control",
+    maint_kpi_month: "Monthly Maintenance Expense",
+    maint_kpi_today: "Today BBK Expense",
+    maint_kpi_rp_kg: "Avg Sparepart Cost / kg",
+    maint_kpi_bbk_cnt: "Total BBK Transactions",
     dept_placeholder: "Reserved for future configuration.",
     pwd_enter: "Enter Password",
     pwd_err: "Incorrect password!",
@@ -393,6 +401,9 @@ const I18N = {
     nav_ppic_aux: "Bahan Pembantu",
     nav_ppic_fg: "Finish Good Stock",
     nav_ppic_tech: "Gudang Teknik",
+    menu_maint_dept: "Dept Maintenance",
+    nav_maint_bbk: "BBK & Pengeluaran Bulanan",
+    nav_maint_sched: "Downtime & Jadwal PM",
     menu_qc_dept: "Dept QC",
     nav_qc_home: "Ringkasan QC",
     badge_portal: "PORTAL OPERASIONAL",
@@ -448,19 +459,19 @@ const I18N = {
     btn_manage_margin: "Atur Customer Margin",
     cr_kpi_ton: "Output Aktual (DR)",
     cr_kpi_resin: "Biaya Resin + Waste Aktual",
-    cr_kpi_foh: "Biaya Konversi & FOH Aktual",
+    cr_kpi_foh: "Biaya Konversi & FOH (Daily + Fixed)",
     cr_kpi_hpp: "Total HPP Aktual Keluar",
     cr_kpi_profit: "Est. Laba Kotor (Aktual)",
     cr_kpi_nett_profit: "Nett Profit Total (Aktual)",
     cr_t1: "1. Ringkasan Biaya & Laba Aktual per Periode",
     cr_t2: "2. Rincian Biaya & Laba Aktual per Produk & Job Order PPIC",
-    cr_t3: "3. Rincian Detail Conversion Cost & FOH per Periode",
+    cr_t3: "3. Rincian Detail Conversion Cost & FOH (Daily vs Fixed All-Lines)",
     cr_chart_1: "HPP Aktual vs Est. Laba per Periode",
     cr_chart_2: "Tonase Aktual (Ton) per Tipe Produk",
     cm_title: "Matriks Margin per Customer & Produk",
     hpp_a: "A. Harga Pembelian Bahan Baku & Aditif",
     hpp_b: "B. Referensi Harga Konversi & Factory Overhead (FOH)",
-    hpp_b_sub: "Acuan harga murni (Daya/Ampere, Tarif Manpower Per Orang OS/HL1/HL2, FOH Tetap/Bulan & Packaging/Roll)",
+    hpp_b_sub: "Dipisah antara DAILY (Variabel per Mesin/Produk: Power, Direct Labor, BBK Sparepart, Packaging) & FIXED BULANAN (Semua Line: Indirect Labor, Depresiasi, Plant Overhead)",
     cat_title: "Katalog Formula Tersimpan (3L ABC & 5L CABAC)",
     dr_title: "Laporan Produksi & Kapasitas Harian — Divisi Stretch Film",
     btn_add_log: "+ Tambah Log Shift",
@@ -469,6 +480,10 @@ const I18N = {
     ppic_kpi_late: "Order Terlambat",
     ppic_kpi_shortage: "Kekurangan Order (Roll)",
     ppic_plan_title: "Jadwal Produksi & Kontrol Job Order",
+    maint_kpi_month: "Pengeluaran Maintenance Bulanan",
+    maint_kpi_today: "Pengeluaran BBK Hari Ini",
+    maint_kpi_rp_kg: "Rata-rata Biaya Sparepart / kg",
+    maint_kpi_bbk_cnt: "Total Transaksi BBK",
     dept_placeholder: "Disiapkan untuk konfigurasi berikutnya.",
     pwd_enter: "Masukkan Sandi",
     pwd_err: "Sandi salah!",
@@ -493,34 +508,38 @@ const PAGE_META_I18N = {
     "page-home": ["Welcome", "PT Surya Packaging Sentosa — Operations Summary (Non-Financial)"],
     "page-dashboard": ["Master Executive Dashboard", "Production Monitoring, Efficiency, OEE & Live Cost"],
     "page-simulasi": ["Formulation Simulation 3L & 5L", "Unified 3L/5L Formulation, Speed-Driven Capacity (Max 150 mpm) & Price Simulation"],
-    "page-cost-report": ["Production Cost Report", "Actual Daily, Monthly & Yearly Costing, FOH Detail & Nett Profit — Synced with DR & PPIC"],
+    "page-cost-report": ["Production Cost Report", "Actual Daily (Variable) & Fixed (All-Lines) Costing, BBK Sync & Nett Profit"],
     "page-customer-margin": ["Customer Margin Master", "Set Target Margin (%) per Customer & Product — Synced with PPIC & Cost Report"],
-    "page-hpp": ["Production Cost Reference", "Pure Master Unit Price Reference (Raw Material, Power, Per-Person Manpower & Packaging)"],
+    "page-hpp": ["Production Cost Reference", "Daily Variable vs Fixed Monthly (All-Lines) Unit Price & Manpower Reference"],
     "page-database-qc": ["Formula Catalog", "Saved Outputs from Formulation Simulation 3L (ABC) & 5L (CABAC) + QC"],
-    "page-daily-report": ["Daily Production & Capacity Report", "Multi-Product Shift Logs, Micron & Speed Ampere, Headcount, Modify & Delete"],
+    "page-daily-report": ["Daily Production & Capacity Report", "Shift Head Report: Dynamic Crew (Coord + Ops + Helpers), Auto Power, Modify & Delete"],
     "page-kapasitas": ["Capacity & Specifications", "L1–L4 Line Database, 1.730 kVA Projection & XHD-65/90/65-1850 Specs"],
     "page-ppic-planning": ["PPIC — Planning Production", "Job Order Schedule, Customer Margin, Daily Report Sync & OTD Service Level KPI"],
     "page-ppic-rm": ["PPIC — Raw Material Stock", "Resin & Polymer Inventory — Excel Upload & Firestore Sync"],
     "page-ppic-aux": ["PPIC — Bahan Pembantu", "Core, Additives, Cartons & Packaging Materials Stock"],
     "page-ppic-fg": ["PPIC — Finish Good Stock", "Manual PPIC ACC Handover from Daily Report & FG Warehouse Stock"],
     "page-ppic-tech": ["PPIC — Gudang Teknik", "Spareparts, Wearparts & Maintenance Consumables Inventory"],
+    "page-maint-bbk": ["Maintenance — BBK & Monthly Expense", "Bon Barang Keluar (Sparepart/Wearpart) Synced to Daily Rp/kg Cost & Monthly Report"],
+    "page-maint-schedule": ["Maintenance — Downtime & Schedule PM", "Preventive Maintenance Schedule & Machine Downtime History"],
     "page-qc": ["QC Dept", "Quality Control Department"]
   },
   id: {
     "page-home": ["Selamat Datang", "PT Surya Packaging Sentosa — Ringkasan Operasional (Non-Finansial)"],
     "page-dashboard": ["Dasbor Eksekutif Utama", "Monitoring Produksi, Efisiensi, OEE & Biaya Live"],
     "page-simulasi": ["Formulation Simulation 3L & 5L", "Formulasi 3L/5L Terpadu, Kapasitas Berbasis Speed (Maks 150 mpm) & Simulasi Harga"],
-    "page-cost-report": ["Production Cost Report", "Laporan Biaya, Detail FOH & Nett Profit Aktual Harian/Bulanan/Tahunan — Sinkron DR & PPIC"],
+    "page-cost-report": ["Production Cost Report", "Laporan Biaya Aktual Daily (Variabel) & Fixed (Semua Line), Sinkron BBK & Nett Profit"],
     "page-customer-margin": ["Master Customer Margin", "Pengaturan Margin (%) per Customer & Produk — Sinkron ke PPIC & Cost Report"],
-    "page-hpp": ["Production Cost Reference", "Referensi Harga Satuan Murni (Resin, Daya, Tarif Manpower Per Orang & Packaging)"],
+    "page-hpp": ["Production Cost Reference", "Referensi Harga Satuan Daily (Variabel) vs Fixed Bulanan (Semua Line)"],
     "page-database-qc": ["Katalog Formula", "Output Tersimpan dari Formulation Simulation 3L (ABC) & 5L (CABAC) + QC"],
-    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Log Shift Multi-Produk, Ampere Mikron & Speed, Jumlah Operator, Modif & Hapus"],
+    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Laporan Kepala Shift: Kru Dinamis (Koord + Operator + Helper), Daya Otomatis, Modif & Hapus"],
     "page-kapasitas": ["Kapasitas & Spesifikasi", "Database Line L1–L4, Proyeksi 1.730 kVA & Spesifikasi XHD-65/90/65-1850"],
     "page-ppic-planning": ["PPIC — Planning Production", "Jadwal Job Order, Customer Margin, Sinkronisasi Daily Report & KPI Service Level"],
     "page-ppic-rm": ["PPIC — Raw Material Stock", "Stok Resin & Polimer — Upload Excel & Sinkron Firestore"],
     "page-ppic-aux": ["PPIC — Bahan Pembantu", "Stok Core, Aditif, Karton & Material Pendukung"],
     "page-ppic-fg": ["PPIC — Finish Good Stock", "ACC Manual Hasil Produksi DR ke Job Order & Stok Barang Jadi"],
     "page-ppic-tech": ["PPIC — Gudang Teknik", "Stok Sparepart, Wearpart & Kebutuhan Maintenance"],
+    "page-maint-bbk": ["Maintenance — BBK & Pengeluaran Bulanan", "Bon Barang Keluar (Sparepart/Wearpart) Sinkron ke Biaya Harian Rp/kg & Rekap Bulanan"],
+    "page-maint-schedule": ["Maintenance — Downtime & Jadwal PM", "Jadwal Preventive Maintenance & Riwayat Downtime Mesin"],
     "page-qc": ["Dept QC", "Departemen Kontrol Kualitas"]
   }
 };
@@ -572,22 +591,9 @@ const PRODUCT_CATALOG = [
   "Baby Roll Stretch Film (15µm)"
 ];
 
-const DEFAULT_MICRON_AMPERE = {
-  "12": 210,
-  "15": 230,
-  "17": 250,
-  "18": 258,
-  "20": 272,
-  "23": 295
-};
-
+const DEFAULT_MICRON_AMPERE = { "12": 210, "15": 230, "17": 250, "18": 258, "20": 272, "23": 295 };
 const DEFAULT_MICRON_SPEED_AMPERE = {
-  "12@150": 210,
-  "15@150": 230,
-  "17@150": 250,
-  "18@150": 258,
-  "20@150": 272,
-  "23@150": 295
+  "12@150": 210, "15@150": 230, "17@150": 250, "18@150": 258, "20@150": 272, "23@150": 295
 };
 
 const DEFAULT_PACKAGING_BY_PRODUCT = {
@@ -598,6 +604,20 @@ const DEFAULT_PACKAGING_BY_PRODUCT = {
   "Economy / Filler Film (18µm)": { rollsPerCarton: 6, cartonPrice: 11500, corePrice: 2000, deliveryRollsMo: 10000 },
   "Baby Roll Stretch Film (15µm)": { rollsPerCarton: 12, cartonPrice: 13500, corePrice: 1100, deliveryRollsMo: 15000 }
 };
+
+const DEFAULT_DIRECT_ROLES = [
+  { key: "coord", label: "Shift Coordinator", tier: "HL2", customRate: 131250, defaultCount: 1, note: "Kepala shift (1 orang / shift)" },
+  { key: "operator", label: "Machine Operator", tier: "HL1", customRate: 109500, defaultCount: 1, note: "Bisa ditambah dinamis di Daily Report" },
+  { key: "helper", label: "Helper / Packing Crew", tier: "OS", customRate: 94500, defaultCount: 1, note: "Bisa ditambah dinamis di Daily Report" }
+];
+
+const DEFAULT_INDIRECT_ROLES = [
+  { id: "ind_millhead", role: "Millhead / Plant Manager", tier: "CUSTOM", count: 1, customSalary: 14000000 },
+  { id: "ind_prod_staff", role: "Staff Produksi & Planner", tier: "CUSTOM", count: 2, customSalary: 6000000 },
+  { id: "ind_ppic", role: "Staff PPIC & Warehouse", tier: "CUSTOM", count: 2, customSalary: 5200000 },
+  { id: "ind_qc", role: "Staff QC / Lab", tier: "HL2", count: 2, customSalary: 3412500 },
+  { id: "ind_admin", role: "Admin & GA", tier: "HL1", count: 1, customSalary: 2847000 }
+];
 
 const DEFAULT_CUSTOMER_MARGINS = [
   { id: "CVT - PT. Sun Paper Source|ALL", customer: "CVT - PT. Sun Paper Source", product: "ALL", marginPct: 17, notes: "Internal Converting Contract", updatedAt: 1 },
@@ -628,6 +648,18 @@ const DEFAULT_INVENTORY = [
   { id: "tech__SP-SCR-40", type: "tech", code: "SP-SCR-40", name: "Screen Changer Mesh 40/80/40", category: "Wearpart", supplier: "Extruder A/B/C", qty: 35, unit: "pcs", minStock: 20, price: 85000, updatedAt: 9 },
   { id: "tech__SP-HTR-65", type: "tech", code: "SP-HTR-65", name: "Ceramic Band Heater Ø65mm 220V", category: "Sparepart", supplier: "Rack T-04", qty: 2, unit: "pcs", minStock: 4, price: 420000, updatedAt: 10 },
   { id: "tech__SP-BLD-01", type: "tech", code: "SP-BLD-01", name: "Slitter Blade Edge Trim", category: "Wearpart", supplier: "Winder Area", qty: 120, unit: "pcs", minStock: 50, price: 18500, updatedAt: 11 }
+];
+
+const DEFAULT_MAINT_BBK = [
+  { id: "BBK-1216-01", bbkNo: "BBK-1216-01", date: "2026-12-16", line: "Line 1", code: "SP-SCR-40", name: "Screen Changer Mesh 40/80/40", category: "Wearpart", qty: 3, unit: "pcs", price: 85000, notes: "Ganti screen pack extruder A/B/C — Tim Mech", updatedAt: 1 },
+  { id: "BBK-1217-01", bbkNo: "BBK-1217-01", date: "2026-12-17", line: "Line 1", code: "SP-HTR-65", name: "Ceramic Band Heater Ø65mm 220V", category: "Sparepart", qty: 1, unit: "pcs", price: 420000, notes: "Penggantian heater zone 3 — Tim Electrical", updatedAt: 2 },
+  { id: "BBK-1218-01", bbkNo: "BBK-1218-01", date: "2026-12-18", line: "Line 1", code: "SP-BLD-01", name: "Slitter Blade Edge Trim", category: "Wearpart", qty: 10, unit: "pcs", price: 18500, notes: "Ganti pisau slitter rutin — Tim Mech", updatedAt: 3 }
+];
+
+const DEFAULT_MAINT_SCHEDULES = [
+  { id: "PM-L1-01", line: "Line 1", task: "Screen pack & Die lip cleaning + thermocouple check", type: "Preventive", freq: "Weekly", lastDate: "2026-12-16", nextDate: "2026-12-23", pic: "Tim Mech & Elec", status: "SCHEDULED", updatedAt: 1 },
+  { id: "PM-L1-02", line: "Line 1", task: "Gearbox oil level, VFD cooling fan & panel tightening", type: "Preventive", freq: "Monthly", lastDate: "2026-11-25", nextDate: "2026-12-25", pic: "Tim Electrical", status: "SCHEDULED", updatedAt: 2 },
+  { id: "PM-UT-01", line: "Chiller & Compressor", task: "Auto-drain check & condenser coil cleaning", type: "Preventive", freq: "Bi-Weekly", lastDate: "2026-12-05", nextDate: "2026-12-19", pic: "Tim Utility", status: "SCHEDULED", updatedAt: 3 }
 ];
 
 /* ============================================================================
@@ -717,6 +749,42 @@ function getAmpereForMicronSpeed(micron, speed = MAX_LINE_SPEED_MPM) {
   return Math.max(40, Math.round(baseAmp150 * (0.35 + 0.65 * (s / MAX_LINE_SPEED_MPM))));
 }
 
+function getTierDailyRate(tier, customRate = 0) {
+  const rates = state?.hpp?.laborRates || { os: 94500, hl1: 109500, hl2: 131250, custom: 150000 };
+  const t = String(tier || "OS").toUpperCase();
+  if (t === "OS") return Number(rates.os) || 94500;
+  if (t === "HL1") return Number(rates.hl1) || 109500;
+  if (t === "HL2") return Number(rates.hl2) || 131250;
+  return Number(customRate) || Number(rates.custom) || 150000;
+}
+
+function getDirectRoleRate(roleKey) {
+  const list = state?.hpp?.directRoles || DEFAULT_DIRECT_ROLES;
+  const found = list.find((r) => r.key === roleKey) || DEFAULT_DIRECT_ROLES.find((r) => r.key === roleKey);
+  if (!found) return getTierDailyRate("OS");
+  return getTierDailyRate(found.tier, found.customRate);
+}
+
+function getIndirectRoleMonthlySalary(item) {
+  const t = String(item?.tier || "CUSTOM").toUpperCase();
+  if (t === "OS" || t === "HL1" || t === "HL2") {
+    return getTierDailyRate(t) * WORK_DAYS_MONTH;
+  }
+  return Math.max(0, Number(item?.customSalary) || 0);
+}
+
+function getTotalIndirectMonthly() {
+  const list = state?.hpp?.indirectRoles || DEFAULT_INDIRECT_ROLES;
+  let people = 0;
+  let totalMonth = 0;
+  list.forEach((it) => {
+    const cnt = Math.max(0, Number(it.count) || 0);
+    people += cnt;
+    totalMonth += cnt * getIndirectRoleMonthlySalary(it);
+  });
+  return { people, totalMonth };
+}
+
 function normalizeCustomerMargin(cm) {
   const customer = String(cm?.customer || "").trim();
   const product = String(cm?.product || "ALL").trim() || "ALL";
@@ -742,17 +810,22 @@ function resolveMarginPct(customer, product, jobOrderMarginOverride = null) {
   const rules = state.customerMargins || [];
 
   if (cKey) {
-    const exact = rules.find(
-      (r) => r.customer.toLowerCase() === cKey && r.product.toLowerCase() === pKey
-    );
+    const exact = rules.find((r) => r.customer.toLowerCase() === cKey && r.product.toLowerCase() === pKey);
     if (exact) return exact.marginPct;
-
-    const custAll = rules.find(
-      (r) => r.customer.toLowerCase() === cKey && r.product.toUpperCase() === "ALL"
-    );
+    const custAll = rules.find((r) => r.customer.toLowerCase() === cKey && r.product.toUpperCase() === "ALL");
     if (custAll) return custAll.marginPct;
   }
   return Number.isFinite(Number(state.hpp?.defaultMarginPct)) ? Number(state.hpp.defaultMarginPct) : 15;
+}
+
+function parseCrewArray(arrField, stringField) {
+  if (Array.isArray(arrField)) {
+    return arrField.map((s) => String(s || "").trim()).filter(Boolean);
+  }
+  return String(stringField || "")
+    .split(/[,;&\n]+/)
+    .map((s) => s.trim())
+    .filter((s) => s && s !== "-");
 }
 
 function normalizeDailyReport(r) {
@@ -765,12 +838,11 @@ function normalizeDailyReport(r) {
   const qty = Number(r?.qty) || 0;
   const ppicAccStatus = String(r?.ppicAccStatus || "PENDING").toUpperCase();
   const ppicAccQty = Number.isFinite(Number(r?.ppicAccQty)) ? Math.max(0, Number(r.ppicAccQty)) : null;
-  const directOps = (r?.directOps !== undefined && r?.directOps !== null && r?.directOps !== "" && Number.isFinite(Number(r.directOps)))
-    ? Math.max(0, Number(r.directOps))
-    : null;
-  const indirectOps = (r?.indirectOps !== undefined && r?.indirectOps !== null && r?.indirectOps !== "" && Number.isFinite(Number(r.indirectOps)))
-    ? Math.max(0, Number(r.indirectOps))
-    : null;
+
+  const operators = parseCrewArray(r?.operators, r?.op);
+  const helpers = parseCrewArray(r?.helpers, r?.helper);
+  const coordCount = (r?.coord && String(r.coord).trim() !== "-") ? 1 : 0;
+  const directOps = coordCount + operators.length + helpers.length;
 
   return {
     ...r,
@@ -778,15 +850,16 @@ function normalizeDailyReport(r) {
     line: String(r?.line || "Line 1").trim(),
     shift: parseInt(r?.shift, 10) || 1,
     coord: String(r?.coord || "-").trim(),
-    op: String(r?.op || "-").trim(),
-    helper: String(r?.helper || "-").trim(),
+    operators,
+    helpers,
+    op: operators.length ? operators.join(", ") : "-",
+    helper: helpers.length ? helpers.join(", ") : "-",
+    directOps,
     spk: String(r?.spk || "-").trim(),
     product,
     thickness,
     speed,
     ampere,
-    directOps,
-    indirectOps,
     gross: Number(r?.gross) || 0,
     core: Number(r?.core) || 0,
     qty,
@@ -798,7 +871,7 @@ function normalizeDailyReport(r) {
     ordDt: Number(r?.ordDt) || 0,
     mpDt: Number(r?.mpDt) || 0,
     extDt: Number(r?.extDt) || 0,
-    coeff: Number(r?.coeff) || 0,
+    coeff: Number(r?.coeff) || 0.41,
     problem: String(r?.problem || "-"),
     ppicAccStatus: ppicAccStatus === "ACC" ? "ACC" : "PENDING",
     ppicAccQty,
@@ -852,17 +925,53 @@ function normalizeInvItem(item, forcedType = null) {
   };
 }
 
+function normalizeMaintBbk(b) {
+  const bbkNo = String(b?.bbkNo || b?.id || "").trim() || `BBK-${Date.now()}`;
+  const id = String(b?.id || bbkNo);
+  const qty = Math.max(0, Number(b?.qty) || 0);
+  const price = Math.max(0, Number(b?.price) || 0);
+  return {
+    _id: b?._id || id,
+    id,
+    bbkNo,
+    date: String(b?.date || getLocalTodayStr()).trim(),
+    line: String(b?.line || "Line 1").trim(),
+    code: String(b?.code || "-").trim(),
+    name: String(b?.name || "-").trim(),
+    category: String(b?.category || "Sparepart").trim(),
+    qty,
+    unit: String(b?.unit || "pcs").trim(),
+    price,
+    totalCost: qty * price,
+    notes: String(b?.notes || "").trim(),
+    updatedAt: Number(b?.updatedAt) || Date.now()
+  };
+}
+
+function normalizeMaintSchedule(s) {
+  const id = String(s?.id || `PM-${Date.now()}`);
+  return {
+    _id: s?._id || id,
+    id,
+    line: String(s?.line || "Line 1").trim(),
+    task: String(s?.task || "-").trim(),
+    type: String(s?.type || "Preventive").trim(),
+    freq: String(s?.freq || "Monthly").trim(),
+    lastDate: String(s?.lastDate || "").trim(),
+    nextDate: String(s?.nextDate || getLocalTodayStr()).trim(),
+    pic: String(s?.pic || "-").trim(),
+    status: String(s?.status || "SCHEDULED").toUpperCase() === "DONE" ? "DONE" : "SCHEDULED",
+    updatedAt: Number(s?.updatedAt) || Date.now()
+  };
+}
+
 function getAllKnownProducts() {
   const set = new Set(PRODUCT_CATALOG);
   (state.catalog || []).forEach((c) => {
     if (c?.name && !state.deletedCatalogIds.includes(c.id)) set.add(c.name);
   });
-  (state.dailyReports || []).forEach((r) => {
-    if (r?.product) set.add(r.product);
-  });
-  (state.ppicJobOrders || []).forEach((jo) => {
-    if (jo?.product) set.add(jo.product);
-  });
+  (state.dailyReports || []).forEach((r) => { if (r?.product) set.add(r.product); });
+  (state.ppicJobOrders || []).forEach((jo) => { if (jo?.product) set.add(jo.product); });
   return Array.from(set);
 }
 
@@ -888,6 +997,8 @@ const state = {
   customerMargins: DEFAULT_CUSTOMER_MARGINS.map((cm) => normalizeCustomerMargin(cm)),
   ppicJobOrders: DEFAULT_JOB_ORDERS.map((jo) => normalizeJobOrder(jo)),
   ppicInventory: DEFAULT_INVENTORY.map((it) => normalizeInvItem(it)),
+  maintBbk: DEFAULT_MAINT_BBK.map((b) => normalizeMaintBbk(b)),
+  maintSchedules: DEFAULT_MAINT_SCHEDULES.map((s) => normalizeMaintSchedule(s)),
   form3L: {
     recipe: "1. Standard Hand (15-20 µm)",
     lineSpeed: 150,
@@ -935,35 +1046,32 @@ const state = {
     kwLoad: 145,
     micronAmperes: { ...DEFAULT_MICRON_AMPERE },
     micronSpeedAmperes: { ...DEFAULT_MICRON_SPEED_AMPERE },
-    laborRates: { os: 94500, hl1: 109500, hl2: 131250 },
-    laborBasis: "shift",
-    directStaff: { os: 2, hl1: 1, hl2: 1 },
-    indirectStaff: { os: 1, hl1: 1, hl2: 1 },
-    maintMonth: 25000000,
+    laborRates: { os: 94500, hl1: 109500, hl2: 131250, custom: 150000 },
+    directRoles: JSON.parse(JSON.stringify(DEFAULT_DIRECT_ROLES)),
+    indirectRoles: JSON.parse(JSON.stringify(DEFAULT_INDIRECT_ROLES)),
     deprMonth: 65000000,
     overheadMonth: 5000000,
     includePackaging: true,
     packagingByProduct: JSON.parse(JSON.stringify(DEFAULT_PACKAGING_BY_PRODUCT)),
-    targetMargin: 0.15,
     defaultMarginPct: 15,
     nettDeductionPct: 0
   },
   dailyReports: [
-    { date: "2026-12-15", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1215-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, directOps: 4, indirectOps: 3, gross: 2.5, core: 0.5, qty: 620, waste: 32, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Startup & roll tension adjustment", ppicAccStatus: "ACC", ppicAccQty: 620 },
-    { date: "2026-12-15", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1215-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, directOps: 4, indirectOps: 3, gross: 16.2, core: 1.2, qty: 118, waste: 38, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal, gauge change to 23µm", ppicAccStatus: "ACC", ppicAccQty: 118 },
-    { date: "2026-12-15", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1215-03", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, directOps: 4, indirectOps: 3, gross: 2.5, core: 0.5, qty: 650, waste: 30, runtime: 470, procLt: 10, coLt: 0, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Smooth operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1216-01", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, directOps: 4, indirectOps: 3, gross: 2.1, core: 0.5, qty: 690, waste: 48, runtime: 420, procLt: 20, coLt: 20, maintDt: 20, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.45, problem: "Die lip cleaning & screen change", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1216-02", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, directOps: 4, indirectOps: 3, gross: 15.8, core: 1.2, qty: 122, waste: 29, runtime: 460, procLt: 10, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Stable operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1216-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, directOps: 3, indirectOps: 3, gross: 2.6, core: 0.5, qty: 610, waste: 52, runtime: 435, procLt: 25, coLt: 20, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Edge trim tear at high speed", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1217-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, directOps: 4, indirectOps: 3, gross: 2.5, core: 0.5, qty: 660, waste: 30, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1217-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, directOps: 4, indirectOps: 3, gross: 16.2, core: 1.2, qty: 125, waste: 34, runtime: 460, procLt: 5, coLt: 0, maintDt: 15, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Chill roll temp check", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1217-03", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, directOps: 4, indirectOps: 3, gross: 1.2, core: 0.25, qty: 1180, waste: 40, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Baby roll rewinder mandrel swap", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01A", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, directOps: 4, indirectOps: 3, gross: 2.5, core: 0.5, qty: 420, waste: 14, runtime: 180, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Batch 1: Hand Roll 17µm (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01B", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, directOps: 4, indirectOps: 3, gross: 2.1, core: 0.5, qty: 410, waste: 22, runtime: 160, procLt: 10, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Batch 2: Change order to 12µm (160 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01C", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, directOps: 4, indirectOps: 3, gross: 1.2, core: 0.25, qty: 510, waste: 16, runtime: 110, procLt: 0, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Batch 3: Rush Baby Roll (110 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02A", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, directOps: 4, indirectOps: 3, gross: 16.2, core: 1.2, qty: 82, waste: 20, runtime: 280, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 1: Machine Roll 23µm (280 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02B", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, directOps: 4, indirectOps: 3, gross: 15.8, core: 1.2, qty: 56, waste: 15, runtime: 180, procLt: 0, coLt: 5, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 2: Super Pre-Stretch (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, directOps: 5, indirectOps: 3, gross: 2.6, core: 0.5, qty: 740, waste: 36, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm", ppicAccStatus: "PENDING", ppicAccQty: null }
+    { date: "2026-12-15", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1215-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 620, waste: 32, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Startup & roll tension adjustment", ppicAccStatus: "ACC", ppicAccQty: 620 },
+    { date: "2026-12-15", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1215-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 118, waste: 38, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal, gauge change to 23µm", ppicAccStatus: "ACC", ppicAccQty: 118 },
+    { date: "2026-12-15", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1215-03", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 650, waste: 30, runtime: 470, procLt: 10, coLt: 0, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Smooth operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1216-01", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 690, waste: 48, runtime: 420, procLt: 20, coLt: 20, maintDt: 20, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.45, problem: "Die lip cleaning & screen change", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1216-02", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 122, waste: 29, runtime: 460, procLt: 10, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Stable operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1216-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 610, waste: 52, runtime: 435, procLt: 25, coLt: 20, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Edge trim tear at high speed", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1217-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 660, waste: 30, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1217-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 125, waste: 34, runtime: 460, procLt: 5, coLt: 0, maintDt: 15, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Chill roll temp check", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1217-03", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 1180, waste: 40, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Baby roll rewinder mandrel swap", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01A", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 420, waste: 14, runtime: 180, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Batch 1: Hand Roll 17µm (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01B", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 410, waste: 22, runtime: 160, procLt: 10, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Batch 2: Change order to 12µm (160 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01C", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 510, waste: 16, runtime: 110, procLt: 0, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Batch 3: Rush Baby Roll (110 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1218-02A", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 82, waste: 20, runtime: 280, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 1: Machine Roll 23µm (280 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1218-02B", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 56, waste: 15, runtime: 180, procLt: 0, coLt: 5, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 2: Super Pre-Stretch (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT", "BAGAS PRATAMA"], spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 740, waste: 36, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm", ppicAccStatus: "PENDING", ppicAccQty: null }
   ]
 };
 
@@ -1065,10 +1173,17 @@ function syncProductSelectOptions() {
       Array.from(spks).sort().map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
     crJo.value = Array.from(spks).includes(prevCr) || prevCr === "ALL" ? prevCr : "ALL";
   }
+
+  const bbkPartPick = document.getElementById("bbkPartPick");
+  if (bbkPartPick) {
+    const techItems = (state.ppicInventory || []).filter((it) => it.type === "tech");
+    bbkPartPick.innerHTML = '<option value="">-- Manual Input --</option>' +
+      techItems.map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.code)} — ${escapeHtml(it.name)} (Stok: ${fmtNum(it.qty)} ${escapeHtml(it.unit)} | ${fmtRp(it.price)})</option>`).join("");
+  }
 }
 
 /* ============================================================================
-   CATALOG & FORMULATION HELPERS (SYNCED WITH RENAME & DELETE)
+   CATALOG & FORMULATION HELPERS
 ============================================================================ */
 function getRecipesForLayer(layerKey) {
   const fromCatalog = state.catalog
@@ -1084,9 +1199,7 @@ function getCatalogItem(layerKey, name) {
 }
 
 function getCompositionMatrix(layerKey, formObj, recipeName) {
-  if (state.modifyUnlocked[layerKey] && recipeName === formObj.recipe) {
-    return formObj.custom;
-  }
+  if (state.modifyUnlocked[layerKey] && recipeName === formObj.recipe) return formObj.custom;
   const saved = getCatalogItem(layerKey, recipeName);
   if (saved?.matrix) return saved.matrix;
   if (recipeName === "0. RnD Custom") return formObj.custom;
@@ -1139,7 +1252,6 @@ async function saveCurrentFormToCatalog(layerKey, customName = null, sourceLabel
   };
 
   state.deletedCatalogIds = state.deletedCatalogIds.filter((id) => id !== entry.id);
-
   const idx = state.catalog.findIndex((c) => c.id === entry.id);
   if (idx >= 0) state.catalog[idx] = entry;
   else state.catalog.push(entry);
@@ -1175,7 +1287,7 @@ function openRenameCatalogModal(catalogId) {
 
 function closeRenameCatalogModal() {
   pendingRenameCatalogId = null;
-  document.getElementById("renameCatalogModal").classList.remove("open");
+  document.getElementById("renameCatalogModal")?.classList.remove("open");
 }
 
 async function renameCatalogEntryInFirebase(catalogId, rawNewName) {
@@ -1190,13 +1302,7 @@ async function renameCatalogEntryInFirebase(catalogId, rawNewName) {
     (c) => c.id === newId && c.id !== catalogId && !state.deletedCatalogIds.includes(c.id)
   );
   if (duplicate) {
-    showToast(
-      "warning",
-      state.lang === "id" ? "Nama Sudah Digunakan" : "Name Already Exists",
-      state.lang === "id"
-        ? `Produk "${newName}" sudah ada di ${item.layerLabel}.`
-        : `Product "${newName}" already exists in ${item.layerLabel}.`
-    );
+    showToast("warning", state.lang === "id" ? "Nama Sudah Digunakan" : "Name Already Exists", `"${newName}" already exists.`);
     return false;
   }
 
@@ -1216,40 +1322,26 @@ async function renameCatalogEntryInFirebase(catalogId, rawNewName) {
 
   if (item.layerKey === "3L" && state.form3L.recipe === oldName) state.form3L.recipe = newName;
   if (item.layerKey === "5L" && state.form5L.recipe === oldName) state.form5L.recipe = newName;
-
   if (state.hpp.packagingByProduct?.[oldName] && !state.hpp.packagingByProduct[newName]) {
     state.hpp.packagingByProduct[newName] = state.hpp.packagingByProduct[oldName];
     delete state.hpp.packagingByProduct[oldName];
   }
-
-  state.ppicJobOrders = state.ppicJobOrders.map((jo) =>
-    jo.product === oldName ? { ...jo, product: newName } : jo
-  );
-
+  state.ppicJobOrders = state.ppicJobOrders.map((jo) => (jo.product === oldName ? { ...jo, product: newName } : jo));
   refreshAllCalculatedViews();
 
-  const label = state.lang === "id"
-    ? `Ubah Nama "${oldName}" → "${newName}" (${item.layerKey})`
-    : `Rename "${oldName}" → "${newName}" (${item.layerKey})`;
-
-  if (!db) {
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
+  const label = `Rename "${oldName}" → "${newName}" (${item.layerKey})`;
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     setSyncStatus("Offline — Not Saved");
-    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
+    notifySaveError(label, "Device is offline.");
     return false;
   }
-
   try {
     setSyncStatus("Renaming Formula...");
-    const oldDocId = makeSafeDocId(oldId);
-    const newDocId = makeSafeDocId(newId);
     const payload = sanitizeForFirestore({ ...renamedEntry, updatedBy: SESSION_CLIENT_ID });
     await Promise.all([
-      writeWithTimeout(db.collection("formula_catalog").doc(newDocId).set(payload, { merge: true })),
-      writeWithTimeout(db.collection("formula_catalog").doc(oldDocId).delete()),
+      writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(newId)).set(payload, { merge: true })),
+      writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(oldId)).delete()),
       saveConfigToFirebase(label, true)
     ]);
     setSyncStatus("Firestore Synced");
@@ -1266,19 +1358,10 @@ async function renameCatalogEntryInFirebase(catalogId, rawNewName) {
 function openDeleteCatalogModal(catalogId) {
   const item = state.catalog.find((c) => c.id === catalogId);
   if (!item) return;
-
-  const remainingForLayer = getRecipesForLayer(item.layerKey);
-  if (remainingForLayer.length <= 1) {
-    showToast(
-      "warning",
-      state.lang === "id" ? "Tidak Dapat Dihapus" : "Cannot Delete",
-      state.lang === "id"
-        ? `Minimal harus tersisa 1 formula aktif untuk ${item.layerLabel}.`
-        : `At least 1 formula must remain for ${item.layerLabel}.`
-    );
+  if (getRecipesForLayer(item.layerKey).length <= 1) {
+    showToast("warning", state.lang === "id" ? "Tidak Dapat Dihapus" : "Cannot Delete", `At least 1 formula must remain for ${item.layerLabel}.`);
     return;
   }
-
   pendingDeleteCatalogId = catalogId;
   document.getElementById("deleteCatalogTargetLayer").textContent = item.layerLabel;
   document.getElementById("deleteCatalogTargetName").textContent = item.name;
@@ -1287,38 +1370,23 @@ function openDeleteCatalogModal(catalogId) {
 
 function closeDeleteCatalogModal() {
   pendingDeleteCatalogId = null;
-  document.getElementById("deleteCatalogModal").classList.remove("open");
+  document.getElementById("deleteCatalogModal")?.classList.remove("open");
 }
 
 async function deleteCatalogEntryFromFirebase(catalogId) {
   const item = state.catalog.find((c) => c.id === catalogId);
   if (!item) return false;
-  const label = state.lang === "id"
-    ? `Formula "${item.name}" (${item.layerKey})`
-    : `Formula "${item.name}" (${item.layerKey})`;
-
+  const label = `Formula "${item.name}" (${item.layerKey})`;
   state.catalog = state.catalog.filter((c) => c.id !== catalogId);
-  if (!state.deletedCatalogIds.includes(catalogId)) {
-    state.deletedCatalogIds.push(catalogId);
-  }
+  if (!state.deletedCatalogIds.includes(catalogId)) state.deletedCatalogIds.push(catalogId);
   ensureValidActiveRecipes();
   refreshAllCalculatedViews();
 
-  if (!db) {
-    notifyDeleteSuccess(label + " (Local)");
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Deleted");
-    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
-
+  if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
   try {
     setSyncStatus("Deleting Formula...");
-    const docId = makeSafeDocId(catalogId);
     await Promise.all([
-      writeWithTimeout(db.collection("formula_catalog").doc(docId).delete()),
+      writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(catalogId)).delete()),
       saveConfigToFirebase(label, true)
     ]);
     setSyncStatus("Firestore Synced");
@@ -1343,15 +1411,9 @@ function updateLockIcons() {
 }
 
 function openPageDirectly(target) {
-  if (target === "page-formulasi-3l") {
-    state.activeLayerKey = "3L";
-    target = "page-simulasi";
-  } else if (target === "page-formulasi-5l") {
-    state.activeLayerKey = "5L";
-    target = "page-simulasi";
-  } else if (target === "page-ppic") {
-    target = "page-ppic-planning";
-  }
+  if (target === "page-formulasi-3l") { state.activeLayerKey = "3L"; target = "page-simulasi"; }
+  else if (target === "page-formulasi-5l") { state.activeLayerKey = "5L"; target = "page-simulasi"; }
+  else if (target === "page-ppic") target = "page-ppic-planning";
 
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === target));
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === target));
@@ -1373,6 +1435,8 @@ function openPageDirectly(target) {
   if (target === "page-ppic-aux") renderPpicInventoryPage("aux");
   if (target === "page-ppic-fg") renderPpicFgPage();
   if (target === "page-ppic-tech") renderPpicInventoryPage("tech");
+  if (target === "page-maint-bbk") renderMaintBbkPage();
+  if (target === "page-maint-schedule") renderMaintSchedulePage();
 }
 
 function openPasswordModal(targetPage) {
@@ -1384,8 +1448,7 @@ function openPasswordModal(targetPage) {
     "page-customer-margin": "Customer Margin",
     "page-hpp": "Production Cost Reference"
   };
-  const label = labelMap[targetPage] || "Protected Menu";
-  document.getElementById("passwordModalTitle").textContent = `${label} Password`;
+  document.getElementById("passwordModalTitle").textContent = `${labelMap[targetPage] || "Protected"} Password`;
   document.getElementById("passwordInput").value = "";
   document.getElementById("passwordError").style.display = "none";
   document.getElementById("passwordModal").classList.add("open");
@@ -1394,7 +1457,7 @@ function openPasswordModal(targetPage) {
 
 function closePasswordModal() {
   pendingProtectedPage = null;
-  document.getElementById("passwordModal").classList.remove("open");
+  document.getElementById("passwordModal")?.classList.remove("open");
 }
 
 function navigateToPage(target) {
@@ -1406,7 +1469,7 @@ function navigateToPage(target) {
 }
 
 /* ============================================================================
-   FIRESTORE SYNC (CONFIG, CATALOG, DR CRUD, CUSTOMER MARGINS, PPIC JO & STOCK)
+   FIRESTORE SYNC (8 COLLECTIONS)
 ============================================================================ */
 function setSyncStatus(text) {
   const pillText = document.querySelector(".live-pill span:last-child");
@@ -1421,9 +1484,7 @@ function applyResinPricesFromCloud(prices) {
   if (!prices) return;
   RESIN_LIST.forEach((r) => {
     const v = Number(prices[r.key]);
-    if (Number.isFinite(v) && prices[r.key] !== undefined && prices[r.key] !== null) {
-      r.price = v;
-    }
+    if (Number.isFinite(v) && prices[r.key] !== undefined && prices[r.key] !== null) r.price = v;
   });
 }
 
@@ -1441,7 +1502,7 @@ function syncStaticInputsFromState() {
   setVal("rateOs", state.hpp.laborRates.os);
   setVal("rateHl1", state.hpp.laborRates.hl1);
   setVal("rateHl2", state.hpp.laborRates.hl2);
-  setVal("hppLaborBasis", state.hpp.laborBasis);
+  setVal("rateCustomDefault", state.hpp.laborRates.custom ?? 150000);
   setVal("cmDefaultMargin", state.hpp.defaultMarginPct ?? 15);
   setVal("cmNettDeduction", state.hpp.nettDeductionPct ?? 0);
 
@@ -1472,15 +1533,10 @@ function syncDashDateRangeWithReports() {
 
 function scheduleSaveConfigToFirebase(label = "", silentSuccess = false) {
   if (isApplyingRemote) return;
-  const defaultLabel = state.lang === "id" ? "Pengaturan Aplikasi" : "App Settings";
-  pendingConfigLabel = label || defaultLabel;
+  pendingConfigLabel = label || (state.lang === "id" ? "Pengaturan Aplikasi" : "App Settings");
   if (!silentSuccess) pendingConfigSilentSuccess = false;
   hasPendingLocalConfig = true;
-
-  if (!db) {
-    hasPendingLocalConfig = false;
-    return;
-  }
+  if (!db) { hasPendingLocalConfig = false; return; }
   clearTimeout(saveConfigTimer);
   saveConfigTimer = setTimeout(() => {
     saveConfigTimer = null;
@@ -1494,14 +1550,11 @@ function scheduleSaveConfigToFirebase(label = "", silentSuccess = false) {
 async function saveConfigToFirebase(label = "", silentSuccess = false) {
   if (isApplyingRemote) return false;
   const saveLabel = label || (state.lang === "id" ? "Pengaturan Aplikasi" : "App Settings");
-  if (!db) {
-    hasPendingLocalConfig = false;
-    return false;
-  }
+  if (!db) { hasPendingLocalConfig = false; return false; }
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     hasPendingLocalConfig = false;
     setSyncStatus("Offline — Not Saved");
-    notifySaveError(saveLabel, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
+    notifySaveError(saveLabel, "Device is offline.");
     return false;
   }
 
@@ -1523,9 +1576,7 @@ async function saveConfigToFirebase(label = "", silentSuccess = false) {
       updatedAt: writeTs,
       updatedBy: SESSION_CLIENT_ID
     });
-    await writeWithTimeout(
-      db.collection("config").doc("app_settings").set(payload, { merge: true })
-    );
+    await writeWithTimeout(db.collection("config").doc("app_settings").set(payload, { merge: true }));
     setSyncStatus("Firestore Synced");
     if (!silentSuccess) notifySaveSuccess(saveLabel);
     return true;
@@ -1546,26 +1597,12 @@ async function saveConfigToFirebase(label = "", silentSuccess = false) {
 }
 
 async function saveCatalogEntryToFirebase(entry) {
-  const saveLabel = state.lang === "id"
-    ? `Formula "${entry.name}" (${entry.layerKey})`
-    : `Formula "${entry.name}" (${entry.layerKey})`;
-
-  if (!db) {
-    notifySaveSuccess(saveLabel + " (Local)");
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Saved");
-    notifySaveError(saveLabel, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
+  const saveLabel = `Formula "${entry.name}" (${entry.layerKey})`;
+  if (!db) { notifySaveSuccess(saveLabel + " (Local)"); return true; }
   try {
     setSyncStatus("Saving Formula...");
-    const docId = makeSafeDocId(entry.id);
     const payload = sanitizeForFirestore({ ...entry, updatedBy: SESSION_CLIENT_ID });
-    await writeWithTimeout(
-      db.collection("formula_catalog").doc(docId).set(payload, { merge: true })
-    );
+    await writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(entry.id)).set(payload, { merge: true }));
     setSyncStatus("Firestore Synced");
     notifySaveSuccess(saveLabel);
     return true;
@@ -1580,41 +1617,25 @@ async function saveCatalogEntryToFirebase(entry) {
 async function saveCustomerMarginToFirebase(cmObj, oldId = null) {
   const norm = normalizeCustomerMargin(cmObj);
   const label = `Customer Margin "${norm.customer}" (${norm.marginPct}%)`;
-
-  if (oldId && oldId !== norm.id) {
-    state.customerMargins = state.customerMargins.filter((c) => c.id !== oldId);
-  }
+  if (oldId && oldId !== norm.id) state.customerMargins = state.customerMargins.filter((c) => c.id !== oldId);
   const idx = state.customerMargins.findIndex((c) => c.id === norm.id);
   if (idx >= 0) state.customerMargins[idx] = norm;
   else state.customerMargins.unshift(norm);
   refreshAllCalculatedViews();
 
-  if (!db) {
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Saved");
-    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     setSyncStatus("Saving Margin...");
     const ops = [
-      writeWithTimeout(
-        db.collection("customer_margins").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })
-      )
+      writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))
     ];
-    if (oldId && oldId !== norm.id) {
-      ops.push(writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(oldId)).delete()));
-    }
+    if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(oldId)).delete()));
     await Promise.all(ops);
     setSyncStatus("Firestore Synced");
     notifySaveSuccess(label);
     return true;
   } catch (err) {
     console.error(err);
-    setSyncStatus("Margin Save Error");
     notifySaveError(label, getFirebaseErrorReason(err));
     return false;
   }
@@ -1625,20 +1646,13 @@ async function deleteCustomerMarginFromFirebase(cmId) {
   const label = target ? `Margin "${target.customer}"` : cmId;
   state.customerMargins = state.customerMargins.filter((c) => c.id !== cmId);
   refreshAllCalculatedViews();
-
-  if (!db) {
-    notifyDeleteSuccess(label + " (Local)");
-    return true;
-  }
+  if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Deleting Margin...");
     await writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(cmId)).delete());
-    setSyncStatus("Firestore Synced");
     notifyDeleteSuccess(label);
     return true;
   } catch (err) {
     console.error(err);
-    setSyncStatus("Delete Error");
     notifySaveError(label, getFirebaseErrorReason(err));
     return false;
   }
@@ -1647,68 +1661,41 @@ async function deleteCustomerMarginFromFirebase(cmId) {
 async function batchSaveCustomerMarginsToFirebase(cmList) {
   const clean = cmList.map((c) => normalizeCustomerMargin(c)).filter((c) => c.customer);
   if (!clean.length) return false;
-  const label = state.lang === "id"
-    ? `Upload Excel (${clean.length} Customer Margin)`
-    : `Excel Upload (${clean.length} Customer Margins)`;
-
+  const label = `Excel Upload (${clean.length} Customer Margins)`;
   const map = new Map(state.customerMargins.map((c) => [c.id, c]));
   clean.forEach((c) => map.set(c.id, c));
   state.customerMargins = Array.from(map.values());
   refreshAllCalculatedViews();
-
-  if (!db) {
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Uploading Margins...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((cm) => {
-        const ref = db.collection("customer_margins").doc(makeSafeDocId(cm.id));
-        batch.set(ref, sanitizeForFirestore({ ...cm, updatedBy: SESSION_CLIENT_ID }), { merge: true });
+        batch.set(db.collection("customer_margins").doc(makeSafeDocId(cm.id)), sanitizeForFirestore({ ...cm, updatedBy: SESSION_CLIENT_ID }), { merge: true });
       });
       await writeWithTimeout(batch.commit());
     }
-    setSyncStatus("Firestore Synced");
     notifySaveSuccess(label);
     return true;
   } catch (err) {
     console.error(err);
-    setSyncStatus("Upload Error");
     notifySaveError(label, getFirebaseErrorReason(err));
     return false;
   }
 }
 
 async function saveDailyReportToFirebase(newEntry) {
-  const saveLabel = state.lang === "id"
-    ? `Laporan Harian (${newEntry.spk || newEntry.date})`
-    : `Daily Report (${newEntry.spk || newEntry.date})`;
-
-  if (!db) {
-    notifySaveSuccess(saveLabel + " (Local)");
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Saved");
-    notifySaveError(saveLabel, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
+  const saveLabel = `Daily Report (${newEntry.spk || newEntry.date})`;
+  if (!db) { notifySaveSuccess(saveLabel + " (Local)"); return true; }
   try {
     setSyncStatus("Saving Log...");
-    const payload = sanitizeForFirestore({
-      ...normalizeDailyReport(newEntry),
-      createdAt: Date.now(),
-      updatedBy: SESSION_CLIENT_ID
-    });
+    const payload = sanitizeForFirestore({ ...normalizeDailyReport(newEntry), createdAt: Date.now(), updatedBy: SESSION_CLIENT_ID });
     await writeWithTimeout(db.collection("daily_reports").add(payload));
     setSyncStatus("Firestore Synced");
     notifySaveSuccess(saveLabel);
     return true;
   } catch (err) {
     console.error(err);
-    setSyncStatus("Log Save Error");
     notifySaveError(saveLabel, getFirebaseErrorReason(err));
     return false;
   }
@@ -1716,10 +1703,7 @@ async function saveDailyReportToFirebase(newEntry) {
 
 async function updateDailyReportInFirebase(docId, localIdx, updatedEntry) {
   const norm = normalizeDailyReport(updatedEntry);
-  const saveLabel = state.lang === "id"
-    ? `Update Laporan Harian (${norm.spk || norm.date})`
-    : `Update Daily Report (${norm.spk || norm.date})`;
-
+  const saveLabel = `Update Daily Report (${norm.spk || norm.date})`;
   const existing = (docId ? state.dailyReports.find((r) => r._id === docId) : null) || state.dailyReports[localIdx];
   const merged = {
     ...norm,
@@ -1730,61 +1714,32 @@ async function updateDailyReportInFirebase(docId, localIdx, updatedEntry) {
     ppicAccAt: existing?.ppicAccAt || norm.ppicAccAt || null,
     updatedAt: Date.now()
   };
-
-  const targetIdx = docId
-    ? state.dailyReports.findIndex((r) => r._id === docId)
-    : localIdx;
-  if (targetIdx >= 0 && targetIdx < state.dailyReports.length) {
-    state.dailyReports[targetIdx] = merged;
-  }
+  const targetIdx = docId ? state.dailyReports.findIndex((r) => r._id === docId) : localIdx;
+  if (targetIdx >= 0 && targetIdx < state.dailyReports.length) state.dailyReports[targetIdx] = merged;
   refreshAllCalculatedViews();
 
-  if (!db || !docId) {
-    notifySaveSuccess(saveLabel + (db ? "" : " (Local)"));
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Saved");
-    notifySaveError(saveLabel, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
+  if (!db || !docId) { notifySaveSuccess(saveLabel + (db ? "" : " (Local)")); return true; }
   try {
     setSyncStatus("Updating Log...");
     const { _id, ...toSave } = merged;
-    const payload = sanitizeForFirestore({ ...toSave, updatedBy: SESSION_CLIENT_ID });
-    await writeWithTimeout(db.collection("daily_reports").doc(docId).set(payload, { merge: true }));
+    await writeWithTimeout(db.collection("daily_reports").doc(docId).set(sanitizeForFirestore({ ...toSave, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
     setSyncStatus("Firestore Synced");
     notifySaveSuccess(saveLabel);
     return true;
   } catch (err) {
     console.error(err);
-    setSyncStatus("Log Update Error");
     notifySaveError(saveLabel, getFirebaseErrorReason(err));
     return false;
   }
 }
 
 async function deleteDailyReportFromFirebase(docId, localIdx, labelHint = "") {
-  const label = state.lang === "id"
-    ? `Laporan Harian (${labelHint || docId || "Log"})`
-    : `Daily Report (${labelHint || docId || "Log"})`;
-
-  if (docId) {
-    state.dailyReports = state.dailyReports.filter((r) => r._id !== docId);
-  } else if (Number.isInteger(localIdx) && localIdx >= 0) {
-    state.dailyReports.splice(localIdx, 1);
-  }
+  const label = `Daily Report (${labelHint || docId || "Log"})`;
+  if (docId) state.dailyReports = state.dailyReports.filter((r) => r._id !== docId);
+  else if (Number.isInteger(localIdx) && localIdx >= 0) state.dailyReports.splice(localIdx, 1);
   refreshAllCalculatedViews();
 
-  if (!db || !docId) {
-    notifyDeleteSuccess(label + (db ? "" : " (Local)"));
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Deleted");
-    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
+  if (!db || !docId) { notifyDeleteSuccess(label + (db ? "" : " (Local)")); return true; }
   try {
     setSyncStatus("Deleting Log...");
     await writeWithTimeout(db.collection("daily_reports").doc(docId).delete());
@@ -1793,97 +1748,43 @@ async function deleteDailyReportFromFirebase(docId, localIdx, labelHint = "") {
     return true;
   } catch (err) {
     console.error(err);
-    setSyncStatus("Delete Error");
     notifySaveError(label, getFirebaseErrorReason(err));
     return false;
   }
 }
 
 async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
-  const label = state.lang === "id"
-    ? `ACC Finish Good (${drRow.spk})`
-    : `Finish Good ACC (${drRow.spk})`;
+  const label = `Finish Good ACC (${drRow.spk})`;
   const nowTs = Date.now();
   const netPerRoll = drRow.qty > 0 ? Math.max(0, drRow.gross - drRow.core) : 0;
   const fgId = `fg__${drRow.spk}`;
 
   const idx = state.dailyReports.findIndex((r) => (r._id && r._id === reportDocId) || (!r._id && r === drRow));
-  const prevAccQty = idx >= 0 && state.dailyReports[idx].ppicAccStatus === "ACC"
-    ? (Number(state.dailyReports[idx].ppicAccQty) || 0)
-    : 0;
-  if (idx >= 0) {
-    state.dailyReports[idx] = {
-      ...state.dailyReports[idx],
-      ppicAccStatus: "ACC",
-      ppicAccQty: accQty,
-      ppicAccAt: nowTs
-    };
-  }
+  const prevAccQty = idx >= 0 && state.dailyReports[idx].ppicAccStatus === "ACC" ? (Number(state.dailyReports[idx].ppicAccQty) || 0) : 0;
+  if (idx >= 0) state.dailyReports[idx] = { ...state.dailyReports[idx], ppicAccStatus: "ACC", ppicAccQty: accQty, ppicAccAt: nowTs };
 
   const deltaRolls = accQty - prevAccQty;
   const deltaNettKg = deltaRolls * netPerRoll;
   const existingFg = state.ppicInventory.find((it) => it.id === fgId);
   const updatedFg = existingFg
-    ? normalizeInvItem({
-        ...existingFg,
-        qty: Math.max(0, existingFg.qty + deltaRolls),
-        price: Math.max(0, (Number(existingFg.price) || 0) + deltaNettKg),
-        updatedAt: nowTs
-      }, "fg")
-    : normalizeInvItem({
-        id: fgId,
-        type: "fg",
-        code: drRow.spk,
-        name: drRow.product,
-        category: `${drRow.thickness}µm / ${drRow.line}`,
-        supplier: "PPIC FG Staging",
-        qty: Math.max(0, accQty),
-        unit: "Rolls",
-        minStock: 0,
-        price: Math.max(0, accQty * netPerRoll),
-        updatedAt: nowTs
-      }, "fg");
+    ? normalizeInvItem({ ...existingFg, qty: Math.max(0, existingFg.qty + deltaRolls), price: Math.max(0, (Number(existingFg.price) || 0) + deltaNettKg), updatedAt: nowTs }, "fg")
+    : normalizeInvItem({ id: fgId, type: "fg", code: drRow.spk, name: drRow.product, category: `${drRow.thickness}µm / ${drRow.line}`, supplier: "PPIC FG Staging", qty: Math.max(0, accQty), unit: "Rolls", minStock: 0, price: Math.max(0, accQty * netPerRoll), updatedAt: nowTs }, "fg");
 
-  if (existingFg) {
-    state.ppicInventory = state.ppicInventory.map((it) => (it.id === fgId ? updatedFg : it));
-  } else {
-    state.ppicInventory.push(updatedFg);
-  }
-
+  if (existingFg) state.ppicInventory = state.ppicInventory.map((it) => (it.id === fgId ? updatedFg : it));
+  else state.ppicInventory.push(updatedFg);
   refreshAllCalculatedViews();
 
-  if (!db) {
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Saved");
-    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
-
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Saving ACC...");
-    const ops = [
-      writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(updatedFg.id)).set(sanitizeForFirestore({ ...updatedFg, updatedBy: SESSION_CLIENT_ID }), { merge: true }))
-    ];
+    const ops = [writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(updatedFg.id)).set(sanitizeForFirestore({ ...updatedFg, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (reportDocId) {
-      ops.push(
-        writeWithTimeout(db.collection("daily_reports").doc(reportDocId).set(sanitizeForFirestore({
-          ppicAccStatus: "ACC",
-          ppicAccQty: accQty,
-          ppicAccAt: nowTs,
-          updatedBy: SESSION_CLIENT_ID
-        }), { merge: true }))
-      );
+      ops.push(writeWithTimeout(db.collection("daily_reports").doc(reportDocId).set(sanitizeForFirestore({ ppicAccStatus: "ACC", ppicAccQty: accQty, ppicAccAt: nowTs, updatedBy: SESSION_CLIENT_ID }), { merge: true })));
     }
     await Promise.all(ops);
-    setSyncStatus("Firestore Synced");
     notifySaveSuccess(label);
     return true;
   } catch (err) {
     console.error(err);
-    setSyncStatus("ACC Save Error");
     notifySaveError(label, getFirebaseErrorReason(err));
     return false;
   }
@@ -1896,89 +1797,46 @@ async function saveJobOrderToFirebase(joObj) {
   if (idx >= 0) state.ppicJobOrders[idx] = norm;
   else state.ppicJobOrders.unshift(norm);
   refreshAllCalculatedViews();
-
-  if (!db) {
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Saved");
-    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Saving Job Order...");
-    const payload = sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID });
-    await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(norm.id)).set(payload, { merge: true }));
-    setSyncStatus("Firestore Synced");
+    await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
     notifySaveSuccess(label);
     return true;
-  } catch (err) {
-    console.error(err);
-    setSyncStatus("Job Order Error");
-    notifySaveError(label, getFirebaseErrorReason(err));
-    return false;
-  }
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteJobOrderFromFirebase(jobId) {
   const label = `Job Order "${jobId}"`;
   state.ppicJobOrders = state.ppicJobOrders.filter((j) => j.id !== jobId);
   refreshAllCalculatedViews();
-
-  if (!db) {
-    notifyDeleteSuccess(label + " (Local)");
-    return true;
-  }
+  if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Deleting Job Order...");
     await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(jobId)).delete());
-    setSyncStatus("Firestore Synced");
     notifyDeleteSuccess(label);
     return true;
-  } catch (err) {
-    console.error(err);
-    setSyncStatus("Delete Error");
-    notifySaveError(label, getFirebaseErrorReason(err));
-    return false;
-  }
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveJobOrdersToFirebase(joList) {
   const clean = joList.map((j) => normalizeJobOrder(j)).filter((j) => j.spk);
   if (!clean.length) return false;
-  const label = state.lang === "id"
-    ? `Upload Excel (${clean.length} Job Orders)`
-    : `Excel Upload (${clean.length} Job Orders)`;
-
+  const label = `Excel Upload (${clean.length} Job Orders)`;
   const map = new Map(state.ppicJobOrders.map((j) => [j.id, j]));
   clean.forEach((j) => map.set(j.id, j));
   state.ppicJobOrders = Array.from(map.values());
   refreshAllCalculatedViews();
-
-  if (!db) {
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Uploading Schedule...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((jo) => {
-        const ref = db.collection("ppic_job_orders").doc(makeSafeDocId(jo.id));
-        batch.set(ref, sanitizeForFirestore({ ...jo, updatedBy: SESSION_CLIENT_ID }), { merge: true });
+        batch.set(db.collection("ppic_job_orders").doc(makeSafeDocId(jo.id)), sanitizeForFirestore({ ...jo, updatedBy: SESSION_CLIENT_ID }), { merge: true });
       });
       await writeWithTimeout(batch.commit());
     }
-    setSyncStatus("Firestore Synced");
     notifySaveSuccess(label);
     return true;
-  } catch (err) {
-    console.error(err);
-    setSyncStatus("Upload Error");
-    notifySaveError(label, getFirebaseErrorReason(err));
-    return false;
-  }
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveInvItemToFirebase(itemObj) {
@@ -1988,29 +1846,12 @@ async function saveInvItemToFirebase(itemObj) {
   if (idx >= 0) state.ppicInventory[idx] = norm;
   else state.ppicInventory.unshift(norm);
   refreshAllCalculatedViews();
-
-  if (!db) {
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    setSyncStatus("Offline — Not Saved");
-    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
-    return false;
-  }
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Saving Stock...");
-    const payload = sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID });
-    await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(norm.id)).set(payload, { merge: true }));
-    setSyncStatus("Firestore Synced");
+    await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
     notifySaveSuccess(label);
     return true;
-  } catch (err) {
-    console.error(err);
-    setSyncStatus("Stock Save Error");
-    notifySaveError(label, getFirebaseErrorReason(err));
-    return false;
-  }
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteInvItemFromFirebase(itemId) {
@@ -2018,72 +1859,121 @@ async function deleteInvItemFromFirebase(itemId) {
   const label = target ? `${target.type.toUpperCase()} "${target.code}"` : itemId;
   state.ppicInventory = state.ppicInventory.filter((it) => it.id !== itemId);
   refreshAllCalculatedViews();
-
-  if (!db) {
-    notifyDeleteSuccess(label + " (Local)");
-    return true;
-  }
+  if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Deleting Stock...");
     await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(itemId)).delete());
-    setSyncStatus("Firestore Synced");
     notifyDeleteSuccess(label);
     return true;
-  } catch (err) {
-    console.error(err);
-    setSyncStatus("Delete Error");
-    notifySaveError(label, getFirebaseErrorReason(err));
-    return false;
-  }
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveInvItemsToFirebase(items, type) {
   const clean = items.map((it) => normalizeInvItem(it, type)).filter((it) => it.code);
   if (!clean.length) return false;
-  const label = state.lang === "id"
-    ? `Upload Excel ${type.toUpperCase()} (${clean.length} item)`
-    : `Excel Upload ${type.toUpperCase()} (${clean.length} items)`;
-
+  const label = `Excel Upload ${type.toUpperCase()} (${clean.length} items)`;
   const map = new Map(state.ppicInventory.map((it) => [it.id, it]));
   clean.forEach((it) => map.set(it.id, it));
   state.ppicInventory = Array.from(map.values());
   refreshAllCalculatedViews();
-
-  if (!db) {
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Uploading Stock...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((it) => {
-        const ref = db.collection("ppic_inventory").doc(makeSafeDocId(it.id));
-        batch.set(ref, sanitizeForFirestore({ ...it, updatedBy: SESSION_CLIENT_ID }), { merge: true });
+        batch.set(db.collection("ppic_inventory").doc(makeSafeDocId(it.id)), sanitizeForFirestore({ ...it, updatedBy: SESSION_CLIENT_ID }), { merge: true });
       });
       await writeWithTimeout(batch.commit());
     }
+    notifySaveSuccess(label);
+    return true;
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+}
+
+/* --- MAINTENANCE BBK & PM SCHEDULE FIRESTORE CRUD --- */
+async function saveMaintBbkToFirebase(bbkObj, oldId = null) {
+  const norm = normalizeMaintBbk(bbkObj);
+  const label = `BBK "${norm.bbkNo}" (${fmtRp(norm.totalCost)})`;
+  if (oldId && oldId !== norm.id) state.maintBbk = state.maintBbk.filter((b) => b.id !== oldId);
+  const idx = state.maintBbk.findIndex((b) => b.id === norm.id);
+  if (idx >= 0) state.maintBbk[idx] = norm;
+  else state.maintBbk.unshift(norm);
+  refreshAllCalculatedViews();
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
+  try {
+    setSyncStatus("Saving BBK...");
+    const ops = [writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
+    if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(oldId)).delete()));
+    await Promise.all(ops);
     setSyncStatus("Firestore Synced");
     notifySaveSuccess(label);
     return true;
-  } catch (err) {
-    console.error(err);
-    setSyncStatus("Upload Error");
-    notifySaveError(label, getFirebaseErrorReason(err));
-    return false;
-  }
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+}
+
+async function deleteMaintBbkFromFirebase(bbkId) {
+  const label = `BBK "${bbkId}"`;
+  state.maintBbk = state.maintBbk.filter((b) => b.id !== bbkId);
+  refreshAllCalculatedViews();
+  if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
+  try {
+    await writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(bbkId)).delete());
+    notifyDeleteSuccess(label);
+    return true;
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+}
+
+async function batchSaveMaintBbkToFirebase(bbkList) {
+  const clean = bbkList.map((b) => normalizeMaintBbk(b)).filter((b) => b.bbkNo);
+  if (!clean.length) return false;
+  const label = `Excel Upload BBK (${clean.length} items)`;
+  const map = new Map(state.maintBbk.map((b) => [b.id, b]));
+  clean.forEach((b) => map.set(b.id, b));
+  state.maintBbk = Array.from(map.values());
+  refreshAllCalculatedViews();
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
+  try {
+    for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
+      const batch = db.batch();
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((b) => {
+        batch.set(db.collection("maint_bbk").doc(makeSafeDocId(b.id)), sanitizeForFirestore({ ...b, updatedBy: SESSION_CLIENT_ID }), { merge: true });
+      });
+      await writeWithTimeout(batch.commit());
+    }
+    notifySaveSuccess(label);
+    return true;
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+}
+
+async function saveMaintScheduleToFirebase(pmObj) {
+  const norm = normalizeMaintSchedule(pmObj);
+  const label = `PM Schedule (${norm.line})`;
+  const idx = state.maintSchedules.findIndex((s) => s.id === norm.id);
+  if (idx >= 0) state.maintSchedules[idx] = norm;
+  else state.maintSchedules.unshift(norm);
+  refreshAllCalculatedViews();
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
+  try {
+    await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
+    notifySaveSuccess(label);
+    return true;
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+}
+
+async function deleteMaintScheduleFromFirebase(pmId) {
+  const label = `PM Schedule "${pmId}"`;
+  state.maintSchedules = state.maintSchedules.filter((s) => s.id !== pmId);
+  refreshAllCalculatedViews();
+  if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
+  try {
+    await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(pmId)).delete());
+    notifyDeleteSuccess(label);
+    return true;
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function initFirebaseSync() {
   if (!db) {
     setSyncStatus("Local Mode");
-    showToast(
-      "warning",
-      state.lang === "id" ? "Mode Lokal (Tanpa Firebase)" : "Local Mode (No Firebase)",
-      state.lang === "id"
-        ? "SDK Firebase tidak termuat. Perubahan tidak tersimpan ke cloud."
-        : "Firebase SDK not loaded. Changes will not be saved to cloud."
-    );
     return;
   }
   try {
@@ -2094,68 +1984,44 @@ async function initFirebaseSync() {
     const jobOrdersRef = db.collection("ppic_job_orders");
     const inventoryRef = db.collection("ppic_inventory");
     const marginsRef = db.collection("customer_margins");
+    const maintBbkRef = db.collection("maint_bbk");
+    const maintPmRef = db.collection("maint_schedules");
 
     const configSnap = await writeWithTimeout(configRef.get());
     if (!configSnap.exists) {
       const ts = Date.now();
       lastLocalConfigWriteAt = ts;
       await writeWithTimeout(configRef.set(sanitizeForFirestore({
-        activeLayerKey: state.activeLayerKey,
-        lang: state.lang,
-        deletedCatalogIds: state.deletedCatalogIds,
-        resinPrices: getResinPricesPayload(),
-        form3L: state.form3L,
-        form5L: state.form5L,
-        hpp: state.hpp,
-        updatedAt: ts,
-        updatedBy: SESSION_CLIENT_ID
+        activeLayerKey: state.activeLayerKey, lang: state.lang, deletedCatalogIds: state.deletedCatalogIds,
+        resinPrices: getResinPricesPayload(), form3L: state.form3L, form5L: state.form5L, hpp: state.hpp,
+        updatedAt: ts, updatedBy: SESSION_CLIENT_ID
       })));
-      notifySaveSuccess(state.lang === "id" ? "Inisialisasi Pengaturan Awal" : "Initial Settings Seed");
     }
 
-    const reportsCheck = await writeWithTimeout(reportsRef.limit(1).get());
-    if (reportsCheck.empty) {
+    const seedIfEmpty = async (colRef, list, normalizer, useCustomId = true) => {
+      const snap = await writeWithTimeout(colRef.limit(1).get());
+      if (!snap.empty) return;
       const batch = db.batch();
       const baseTime = Date.now();
-      state.dailyReports.forEach((row, idx) =>
-        batch.set(reportsRef.doc(), sanitizeForFirestore({ ...normalizeDailyReport(row), createdAt: baseTime + idx }))
-      );
-      await writeWithTimeout(batch.commit());
-    }
-
-    const joCheck = await writeWithTimeout(jobOrdersRef.limit(1).get());
-    if (joCheck.empty) {
-      const batch = db.batch();
-      DEFAULT_JOB_ORDERS.forEach((jo) => {
-        const norm = normalizeJobOrder(jo);
-        batch.set(jobOrdersRef.doc(makeSafeDocId(norm.id)), sanitizeForFirestore(norm));
+      list.forEach((row, idx) => {
+        const norm = normalizer(row);
+        const docRef = useCustomId ? colRef.doc(makeSafeDocId(norm.id)) : colRef.doc();
+        batch.set(docRef, sanitizeForFirestore({ ...norm, createdAt: baseTime + idx }));
       });
       await writeWithTimeout(batch.commit());
-    }
+    };
 
-    const invCheck = await writeWithTimeout(inventoryRef.limit(1).get());
-    if (invCheck.empty) {
-      const batch = db.batch();
-      DEFAULT_INVENTORY.forEach((it) => {
-        const norm = normalizeInvItem(it);
-        batch.set(inventoryRef.doc(makeSafeDocId(norm.id)), sanitizeForFirestore(norm));
-      });
-      await writeWithTimeout(batch.commit());
-    }
-
-    const cmCheck = await writeWithTimeout(marginsRef.limit(1).get());
-    if (cmCheck.empty) {
-      const batch = db.batch();
-      DEFAULT_CUSTOMER_MARGINS.forEach((cm) => {
-        const norm = normalizeCustomerMargin(cm);
-        batch.set(marginsRef.doc(makeSafeDocId(norm.id)), sanitizeForFirestore(norm));
-      });
-      await writeWithTimeout(batch.commit());
-    }
+    await Promise.all([
+      seedIfEmpty(reportsRef, state.dailyReports, normalizeDailyReport, false),
+      seedIfEmpty(jobOrdersRef, DEFAULT_JOB_ORDERS, normalizeJobOrder, true),
+      seedIfEmpty(inventoryRef, DEFAULT_INVENTORY, normalizeInvItem, true),
+      seedIfEmpty(marginsRef, DEFAULT_CUSTOMER_MARGINS, normalizeCustomerMargin, true),
+      seedIfEmpty(maintBbkRef, DEFAULT_MAINT_BBK, normalizeMaintBbk, true),
+      seedIfEmpty(maintPmRef, DEFAULT_MAINT_SCHEDULES, normalizeMaintSchedule, true)
+    ]);
 
     configRef.onSnapshot((doc) => {
-      if (!doc.exists) return;
-      if (hasPendingLocalConfig || activeConfigWrites > 0) return;
+      if (!doc.exists || hasPendingLocalConfig || activeConfigWrites > 0) return;
       const data = doc.data();
       if (data.updatedBy === SESSION_CLIENT_ID && (Number(data.updatedAt) || 0) <= lastLocalConfigWriteAt) {
         setSyncStatus("Firestore Synced");
@@ -2173,10 +2039,6 @@ async function initFirebaseSync() {
         const keepCustom3L = state.modifyUnlocked["3L"] ? cloneMatrix(state.form3L.custom) : null;
         Object.assign(state.form3L, data.form3L, {
           lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(data.form3L.lineSpeed) || state.form3L.lineSpeed || 150),
-          rollLength: Number(data.form3L.rollLength) || state.form3L.rollLength || 1500,
-          rollCalcMode: data.form3L.rollCalcMode || state.form3L.rollCalcMode || "length",
-          targetMargin: Number.isFinite(Number(data.form3L.targetMargin)) ? Number(data.form3L.targetMargin) : (state.form3L.targetMargin ?? 15),
-          vatRate: Number.isFinite(Number(data.form3L.vatRate)) ? Number(data.form3L.vatRate) : (state.form3L.vatRate ?? 11),
           custom: keepCustom3L || cloneMatrix(data.form3L.custom || state.form3L.custom)
         });
       }
@@ -2184,10 +2046,6 @@ async function initFirebaseSync() {
         const keepCustom5L = state.modifyUnlocked["5L"] ? cloneMatrix(state.form5L.custom) : null;
         Object.assign(state.form5L, data.form5L, {
           lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(data.form5L.lineSpeed) || state.form5L.lineSpeed || 150),
-          rollLength: Number(data.form5L.rollLength) || state.form5L.rollLength || 1500,
-          rollCalcMode: data.form5L.rollCalcMode || state.form5L.rollCalcMode || "length",
-          targetMargin: Number.isFinite(Number(data.form5L.targetMargin)) ? Number(data.form5L.targetMargin) : (state.form5L.targetMargin ?? 15),
-          vatRate: Number.isFinite(Number(data.form5L.vatRate)) ? Number(data.form5L.vatRate) : (state.form5L.vatRate ?? 11),
           custom: keepCustom5L || cloneMatrix(data.form5L.custom || state.form5L.custom)
         });
       }
@@ -2199,49 +2057,36 @@ async function initFirebaseSync() {
           if (Number(a) > 0) migratedSpeedMap[`${Math.round(Number(m))}@${MAX_LINE_SPEED_MPM}`] = Number(a);
         });
         state.hpp.micronSpeedAmperes = { ...migratedSpeedMap, ...(data.hpp.micronSpeedAmperes || {}) };
-        state.hpp.laborRates = { os: 94500, hl1: 109500, hl2: 131250, ...(data.hpp.laborRates || {}) };
-        state.hpp.directStaff = { os: 2, hl1: 1, hl2: 1, ...(data.hpp.directStaff || {}) };
-        state.hpp.indirectStaff = { os: 1, hl1: 1, hl2: 1, ...(data.hpp.indirectStaff || {}) };
+        state.hpp.laborRates = { os: 94500, hl1: 109500, hl2: 131250, custom: 150000, ...(data.hpp.laborRates || {}) };
+        if (!Array.isArray(state.hpp.directRoles) || !state.hpp.directRoles.length) {
+          state.hpp.directRoles = JSON.parse(JSON.stringify(DEFAULT_DIRECT_ROLES));
+        }
+        if (!Array.isArray(state.hpp.indirectRoles) || !state.hpp.indirectRoles.length) {
+          state.hpp.indirectRoles = JSON.parse(JSON.stringify(DEFAULT_INDIRECT_ROLES));
+        }
         state.hpp.packagingByProduct = {
           ...JSON.parse(JSON.stringify(DEFAULT_PACKAGING_BY_PRODUCT)),
           ...(data.hpp.packagingByProduct || {})
         };
-        if (!Number.isFinite(Number(state.hpp.defaultMarginPct))) state.hpp.defaultMarginPct = 15;
-        if (!Number.isFinite(Number(state.hpp.nettDeductionPct))) state.hpp.nettDeductionPct = 0;
       }
       ensureValidActiveRecipes();
       syncStaticInputsFromState();
       refreshAllCalculatedViews();
       isApplyingRemote = false;
       setSyncStatus("Firestore Synced");
-    }, (err) => {
-      console.error(err);
-      setSyncStatus("Config Sync Error");
-    });
+    }, (err) => console.error(err));
 
     catalogRef.onSnapshot((snap) => {
       const defaults = buildDefaultCatalog().filter((c) => !state.deletedCatalogIds.includes(c.id));
       const map = new Map(defaults.map((c) => [c.id, c]));
       snap.forEach((doc) => {
         const item = doc.data();
-        if (item?.id && !state.deletedCatalogIds.includes(item.id)) {
-          map.set(item.id, item);
-        }
+        if (item?.id && !state.deletedCatalogIds.includes(item.id)) map.set(item.id, item);
       });
       state.catalog = Array.from(map.values());
       ensureValidActiveRecipes();
-      ["3L", "5L"].forEach((lk) => {
-        if (!state.modifyUnlocked[lk]) {
-          const formObj = lk === "3L" ? state.form3L : state.form5L;
-          const saved = getCatalogItem(lk, formObj.recipe);
-          if (saved?.matrix) formObj.custom = cloneMatrix(saved.matrix);
-        }
-      });
       refreshAllCalculatedViews();
-    }, (err) => {
-      console.error(err);
-      setSyncStatus("Catalog Sync Error");
-    });
+    }, (err) => console.error(err));
 
     reportsRef.onSnapshot((snapshot) => {
       const rows = [];
@@ -2251,10 +2096,7 @@ async function initFirebaseSync() {
       syncDashDateRangeWithReports();
       refreshAllCalculatedViews();
       setSyncStatus("Firestore Synced");
-    }, (err) => {
-      console.error(err);
-      setSyncStatus("Reports Sync Error");
-    });
+    }, (err) => console.error(err));
 
     jobOrdersRef.onSnapshot((snapshot) => {
       const rows = [];
@@ -2262,10 +2104,7 @@ async function initFirebaseSync() {
       rows.sort((a, b) => (b.scheduleDate || "").localeCompare(a.scheduleDate || "") || (a.spk || "").localeCompare(b.spk || ""));
       state.ppicJobOrders = rows;
       refreshAllCalculatedViews();
-    }, (err) => {
-      console.error(err);
-      setSyncStatus("Job Orders Sync Error");
-    });
+    }, (err) => console.error(err));
 
     inventoryRef.onSnapshot((snapshot) => {
       const rows = [];
@@ -2273,10 +2112,7 @@ async function initFirebaseSync() {
       rows.sort((a, b) => (a.code || "").localeCompare(b.code || ""));
       state.ppicInventory = rows;
       refreshAllCalculatedViews();
-    }, (err) => {
-      console.error(err);
-      setSyncStatus("Inventory Sync Error");
-    });
+    }, (err) => console.error(err));
 
     marginsRef.onSnapshot((snapshot) => {
       const rows = [];
@@ -2284,26 +2120,51 @@ async function initFirebaseSync() {
       rows.sort((a, b) => (a.customer || "").localeCompare(b.customer || "") || (a.product || "").localeCompare(b.product || ""));
       state.customerMargins = rows;
       refreshAllCalculatedViews();
-    }, (err) => {
-      console.error(err);
-      setSyncStatus("Margin Sync Error");
-    });
+    }, (err) => console.error(err));
+
+    maintBbkRef.onSnapshot((snapshot) => {
+      const rows = [];
+      snapshot.forEach((doc) => rows.push(normalizeMaintBbk({ _id: doc.id, ...doc.data() })));
+      rows.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.updatedAt || 0) - (a.updatedAt || 0));
+      state.maintBbk = rows;
+      refreshAllCalculatedViews();
+    }, (err) => console.error(err));
+
+    maintPmRef.onSnapshot((snapshot) => {
+      const rows = [];
+      snapshot.forEach((doc) => rows.push(normalizeMaintSchedule({ _id: doc.id, ...doc.data() })));
+      rows.sort((a, b) => (a.nextDate || "").localeCompare(b.nextDate || ""));
+      state.maintSchedules = rows;
+      refreshAllCalculatedViews();
+    }, (err) => console.error(err));
   } catch (err) {
     console.error(err);
     isApplyingRemote = false;
     setSyncStatus("Local Mode (Check Rules)");
-    notifySaveError(state.lang === "id" ? "Koneksi Firestore" : "Firestore Connection", getFirebaseErrorReason(err));
   }
 }
 
 /* ============================================================================
-   CORE CALCULATION ENGINE
+   CORE CALCULATION ENGINE (DAILY VARIABLE VS FIXED ALL-LINES + BBK SYNC)
 ============================================================================ */
 function calcKwFromAmpere(ampere, voltage = state.hpp.voltage, pf = state.hpp.powerFactor) {
   const v = Number(voltage) || 380;
   const cosphi = Number(pf) || 0.85;
   const a = Number(ampere) || 0;
   return (1.7320508 * v * a * cosphi) / 1000;
+}
+
+function calcDirectShiftCostForLog(r) {
+  const coordRate = getDirectRoleRate("coord");
+  const opRate = getDirectRoleRate("operator");
+  const helperRate = getDirectRoleRate("helper");
+  const coordCnt = (r.coord && r.coord !== "-") ? 1 : 0;
+  const opCnt = Array.isArray(r.operators) ? r.operators.length : 1;
+  const helperCnt = Array.isArray(r.helpers) ? r.helpers.length : 1;
+  return {
+    people: coordCnt + opCnt + helperCnt,
+    cost: coordCnt * coordRate + opCnt * opRate + helperCnt * helperRate
+  };
 }
 
 function calcFormulation(layerKey, formObj, recipeOverride = null) {
@@ -2356,11 +2217,7 @@ function calcFormulation(layerKey, formObj, recipeOverride = null) {
 
 function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
   const reports = state.dailyReports || [];
-  let totNettKg = 0;
-  let totRolls = 0;
-  let totWasteKg = 0;
-  let totRuntimeMin = 0;
-
+  let totNettKg = 0, totRolls = 0, totWasteKg = 0, totRuntimeMin = 0;
   const shiftSet = new Set();
   const daySet = new Set();
   const micronSpeedAgg = {};
@@ -2373,22 +2230,10 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
     totRolls += r.qty;
     totWasteKg += r.waste;
     totRuntimeMin += r.runtime;
-
-    if (r.date) {
-      daySet.add(r.date);
-      shiftSet.add(`${r.date}|S${r.shift}`);
-    }
+    if (r.date) { daySet.add(r.date); shiftSet.add(`${r.date}|S${r.shift}`); }
 
     const msKey = makeMicronSpeedKey(r.thickness, r.speed);
-    if (!micronSpeedAgg[msKey]) {
-      micronSpeedAgg[msKey] = {
-        micron: Math.round(r.thickness),
-        speed: Math.round(r.speed),
-        rolls: 0,
-        nettKg: 0,
-        runtimeMin: 0
-      };
-    }
+    if (!micronSpeedAgg[msKey]) micronSpeedAgg[msKey] = { micron: Math.round(r.thickness), speed: Math.round(r.speed), rolls: 0, nettKg: 0, runtimeMin: 0 };
     micronSpeedAgg[msKey].rolls += r.qty;
     micronSpeedAgg[msKey].nettKg += nettKg;
     micronSpeedAgg[msKey].runtimeMin += r.runtime;
@@ -2417,17 +2262,12 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
     ...Object.keys(micronSpeedAgg),
     activeMicronSpeedKey
   ]);
-
   const sortedKeys = Array.from(allKeys)
     .map((k) => ({ key: k, ...parseMicronSpeedKey(k) }))
     .filter((o) => Number.isFinite(o.micron) && o.micron > 0 && Number.isFinite(o.speed) && o.speed > 0)
     .sort((a, b) => a.micron - b.micron || a.speed - b.speed);
 
-  let powerTotRunHr = 0;
-  let powerTotKwh = 0;
-  let powerTotCostRp = 0;
-  let powerTotNettKg = 0;
-
+  let powerTotRunHr = 0, powerTotKwh = 0, powerTotCostRp = 0, powerTotNettKg = 0;
   const micronPowerRows = sortedKeys.map(({ key, micron, speed }) => {
     const agg = micronSpeedAgg[key] || { rolls: 0, nettKg: 0, runtimeMin: 0 };
     const amp = Number(state.hpp.micronSpeedAmperes?.[key]) || getAmpereForMicronSpeed(micron, speed);
@@ -2442,89 +2282,63 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
     const simBatchHr = simCapKgHr > 0 ? simBatchKg / simCapKgHr : 0;
     const simCostPerKg = simBatchKg > 0 ? (kw * simBatchHr * state.hpp.plnRate) / simBatchKg : 0;
 
-    powerTotRunHr += runHr;
-    powerTotKwh += energyKwh;
-    powerTotCostRp += costRp;
-    powerTotNettKg += agg.nettKg;
-
-    return {
-      key, micron, speed, amp, kw, costPerHr,
-      rolls: agg.rolls, nettKg: agg.nettKg, runHr, energyKwh, costRp, costPerKg,
-      simCapKgHr, simBatchHr, simCostPerKg
-    };
+    powerTotRunHr += runHr; powerTotKwh += energyKwh; powerTotCostRp += costRp; powerTotNettKg += agg.nettKg;
+    return { key, micron, speed, amp, kw, costPerHr, rolls: agg.rolls, nettKg: agg.nettKg, runHr, energyKwh, costRp, costPerKg, simCapKgHr, simBatchHr, simCostPerKg };
   });
 
   const avgDrKw = powerTotRunHr > 0 ? powerTotKwh / powerTotRunHr : (Number(state.hpp.kwLoad) || 145);
   const drPowerCostPerKg = powerTotNettKg > 0 ? powerTotCostRp / powerTotNettKg : 0;
 
-  const rates = state.hpp.laborRates || { os: 94500, hl1: 109500, hl2: 131250 };
-  const daysPerMonth = (Number(state.hpp.hoursMonth) || 572) / 22;
-  const calcLaborGroup = (key, label, counts) => {
-    const os = Number(counts?.os) || 0;
-    const hl1 = Number(counts?.hl1) || 0;
-    const hl2 = Number(counts?.hl2) || 0;
-    const totalPeople = os + hl1 + hl2;
-    const totalUnitCost = os * rates.os + hl1 * rates.hl1 + hl2 * rates.hl2;
-    const avgRatePerPerson = totalPeople > 0 ? totalUnitCost / totalPeople : 0;
-    const costPerDay = state.hpp.laborBasis === "day" ? totalUnitCost : totalUnitCost * 3;
-    const costPerMonth = costPerDay * daysPerMonth;
-    const costPerHour = (Number(state.hpp.hoursMonth) || 572) > 0 ? costPerMonth / state.hpp.hoursMonth : 0;
-    const totalDrCost = state.hpp.laborBasis === "day"
-      ? totalUnitCost * drDayCount
-      : totalUnitCost * drShiftCount;
-    const costPerKgDr = totNettKg > 0 ? totalDrCost / totNettKg : 0;
+  // Direct Labor (Daily — Shift Coord + Operator + Helper)
+  const dRoles = state.hpp.directRoles || DEFAULT_DIRECT_ROLES;
+  let directPeopleShift = 0, directCostShift = 0;
+  dRoles.forEach((role) => {
+    const cnt = Math.max(0, Number(role.defaultCount) || 0);
+    directPeopleShift += cnt;
+    directCostShift += cnt * getTierDailyRate(role.tier, role.customRate);
+  });
+  const directCostMonth = directCostShift * 3 * WORK_DAYS_MONTH;
+  const directCostHour = (Number(state.hpp.hoursMonth) || 572) > 0 ? directCostMonth / state.hpp.hoursMonth : 0;
 
-    return {
-      key, label, os, hl1, hl2,
-      totalPeople, avgRatePerPerson, totalUnitCost,
-      costPerShift: totalUnitCost,
-      costPerDay, costPerMonth, costPerHour, totalDrCost, costPerKgDr
-    };
-  };
+  // Indirect Labor (Fixed Monthly — All Lines)
+  const indTot = getTotalIndirectMonthly();
+  const indirectCostHour = (Number(state.hpp.hoursMonth) || 572) > 0 ? indTot.totalMonth / state.hpp.hoursMonth : 0;
 
-  const directLabor = calcLaborGroup("directStaff", "Direct Operators", state.hpp.directStaff);
-  const indirectLabor = calcLaborGroup("indirectStaff", "Indirect Staff", state.hpp.indirectStaff);
+  // Maintenance BBK Total (Daily Variable Sparepart/Wearpart)
+  const curMonthPrefix = getLocalTodayStr().slice(0, 7);
+  const bbkAllTotal = (state.maintBbk || []).reduce((s, b) => s + (Number(b.totalCost) || 0), 0);
+  const bbkMonthTotal = (state.maintBbk || []).filter((b) => String(b.date || "").startsWith(curMonthPrefix)).reduce((s, b) => s + (Number(b.totalCost) || 0), 0);
+  const bbkRpPerKg = totNettKg > 0 ? bbkAllTotal / totNettKg : 0;
 
-  const allProducts = [...new Set([
-    ...PRODUCT_CATALOG,
-    ...Object.keys(state.hpp.packagingByProduct || {}),
-    ...Object.keys(prodAgg)
-  ])];
-
-  let packTotCostMo = 0;
-  let packTotDeliveryRolls = 0;
-  let packTotEstNettKgMo = 0;
-
+  // Packaging
+  const allProducts = [...new Set([...PRODUCT_CATALOG, ...Object.keys(state.hpp.packagingByProduct || {}), ...Object.keys(prodAgg)])];
+  let packTotCostMo = 0, packTotEstNettKgMo = 0;
   const packagingRows = allProducts.map((product) => {
     const cfg = state.hpp.packagingByProduct?.[product] || DEFAULT_PACKAGING_BY_PRODUCT[product] || { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 5000 };
     const rollsPerCarton = Math.max(1, Number(cfg.rollsPerCarton) || 1);
     const cartonPrice = Number(cfg.cartonPrice) || 0;
     const corePrice = Number(cfg.corePrice) || 0;
     const deliveryRollsMo = Math.max(0, Number(cfg.deliveryRollsMo) || 0);
-
     const drInfo = prodAgg[product] || { rolls: 0, nettKg: 0 };
     const avgNetRollKg = drInfo.rolls > 0 ? drInfo.nettKg / drInfo.rolls : 2.0;
     const cartonPerRoll = cartonPrice / rollsPerCarton;
     const totalPackPerRoll = corePrice + cartonPerRoll;
     const packCostMo = deliveryRollsMo * totalPackPerRoll;
-
-    packTotDeliveryRolls += deliveryRollsMo;
     packTotCostMo += packCostMo;
     packTotEstNettKgMo += deliveryRollsMo * avgNetRollKg;
-
     return { product, rollsPerCarton, cartonPrice, corePrice, cartonPerRoll, totalPackPerRoll, packCostMo, avgNetRollKg };
   });
 
-  const avgPackPerRoll = packagingRows.length > 0
-    ? packagingRows.reduce((s, p) => s + p.totalPackPerRoll, 0) / packagingRows.length
-    : 0;
+  const avgPackPerRoll = packagingRows.length > 0 ? packagingRows.reduce((s, p) => s + p.totalPackPerRoll, 0) / packagingRows.length : 0;
   const avgPackPerKg = packTotEstNettKgMo > 0 ? packTotCostMo / packTotEstNettKgMo : 0;
 
   return {
     totNettKg, totRolls, totWasteKg, totRuntimeMin,
     drShiftCount, drDayCount, drWastePct, drAvgOutHr, drAvgNetRollKg,
     simBatchKg, micronPowerRows, avgDrKw, drPowerCostPerKg,
-    directLabor, indirectLabor,
+    directPeopleShift, directCostShift, directCostMonth, directCostHour,
+    indirectPeople: indTot.people, indirectCostMonth: indTot.totalMonth, indirectCostHour,
+    bbkAllTotal, bbkMonthTotal, bbkRpPerKg,
     packagingRows, packTotCostMo, avgPackPerRoll, avgPackPerKg
   };
 }
@@ -2544,54 +2358,34 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   const simCapKgHr = f.output > 0 ? f.output : drBaseOutHr;
   const simBatchHours = simCapKgHr > 0 ? simBatchKg / simCapKgHr : 0;
   const simBatchShifts = Math.max(1, Math.ceil(simBatchHours / 8));
-  const simBatchDays = Math.max(1, Math.ceil(simBatchHours / 22));
 
+  // DAILY VARIABLE COMPONENTS
   let powerKw = drCtx.avgDrKw;
   let powerHr = powerKw * h.plnRate;
   let powerMo = powerHr * hoursMo;
   let powerKg = drCtx.totNettKg > 0 ? drCtx.drPowerCostPerKg : (powerHr / outAct);
-
   if (opts.kwOverride !== undefined && opts.kwOverride !== null) {
-    powerKw = opts.kwOverride;
-    powerHr = powerKw * h.plnRate;
-    powerMo = powerHr * hoursMo;
+    powerKw = opts.kwOverride; powerHr = powerKw * h.plnRate; powerMo = powerHr * hoursMo;
     powerKg = outAct > 0 ? powerHr / outAct : 0;
   }
 
   const mAmp = getAmpereForMicronSpeed(activeFormObj.thickness, f.lineSpeed);
   const simPowerKw = calcKwFromAmpere(mAmp, h.voltage, h.powerFactor);
-  const simPowerBatchCost = simPowerKw * simBatchHours * h.plnRate;
-  const simPowerKg = simBatchKg > 0 ? simPowerBatchCost / simBatchKg : 0;
+  const simPowerKg = simBatchKg > 0 ? (simPowerKw * simBatchHours * h.plnRate) / simBatchKg : 0;
 
-  const dirMo = drCtx.directLabor.costPerMonth;
-  const dirHr = drCtx.directLabor.costPerHour;
-  const dirKg = drCtx.totNettKg > 0 ? drCtx.directLabor.costPerKgDr : (outAct > 0 ? dirHr / outAct : 0);
-  const dirSimBatchCost = state.hpp.laborBasis === "day"
-    ? drCtx.directLabor.costPerDay * simBatchDays
-    : drCtx.directLabor.costPerShift * simBatchShifts;
-  const dirSimKg = simBatchKg > 0 ? dirSimBatchCost / simBatchKg : 0;
+  const dirMo = drCtx.directCostMonth;
+  const dirHr = drCtx.directCostHour;
+  const dirKg = outAct > 0 ? dirHr / outAct : 0;
+  const dirSimKg = simBatchKg > 0 ? (drCtx.directCostShift * simBatchShifts) / simBatchKg : 0;
 
-  const indMo = drCtx.indirectLabor.costPerMonth;
-  const indHr = drCtx.indirectLabor.costPerHour;
-  const indKg = drCtx.totNettKg > 0 ? drCtx.indirectLabor.costPerKgDr : (outAct > 0 ? indHr / outAct : 0);
-  const indSimBatchCost = state.hpp.laborBasis === "day"
-    ? drCtx.indirectLabor.costPerDay * simBatchDays
-    : drCtx.indirectLabor.costPerShift * simBatchShifts;
-  const indSimKg = simBatchKg > 0 ? indSimBatchCost / simBatchKg : 0;
-
-  const maintHr = h.maintMonth / hoursMo;
-  const deprHr = h.deprMonth / hoursMo;
-  const ovhHr = h.overheadMonth / hoursMo;
-
-  const maintSimKg = simBatchKg > 0 ? (maintHr * simBatchHours) / simBatchKg : 0;
-  const deprSimKg = simBatchKg > 0 ? (deprHr * simBatchHours) / simBatchKg : 0;
-  const ovhSimKg = simBatchKg > 0 ? (ovhHr * simBatchHours) / simBatchKg : 0;
+  const bbkMo = drCtx.bbkMonthTotal || drCtx.bbkAllTotal;
+  const bbkHr = hoursMo > 0 ? bbkMo / hoursMo : 0;
+  const bbkKg = drCtx.bbkRpPerKg;
+  const bbkSimKg = bbkKg;
 
   const packMo = h.includePackaging ? drCtx.packTotCostMo : 0;
   const packHr = h.includePackaging ? (packMo / hoursMo) : 0;
   const packKg = h.includePackaging ? drCtx.avgPackPerKg : 0;
-  const packParam = drCtx.avgPackPerRoll;
-
   let packSimKg = 0;
   if (h.includePackaging) {
     const rollNet = opts.netRollOverride > 0 ? opts.netRollOverride : f.netRoll;
@@ -2601,36 +2395,50 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
     if (matchedPack && rollNet > 0) {
       const simBatchRolls = Math.max(1, Math.ceil(simBatchKg / rollNet));
       const simBatchCartons = Math.max(1, Math.ceil(simBatchRolls / matchedPack.rollsPerCarton));
-      const simBatchPackCost = (simBatchRolls * matchedPack.corePrice) + (simBatchCartons * matchedPack.cartonPrice);
-      packSimKg = simBatchPackCost / simBatchKg;
-    } else {
-      packSimKg = drCtx.avgPackPerKg;
-    }
+      packSimKg = ((simBatchRolls * matchedPack.corePrice) + (simBatchCartons * matchedPack.cartonPrice)) / simBatchKg;
+    } else packSimKg = drCtx.avgPackPerKg;
   }
 
-  const rows = [
-    { name: "1. Machine & Utility Power", param: powerKw, unit: "kW (Ref)", mo: powerMo, hr: powerHr, kg: powerKg, simKg: simPowerKg, note: `PLN ${fmtRp(h.plnRate)}/kWh | ${h.voltage}V cos φ ${h.powerFactor}`, tabLink: "power" },
-    { name: "2. Direct Operators (Per Person)", param: drCtx.directLabor.totalPeople, unit: "Orang", mo: dirMo, hr: dirHr, kg: dirKg, simKg: dirSimKg, note: `Avg ${fmtRp(drCtx.directLabor.avgRatePerPerson)}/org | OS:${drCtx.directLabor.os} HL1:${drCtx.directLabor.hl1} HL2:${drCtx.directLabor.hl2}`, tabLink: "labor" },
-    { name: "3. Indirect Staff (Per Person)", param: drCtx.indirectLabor.totalPeople, unit: "Orang", mo: indMo, hr: indHr, kg: indKg, simKg: indSimKg, note: `Avg ${fmtRp(drCtx.indirectLabor.avgRatePerPerson)}/org | OS:${drCtx.indirectLabor.os} HL1:${drCtx.indirectLabor.hl1} HL2:${drCtx.indirectLabor.hl2}`, tabLink: "labor" },
-    { name: "4. Spare Parts, Oil & Maintenance", param: 1, unit: "Pkg/Mo", mo: h.maintMonth, hr: maintHr, kg: maintHr / outAct, simKg: maintSimKg, note: "Screen mesh, heaters & maintenance", editMoneyKey: "maintMonth" },
-    { name: "5. Machine & Building Depreciation", param: 1, unit: "Pkg/Mo", mo: h.deprMonth, hr: deprHr, kg: deprHr / outAct, simKg: deprSimKg, note: "Line & facility depreciation", editMoneyKey: "deprMonth" },
-    { name: "6. Plant Overhead (Forklift/EHS/GA)", param: 1, unit: "Pkg/Mo", mo: h.overheadMonth, hr: ovhHr, kg: ovhHr / outAct, simKg: ovhSimKg, note: "Fuel, water, EHS & admin", editMoneyKey: "overheadMonth" },
-    { name: "7. Packaging (Core + Carton/Product)", param: packParam, unit: "Rp/Roll", mo: packMo, hr: packHr, kg: packKg, simKg: packSimKg, note: h.includePackaging ? "Active in Costing (Avg Rp/Roll)" : "Disabled in Packaging tab", tabLink: "packaging" }
+  // FIXED MONTHLY COMPONENTS (ALL LINES)
+  const indMo = drCtx.indirectCostMonth;
+  const indHr = drCtx.indirectCostHour;
+  const indKg = outAct > 0 ? indHr / outAct : 0;
+  const indSimKg = simBatchKg > 0 ? (indHr * simBatchHours) / simBatchKg : 0;
+
+  const deprHr = h.deprMonth / hoursMo;
+  const ovhHr = h.overheadMonth / hoursMo;
+  const deprSimKg = simBatchKg > 0 ? (deprHr * simBatchHours) / simBatchKg : 0;
+  const ovhSimKg = simBatchKg > 0 ? (ovhHr * simBatchHours) / simBatchKg : 0;
+
+  const dailyRows = [
+    { group: "DAILY", name: "1. Machine & Utility Power", param: powerKw, unit: "kW (Ref)", mo: powerMo, hr: powerHr, kg: powerKg, simKg: simPowerKg, note: `PLN ${fmtRp(h.plnRate)}/kWh | Auto by Micron & Speed`, tabLink: "power" },
+    { group: "DAILY", name: "2. Direct Labor (Coord + Op + Helper)", param: drCtx.directPeopleShift, unit: "Org/Shift", mo: dirMo, hr: dirHr, kg: dirKg, simKg: dirSimKg, note: `Shift Ref: ${fmtRp(drCtx.directCostShift)}/shift (Auto-count in Daily Report)`, tabLink: "direct" },
+    { group: "DAILY", name: "3. Sparepart & Wearpart (BBK Maint.)", param: (state.maintBbk || []).length, unit: "BBK Logs", mo: bbkMo, hr: bbkHr, kg: bbkKg, simKg: bbkSimKg, note: `Synced from Maintenance Dept BBK (${fmtRp(bbkKg)}/kg avg)`, pageJump: "page-maint-bbk" },
+    { group: "DAILY", name: "4. Packaging (Core + Carton/Product)", param: drCtx.avgPackPerRoll, unit: "Rp/Roll", mo: packMo, hr: packHr, kg: packKg, simKg: packSimKg, note: h.includePackaging ? "Active in Daily Costing (Per Roll)" : "Disabled in Packaging tab", tabLink: "packaging" }
   ];
 
+  const fixedRows = [
+    { group: "FIXED", name: "5. Indirect Labor (Millhead, Staff, QC, PPIC, Admin)", param: drCtx.indirectPeople, unit: "Orang", mo: indMo, hr: indHr, kg: indKg, simKg: indSimKg, note: "Fixed Monthly — Allocated across All Lines", tabLink: "indirect" },
+    { group: "FIXED", name: "6. Machine & Building Depreciation", param: 1, unit: "Fixed/Mo", mo: h.deprMonth, hr: deprHr, kg: deprHr / outAct, simKg: deprSimKg, note: "Fixed Monthly — All Lines", editMoneyKey: "deprMonth" },
+    { group: "FIXED", name: "7. Factory Overhead (Forklift/EHS/GA)", param: 1, unit: "Fixed/Mo", mo: h.overheadMonth, hr: ovhHr, kg: ovhHr / outAct, simKg: ovhSimKg, note: "Fixed Monthly — All Lines", editMoneyKey: "overheadMonth" }
+  ];
+
+  const rows = [...dailyRows, ...fixedRows];
   const totalMo = rows.reduce((s, r) => s + r.mo, 0);
   const totalHr = rows.reduce((s, r) => s + r.hr, 0);
   const totalKg = rows.reduce((s, r) => s + r.kg, 0);
   const totalSimKg = rows.reduce((s, r) => s + r.simKg, 0);
+  const totalDailyMo = dailyRows.reduce((s, r) => s + r.mo, 0);
+  const totalFixedMo = fixedRows.reduce((s, r) => s + r.mo, 0);
   const wasteKg = wasteAct < 0.99 ? f.resinNet * (wasteAct / (1 - wasteAct)) : 0;
   const hppAllIn = f.resinNet + wasteKg + totalKg;
   const simHppAllIn = f.resinNet + wasteKg + totalSimKg;
 
   return {
-    form: f, drCtx, rows,
+    form: f, drCtx, rows, dailyRows, fixedRows,
     outAct, drNetRollKg,
-    totalMo, totalHr, totalKg, totalSimKg,
-    simBatchKg, simBatchHours, simBatchShifts, simBatchDays,
+    totalMo, totalHr, totalKg, totalSimKg, totalDailyMo, totalFixedMo,
+    simBatchKg, simBatchHours, simBatchShifts,
     simPowerAmp: mAmp, simPowerKw, simPowerKg,
     wasteAct, wasteKg, hppAllIn, simHppAllIn
   };
@@ -2686,18 +2494,12 @@ function computeProductionMetrics(from, to, lineFilter) {
 
     if (r.product) {
       if (!prodMap[r.product]) prodMap[r.product] = { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0 };
-      prodMap[r.product].qty += r.qty;
-      prodMap[r.product].nett += nett;
-      prodMap[r.product].runtime += runtime;
-      prodMap[r.product].target += target;
-      prodMap[r.product].waste += r.waste;
+      prodMap[r.product].qty += r.qty; prodMap[r.product].nett += nett; prodMap[r.product].runtime += runtime; prodMap[r.product].target += target; prodMap[r.product].waste += r.waste;
     }
-
     if (r.coord) coordMap[r.coord] = (coordMap[r.coord] || 0) + nett;
     if (r.line) {
       if (!lineMap[r.line]) lineMap[r.line] = { nett: 0, target: 0 };
-      lineMap[r.line].nett += nett;
-      lineMap[r.line].target += target;
+      lineMap[r.line].nett += nett; lineMap[r.line].target += target;
     }
   });
 
@@ -2712,15 +2514,8 @@ function computeProductionMetrics(from, to, lineFilter) {
 
 function computeJobOrderStatus(jo) {
   const spkKey = String(jo?.spk || "").trim().toUpperCase();
-  const matchedLogs = (state.dailyReports || []).filter(
-    (r) => String(r?.spk || "").trim().toUpperCase() === spkKey
-  );
-
-  let drProdRolls = 0;
-  let ppicAccRolls = 0;
-  let effectiveFulfilledRolls = 0;
-  let hasAccLog = false;
-  let lastProdDate = "";
+  const matchedLogs = (state.dailyReports || []).filter((r) => String(r?.spk || "").trim().toUpperCase() === spkKey);
+  let drProdRolls = 0, ppicAccRolls = 0, effectiveFulfilledRolls = 0, hasAccLog = false, lastProdDate = "";
 
   matchedLogs.forEach((raw) => {
     const r = normalizeDailyReport(raw);
@@ -2731,9 +2526,7 @@ function computeJobOrderStatus(jo) {
       const accepted = Number(r.ppicAccQty) || 0;
       ppicAccRolls += accepted;
       effectiveFulfilledRolls += accepted;
-    } else {
-      effectiveFulfilledRolls += r.qty;
-    }
+    } else effectiveFulfilledRolls += r.qty;
   });
 
   const orderRolls = Math.max(0, Number(jo?.qtyRolls) || 0);
@@ -2741,36 +2534,19 @@ function computeJobOrderStatus(jo) {
   const todayStr = getLocalTodayStr();
 
   let status = "PLANNED";
-  if (orderRolls > 0 && effectiveFulfilledRolls >= orderRolls) {
-    status = "COMPLETED";
-  } else if (jo.dueDate && todayStr > jo.dueDate) {
-    status = "DELAYED";
-  } else if (drProdRolls > 0) {
-    status = "IN PROGRESS";
-  }
+  if (orderRolls > 0 && effectiveFulfilledRolls >= orderRolls) status = "COMPLETED";
+  else if (jo.dueDate && todayStr > jo.dueDate) status = "DELAYED";
+  else if (drProdRolls > 0) status = "IN PROGRESS";
 
   let otd = "PENDING";
-  if (status === "COMPLETED") {
-    otd = (lastProdDate && jo.dueDate && lastProdDate <= jo.dueDate) ? "ON TIME" : "LATE";
-  } else if (jo.dueDate && todayStr > jo.dueDate) {
-    otd = "OVERDUE";
-  }
+  if (status === "COMPLETED") otd = (lastProdDate && jo.dueDate && lastProdDate <= jo.dueDate) ? "ON TIME" : "LATE";
+  else if (jo.dueDate && todayStr > jo.dueDate) otd = "OVERDUE";
 
-  return {
-    drProdRolls,
-    ppicAccRolls,
-    hasAccLog,
-    effectiveFulfilledRolls,
-    shortageRolls,
-    lastProdDate,
-    status,
-    otd,
-    logsCount: matchedLogs.length
-  };
+  return { drProdRolls, ppicAccRolls, hasAccLog, effectiveFulfilledRolls, shortageRolls, lastProdDate, status, otd, logsCount: matchedLogs.length };
 }
 /* ============================================================================
    >>> BAGIAN 2 / 2 <<<
-   RENDERERS — SIDEBAR, HOME & DASHBOARD (ZONE B REMOVED)
+   RENDERERS — SIDEBAR, HOME & DASHBOARD
 ============================================================================ */
 function renderSidebarTonnage() {
   const now = new Date();
@@ -3391,14 +3167,7 @@ function renderFormulationSimulationPage() {
 
   document.getElementById(`btnCreateSave_${layerKey}`)?.addEventListener("click", async () => {
     const val = (state.newProductDraft[layerKey] || "").trim();
-    if (!val) {
-      showToast(
-        "warning",
-        state.lang === "id" ? "Nama Produk Kosong" : "Empty Product Name",
-        state.lang === "id" ? "Masukkan nama produk baru terlebih dahulu." : "Please enter a new product name first."
-      );
-      return;
-    }
+    if (!val) { showToast("warning", "Nama Produk Kosong", "Masukkan nama produk baru terlebih dahulu."); return; }
     state.newProductDraft[layerKey] = "";
     await saveCurrentFormToCatalog(layerKey, val, "New Product");
   });
@@ -3437,14 +3206,14 @@ function renderFormulationSimulationPage() {
         }
         formObj.custom = cloneMatrix(getCompositionMatrix(layerKey, formObj, formObj.recipe));
         refreshAllCalculatedViews();
-        scheduleSaveConfigToFirebase(state.lang === "id" ? `Produk Aktif ${layerKey}` : `Active Product ${layerKey}`);
+        scheduleSaveConfigToFirebase(`Active Product ${layerKey}`);
       });
     } else if (prop === "rollCalcMode") {
       el.addEventListener("change", () => {
         formObj.rollCalcMode = el.value;
         renderFormulationSimulationPage();
         updateFormSimLiveNumbers(layerKey);
-        scheduleSaveConfigToFirebase(state.lang === "id" ? `Basis Berat Roll ${layerKey}` : `Roll Weight Basis ${layerKey}`);
+        scheduleSaveConfigToFirebase(`Roll Weight Basis ${layerKey}`);
       });
     } else {
       const applyVal = (enforceCap) => {
@@ -3452,47 +3221,30 @@ function renderFormulationSimulationPage() {
         if (prop === "lineSpeed" && enforceCap && v > MAX_LINE_SPEED_MPM) {
           v = MAX_LINE_SPEED_MPM;
           el.value = MAX_LINE_SPEED_MPM;
-          showToast(
-            "warning",
-            state.lang === "id" ? "Batas Maksimal Speed" : "Max Speed Limit",
-            state.lang === "id" ? "Kecepatan mesin maksimal adalah 150 m/min." : "Maximum machine speed is 150 m/min."
-          );
+          showToast("warning", "Max Speed Limit", "Maximum machine speed is 150 m/min.");
         }
-        if (prop === "batchKg" && enforceCap && v < 1) {
-          v = 1;
-          el.value = 1;
-        }
+        if (prop === "batchKg" && enforceCap && v < 1) { v = 1; el.value = 1; }
         formObj[prop] = v;
         updateFormSimLiveNumbers(layerKey);
       };
       el.addEventListener("input", () => applyVal(false));
       el.addEventListener("change", () => {
         applyVal(true);
-        scheduleSaveConfigToFirebase(state.lang === "id" ? `Parameter Formulasi ${layerKey}` : `Formulation ${layerKey} Parameters`);
+        scheduleSaveConfigToFirebase(`Formulation ${layerKey} Parameters`);
       });
     }
   });
 
   container.querySelectorAll("[data-share]").forEach((el) => {
     const idx = parseInt(el.dataset.share, 10);
-    el.addEventListener("input", () => {
-      formObj.shares[idx] = (parseFloat(el.value) || 0) / 100;
-      updateFormSimLiveNumbers(layerKey);
-    });
-    el.addEventListener("change", () => {
-      formObj.shares[idx] = (parseFloat(el.value) || 0) / 100;
-      updateFormSimLiveNumbers(layerKey);
-      scheduleSaveConfigToFirebase(`Layer Share ${layerKey}`);
-    });
+    el.addEventListener("input", () => { formObj.shares[idx] = (parseFloat(el.value) || 0) / 100; updateFormSimLiveNumbers(layerKey); });
+    el.addEventListener("change", () => { formObj.shares[idx] = (parseFloat(el.value) || 0) / 100; updateFormSimLiveNumbers(layerKey); scheduleSaveConfigToFirebase(`Layer Share ${layerKey}`); });
   });
 
   container.querySelectorAll("[data-mat]").forEach((el) => {
     const [key, idx] = el.dataset.mat.split(":");
     const colIdx = parseInt(idx, 10);
-    const syncMat = () => {
-      formObj.custom[key][colIdx] = (parseFloat(el.value) || 0) / 100;
-      updateFormSimLiveNumbers(layerKey);
-    };
+    const syncMat = () => { formObj.custom[key][colIdx] = (parseFloat(el.value) || 0) / 100; updateFormSimLiveNumbers(layerKey); };
     el.addEventListener("input", syncMat);
     el.addEventListener("change", syncMat);
   });
@@ -3501,7 +3253,7 @@ function renderFormulationSimulationPage() {
 }
 
 /* ============================================================================
-   PRODUCTION COST REPORT (SYNCED WITH DAILY REPORT + PER-TABLE FILTERS & SORT)
+   PRODUCTION COST REPORT — DAILY VARIABLE VS FIXED MONTHLY (ALL LINES) + BBK
 ============================================================================ */
 function computeCostReportData() {
   const mode = document.getElementById("crPeriodMode")?.value || "daily";
@@ -3514,42 +3266,56 @@ function computeCostReportData() {
   const refCalc = calcFohAndHpp(state.activeLayerKey, activeForm);
   const refResinPerKg = refCalc.form.resinNet;
   const refPlnRate = Number(state.hpp.plnRate) || 1160;
-  const refHoursMo = Number(state.hpp.hoursMonth) || 572;
-
-  const maintHr = (Number(state.hpp.maintMonth) || 0) / refHoursMo;
-  const deprHr = (Number(state.hpp.deprMonth) || 0) / refHoursMo;
-  const ovhHr = (Number(state.hpp.overheadMonth) || 0) / refHoursMo;
-
-  const defaultDirPeople = refCalc.drCtx.directLabor.totalPeople;
-  const defaultIndPeople = refCalc.drCtx.indirectLabor.totalPeople;
-  const dirRatePerPerson = refCalc.drCtx.directLabor.avgRatePerPerson;
-  const indRatePerPerson = refCalc.drCtx.indirectLabor.avgRatePerPerson;
   const nettDeductionPct = Math.min(50, Math.max(0, Number(state.hpp.nettDeductionPct) || 0));
 
+  // Fixed Monthly Pool (All Lines: Indirect Labor + Depreciation + Factory Overhead)
+  const indTot = getTotalIndirectMonthly();
+  const fixedIndDayPool = indTot.totalMonth / WORK_DAYS_MONTH;
+  const fixedDeprDayPool = (Number(state.hpp.deprMonth) || 0) / WORK_DAYS_MONTH;
+  const fixedOvhDayPool = (Number(state.hpp.overheadMonth) || 0) / WORK_DAYS_MONTH;
+
   const packPerRollMap = {};
-  refCalc.drCtx.packagingRows.forEach((p) => {
-    packPerRollMap[p.product] = p.totalPackPerRoll;
+  refCalc.drCtx.packagingRows.forEach((p) => { packPerRollMap[p.product] = p.totalPackPerRoll; });
+
+  const allNormalizedLogs = (state.dailyReports || []).map((raw) => normalizeDailyReport(raw));
+
+  // All-Lines daily tonnage denominator (for Fixed Monthly All-Lines allocation)
+  const allLinesDayNettMap = {};
+  const lineDayNettMap = {};
+  allNormalizedLogs.forEach((r) => {
+    const nettKg = Math.max(0, (r.gross - r.core) * r.qty);
+    allLinesDayNettMap[r.date] = (allLinesDayNettMap[r.date] || 0) + nettKg;
+    const ldKey = `${r.date}|${r.line}`;
+    lineDayNettMap[ldKey] = (lineDayNettMap[ldKey] || 0) + nettKg;
   });
 
-  const filteredLogs = (state.dailyReports || [])
-    .map((raw) => normalizeDailyReport(raw))
-    .filter((r) =>
-      (!from || r.date >= from) &&
-      (!to || r.date <= to) &&
-      (lineFilter === "ALL" || r.line === lineFilter) &&
-      (jobFilter === "ALL" || r.spk === jobFilter)
-    );
+  // BBK Maintenance cost indexed by (date|line) & (date|ALL for Utility/General)
+  const bbkLineDayMap = {};
+  const bbkGeneralDayMap = {};
+  (state.maintBbk || []).forEach((rawB) => {
+    const b = normalizeMaintBbk(rawB);
+    if (b.line === "Utility / General") {
+      bbkGeneralDayMap[b.date] = (bbkGeneralDayMap[b.date] || 0) + b.totalCost;
+    } else {
+      const k = `${b.date}|${b.line}`;
+      bbkLineDayMap[k] = (bbkLineDayMap[k] || 0) + b.totalCost;
+    }
+  });
 
+  const filteredLogs = allNormalizedLogs.filter((r) =>
+    (!from || r.date >= from) &&
+    (!to || r.date <= to) &&
+    (lineFilter === "ALL" || r.line === lineFilter) &&
+    (jobFilter === "ALL" || r.spk === jobFilter)
+  );
+
+  // Runtime per (date|line|shift) to split Direct Labor shift cost cleanly when multiple batches run in 1 shift
   const shiftRunMap = {};
   const shiftCntMap = {};
-  const dayRunMap = {};
-  const dayCntMap = {};
   filteredLogs.forEach((r) => {
-    const sKey = `${r.date}|S${r.shift}`;
+    const sKey = `${r.date}|${r.line}|S${r.shift}`;
     shiftRunMap[sKey] = (shiftRunMap[sKey] || 0) + Math.max(0, r.runtime);
     shiftCntMap[sKey] = (shiftCntMap[sKey] || 0) + 1;
-    dayRunMap[r.date] = (dayRunMap[r.date] || 0) + Math.max(0, r.runtime);
-    dayCntMap[r.date] = (dayCntMap[r.date] || 0) + 1;
   });
 
   const periodMap = {};
@@ -3560,48 +3326,60 @@ function computeCostReportData() {
     joLookup[String(jo.spk || "").trim().toUpperCase()] = jo;
   });
 
+  const ensurePeriod = (pKey) => {
+    if (!periodMap[pKey]) {
+      periodMap[pKey] = {
+        key: pKey, logs: 0, rolls: 0, nettKg: 0, wasteKg: 0,
+        resinWaste: 0, fohDaily: 0, fohFixed: 0, foh: 0, hpp: 0, sales: 0, profit: 0, nettProfit: 0,
+        kwh: 0, powerCost: 0, dirPeople: 0, dirCost: 0, bbkCost: 0, packCost: 0,
+        indCost: 0, deprOvhCost: 0
+      };
+    }
+    return periodMap[pKey];
+  };
+
   let totLogs = 0, totRolls = 0, totNettKg = 0, totWasteKg = 0;
-  let totResinWaste = 0, totFoh = 0, totHpp = 0, totSales = 0, totProfit = 0, totNettProfit = 0;
-  let totKwh = 0, totPowerCost = 0, totDirPeople = 0, totDirCost = 0, totIndPeople = 0, totIndCost = 0;
-  let totMaintCost = 0, totDeprCost = 0, totOvhCost = 0, totPackCost = 0;
+  let totResinWaste = 0, totFohDaily = 0, totFohFixed = 0, totFoh = 0, totHpp = 0, totSales = 0, totProfit = 0, totNettProfit = 0;
+  let totKwh = 0, totPowerCost = 0, totDirPeople = 0, totDirCost = 0, totBbkCost = 0, totPackCost = 0;
+  let totIndCost = 0, totDeprOvhCost = 0;
 
   filteredLogs.forEach((r) => {
     const nettKg = Math.max(0, (r.gross - r.core) * r.qty);
     const resinPlusWaste = (nettKg + r.waste) * refResinPerKg;
 
+    // 1. DAILY: Power (Auto by Micron & Speed Ampere)
     const kw = calcKwFromAmpere(r.ampere, state.hpp.voltage, state.hpp.powerFactor);
     const kwh = r.runtime > 0 ? kw * (r.runtime / 60) : nettKg * r.coeff;
     const powerCost = kwh * refPlnRate;
 
-    const logDirPeople = r.directOps !== null ? r.directOps : defaultDirPeople;
-    const logIndPeople = r.indirectOps !== null ? r.indirectOps : defaultIndPeople;
+    // 2. DAILY: Direct Labor (Shift Coord + Operators + Helpers from Daily Report)
+    const sKey = `${r.date}|${r.line}|S${r.shift}`;
+    const sRun = shiftRunMap[sKey] || 0;
+    const shiftShare = sRun > 0 ? (r.runtime / sRun) : (1 / (shiftCntMap[sKey] || 1));
+    const dirShift = calcDirectShiftCostForLog(r);
+    const allocDirPeople = dirShift.people * shiftShare;
+    const directLaborCost = dirShift.cost * shiftShare;
 
-    let allocShare = 1;
-    if (state.hpp.laborBasis === "day") {
-      const dRun = dayRunMap[r.date] || 0;
-      allocShare = dRun > 0 ? (r.runtime / dRun) : (1 / (dayCntMap[r.date] || 1));
-    } else {
-      const sKey = `${r.date}|S${r.shift}`;
-      const sRun = shiftRunMap[sKey] || 0;
-      allocShare = sRun > 0 ? (r.runtime / sRun) : (1 / (shiftCntMap[sKey] || 1));
-    }
+    // 3. DAILY: Maintenance BBK (Sparepart & Wearpart on that date & line + Utility share)
+    const ldKey = `${r.date}|${r.line}`;
+    const ldNett = lineDayNettMap[ldKey] || 0;
+    const allDayNett = allLinesDayNettMap[r.date] || 0;
+    const lineBbkShare = ldNett > 0 ? (nettKg / ldNett) : 0;
+    const allDayShare = allDayNett > 0 ? (nettKg / allDayNett) : 0;
+    const bbkCost = ((bbkLineDayMap[ldKey] || 0) * lineBbkShare) + ((bbkGeneralDayMap[r.date] || 0) * allDayShare);
 
-    const allocDirPeople = logDirPeople * allocShare;
-    const allocIndPeople = logIndPeople * allocShare;
-    const directLaborCost = allocDirPeople * dirRatePerPerson;
-    const indirectLaborCost = allocIndPeople * indRatePerPerson;
-
-    const runHr = r.runtime / 60;
-    const maintCost = runHr * maintHr;
-    const deprCost = runHr * deprHr;
-    const ovhCost = runHr * ovhHr;
-
-    const packPerRoll = state.hpp.includePackaging
-      ? (packPerRollMap[r.product] ?? refCalc.drCtx.avgPackPerRoll)
-      : 0;
+    // 4. DAILY: Packaging
+    const packPerRoll = state.hpp.includePackaging ? (packPerRollMap[r.product] ?? refCalc.drCtx.avgPackPerRoll) : 0;
     const packCost = r.qty * packPerRoll;
 
-    const fohActual = powerCost + directLaborCost + indirectLaborCost + maintCost + deprCost + ovhCost + packCost;
+    const fohDaily = powerCost + directLaborCost + bbkCost + packCost;
+
+    // 5. FIXED MONTHLY (ALL LINES): Indirect Labor + Depreciation + Factory Overhead
+    const indCost = fixedIndDayPool * allDayShare;
+    const deprOvhCost = (fixedDeprDayPool + fixedOvhDayPool) * allDayShare;
+    const fohFixed = indCost + deprOvhCost;
+
+    const fohActual = fohDaily + fohFixed;
     const totalHpp = resinPlusWaste + fohActual;
 
     const spkUpper = String(r.spk || "-").trim().toUpperCase();
@@ -3614,75 +3392,33 @@ function computeCostReportData() {
     const estProfit = estSales - totalHpp;
     const nettProfit = estProfit * (1 - nettDeductionPct / 100);
 
-    totLogs += 1;
-    totRolls += r.qty;
-    totNettKg += nettKg;
-    totWasteKg += r.waste;
-    totResinWaste += resinPlusWaste;
-    totFoh += fohActual;
-    totHpp += totalHpp;
-    totSales += estSales;
-    totProfit += estProfit;
-    totNettProfit += nettProfit;
+    totLogs += 1; totRolls += r.qty; totNettKg += nettKg; totWasteKg += r.waste;
+    totResinWaste += resinPlusWaste; totFohDaily += fohDaily; totFohFixed += fohFixed; totFoh += fohActual;
+    totHpp += totalHpp; totSales += estSales; totProfit += estProfit; totNettProfit += nettProfit;
+    totKwh += kwh; totPowerCost += powerCost; totDirPeople += allocDirPeople; totDirCost += directLaborCost;
+    totBbkCost += bbkCost; totPackCost += packCost; totIndCost += indCost; totDeprOvhCost += deprOvhCost;
 
-    totKwh += kwh;
-    totPowerCost += powerCost;
-    totDirPeople += allocDirPeople;
-    totDirCost += directLaborCost;
-    totIndPeople += allocIndPeople;
-    totIndCost += indirectLaborCost;
-    totMaintCost += maintCost;
-    totDeprCost += deprCost;
-    totOvhCost += ovhCost;
-    totPackCost += packCost;
-
-    const pKey = mode === "yearly"
-      ? (r.date || "Unknown").slice(0, 4)
-      : mode === "monthly"
-        ? (r.date || "Unknown").slice(0, 7)
-        : (r.date || "Unknown");
-
-    if (!periodMap[pKey]) {
-      periodMap[pKey] = {
-        key: pKey, logs: 0, rolls: 0, nettKg: 0, wasteKg: 0,
-        resinWaste: 0, foh: 0, hpp: 0, sales: 0, profit: 0, nettProfit: 0,
-        kwh: 0, powerCost: 0, dirPeople: 0, dirCost: 0, indPeople: 0, indCost: 0,
-        maintCost: 0, deprCost: 0, ovhCost: 0, packCost: 0
-      };
-    }
-    const p = periodMap[pKey];
+    const pKey = mode === "yearly" ? (r.date || "Unknown").slice(0, 4)
+      : mode === "monthly" ? (r.date || "Unknown").slice(0, 7)
+      : (r.date || "Unknown");
+    const p = ensurePeriod(pKey);
     p.logs += 1; p.rolls += r.qty; p.nettKg += nettKg; p.wasteKg += r.waste;
-    p.resinWaste += resinPlusWaste; p.foh += fohActual; p.hpp += totalHpp;
-    p.sales += estSales; p.profit += estProfit; p.nettProfit += nettProfit;
-    p.kwh += kwh; p.powerCost += powerCost;
-    p.dirPeople += allocDirPeople; p.dirCost += directLaborCost;
-    p.indPeople += allocIndPeople; p.indCost += indirectLaborCost;
-    p.maintCost += maintCost; p.deprCost += deprCost; p.ovhCost += ovhCost; p.packCost += packCost;
+    p.resinWaste += resinPlusWaste; p.fohDaily += fohDaily; p.fohFixed += fohFixed; p.foh += fohActual;
+    p.hpp += totalHpp; p.sales += estSales; p.profit += estProfit; p.nettProfit += nettProfit;
+    p.kwh += kwh; p.powerCost += powerCost; p.dirPeople += allocDirPeople; p.dirCost += directLaborCost;
+    p.bbkCost += bbkCost; p.packCost += packCost; p.indCost += indCost; p.deprOvhCost += deprOvhCost;
 
     const jKey = r.spk || "-";
     if (!jobMap[jKey]) {
       const ppicStatus = matchedJo ? computeJobOrderStatus(matchedJo).status : "NO JO";
       jobMap[jKey] = {
-        spk: jKey,
-        customer: customerName,
-        product: matchedJo ? matchedJo.product : r.product,
-        marginPct,
-        orderRolls: matchedJo ? matchedJo.qtyRolls : 0,
-        matchedJo,
-        ppicStatus,
-        drRolls: 0,
-        nettKg: 0,
-        hpp: 0,
-        sales: 0,
-        profit: 0
+        spk: jKey, customer: customerName, product: matchedJo ? matchedJo.product : r.product,
+        marginPct, orderRolls: matchedJo ? matchedJo.qtyRolls : 0, matchedJo, ppicStatus,
+        drRolls: 0, nettKg: 0, hpp: 0, sales: 0, profit: 0
       };
     }
     const j = jobMap[jKey];
-    j.drRolls += r.qty;
-    j.nettKg += nettKg;
-    j.hpp += totalHpp;
-    j.sales += estSales;
-    j.profit += estProfit;
+    j.drRolls += r.qty; j.nettKg += nettKg; j.hpp += totalHpp; j.sales += estSales; j.profit += estProfit;
 
     prodTonMap[r.product] = (prodTonMap[r.product] || 0) + (nettKg / 1000);
   });
@@ -3692,9 +3428,8 @@ function computeCostReportData() {
 
   return {
     mode, from, to, lineFilter, jobFilter, refResinPerKg, nettDeductionPct,
-    totLogs, totRolls, totNettKg, totWasteKg, totResinWaste, totFoh, totHpp, totSales, totProfit, totNettProfit,
-    totKwh, totPowerCost, totDirPeople, totDirCost, totIndPeople, totIndCost,
-    totMaintCost, totDeprCost, totOvhCost, totPackCost,
+    totLogs, totRolls, totNettKg, totWasteKg, totResinWaste, totFohDaily, totFohFixed, totFoh, totHpp, totSales, totProfit, totNettProfit,
+    totKwh, totPowerCost, totDirPeople, totDirCost, totBbkCost, totPackCost, totIndCost, totDeprOvhCost,
     periodRows, jobRows, prodTonMap
   };
 }
@@ -3728,7 +3463,6 @@ function renderCostReportPage() {
 
   const avgHppKg = d.totNettKg > 0 ? d.totHpp / d.totNettKg : 0;
   const avgResinKg = d.totNettKg > 0 ? d.totResinWaste / d.totNettKg : 0;
-  const avgFohKg = d.totNettKg > 0 ? d.totFoh / d.totNettKg : 0;
   const actualMarginPct = d.totSales > 0 ? d.totProfit / d.totSales : 0;
 
   document.getElementById("crKpiTon").textContent = `${fmtNum(d.totNettKg / 1000, 2)} Ton`;
@@ -3736,7 +3470,7 @@ function renderCostReportPage() {
   document.getElementById("crKpiResinCost").textContent = fmtRp(d.totResinWaste);
   document.getElementById("crKpiResinSub").textContent = `Avg ${fmtRp(avgResinKg)} / kg (Waste: ${fmtNum(d.totWasteKg, 0)} kg)`;
   document.getElementById("crKpiFohCost").textContent = fmtRp(d.totFoh);
-  document.getElementById("crKpiFohSub").textContent = `Avg FOH: ${fmtRp(avgFohKg)} / kg`;
+  document.getElementById("crKpiFohSub").textContent = `Daily: ${fmtRp(d.totFohDaily)} | Fixed: ${fmtRp(d.totFohFixed)}`;
   document.getElementById("crKpiTotalHpp").textContent = fmtRp(d.totHpp);
   document.getElementById("crKpiHppKg").textContent = `Avg HPP: ${fmtRp(avgHppKg)} / kg`;
   document.getElementById("crKpiProfit").textContent = fmtRp(d.totProfit);
@@ -3747,11 +3481,10 @@ function renderCostReportPage() {
     : `Nett Margin: ${fmtPct(d.totSales > 0 ? d.totNettProfit / d.totSales : 0)} (0% Deduction)`;
 
   const modeLbl = d.mode === "yearly" ? "Yearly" : d.mode === "monthly" ? "Monthly" : "Daily";
-  document.getElementById("crPeriodSubtitle").textContent = `${modeLbl} actual cost summary (${d.from || "All"} to ${d.to || "All"}) — synced with Daily Report, Cost Reference & per-Customer Margin`;
-  document.getElementById("crRefSyncBadge").textContent = `Ref Synced: ${state.customerMargins.length} Customer Margin Rules`;
-  document.getElementById("crFohDetailMeta").textContent = `Period: ${modeLbl} | Labor Rate: Per Orang (${state.hpp.laborBasis})`;
+  document.getElementById("crPeriodSubtitle").textContent = `${modeLbl} actual cost summary (${d.from || "All"} to ${d.to || "All"}) — synced with Daily Report, Maintenance BBK, Daily/Fixed Cost Ref & Customer Margin`;
+  document.getElementById("crRefSyncBadge").textContent = `Ref Synced: ${state.customerMargins.length} Margin Rules`;
 
-  // POINT 1: SUMMARY BY PERIOD (FILTERED & SORTED)
+  // POINT 1: SUMMARY BY PERIOD
   const pQuery = (document.getElementById("crPeriodSearch")?.value || "").trim().toLowerCase();
   const pSort = document.getElementById("crPeriodSort")?.value || "date_asc";
   const visiblePeriods = d.periodRows.filter((p) => !pQuery || p.key.toLowerCase().includes(pQuery));
@@ -3809,7 +3542,7 @@ function renderCostReportPage() {
     </tr>
   `;
 
-  // POINT 2: BREAKDOWN BY PRODUCT & PPIC JOB ORDER (FILTERED BY SEARCH, CUSTOMER, PRODUCT, STATUS)
+  // POINT 2: BREAKDOWN BY PRODUCT & PPIC JOB ORDER
   const jQuery = (document.getElementById("crJobSearch")?.value || "").trim().toLowerCase();
   const jCustFilter = document.getElementById("crJobCustomerFilter")?.value || "ALL";
   const jProdFilter = document.getElementById("crJobProductFilter")?.value || "ALL";
@@ -3828,7 +3561,6 @@ function renderCostReportPage() {
   } else {
     jBody.innerHTML = visibleJobs.map((j) => {
       const cls = j.ppicStatus === "COMPLETED" ? "pill-success" : j.ppicStatus === "DELAYED" ? "pill-danger" : j.ppicStatus === "IN PROGRESS" ? "pill-info" : "pill-neutral";
-      const badgeHtml = `<span class="pill ${cls}">${j.ppicStatus}</span>`;
       const effMarginPct = j.sales > 0 ? (j.profit / j.sales) * 100 : j.marginPct;
       return `
         <tr>
@@ -3843,7 +3575,7 @@ function renderCostReportPage() {
           <td class="num"><strong>${fmtRp(j.hpp)}</strong></td>
           <td class="num">${fmtRp(j.sales)}</td>
           <td class="num text-success"><strong>${fmtRp(j.profit)}</strong></td>
-          <td>${badgeHtml}</td>
+          <td><span class="pill ${cls}">${j.ppicStatus}</span></td>
         </tr>
       `;
     }).join("");
@@ -3853,12 +3585,10 @@ function renderCostReportPage() {
     acc.drRolls += j.drRolls; acc.nettKg += j.nettKg; acc.hpp += j.hpp; acc.sales += j.sales; acc.profit += j.profit;
     return acc;
   }, { drRolls: 0, nettKg: 0, hpp: 0, sales: 0, profit: 0 });
-  const jAvgMargin = jTot.sales > 0 ? jTot.profit / jTot.sales : 0;
-
   document.getElementById("crJobFoot").innerHTML = `
     <tr>
       <td colspan="3">TOTAL SHOWN (${visibleJobs.length} SPK)</td>
-      <td class="num">${fmtPct(jAvgMargin)}</td>
+      <td class="num">${fmtPct(jTot.sales > 0 ? jTot.profit / jTot.sales : 0)}</td>
       <td class="num">—</td>
       <td class="num">${fmtNum(jTot.drRolls)}</td>
       <td class="num">${fmtNum(jTot.nettKg / 1000, 2)}</td>
@@ -3870,18 +3600,14 @@ function renderCostReportPage() {
     </tr>
   `;
 
-  // POINT 3: DETAILED CONVERSION COST & FOH BY PERIOD (FILTERED & SORTED)
+  // POINT 3: DETAILED DAILY (VARIABLE) & FIXED (ALL LINES) FOH BREAKDOWN
   const fQuery = (document.getElementById("crFohSearch")?.value || "").trim().toLowerCase();
   const fSort = document.getElementById("crFohSort")?.value || "date_asc";
   const visibleFoh = d.periodRows.filter((p) => !fQuery || p.key.toLowerCase().includes(fQuery));
   visibleFoh.sort((a, b) => {
     if (fSort === "date_desc") return b.key.localeCompare(a.key);
     if (fSort === "foh_desc") return b.foh - a.foh;
-    if (fSort === "fohkg_desc") {
-      const ka = a.nettKg > 0 ? a.foh / a.nettKg : 0;
-      const kb = b.nettKg > 0 ? b.foh / b.nettKg : 0;
-      return kb - ka;
-    }
+    if (fSort === "fohkg_desc") return (b.nettKg > 0 ? b.foh / b.nettKg : 0) - (a.nettKg > 0 ? a.foh / a.nettKg : 0);
     return a.key.localeCompare(b.key);
   });
 
@@ -3890,21 +3616,23 @@ function renderCostReportPage() {
     fBody.innerHTML = `<tr><td colspan="12" class="table-empty">No FOH breakdown records match this filter.</td></tr>`;
   } else {
     fBody.innerHTML = visibleFoh.map((p) => {
-      const fohPerKg = p.nettKg > 0 ? p.foh / p.nettKg : 0;
+      const dailyPerKg = p.nettKg > 0 ? p.fohDaily / p.nettKg : 0;
+      const fixedPerKg = p.nettKg > 0 ? p.fohFixed / p.nettKg : 0;
+      const totalPerKg = p.nettKg > 0 ? p.foh / p.nettKg : 0;
       return `
         <tr>
           <td><strong>${escapeHtml(p.key)}</strong></td>
           <td class="num"><strong>${fmtNum(p.nettKg / 1000, 2)}</strong></td>
-          <td class="num">${fmtNum(p.kwh, 1)}</td>
-          <td class="num">${fmtRp(p.powerCost)}</td>
+          <td class="num">${fmtNum(p.kwh, 0)} kWh / <strong>${fmtRp(p.powerCost)}</strong></td>
           <td class="num">${fmtNum(p.dirPeople, 0)} org / <strong>${fmtRp(p.dirCost)}</strong></td>
-          <td class="num">${fmtNum(p.indPeople, 0)} org / <strong>${fmtRp(p.indCost)}</strong></td>
-          <td class="num">${fmtRp(p.maintCost)}</td>
-          <td class="num">${fmtRp(p.deprCost)}</td>
-          <td class="num">${fmtRp(p.ovhCost)}</td>
+          <td class="num">${fmtRp(p.bbkCost)}</td>
           <td class="num">${fmtRp(p.packCost)}</td>
+          <td class="num"><strong>${fmtRp(p.fohDaily)}</strong> <span class="text-muted">(${fmtRp(dailyPerKg)}/kg)</span></td>
+          <td class="num">${fmtRp(p.indCost)}</td>
+          <td class="num">${fmtRp(p.deprOvhCost)}</td>
+          <td class="num"><strong>${fmtRp(p.fohFixed)}</strong> <span class="text-muted">(${fmtRp(fixedPerKg)}/kg)</span></td>
           <td class="num"><strong>${fmtRp(p.foh)}</strong></td>
-          <td class="num col-sim-highlight"><strong>${fmtRp(fohPerKg)}</strong></td>
+          <td class="num col-sim-highlight"><strong>${fmtRp(totalPerKg)}</strong></td>
         </tr>
       `;
     }).join("");
@@ -3912,25 +3640,24 @@ function renderCostReportPage() {
 
   const fTot = visibleFoh.reduce((acc, p) => {
     acc.nettKg += p.nettKg; acc.kwh += p.kwh; acc.powerCost += p.powerCost;
-    acc.dirPeople += p.dirPeople; acc.dirCost += p.dirCost;
-    acc.indPeople += p.indPeople; acc.indCost += p.indCost;
-    acc.maintCost += p.maintCost; acc.deprCost += p.deprCost;
-    acc.ovhCost += p.ovhCost; acc.packCost += p.packCost; acc.foh += p.foh;
+    acc.dirPeople += p.dirPeople; acc.dirCost += p.dirCost; acc.bbkCost += p.bbkCost; acc.packCost += p.packCost;
+    acc.fohDaily += p.fohDaily; acc.indCost += p.indCost; acc.deprOvhCost += p.deprOvhCost;
+    acc.fohFixed += p.fohFixed; acc.foh += p.foh;
     return acc;
-  }, { nettKg: 0, kwh: 0, powerCost: 0, dirPeople: 0, dirCost: 0, indPeople: 0, indCost: 0, maintCost: 0, deprCost: 0, ovhCost: 0, packCost: 0, foh: 0 });
+  }, { nettKg: 0, kwh: 0, powerCost: 0, dirPeople: 0, dirCost: 0, bbkCost: 0, packCost: 0, fohDaily: 0, indCost: 0, deprOvhCost: 0, fohFixed: 0, foh: 0 });
 
   document.getElementById("crFohDetailFoot").innerHTML = `
     <tr>
       <td>TOTAL FOH SHOWN (${visibleFoh.length})</td>
       <td class="num">${fmtNum(fTot.nettKg / 1000, 2)}</td>
-      <td class="num">${fmtNum(fTot.kwh, 1)}</td>
-      <td class="num">${fmtRp(fTot.powerCost)}</td>
+      <td class="num">${fmtNum(fTot.kwh, 0)} kWh / ${fmtRp(fTot.powerCost)}</td>
       <td class="num">${fmtNum(fTot.dirPeople, 0)} org / ${fmtRp(fTot.dirCost)}</td>
-      <td class="num">${fmtNum(fTot.indPeople, 0)} org / ${fmtRp(fTot.indCost)}</td>
-      <td class="num">${fmtRp(fTot.maintCost)}</td>
-      <td class="num">${fmtRp(fTot.deprCost)}</td>
-      <td class="num">${fmtRp(fTot.ovhCost)}</td>
+      <td class="num">${fmtRp(fTot.bbkCost)}</td>
       <td class="num">${fmtRp(fTot.packCost)}</td>
+      <td class="num">${fmtRp(fTot.fohDaily)} (${fmtRp(fTot.nettKg > 0 ? fTot.fohDaily / fTot.nettKg : 0)}/kg)</td>
+      <td class="num">${fmtRp(fTot.indCost)}</td>
+      <td class="num">${fmtRp(fTot.deprOvhCost)}</td>
+      <td class="num">${fmtRp(fTot.fohFixed)} (${fmtRp(fTot.nettKg > 0 ? fTot.fohFixed / fTot.nettKg : 0)}/kg)</td>
       <td class="num">${fmtRp(fTot.foh)}</td>
       <td class="num col-sim-highlight">${fmtRp(fTot.nettKg > 0 ? fTot.foh / fTot.nettKg : 0)}</td>
     </tr>
@@ -3962,71 +3689,23 @@ function renderCostReportCharts(d) {
   if (chartCostReportProduct) chartCostReportProduct.destroy();
   chartCostReportProduct = new Chart(c2, {
     type: "bar",
-    data: {
-      labels: prodLabels,
-      datasets: [{ label: "Actual Tonnage (Ton)", data: prodVals, backgroundColor: "#932643", borderRadius: 6 }]
-    },
+    data: { labels: prodLabels, datasets: [{ label: "Actual Tonnage (Ton)", data: prodVals, backgroundColor: "#932643", borderRadius: 6 }] },
     options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false } } } }
   });
 }
 
 function exportCostReportExcel() {
-  if (typeof XLSX === "undefined") {
-    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat. Periksa koneksi internet.");
-    return;
-  }
+  if (typeof XLSX === "undefined") { showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat."); return; }
   const d = computeCostReportData();
-  const sheet1Data = d.periodRows.map((p) => ({
-    Period: p.key,
-    Logs: p.logs,
-    Qty_Rolls: p.rolls,
-    Actual_Nett_Ton: +(p.nettKg / 1000).toFixed(3),
-    Waste_kg: +p.wasteKg.toFixed(1),
-    Resin_Waste_Rp: Math.round(p.resinWaste),
-    FOH_Actual_Rp: Math.round(p.foh),
-    Total_HPP_Rp: Math.round(p.hpp),
-    HPP_per_kg: Math.round(p.nettKg > 0 ? p.hpp / p.nettKg : 0),
-    Est_Sales_Rp: Math.round(p.sales),
-    Est_Profit_Rp: Math.round(p.profit),
-    Nett_Profit_Rp: Math.round(p.nettProfit)
-  }));
-  const sheet2Data = d.jobRows.map((j) => ({
-    SPK_JobOrder: j.spk,
-    Customer: j.customer,
-    Product: j.product,
-    Margin_Pct: +(j.sales > 0 ? (j.profit / j.sales) * 100 : j.marginPct).toFixed(2),
-    Order_Rolls: j.orderRolls,
-    Actual_DR_Rolls: j.drRolls,
-    Actual_Nett_Ton: +(j.nettKg / 1000).toFixed(3),
-    HPP_per_kg: Math.round(j.nettKg > 0 ? j.hpp / j.nettKg : 0),
-    Total_HPP_Rp: Math.round(j.hpp),
-    Est_Sales_Rp: Math.round(j.sales),
-    Est_Profit_Rp: Math.round(j.profit),
-    PPIC_Status: j.ppicStatus
-  }));
-  const sheet3Data = d.periodRows.map((p) => ({
-    Period: p.key,
-    Actual_Nett_Ton: +(p.nettKg / 1000).toFixed(3),
-    Power_kWh: +p.kwh.toFixed(1),
-    Power_Cost_Rp: Math.round(p.powerCost),
-    Direct_Ops_Orang: Math.round(p.dirPeople),
-    Direct_Ops_Rp: Math.round(p.dirCost),
-    Indirect_Staff_Orang: Math.round(p.indPeople),
-    Indirect_Staff_Rp: Math.round(p.indCost),
-    Maint_Rp: Math.round(p.maintCost),
-    Depr_Rp: Math.round(p.deprCost),
-    Overhead_Rp: Math.round(p.ovhCost),
-    Packaging_Rp: Math.round(p.packCost),
-    Total_FOH_Rp: Math.round(p.foh),
-    FOH_per_kg_Rp: Math.round(p.nettKg > 0 ? p.foh / p.nettKg : 0)
-  }));
-
+  const s1 = d.periodRows.map((p) => ({ Period: p.key, Logs: p.logs, Qty_Rolls: p.rolls, Nett_Ton: +(p.nettKg / 1000).toFixed(3), Waste_kg: +p.wasteKg.toFixed(1), Resin_Waste_Rp: Math.round(p.resinWaste), FOH_Daily_Rp: Math.round(p.fohDaily), FOH_Fixed_Rp: Math.round(p.fohFixed), Total_HPP_Rp: Math.round(p.hpp), HPP_per_kg: Math.round(p.nettKg > 0 ? p.hpp / p.nettKg : 0), Est_Sales_Rp: Math.round(p.sales), Est_Profit_Rp: Math.round(p.profit), Nett_Profit_Rp: Math.round(p.nettProfit) }));
+  const s2 = d.jobRows.map((j) => ({ SPK: j.spk, Customer: j.customer, Product: j.product, Margin_Pct: +(j.sales > 0 ? (j.profit / j.sales) * 100 : j.marginPct).toFixed(2), Order_Rolls: j.orderRolls, Actual_Rolls: j.drRolls, Nett_Ton: +(j.nettKg / 1000).toFixed(3), HPP_per_kg: Math.round(j.nettKg > 0 ? j.hpp / j.nettKg : 0), Total_HPP_Rp: Math.round(j.hpp), Est_Sales_Rp: Math.round(j.sales), Est_Profit_Rp: Math.round(j.profit), PPIC_Status: j.ppicStatus }));
+  const s3 = d.periodRows.map((p) => ({ Period: p.key, Nett_Ton: +(p.nettKg / 1000).toFixed(3), Power_kWh: +p.kwh.toFixed(1), Power_Rp: Math.round(p.powerCost), Direct_Ops_Orang: Math.round(p.dirPeople), Direct_Ops_Rp: Math.round(p.dirCost), BBK_Sparepart_Rp: Math.round(p.bbkCost), Packaging_Rp: Math.round(p.packCost), Subtotal_Daily_Rp: Math.round(p.fohDaily), Indirect_Fixed_Rp: Math.round(p.indCost), Depr_Ovh_Fixed_Rp: Math.round(p.deprOvhCost), Subtotal_Fixed_Rp: Math.round(p.fohFixed), Total_FOH_Rp: Math.round(p.foh), FOH_per_kg_Rp: Math.round(p.nettKg > 0 ? p.foh / p.nettKg : 0) }));
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1Data), "1_Period_Summary");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2Data), "2_JobOrder_Margin");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3Data), "3_FOH_Detail");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s1), "1_Period_Summary");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s2), "2_JobOrder_Margin");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(s3), "3_FOH_Daily_Fixed");
   XLSX.writeFile(wb, `Production_Cost_Report_${d.from || "start"}_to_${d.to || "end"}.xlsx`);
-  showToast("success", "Excel Exported", "Production Cost Report (3 sheet) berhasil diunduh (.xlsx).");
+  showToast("success", "Excel Exported", "Production Cost Report berhasil diunduh (.xlsx).");
 }
 
 /* ============================================================================
@@ -4041,15 +3720,9 @@ function renderCustomerMarginPage() {
   const badge = document.getElementById("cmCountBadge");
   if (badge) badge.textContent = `${all.length} Customer Rules Saved`;
 
-  const visible = all.filter((c) =>
-    !q ||
-    c.customer.toLowerCase().includes(q) ||
-    c.product.toLowerCase().includes(q) ||
-    (c.notes || "").toLowerCase().includes(q)
-  );
-
+  const visible = all.filter((c) => !q || c.customer.toLowerCase().includes(q) || c.product.toLowerCase().includes(q) || (c.notes || "").toLowerCase().includes(q));
   if (!visible.length) {
-    body.innerHTML = `<tr><td colspan="6" class="table-empty">No customer margin rules found. Click "+ Add Customer Margin" or "Upload Excel".</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="table-empty">No customer margin rules found.</td></tr>`;
     return;
   }
 
@@ -4079,12 +3752,10 @@ function renderCustomerMarginPage() {
       if (target) openCustomerMarginModal(target);
     });
   });
-
   body.querySelectorAll("[data-del-cm]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const id = btn.dataset.delCm;
       if (!confirm("Hapus aturan Customer Margin ini dari Firestore?")) return;
-      await deleteCustomerMarginFromFirebase(id);
+      await deleteCustomerMarginFromFirebase(btn.dataset.delCm);
     });
   });
 }
@@ -4101,15 +3772,10 @@ function openCustomerMarginModal(cm = null) {
   document.getElementById("cmCustomerInput").focus();
 }
 
-function closeCustomerMarginModal() {
-  document.getElementById("customerMarginModal")?.classList.remove("open");
-}
+function closeCustomerMarginModal() { document.getElementById("customerMarginModal")?.classList.remove("open"); }
 
 function downloadCustomerMarginTemplate() {
-  if (typeof XLSX === "undefined") {
-    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat.");
-    return;
-  }
+  if (typeof XLSX === "undefined") { showToast("warning", "SheetJS Missing", "Library Excel belum termuat."); return; }
   const rows = [
     { Customer: "CVT - PT. Sun Paper Source", Product: "ALL", Margin_Pct: 17, Notes: "Internal Converting Rate" },
     { Customer: "PM - PT. Sun Paper Source", Product: "Hand Roll Stretch Film (17µm)", Margin_Pct: 14, Notes: "Paper Mill Hand Roll" }
@@ -4120,38 +3786,35 @@ function downloadCustomerMarginTemplate() {
 }
 
 function handleCustomerMarginExcelUpload(file) {
-  if (typeof XLSX === "undefined") {
-    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat.");
-    return;
-  }
+  if (typeof XLSX === "undefined") return;
   readExcelFileToJson(file, async (rows) => {
     const parsed = rows.map((row) => {
       const nr = {};
       Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; });
       const customer = String(pickRowField(nr, ["customer", "customername", "pelanggan", "client", "buyer"], "")).trim();
       if (!customer) return null;
-      const product = String(pickRowField(nr, ["product", "produk", "productscope", "tipe"], "ALL")).trim() || "ALL";
-      const marginPct = Number(pickRowField(nr, ["marginpct", "margin", "targetmargin", "persenmargin"], 15)) || 0;
-      const notes = String(pickRowField(nr, ["notes", "keterangan", "catatan", "remarks"], "")).trim();
-      return { customer, product, marginPct, notes, updatedAt: Date.now() };
+      return {
+        customer,
+        product: String(pickRowField(nr, ["product", "produk", "productscope", "tipe"], "ALL")).trim() || "ALL",
+        marginPct: Number(pickRowField(nr, ["marginpct", "margin", "targetmargin", "persenmargin"], 15)) || 0,
+        notes: String(pickRowField(nr, ["notes", "keterangan", "catatan", "remarks"], "")).trim(),
+        updatedAt: Date.now()
+      };
     }).filter(Boolean);
-
-    if (!parsed.length) {
-      showToast("warning", "Format Tidak Sesuai", "Pastikan kolom Customer & Margin_Pct tersedia.");
-      return;
-    }
+    if (!parsed.length) { showToast("warning", "Format Tidak Sesuai", "Kolom Customer & Margin_Pct wajib ada."); return; }
     await batchSaveCustomerMarginsToFirebase(parsed);
   });
 }
 
 /* ============================================================================
-   PRODUCTION COST REFERENCE RENDERERS (PURE PRICE ONLY)
+   PRODUCTION COST REFERENCE (DAILY VARIABLE VS FIXED MONTHLY ALL-LINES)
 ============================================================================ */
 function renderHppSubModules(calc) {
   const drCtx = calc.drCtx;
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-  setText("hppPowerDrSummary", `Pure Power Reference: ${state.hpp.voltage}V 3Φ | cos φ ${state.hpp.powerFactor} | PLN ${fmtRp(state.hpp.plnRate)}/kWh`);
+  // PANEL 1: POWER & AMPERE [DAILY]
+  setText("hppPowerDrSummary", `Daily Variable Power Reference: ${state.hpp.voltage}V 3Φ | cos φ ${state.hpp.powerFactor} | PLN ${fmtRp(state.hpp.plnRate)}/kWh`);
   const mpBody = document.getElementById("hppMicronPowerBody");
   if (mpBody) {
     mpBody.innerHTML = drCtx.micronPowerRows.map((row) => `
@@ -4184,60 +3847,137 @@ function renderHppSubModules(calc) {
     });
   }
 
-  const unitLabel = state.hpp.laborBasis === "day" ? "Orang / Hari" : "Orang / Shift";
-  setText("hppLaborDrSummary", `Manpower Rate Reference: Per ${unitLabel} (OS ${fmtRp(state.hpp.laborRates.os)} | HL1 ${fmtRp(state.hpp.laborRates.hl1)} | HL2 ${fmtRp(state.hpp.laborRates.hl2)})`);
+  // PANEL 2: DIRECT LABOR RATE [DAILY — SHIFT COORD, OPERATOR, HELPER]
+  const dRoles = state.hpp.directRoles || DEFAULT_DIRECT_ROLES;
+  setText("hppDirectLaborSummary", `Direct Labor (Daily): ${fmtNum(drCtx.directPeopleShift)} Org/Shift | ${fmtRp(drCtx.directCostShift)}/Shift`);
+  const dlBody = document.getElementById("hppDirectLaborBody");
+  if (dlBody) {
+    dlBody.innerHTML = dRoles.map((r, idx) => {
+      const rate = getTierDailyRate(r.tier, r.customRate);
+      const sub = rate * (Number(r.defaultCount) || 0);
+      const isCustom = String(r.tier).toUpperCase() === "CUSTOM";
+      return `
+        <tr>
+          <td><strong>${escapeHtml(r.label)}</strong></td>
+          <td>
+            <select class="select-compact" data-dir-idx="${idx}" data-dir-field="tier">
+              <option value="OS" ${r.tier === "OS" ? "selected" : ""}>OS</option>
+              <option value="HL1" ${r.tier === "HL1" ? "selected" : ""}>HL1</option>
+              <option value="HL2" ${r.tier === "HL2" ? "selected" : ""}>HL2</option>
+              <option value="CUSTOM" ${isCustom ? "selected" : ""}>Custom</option>
+            </select>
+          </td>
+          <td class="num">
+            ${isCustom
+              ? `<input type="number" class="input-table wide" data-dir-idx="${idx}" data-dir-field="customRate" value="${r.customRate || rate}" step="1000" />`
+              : `<strong>${fmtRp(rate)}</strong>`
+            }
+          </td>
+          <td class="num"><input type="number" class="input-table sm" data-dir-idx="${idx}" data-dir-field="defaultCount" value="${r.defaultCount}" min="0" step="1" /></td>
+          <td class="num"><strong>${fmtRp(sub)}</strong></td>
+          <td class="wrap-col">${escapeHtml(r.note || "")}</td>
+        </tr>
+      `;
+    }).join("");
 
-  const lBody = document.getElementById("hppLaborBody");
-  const laborGroups = [drCtx.directLabor, drCtx.indirectLabor];
-  if (lBody) {
-    lBody.innerHTML = laborGroups.map((g) => `
-      <tr>
-        <td><strong>${g.label}</strong></td>
-        <td class="num"><input type="number" class="input-table sm" data-labor-group="${g.key}" data-labor-tier="os" value="${g.os}" min="0" step="1" /></td>
-        <td class="num"><input type="number" class="input-table sm" data-labor-group="${g.key}" data-labor-tier="hl1" value="${g.hl1}" min="0" step="1" /></td>
-        <td class="num"><input type="number" class="input-table sm" data-labor-group="${g.key}" data-labor-tier="hl2" value="${g.hl2}" min="0" step="1" /></td>
-        <td class="num"><strong>${fmtNum(g.totalPeople)} Orang</strong></td>
-        <td class="num">${fmtRp(g.avgRatePerPerson)}</td>
-        <td class="num"><strong>${fmtRp(g.totalUnitCost)}</strong></td>
-        <td class="num">${fmtRp(g.costPerMonth)}</td>
-      </tr>
-    `).join("");
-
-    lBody.querySelectorAll("[data-labor-group]").forEach((el) => {
-      const grp = el.dataset.laborGroup;
-      const tier = el.dataset.laborTier;
-      el.addEventListener("input", () => {
-        state.hpp[grp][tier] = Math.max(0, parseInt(el.value, 10) || 0);
-        updateHppLiveNumbers(true);
-      });
-      el.addEventListener("change", () => {
-        state.hpp[grp][tier] = Math.max(0, parseInt(el.value, 10) || 0);
-        renderHppPage();
-        scheduleSaveConfigToFirebase(state.lang === "id" ? "Komposisi Manpower OS/HL1/HL2" : "OS/HL1/HL2 Manpower Setup");
-      });
+    dlBody.querySelectorAll("[data-dir-idx]").forEach((el) => {
+      const idx = parseInt(el.dataset.dirIdx, 10);
+      const field = el.dataset.dirField;
+      const applyDir = () => {
+        if (field === "tier") state.hpp.directRoles[idx].tier = el.value;
+        else if (field === "customRate") state.hpp.directRoles[idx].customRate = Math.max(0, parseFloat(el.value) || 0);
+        else if (field === "defaultCount") state.hpp.directRoles[idx].defaultCount = Math.max(0, parseInt(el.value, 10) || 0);
+      };
+      el.addEventListener("input", () => { if (field !== "tier") { applyDir(); updateHppLiveNumbers(true); } });
+      el.addEventListener("change", () => { applyDir(); renderHppPage(); scheduleSaveConfigToFirebase("Direct Labor Rate (Daily)"); });
     });
   }
-  const lFoot = document.getElementById("hppLaborFoot");
-  if (lFoot) {
-    const totPeople = drCtx.directLabor.totalPeople + drCtx.indirectLabor.totalPeople;
-    const totUnit = drCtx.directLabor.totalUnitCost + drCtx.indirectLabor.totalUnitCost;
-    const avgRate = totPeople > 0 ? totUnit / totPeople : 0;
-    const totMo = drCtx.directLabor.costPerMonth + drCtx.indirectLabor.costPerMonth;
-    lFoot.innerHTML = `
+  const dlFoot = document.getElementById("hppDirectLaborFoot");
+  if (dlFoot) {
+    dlFoot.innerHTML = `
       <tr>
-        <td>TOTAL MANPOWER REFERENCE</td>
-        <td class="num">${drCtx.directLabor.os + drCtx.indirectLabor.os}</td>
-        <td class="num">${drCtx.directLabor.hl1 + drCtx.indirectLabor.hl1}</td>
-        <td class="num">${drCtx.directLabor.hl2 + drCtx.indirectLabor.hl2}</td>
-        <td class="num">${fmtNum(totPeople)} Orang</td>
-        <td class="num">${fmtRp(avgRate)}</td>
-        <td class="num">${fmtRp(totUnit)}</td>
-        <td class="num">${fmtRp(totMo)}</td>
+        <td>TOTAL DIRECT LABOR (REF / SHIFT)</td>
+        <td>—</td>
+        <td class="num">—</td>
+        <td class="num">${fmtNum(drCtx.directPeopleShift)} Orang</td>
+        <td class="num">${fmtRp(drCtx.directCostShift)}</td>
+        <td>Actual headcount per shift auto-synced from Daily Report</td>
       </tr>
     `;
   }
 
-  setText("hppPackDrSummary", `Pure Packaging Unit Price Reference | Avg: ${fmtRp(drCtx.avgPackPerRoll)} / Roll`);
+  // PANEL 3: INDIRECT LABOR [FIXED MONTHLY — ALL LINES, CUSTOMIZABLE]
+  const iRoles = state.hpp.indirectRoles || DEFAULT_INDIRECT_ROLES;
+  const indTot = getTotalIndirectMonthly();
+  setText("hppIndirectLaborSummary", `Total Indirect (Fixed/Mo): ${fmtNum(indTot.people)} Orang | ${fmtRp(indTot.totalMonth)} / Bulan`);
+  const ilBody = document.getElementById("hppIndirectLaborBody");
+  if (ilBody) {
+    ilBody.innerHTML = iRoles.map((it, idx) => {
+      const sal = getIndirectRoleMonthlySalary(it);
+      const tot = sal * (Number(it.count) || 0);
+      const isCustom = String(it.tier || "CUSTOM").toUpperCase() === "CUSTOM";
+      return `
+        <tr>
+          <td><input type="text" style="width:230px;" data-ind-idx="${idx}" data-ind-field="role" value="${escapeHtml(it.role)}" /></td>
+          <td>
+            <select class="select-compact" data-ind-idx="${idx}" data-ind-field="tier">
+              <option value="CUSTOM" ${isCustom ? "selected" : ""}>Custom (Rp/Bln)</option>
+              <option value="OS" ${it.tier === "OS" ? "selected" : ""}>OS (×26 hr)</option>
+              <option value="HL1" ${it.tier === "HL1" ? "selected" : ""}>HL1 (×26 hr)</option>
+              <option value="HL2" ${it.tier === "HL2" ? "selected" : ""}>HL2 (×26 hr)</option>
+            </select>
+          </td>
+          <td class="num"><input type="number" class="input-table sm" data-ind-idx="${idx}" data-ind-field="count" value="${it.count}" min="0" step="1" /></td>
+          <td class="num">
+            ${isCustom
+              ? `<input type="number" class="input-table wide" data-ind-idx="${idx}" data-ind-field="customSalary" value="${it.customSalary}" min="0" step="100000" />`
+              : `<strong>${fmtRp(sal)}</strong>`
+            }
+          </td>
+          <td class="num"><strong>${fmtRp(tot)}</strong></td>
+          <td><button type="button" class="btn-danger-ghost btn-sm" data-del-ind="${idx}">Del</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    ilBody.querySelectorAll("[data-ind-idx]").forEach((el) => {
+      const idx = parseInt(el.dataset.indIdx, 10);
+      const field = el.dataset.indField;
+      const applyInd = () => {
+        if (field === "role") state.hpp.indirectRoles[idx].role = el.value;
+        else if (field === "tier") state.hpp.indirectRoles[idx].tier = el.value;
+        else if (field === "count") state.hpp.indirectRoles[idx].count = Math.max(0, parseInt(el.value, 10) || 0);
+        else if (field === "customSalary") state.hpp.indirectRoles[idx].customSalary = Math.max(0, parseFloat(el.value) || 0);
+      };
+      el.addEventListener("input", () => { if (field === "count" || field === "customSalary") { applyInd(); updateHppLiveNumbers(true); } });
+      el.addEventListener("change", () => { applyInd(); renderHppPage(); scheduleSaveConfigToFirebase("Indirect Labor (Fixed/Month)"); });
+    });
+
+    ilBody.querySelectorAll("[data-del-ind]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.delInd, 10);
+        state.hpp.indirectRoles.splice(idx, 1);
+        renderHppPage();
+        scheduleSaveConfigToFirebase("Delete Indirect Role");
+      });
+    });
+  }
+  const ilFoot = document.getElementById("hppIndirectLaborFoot");
+  if (ilFoot) {
+    ilFoot.innerHTML = `
+      <tr>
+        <td>TOTAL INDIRECT LABOR (FIXED / MONTH — ALL LINES)</td>
+        <td>—</td>
+        <td class="num">${fmtNum(indTot.people)} Orang</td>
+        <td class="num">—</td>
+        <td class="num">${fmtRp(indTot.totalMonth)}</td>
+        <td>—</td>
+      </tr>
+    `;
+  }
+
+  // PANEL 4: PACKAGING [DAILY]
+  setText("hppPackDrSummary", `Daily Variable Packaging Unit Price | Avg: ${fmtRp(drCtx.avgPackPerRoll)} / Roll`);
   const pkBody = document.getElementById("hppPackBody");
   if (pkBody) {
     pkBody.innerHTML = drCtx.packagingRows.map((p, idx) => `
@@ -4257,34 +3997,16 @@ function renderHppSubModules(calc) {
       const prodName = drCtx.packagingRows[idx]?.product;
       if (!prodName) return;
       const applyPack = () => {
-        if (!state.hpp.packagingByProduct[prodName]) {
-          state.hpp.packagingByProduct[prodName] = { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 5000 };
-        }
+        if (!state.hpp.packagingByProduct[prodName]) state.hpp.packagingByProduct[prodName] = { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 5000 };
         state.hpp.packagingByProduct[prodName][field] = Math.max(field === "rollsPerCarton" ? 1 : 0, parseFloat(el.value) || 0);
       };
-      el.addEventListener("input", () => {
-        applyPack();
-        updateHppLiveNumbers(true);
-      });
-      el.addEventListener("change", () => {
-        applyPack();
-        renderHppPage();
-        scheduleSaveConfigToFirebase(state.lang === "id" ? `Packaging ${prodName}` : `Packaging ${prodName}`);
-      });
+      el.addEventListener("input", () => { applyPack(); updateHppLiveNumbers(true); });
+      el.addEventListener("change", () => { applyPack(); renderHppPage(); scheduleSaveConfigToFirebase(`Packaging ${prodName}`); });
     });
   }
   const pkFoot = document.getElementById("hppPackFoot");
   if (pkFoot) {
-    pkFoot.innerHTML = `
-      <tr>
-        <td>AVERAGE PACKAGING PRICE</td>
-        <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num">${fmtRp(drCtx.avgPackPerRoll)} / Roll</td>
-      </tr>
-    `;
+    pkFoot.innerHTML = `<tr><td>AVERAGE PACKAGING PRICE</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">${fmtRp(drCtx.avgPackPerRoll)} / Roll</td></tr>`;
   }
 }
 
@@ -4303,11 +4025,10 @@ function updateHppLiveNumbers(skipSubModuleRebuild = false) {
 
   const fohFoot = document.getElementById("hppFohFoot");
   if (fohFoot) {
-    fohFoot.innerHTML = `<tr><td>TOTAL FOH REFERENCE</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td>Pure unit &amp; monthly rate reference</td></tr>`;
+    fohFoot.innerHTML = `<tr><td>TOTAL FOH REFERENCE (DAILY + FIXED)</td><td>—</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td>Daily: ${fmtRp(calc.totalDailyMo)} | Fixed (All Lines): ${fmtRp(calc.totalFixedMo)}</td></tr>`;
   }
 
   if (!skipSubModuleRebuild) renderHppSubModules(calc);
-
   updateSimCommercialOutputs();
   renderDashboard();
   renderCostReportPage();
@@ -4328,28 +4049,50 @@ function renderHppPage() {
     `).join("");
   }
 
-  const fohBody = document.getElementById("hppFohBody");
-  if (fohBody) {
-    fohBody.innerHTML = calc.rows.map((r, idx) => `
+  const renderRowHtml = (r, idx) => {
+    const badge = r.group === "DAILY"
+      ? `<span class="pill pill-info">DAILY (Per Machine/Product)</span>`
+      : `<span class="pill pill-burgundy">FIXED MONTHLY (All Lines)</span>`;
+    const btnHtml = r.tabLink
+      ? ` <button type="button" class="btn-ghost btn-sm" data-jump-foh="${r.tabLink}" style="margin-left:6px;">Configure</button>`
+      : r.pageJump
+        ? ` <button type="button" class="btn-burgundy-ghost btn-sm" data-jump-page="${r.pageJump}" style="margin-left:6px;">Open BBK</button>`
+        : "";
+    return `
       <tr>
-        <td><strong>${r.name}</strong>${r.tabLink ? ` <button type="button" class="btn-ghost btn-sm" data-jump-foh="${r.tabLink}" style="margin-left:6px;">Configure</button>` : ""}</td>
+        <td><strong>${r.name}</strong>${btnHtml}</td>
+        <td>${badge}</td>
         <td class="num" id="hppFohParam_${idx}">${r.unit.startsWith("Rp") ? fmtRp(r.param) : fmtNum(r.param, r.unit.startsWith("kW") ? 1 : 0)}</td>
         <td>${r.unit}</td>
         <td class="num" id="hppFohMo_${idx}">${r.editMoneyKey ? `<input type="number" class="input-table wide" data-hpp-key="${r.editMoneyKey}" value="${r.mo}" step="500000" />` : fmtRp(r.mo)}</td>
         <td class="num" id="hppFohHr_${idx}">${fmtRp(r.hr)}</td>
         <td class="wrap-col">${r.note}</td>
       </tr>
-    `).join("");
+    `;
+  };
+
+  const fohBody = document.getElementById("hppFohBody");
+  if (fohBody) {
+    const dailyCount = calc.dailyRows.length;
+    fohBody.innerHTML =
+      `<tr class="foh-group-row"><td colspan="7">A. DAILY VARIABLE COSTS — Compared vs Product Tonnage (Rp/kg)</td></tr>` +
+      calc.dailyRows.map((r, i) => renderRowHtml(r, i)).join("") +
+      `<tr class="foh-group-row"><td colspan="7">B. FIXED MONTHLY COSTS — Allocated across All Lines</td></tr>` +
+      calc.fixedRows.map((r, i) => renderRowHtml(r, dailyCount + i)).join("");
   }
+
   const fohFoot = document.getElementById("hppFohFoot");
   if (fohFoot) {
-    fohFoot.innerHTML = `<tr><td>TOTAL FOH REFERENCE</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td>Pure unit &amp; monthly rate reference</td></tr>`;
+    fohFoot.innerHTML = `<tr><td>TOTAL FOH REFERENCE (DAILY + FIXED)</td><td>—</td><td class="num">—</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td>Daily: ${fmtRp(calc.totalDailyMo)} | Fixed (All Lines): ${fmtRp(calc.totalFixedMo)}</td></tr>`;
   }
 
   renderHppSubModules(calc);
 
   document.querySelectorAll("[data-jump-foh]").forEach((btn) => {
     btn.addEventListener("click", () => switchFohTab(btn.dataset.jumpFoh));
+  });
+  document.querySelectorAll("[data-jump-page]").forEach((btn) => {
+    btn.addEventListener("click", () => navigateToPage(btn.dataset.jumpPage));
   });
 
   document.querySelectorAll("[data-resin-key]").forEach((el) => {
@@ -4362,20 +4105,13 @@ function renderHppPage() {
       const target = RESIN_LIST.find((r) => r.key === el.dataset.resinKey);
       if (target) target.price = parseFloat(el.value) || 0;
       refreshAllCalculatedViews();
-      scheduleSaveConfigToFirebase(state.lang === "id" ? "Harga Bahan Baku (Resin)" : "Raw Material Price (Resin)");
+      scheduleSaveConfigToFirebase("Raw Material Price (Resin)");
     });
   });
 
   document.querySelectorAll("[data-hpp-key]").forEach((el) => {
-    el.addEventListener("input", () => {
-      state.hpp[el.dataset.hppKey] = parseFloat(el.value) || 0;
-      updateHppLiveNumbers(true);
-    });
-    el.addEventListener("change", () => {
-      state.hpp[el.dataset.hppKey] = parseFloat(el.value) || 0;
-      updateHppLiveNumbers(false);
-      scheduleSaveConfigToFirebase(state.lang === "id" ? "Parameter Biaya Konversi / FOH" : "Conversion / FOH Parameter");
-    });
+    el.addEventListener("input", () => { state.hpp[el.dataset.hppKey] = parseFloat(el.value) || 0; updateHppLiveNumbers(true); });
+    el.addEventListener("change", () => { state.hpp[el.dataset.hppKey] = parseFloat(el.value) || 0; updateHppLiveNumbers(false); scheduleSaveConfigToFirebase("Fixed Monthly FOH Parameter"); });
   });
 }
 
@@ -4385,7 +4121,8 @@ function switchFohTab(tabKey) {
   const map = {
     summary: "hppFohPanelSummary",
     power: "hppFohPanelPower",
-    labor: "hppFohPanelLabor",
+    direct: "hppFohPanelDirect",
+    indirect: "hppFohPanelIndirect",
     packaging: "hppFohPanelPack"
   };
   Object.entries(map).forEach(([k, id]) => {
@@ -4394,7 +4131,7 @@ function switchFohTab(tabKey) {
 }
 
 /* ============================================================================
-   FORMULA CATALOG (EDIT NAME, LOAD & DELETE)
+   FORMULA CATALOG
 ============================================================================ */
 function renderDatabaseQc() {
   const layerFilter = document.getElementById("dbLayerFilter")?.value || "ALL";
@@ -4424,18 +4161,15 @@ function renderDatabaseQc() {
       <td class="num">${d.calc.qc.peelCling} N</td>
       <td>
         <div class="action-group">
-          <button type="button" class="btn-burgundy-ghost btn-sm" data-rename-catalog="${escapeHtml(d.id)}" title="Edit Product Name">Edit</button>
+          <button type="button" class="btn-burgundy-ghost btn-sm" data-rename-catalog="${escapeHtml(d.id)}">Edit</button>
           <button type="button" class="btn-ghost btn-sm" data-load-catalog="${escapeHtml(d.id)}">Load</button>
-          <button type="button" class="btn-danger-ghost btn-sm" data-delete-catalog="${escapeHtml(d.id)}" title="Delete from Firebase">Delete</button>
+          <button type="button" class="btn-danger-ghost btn-sm" data-delete-catalog="${escapeHtml(d.id)}">Delete</button>
         </div>
       </td>
     </tr>
   `).join("");
 
-  document.querySelectorAll("[data-rename-catalog]").forEach((btn) => {
-    btn.addEventListener("click", () => openRenameCatalogModal(btn.dataset.renameCatalog));
-  });
-
+  document.querySelectorAll("[data-rename-catalog]").forEach((btn) => btn.addEventListener("click", () => openRenameCatalogModal(btn.dataset.renameCatalog)));
   document.querySelectorAll("[data-load-catalog]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const item = state.catalog.find((c) => c.id === btn.dataset.loadCatalog);
@@ -4450,21 +4184,63 @@ function renderDatabaseQc() {
       state.modifyUnlocked[item.layerKey] = false;
       syncStaticInputsFromState();
       refreshAllCalculatedViews();
-      scheduleSaveConfigToFirebase(
-        state.lang === "id" ? `Muat Formula "${item.name}" (${item.layerKey})` : `Load Formula "${item.name}" (${item.layerKey})`
-      );
+      scheduleSaveConfigToFirebase(`Load Formula "${item.name}" (${item.layerKey})`);
       navigateToPage("page-simulasi");
     });
   });
-
-  document.querySelectorAll("[data-delete-catalog]").forEach((btn) => {
-    btn.addEventListener("click", () => openDeleteCatalogModal(btn.dataset.deleteCatalog));
-  });
+  document.querySelectorAll("[data-delete-catalog]").forEach((btn) => btn.addEventListener("click", () => openDeleteCatalogModal(btn.dataset.deleteCatalog)));
 }
 
 /* ============================================================================
-   DAILY REPORT (WITH SEARCH, MODIFY & DELETE SYNCED TO FIREBASE)
+   DAILY REPORT — DYNAMIC CREW (SHIFT COORD + OPERATORS + HELPERS) & AUTO POWER
 ============================================================================ */
+function syncDirectOpsAutoCount() {
+  const opInputs = Array.from(document.querySelectorAll("#mrOperatorList input[type='text']"));
+  const helperInputs = Array.from(document.querySelectorAll("#mrHelperList input[type='text']"));
+  const opCount = opInputs.filter((i) => i.value.trim() !== "").length;
+  const helperCount = helperInputs.filter((i) => i.value.trim() !== "").length;
+  const coordCount = (document.getElementById("mrCoord")?.value || "").trim() ? 1 : 0;
+
+  const opCountEl = document.getElementById("mrOpCount");
+  const helperCountEl = document.getElementById("mrHelperCount");
+  const directEl = document.getElementById("mrDirectOps");
+  if (opCountEl) opCountEl.textContent = String(opCount);
+  if (helperCountEl) helperCountEl.textContent = String(helperCount);
+  if (directEl) directEl.value = String(coordCount + opCount + helperCount);
+}
+
+function addCrewInputRow(listId, placeholder, value = "") {
+  const list = document.getElementById(listId);
+  if (!list) return;
+  const row = document.createElement("div");
+  row.className = "crew-row";
+  row.innerHTML = `
+    <input type="text" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(value)}" />
+    <button type="button" class="crew-remove-btn" title="Remove">&times;</button>
+  `;
+  row.querySelector("input").addEventListener("input", syncDirectOpsAutoCount);
+  row.querySelector(".crew-remove-btn").addEventListener("click", () => {
+    row.remove();
+    syncDirectOpsAutoCount();
+  });
+  list.appendChild(row);
+  syncDirectOpsAutoCount();
+}
+
+function setCrewListValues(listId, placeholder, values) {
+  const list = document.getElementById(listId);
+  if (!list) return;
+  list.innerHTML = "";
+  const arr = Array.isArray(values) && values.length ? values : [""];
+  arr.forEach((v) => addCrewInputRow(listId, placeholder, v));
+}
+
+function collectCrewListValues(listId) {
+  return Array.from(document.querySelectorAll(`#${listId} input[type='text']`))
+    .map((i) => i.value.trim())
+    .filter(Boolean);
+}
+
 function openDailyReportModal(origIdx = null) {
   syncProductSelectOptions();
   const modal = document.getElementById("reportModal");
@@ -4476,17 +4252,10 @@ function openDailyReportModal(origIdx = null) {
     ? (state.lang === "id" ? `Modif Laporan Harian — ${r.spk}` : `Modify Daily Report — ${r.spk}`)
     : (state.lang === "id" ? "Tambah Log Produksi Harian" : "Add Daily Production Log");
   const saveBtn = document.getElementById("saveReportBtn");
-  if (saveBtn) {
-    saveBtn.textContent = isEdit
-      ? (state.lang === "id" ? "Simpan Perubahan" : "Save Changes")
-      : (state.lang === "id" ? "Simpan ke Laporan Harian" : "Save to Daily Report");
-  }
+  if (saveBtn) saveBtn.textContent = isEdit ? (state.lang === "id" ? "Simpan Perubahan" : "Save Changes") : (state.lang === "id" ? "Simpan ke Laporan Harian" : "Save to Daily Report");
 
   document.getElementById("mrEditId").value = rawDocId;
   document.getElementById("mrEditIdx").value = isEdit ? String(origIdx) : "";
-
-  const defDir = (state.hpp.directStaff?.os || 0) + (state.hpp.directStaff?.hl1 || 0) + (state.hpp.directStaff?.hl2 || 0);
-  const defInd = (state.hpp.indirectStaff?.os || 0) + (state.hpp.indirectStaff?.hl1 || 0) + (state.hpp.indirectStaff?.hl2 || 0);
 
   if (isEdit && r) {
     const joSel = document.getElementById("mrJobOrder");
@@ -4501,18 +4270,14 @@ function openDailyReportModal(origIdx = null) {
       }
       coordSel.value = r.coord;
     }
-    document.getElementById("mrOp").value = r.op;
-    document.getElementById("mrHelper").value = r.helper;
+    setCrewListValues("mrOperatorList", "Nama Operator...", r.operators);
+    setCrewListValues("mrHelperList", "Nama Helper...", r.helpers);
     document.getElementById("mrSpk").value = r.spk;
     const prodSel = document.getElementById("mrProduct");
-    if (prodSel && Array.from(prodSel.options).some((o) => o.value === r.product)) {
-      prodSel.value = r.product;
-    }
+    if (prodSel && Array.from(prodSel.options).some((o) => o.value === r.product)) prodSel.value = r.product;
     document.getElementById("mrThickness").value = r.thickness;
     document.getElementById("mrSpeed").value = r.speed;
     document.getElementById("mrAmpere").value = r.ampere;
-    document.getElementById("mrDirectOps").value = r.directOps !== null ? r.directOps : defDir;
-    document.getElementById("mrIndirectOps").value = r.indirectOps !== null ? r.indirectOps : defInd;
     document.getElementById("mrCoeff").value = r.coeff || 0.41;
     document.getElementById("mrGross").value = r.gross;
     document.getElementById("mrCore").value = r.core;
@@ -4528,16 +4293,18 @@ function openDailyReportModal(origIdx = null) {
     document.getElementById("mrDate").value = getLocalTodayStr();
     document.getElementById("mrLine").value = "Line 1";
     document.getElementById("mrShift").value = "1";
+    setCrewListValues("mrOperatorList", "Nama Operator...", ["ANDI PRATAMA"]);
+    setCrewListValues("mrHelperList", "Nama Helper...", ["RIKI SAPUTRA"]);
     document.getElementById("mrSpk").value = `SPK-${getLocalTodayStr().replace(/-/g, "").slice(4)}-01`;
     document.getElementById("mrSpeed").value = MAX_LINE_SPEED_MPM;
-    document.getElementById("mrDirectOps").value = defDir;
-    document.getElementById("mrIndirectOps").value = defInd;
     const prod = document.getElementById("mrProduct")?.value || "";
     const m = parseMicronFromProduct(prod);
     document.getElementById("mrThickness").value = m;
     document.getElementById("mrAmpere").value = getAmpereForMicronSpeed(m, MAX_LINE_SPEED_MPM);
+    document.getElementById("mrCoeff").value = 0.41;
   }
 
+  syncDirectOpsAutoCount();
   modal.classList.add("open");
 }
 
@@ -4545,11 +4312,7 @@ function openDeleteReportModal(origIdx) {
   const raw = state.dailyReports[origIdx];
   if (!raw) return;
   const r = normalizeDailyReport(raw);
-  pendingDeleteReport = {
-    docId: raw._id || null,
-    idx: origIdx,
-    label: `${r.spk} (${r.date} S${r.shift})`
-  };
+  pendingDeleteReport = { docId: raw._id || null, idx: origIdx, label: `${r.spk} (${r.date} S${r.shift})` };
   document.getElementById("deleteReportTargetSpk").textContent = `${r.date} • Shift ${r.shift} • ${r.spk}`;
   document.getElementById("deleteReportTargetDetail").textContent = `${r.product} (${fmtNum(r.qty)} Rolls)`;
   document.getElementById("deleteReportModal").classList.add("open");
@@ -4581,7 +4344,7 @@ function renderDailyReport() {
     return { ...r, origIdx, totGross, grossTodate, totNett, nettTodate, wastePct, targetDay: 2000, targetKg, availPct: r.runtime / 480, totalDt, totalLt, ltPct: totalLt / 480, dtPct: totalDt / 480, speedKgHr: r.runtime > 0 ? totNett / (r.runtime / 60) : 0, eff: targetKg > 0 ? totNett / targetKg : 0, kw, kwh };
   }).filter((r) =>
     (shiftFilter === "ALL" || String(r.shift) === shiftFilter) &&
-    (!q || r.date.toLowerCase().includes(q) || r.spk.toLowerCase().includes(q) || r.product.toLowerCase().includes(q) || r.coord.toLowerCase().includes(q) || r.op.toLowerCase().includes(q) || r.line.toLowerCase().includes(q))
+    (!q || r.date.toLowerCase().includes(q) || r.spk.toLowerCase().includes(q) || r.product.toLowerCase().includes(q) || r.coord.toLowerCase().includes(q) || r.op.toLowerCase().includes(q) || r.helper.toLowerCase().includes(q) || r.line.toLowerCase().includes(q))
   );
 
   const head = document.getElementById("drHead"), body = document.getElementById("drBody");
@@ -4590,8 +4353,8 @@ function renderDailyReport() {
   const actionCell = (idx) => `
     <td>
       <div class="action-group">
-        <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-dr="${idx}" title="Modify Log">Modif</button>
-        <button type="button" class="btn-danger-ghost btn-sm" data-del-dr="${idx}" title="Delete from Firebase">Del</button>
+        <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-dr="${idx}">Modif</button>
+        <button type="button" class="btn-danger-ghost btn-sm" data-del-dr="${idx}">Del</button>
       </div>
     </td>
   `;
@@ -4603,28 +4366,24 @@ function renderDailyReport() {
   }
 
   if (group === "all") {
-    head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Speed (mpm)</th><th class="num">Ampere</th><th class="num">Ops (Dir/Ind)</th><th class="num">Qty Rolls</th><th class="num">Total Nett (kg)</th><th class="num">Waste (%)</th><th class="num">Runtime</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th><th>Action</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.line)}</td><td>Shift ${r.shift}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.ampere} A</td><td class="num">${r.directOps ?? "—"} / ${r.indirectOps ?? "—"}</td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
+    head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Speed (mpm)</th><th class="num">Direct Crew</th><th class="num">Qty Rolls</th><th class="num">Total Nett (kg)</th><th class="num">Waste (%)</th><th class="num">Runtime</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th><th>Action</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.line)}</td><td>Shift ${r.shift}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num" title="Coord: ${escapeHtml(r.coord)} | Ops: ${escapeHtml(r.op)} | Helpers: ${escapeHtml(r.helper)}"><strong>${r.directOps} org</strong></td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   } else if (group === "weight") {
     head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num">Gross/Roll</th><th class="num">Core/Roll</th><th class="num">Qty</th><th class="num">Gross (kg)</th><th class="num">Gross Todate</th><th class="num">Nett (kg)</th><th class="num">Nett Todate</th><th class="num">Waste (kg)</th><th class="num">Waste (%)</th><th>Action</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.gross, 2)}</td><td class="num">${fmtNum(r.core, 2)}</td><td class="num">${fmtNum(r.qty)}</td><td class="num">${fmtNum(r.totGross, 1)}</td><td class="num">${fmtNum(r.grossTodate, 1)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtNum(r.nettTodate, 1)}</td><td class="num">${fmtNum(r.waste, 1)}</td><td class="num">${fmtPct(r.wastePct, 2)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   } else if (group === "target") {
-    head.innerHTML = `<tr><th>Date</th><th>Shift</th><th>Operator / Helper</th><th>SPK</th><th>Product</th><th class="num">Runtime</th><th class="num">Target/Shift</th><th class="num">Prop. Target</th><th class="num">Avail (%)</th><th class="num">Actual Nett</th><th>Action</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>S${r.shift}</td><td>${escapeHtml(r.op)} / ${escapeHtml(r.helper)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.runtime}</td><td class="num">${fmtNum(r.targetDay)}</td><td class="num">${fmtNum(r.targetKg, 1)}</td><td class="num">${fmtPct(r.availPct)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td>${actionCell(r.origIdx)}</tr>`).join("");
+    head.innerHTML = `<tr><th>Date</th><th>Shift</th><th>Operators / Helpers</th><th>SPK</th><th>Product</th><th class="num">Runtime</th><th class="num">Target/Shift</th><th class="num">Prop. Target</th><th class="num">Avail (%)</th><th class="num">Actual Nett</th><th>Action</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>S${r.shift}</td><td class="wrap-col"><strong>Op:</strong> ${escapeHtml(r.op)}<br/><strong>Hlp:</strong> ${escapeHtml(r.helper)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.runtime}</td><td class="num">${fmtNum(r.targetDay)}</td><td class="num">${fmtNum(r.targetKg, 1)}</td><td class="num">${fmtPct(r.availPct)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td>${actionCell(r.origIdx)}</tr>`).join("");
   } else if (group === "dt") {
     head.innerHTML = `<tr><th>Date</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th class="num">Proc LT</th><th class="num">CO LT</th><th class="num">LT (%)</th><th class="num">Maint DT</th><th class="num">Ord DT</th><th class="num">MP DT</th><th class="num">Ext DT</th><th class="num">Total DT</th><th class="num">DT (%)</th><th>Action</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>S${r.shift}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td class="num">${r.procLt}</td><td class="num">${r.coLt}</td><td class="num">${fmtPct(r.ltPct)}</td><td class="num">${r.maintDt}</td><td class="num">${r.ordDt}</td><td class="num">${r.mpDt}</td><td class="num">${r.extDt}</td><td class="num"><strong>${r.totalDt}</strong></td><td class="num">${fmtPct(r.dtPct)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   } else {
-    head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Line Speed (mpm)</th><th class="num">Ampere</th><th class="num">Load (kW)</th><th class="num">Output (kg/h)</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th><th>Action</th></tr>`;
+    head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Line Speed (mpm)</th><th class="num">Ampere (Auto)</th><th class="num">Load (kW)</th><th class="num">Output (kg/h)</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th><th>Action</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.ampere} A</td><td class="num">${fmtNum(r.kw, 1)}</td><td class="num">${fmtNum(r.speedKgHr, 1)}</td><td class="num"><strong>${fmtPct(r.eff)}</strong></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   }
 
-  body.querySelectorAll("[data-edit-dr]").forEach((btn) => {
-    btn.addEventListener("click", () => openDailyReportModal(parseInt(btn.dataset.editDr, 10)));
-  });
-  body.querySelectorAll("[data-del-dr]").forEach((btn) => {
-    btn.addEventListener("click", () => openDeleteReportModal(parseInt(btn.dataset.delDr, 10)));
-  });
+  body.querySelectorAll("[data-edit-dr]").forEach((btn) => btn.addEventListener("click", () => openDailyReportModal(parseInt(btn.dataset.editDr, 10))));
+  body.querySelectorAll("[data-del-dr]").forEach((btn) => btn.addEventListener("click", () => openDeleteReportModal(parseInt(btn.dataset.delDr, 10))));
 }
 
 function renderKapasitasPage() {
@@ -4662,17 +4421,13 @@ function renderKapasitasPage() {
 }
 
 /* ============================================================================
-   PPIC DEPT — 1. PLANNING PRODUCTION & SERVICE LEVEL (OTD)
+   PPIC DEPT — PLANNING, INVENTORY & FINISH GOOD ACC
 ============================================================================ */
 function renderPpicPlanningPage() {
   const body = document.getElementById("ppicPlanningBody");
   if (!body) return;
-
   const statusFilter = document.getElementById("ppicPlanStatusFilter")?.value || "ALL";
-  const allEnriched = (state.ppicJobOrders || []).map((jo) => ({
-    jo,
-    info: computeJobOrderStatus(jo)
-  }));
+  const allEnriched = (state.ppicJobOrders || []).map((jo) => ({ jo, info: computeJobOrderStatus(jo) }));
 
   const totalOrders = allEnriched.length;
   const completedRows = allEnriched.filter((x) => x.info.status === "COMPLETED");
@@ -4691,10 +4446,7 @@ function renderPpicPlanningPage() {
   document.getElementById("ppicKpiShortageSub").textContent = `Synced with DR & FG Manual ACC`;
 
   const visible = allEnriched.filter((x) => statusFilter === "ALL" || x.info.status === statusFilter);
-  if (!visible.length) {
-    body.innerHTML = `<tr><td colspan="15" class="table-empty">No Job Orders match this filter. Click "+ Add Job Order" or "Upload Excel".</td></tr>`;
-    return;
-  }
+  if (!visible.length) { body.innerHTML = `<tr><td colspan="15" class="table-empty">No Job Orders match this filter.</td></tr>`; return; }
 
   body.innerHTML = visible.map(({ jo, info }) => {
     const rowCls = info.status === "DELAYED" ? "row-delayed" : info.status === "COMPLETED" ? "row-completed" : "";
@@ -4702,7 +4454,6 @@ function renderPpicPlanningPage() {
     const otdCls = info.otd === "ON TIME" ? "pill-success" : info.otd === "LATE" || info.otd === "OVERDUE" ? "pill-danger" : "pill-warning";
     const accDisplay = info.hasAccLog ? `<strong>${fmtNum(info.ppicAccRolls)}</strong>` : `<span class="text-muted">Pending</span>`;
     const effMargin = resolveMarginPct(jo.customer, jo.product, jo.marginPct);
-
     return `
       <tr class="${rowCls}">
         <td><strong>${escapeHtml(jo.spk)}</strong></td>
@@ -4719,30 +4470,19 @@ function renderPpicPlanningPage() {
         <td class="num ${info.shortageRolls > 0 ? "text-warning" : "text-success"}"><strong>${fmtNum(info.shortageRolls)}</strong></td>
         <td><span class="pill ${statusCls}">${info.status}</span></td>
         <td><span class="pill ${otdCls}">${info.otd}</span></td>
-        <td>
-          <div class="action-group">
-            <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-jo="${escapeHtml(jo.id)}">Edit</button>
-            <button type="button" class="btn-danger-ghost btn-sm" data-del-jo="${escapeHtml(jo.id)}">Del</button>
-          </div>
-        </td>
+        <td><div class="action-group"><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-jo="${escapeHtml(jo.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-jo="${escapeHtml(jo.id)}">Del</button></div></td>
       </tr>
     `;
   }).join("");
 
-  body.querySelectorAll("[data-edit-jo]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = state.ppicJobOrders.find((j) => j.id === btn.dataset.editJo);
-      if (target) openJobOrderModal(target);
-    });
-  });
-
-  body.querySelectorAll("[data-del-jo]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const id = btn.dataset.delJo;
-      if (!confirm(`Hapus Job Order "${id}" dari Firestore?`)) return;
-      await deleteJobOrderFromFirebase(id);
-    });
-  });
+  body.querySelectorAll("[data-edit-jo]").forEach((btn) => btn.addEventListener("click", () => {
+    const target = state.ppicJobOrders.find((j) => j.id === btn.dataset.editJo);
+    if (target) openJobOrderModal(target);
+  }));
+  body.querySelectorAll("[data-del-jo]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (!confirm(`Hapus Job Order "${btn.dataset.delJo}" dari Firestore?`)) return;
+    await deleteJobOrderFromFirebase(btn.dataset.delJo);
+  }));
 }
 
 function openJobOrderModal(jo = null) {
@@ -4758,9 +4498,7 @@ function openJobOrderModal(jo = null) {
   document.getElementById("joWidth").value = jo ? jo.width : 500;
   document.getElementById("joLength").value = jo ? jo.length : 300;
   document.getElementById("joQtyRolls").value = jo ? jo.qtyRolls : 600;
-  document.getElementById("joMarginPct").value = jo
-    ? resolveMarginPct(jo.customer, jo.product, jo.marginPct)
-    : (state.hpp.defaultMarginPct ?? 15);
+  document.getElementById("joMarginPct").value = jo ? resolveMarginPct(jo.customer, jo.product, jo.marginPct) : (state.hpp.defaultMarginPct ?? 15);
   const today = getLocalTodayStr();
   document.getElementById("joScheduleDate").value = jo ? jo.scheduleDate : today;
   document.getElementById("joDueDate").value = jo ? jo.dueDate : today;
@@ -4768,13 +4506,8 @@ function openJobOrderModal(jo = null) {
   document.getElementById("jobOrderModal").classList.add("open");
 }
 
-function closeJobOrderModal() {
-  document.getElementById("jobOrderModal")?.classList.remove("open");
-}
+function closeJobOrderModal() { document.getElementById("jobOrderModal")?.classList.remove("open"); }
 
-/* ============================================================================
-   PPIC DEPT — 2, 3, 5. INVENTORY (RM, BAHAN PEMBANTU, GUDANG TEKNIK)
-============================================================================ */
 function renderPpicInventoryPage(type) {
   const cfgMap = {
     rm: { bodyId: "ppicRmBody", searchId: "rmSearch", itemsId: "rmKpiItems", qtyId: "rmKpiTotalQty", tonId: "rmKpiTotalTon", lowId: "rmKpiLow", valId: "rmKpiValue", unitSuffix: " kg" },
@@ -4798,18 +4531,8 @@ function renderPpicInventoryPage(type) {
   document.getElementById(cfg.lowId).textContent = fmtNum(lowCount);
   document.getElementById(cfg.valId).textContent = fmtRp(totalVal);
 
-  const visible = allItems.filter((it) =>
-    !q ||
-    it.code.toLowerCase().includes(q) ||
-    it.name.toLowerCase().includes(q) ||
-    it.category.toLowerCase().includes(q) ||
-    it.supplier.toLowerCase().includes(q)
-  );
-
-  if (!visible.length) {
-    body.innerHTML = `<tr><td colspan="12" class="table-empty">No stock items found. Use "+ Add" or "Upload Excel".</td></tr>`;
-    return;
-  }
+  const visible = allItems.filter((it) => !q || it.code.toLowerCase().includes(q) || it.name.toLowerCase().includes(q) || it.category.toLowerCase().includes(q) || it.supplier.toLowerCase().includes(q));
+  if (!visible.length) { body.innerHTML = `<tr><td colspan="12" class="table-empty">No stock items found.</td></tr>`; return; }
 
   body.innerHTML = visible.map((it) => {
     const isLow = it.minStock > 0 && it.qty <= it.minStock;
@@ -4828,22 +4551,13 @@ function renderPpicInventoryPage(type) {
         <td class="num">${fmtRp(val)}</td>
         <td><span class="pill ${isLow ? "pill-warning" : "pill-success"}">${isLow ? "LOW STOCK" : "OK"}</span></td>
         <td>${updStr}</td>
-        <td>
-          <div class="action-group">
-            <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-inv="${escapeHtml(it.id)}">Edit</button>
-            <button type="button" class="btn-danger-ghost btn-sm" data-del-inv="${escapeHtml(it.id)}">Del</button>
-          </div>
-        </td>
+        <td><div class="action-group"><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-inv="${escapeHtml(it.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-inv="${escapeHtml(it.id)}">Del</button></div></td>
       </tr>
     `;
   }).join("");
-
   bindInvRowActions(body);
 }
 
-/* ============================================================================
-   PPIC DEPT — 4. FINISH GOOD STOCK + MANUAL ACC HANDOVER
-============================================================================ */
 function renderPpicFgPage() {
   const accBody = document.getElementById("ppicFgAccBody");
   const fgBody = document.getElementById("ppicFgBody");
@@ -4851,10 +4565,7 @@ function renderPpicFgPage() {
 
   const drRows = (state.dailyReports || []).map((raw, idx) => ({ raw, r: normalizeDailyReport(raw), idx }));
   const pendingCount = drRows.filter((x) => x.r.ppicAccStatus !== "ACC").length;
-  const totalVariance = drRows.reduce((s, x) => {
-    if (x.r.ppicAccStatus === "ACC") return s + Math.max(0, x.r.qty - (Number(x.r.ppicAccQty) || 0));
-    return s;
-  }, 0);
+  const totalVariance = drRows.reduce((s, x) => (x.r.ppicAccStatus === "ACC" ? s + Math.max(0, x.r.qty - (Number(x.r.ppicAccQty) || 0)) : s), 0);
 
   const sortedDr = [...drRows].sort((a, b) => {
     const pa = a.r.ppicAccStatus === "ACC" ? 1 : 0;
@@ -4864,7 +4575,7 @@ function renderPpicFgPage() {
   });
 
   if (!sortedDr.length) {
-    accBody.innerHTML = `<tr><td colspan="9" class="table-empty">No Daily Report production logs awaiting ACC.</td></tr>`;
+    accBody.innerHTML = `<tr><td colspan="9" class="table-empty">No Daily Report logs awaiting ACC.</td></tr>`;
   } else {
     accBody.innerHTML = sortedDr.map(({ raw, r, idx }) => {
       const nettKg = Math.max(0, (r.gross - r.core) * r.qty);
@@ -4879,18 +4590,10 @@ function renderPpicFgPage() {
           <td>${escapeHtml(r.product)}</td>
           <td class="num"><strong>${fmtNum(r.qty)}</strong></td>
           <td class="num">${fmtNum(nettKg, 1)}</td>
-          <td class="num">
-            <input type="number" class="input-table acc-input" id="accQty_${escapeHtml(docKey)}" value="${valQty}" min="0" step="1" />
-          </td>
-          <td class="num ${variance < 0 ? "text-danger" : variance > 0 ? "text-info" : "text-muted"}">
-            ${isAcc ? `<strong>${variance > 0 ? "+" : ""}${fmtNum(variance)}</strong>` : "—"}
-          </td>
+          <td class="num"><input type="number" class="input-table acc-input" id="accQty_${escapeHtml(docKey)}" value="${valQty}" min="0" step="1" /></td>
+          <td class="num ${variance < 0 ? "text-danger" : variance > 0 ? "text-info" : "text-muted"}">${isAcc ? `<strong>${variance > 0 ? "+" : ""}${fmtNum(variance)}</strong>` : "—"}</td>
           <td><span class="pill ${isAcc ? "pill-success" : "pill-warning"}">${isAcc ? "ACC" : "PENDING"}</span></td>
-          <td>
-            <button type="button" class="${isAcc ? "btn-ghost" : "btn-success"} btn-sm" data-acc-key="${escapeHtml(docKey)}" data-acc-idx="${idx}">
-              ${isAcc ? "Update ACC" : "✓ ACC"}
-            </button>
-          </td>
+          <td><button type="button" class="${isAcc ? "btn-ghost" : "btn-success"} btn-sm" data-acc-key="${escapeHtml(docKey)}" data-acc-idx="${idx}">${isAcc ? "Update ACC" : "✓ ACC"}</button></td>
         </tr>
       `;
     }).join("");
@@ -4901,11 +4604,9 @@ function renderPpicFgPage() {
         const idx = parseInt(btn.dataset.accIdx, 10);
         const origRaw = state.dailyReports[idx];
         if (!origRaw) return;
-        const inputEl = document.getElementById(`accQty_${key}`);
-        const accQty = Math.max(0, parseInt(inputEl?.value, 10) || 0);
-        const drNorm = normalizeDailyReport(origRaw);
+        const accQty = Math.max(0, parseInt(document.getElementById(`accQty_${key}`)?.value, 10) || 0);
         btn.disabled = true;
-        await updateDailyReportAccInFirebase(origRaw._id || null, accQty, drNorm);
+        await updateDailyReportAccInFirebase(origRaw._id || null, accQty, normalizeDailyReport(origRaw));
         btn.disabled = false;
       });
     });
@@ -4913,27 +4614,14 @@ function renderPpicFgPage() {
 
   const q = (document.getElementById("fgSearch")?.value || "").toLowerCase();
   const fgItems = (state.ppicInventory || []).filter((it) => it.type === "fg");
-  const totalFgRolls = fgItems.reduce((s, it) => s + (Number(it.qty) || 0), 0);
-  const totalFgNettKg = fgItems.reduce((s, it) => s + (Number(it.price) || 0), 0);
-
-  document.getElementById("fgKpiRolls").textContent = `${fmtNum(totalFgRolls)} Rolls`;
-  document.getElementById("fgKpiTon").textContent = `${fmtNum(totalFgNettKg / 1000, 2)} Ton`;
+  document.getElementById("fgKpiRolls").textContent = `${fmtNum(fgItems.reduce((s, it) => s + (Number(it.qty) || 0), 0))} Rolls`;
+  document.getElementById("fgKpiTon").textContent = `${fmtNum(fgItems.reduce((s, it) => s + (Number(it.price) || 0), 0) / 1000, 2)} Ton`;
   document.getElementById("fgKpiPending").textContent = `${fmtNum(pendingCount)} Logs`;
   document.getElementById("fgKpiVariance").textContent = `${fmtNum(totalVariance)} Rolls`;
   document.getElementById("fgKpiItems").textContent = fmtNum(fgItems.length);
 
-  const visibleFg = fgItems.filter((it) =>
-    !q ||
-    it.code.toLowerCase().includes(q) ||
-    it.name.toLowerCase().includes(q) ||
-    it.category.toLowerCase().includes(q) ||
-    it.supplier.toLowerCase().includes(q)
-  );
-
-  if (!visibleFg.length) {
-    fgBody.innerHTML = `<tr><td colspan="11" class="table-empty">No Finish Good inventory records yet.</td></tr>`;
-    return;
-  }
+  const visibleFg = fgItems.filter((it) => !q || it.code.toLowerCase().includes(q) || it.name.toLowerCase().includes(q) || it.category.toLowerCase().includes(q) || it.supplier.toLowerCase().includes(q));
+  if (!visibleFg.length) { fgBody.innerHTML = `<tr><td colspan="11" class="table-empty">No Finish Good inventory records yet.</td></tr>`; return; }
 
   fgBody.innerHTML = visibleFg.map((it) => {
     const isLow = it.minStock > 0 && it.qty <= it.minStock;
@@ -4950,43 +4638,26 @@ function renderPpicFgPage() {
         <td class="num">${fmtNum(it.minStock)}</td>
         <td><span class="pill ${isLow ? "pill-warning" : "pill-success"}">${isLow ? "LOW STOCK" : "READY"}</span></td>
         <td>${updStr}</td>
-        <td>
-          <div class="action-group">
-            <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-inv="${escapeHtml(it.id)}">Edit</button>
-            <button type="button" class="btn-danger-ghost btn-sm" data-del-inv="${escapeHtml(it.id)}">Del</button>
-          </div>
-        </td>
+        <td><div class="action-group"><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-inv="${escapeHtml(it.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-inv="${escapeHtml(it.id)}">Del</button></div></td>
       </tr>
     `;
   }).join("");
-
   bindInvRowActions(fgBody);
 }
 
 function bindInvRowActions(container) {
-  container.querySelectorAll("[data-edit-inv]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = state.ppicInventory.find((it) => it.id === btn.dataset.editInv);
-      if (target) openInvItemModal(target.type, target);
-    });
-  });
-
-  container.querySelectorAll("[data-del-inv]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const id = btn.dataset.delInv;
-      if (!confirm("Hapus item stok ini dari Firestore?")) return;
-      await deleteInvItemFromFirebase(id);
-    });
-  });
+  container.querySelectorAll("[data-edit-inv]").forEach((btn) => btn.addEventListener("click", () => {
+    const target = state.ppicInventory.find((it) => it.id === btn.dataset.editInv);
+    if (target) openInvItemModal(target.type, target);
+  }));
+  container.querySelectorAll("[data-del-inv]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (!confirm("Hapus item stok ini dari Firestore?")) return;
+    await deleteInvItemFromFirebase(btn.dataset.delInv);
+  }));
 }
 
 function openInvItemModal(type, item = null) {
-  const titleMap = {
-    rm: item ? "Edit Raw Material Stock" : "Add Raw Material Stock",
-    aux: item ? "Edit Bahan Pembantu" : "Add Bahan Pembantu",
-    fg: item ? "Edit Finish Good Stock" : "Add Finish Good Stock",
-    tech: item ? "Edit Sparepart / Gudang Teknik" : "Add Sparepart / Gudang Teknik"
-  };
+  const titleMap = { rm: "Raw Material Stock", aux: "Bahan Pembantu", fg: "Finish Good Stock", tech: "Sparepart / Gudang Teknik" };
   const labelMap = {
     rm: ["Category / Grade", "Supplier", "Unit Price (Rp)"],
     aux: ["Category (Core/Additive/Carton)", "Supplier", "Unit Price (Rp)"],
@@ -4995,13 +4666,12 @@ function openInvItemModal(type, item = null) {
   };
   const defaultUnits = { rm: "kg", aux: "pcs", fg: "Rolls", tech: "pcs" };
 
-  document.getElementById("invItemModalTitle").textContent = titleMap[type] || "Inventory Item";
+  document.getElementById("invItemModalTitle").textContent = (item ? "Edit " : "Add ") + (titleMap[type] || "Item");
   document.getElementById("invModalType").value = type;
   document.getElementById("invEditId").value = item ? item.id : "";
   document.getElementById("invCatLabel").textContent = labelMap[type][0];
   document.getElementById("invSupLabel").textContent = labelMap[type][1];
   document.getElementById("invPriceLabel").textContent = labelMap[type][2];
-
   document.getElementById("invCode").value = item ? item.code : "";
   document.getElementById("invName").value = item ? item.name : "";
   document.getElementById("invCategory").value = item ? item.category : "";
@@ -5013,61 +4683,328 @@ function openInvItemModal(type, item = null) {
   document.getElementById("invItemModal").classList.add("open");
 }
 
-function closeInvItemModal() {
-  document.getElementById("invItemModal")?.classList.remove("open");
-}
+function closeInvItemModal() { document.getElementById("invItemModal")?.classList.remove("open"); }
 
 /* ============================================================================
-   EXCEL TEMPLATE DOWNLOAD & UPLOAD (SHEETJS — PPIC PLANNING & INVENTORY)
+   MAINTENANCE DEPT — 1. BBK & MONTHLY EXPENSE, 2. DOWNTIME & SCHEDULE PM
 ============================================================================ */
-function normalizeHeaderKey(k) {
-  return String(k || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function renderMaintBbkPage() {
+  const body = document.getElementById("maintBbkBody");
+  const foot = document.getElementById("maintBbkFoot");
+  const mBody = document.getElementById("maintMonthlyBody");
+  const mFoot = document.getElementById("maintMonthlyFoot");
+  if (!body || !mBody) return;
+
+  const q = (document.getElementById("maintBbkSearch")?.value || "").trim().toLowerCase();
+  const lineFilter = document.getElementById("maintBbkLineFilter")?.value || "ALL";
+  const allBbk = (state.maintBbk || []).map((b) => normalizeMaintBbk(b));
+
+  const todayStr = getLocalTodayStr();
+  const curMonth = todayStr.slice(0, 7);
+  const monthCost = allBbk.filter((b) => b.date.startsWith(curMonth)).reduce((s, b) => s + b.totalCost, 0);
+  const todayCost = allBbk.filter((b) => b.date === todayStr).reduce((s, b) => s + b.totalCost, 0);
+  const allCost = allBbk.reduce((s, b) => s + b.totalCost, 0);
+  const allDrNettKg = (state.dailyReports || []).reduce((s, r) => s + Math.max(0, ((Number(r.gross) || 0) - (Number(r.core) || 0)) * (Number(r.qty) || 0)), 0);
+  const avgRpKg = allDrNettKg > 0 ? allCost / allDrNettKg : 0;
+
+  document.getElementById("maintKpiMonthCost").textContent = fmtRp(monthCost);
+  document.getElementById("maintKpiMonthSub").textContent = `Month ${curMonth} BBK`;
+  document.getElementById("maintKpiTodayCost").textContent = fmtRp(todayCost);
+  document.getElementById("maintKpiTodaySub").textContent = `Date ${todayStr} — Synced to Daily Cost`;
+  document.getElementById("maintKpiRpKg").textContent = `${fmtRp(avgRpKg)} / kg`;
+  document.getElementById("maintKpiRpKgSub").textContent = `Total BBK ${fmtRp(allCost)} vs ${fmtNum(allDrNettKg / 1000, 2)} Ton`;
+  document.getElementById("maintKpiCount").textContent = fmtNum(allBbk.length);
+
+  const visible = allBbk.filter((b) =>
+    (lineFilter === "ALL" || b.line === lineFilter) &&
+    (!q || b.bbkNo.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.name.toLowerCase().includes(q) || b.line.toLowerCase().includes(q) || b.notes.toLowerCase().includes(q))
+  );
+
+  if (!visible.length) {
+    body.innerHTML = `<tr><td colspan="12" class="table-empty">No BBK records found. Click "+ Add BBK" or "Upload Excel".</td></tr>`;
+    foot.innerHTML = "";
+  } else {
+    body.innerHTML = visible.map((b) => `
+      <tr>
+        <td>${escapeHtml(b.date)}</td>
+        <td><strong>${escapeHtml(b.bbkNo)}</strong></td>
+        <td>${escapeHtml(b.line)}</td>
+        <td>${escapeHtml(b.code)}</td>
+        <td><strong>${escapeHtml(b.name)}</strong></td>
+        <td><span class="pill ${b.category === "Wearpart" ? "pill-warning" : b.category === "Sparepart" ? "pill-burgundy" : "pill-info"}">${escapeHtml(b.category)}</span></td>
+        <td class="num">${fmtNum(b.qty, b.qty % 1 === 0 ? 0 : 2)}</td>
+        <td>${escapeHtml(b.unit)}</td>
+        <td class="num">${fmtRp(b.price)}</td>
+        <td class="num"><strong>${fmtRp(b.totalCost)}</strong></td>
+        <td class="wrap-col">${escapeHtml(b.notes || "—")}</td>
+        <td><div class="action-group"><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-bbk="${escapeHtml(b.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-bbk="${escapeHtml(b.id)}">Del</button></div></td>
+      </tr>
+    `).join("");
+
+    const visTotal = visible.reduce((s, b) => s + b.totalCost, 0);
+    foot.innerHTML = `<tr><td colspan="9">TOTAL BBK SHOWN (${visible.length})</td><td class="num">${fmtRp(visTotal)}</td><td colspan="2">Auto-synced to Production Cost Report</td></tr>`;
+
+    body.querySelectorAll("[data-edit-bbk]").forEach((btn) => btn.addEventListener("click", () => {
+      const target = state.maintBbk.find((b) => b.id === btn.dataset.editBbk);
+      if (target) openBbkModal(target);
+    }));
+    body.querySelectorAll("[data-del-bbk]").forEach((btn) => btn.addEventListener("click", async () => {
+      if (!confirm(`Hapus BBK "${btn.dataset.delBbk}" dari Firestore?`)) return;
+      await deleteMaintBbkFromFirebase(btn.dataset.delBbk);
+    }));
+  }
+
+  // Monthly Maintenance Expense Summary
+  const mMap = {};
+  const drMonthNett = {};
+  (state.dailyReports || []).forEach((r) => {
+    const mk = String(r.date || "").slice(0, 7);
+    if (!mk) return;
+    drMonthNett[mk] = (drMonthNett[mk] || 0) + Math.max(0, ((Number(r.gross) || 0) - (Number(r.core) || 0)) * (Number(r.qty) || 0));
+  });
+  allBbk.forEach((b) => {
+    const mk = String(b.date || "").slice(0, 7) || "Unknown";
+    if (!mMap[mk]) mMap[mk] = { month: mk, count: 0, spare: 0, wear: 0, oil: 0, total: 0 };
+    mMap[mk].count += 1;
+    mMap[mk].total += b.totalCost;
+    if (b.category.toLowerCase().includes("wear")) mMap[mk].wear += b.totalCost;
+    else if (b.category.toLowerCase().includes("oil") || b.category.toLowerCase().includes("consum")) mMap[mk].oil += b.totalCost;
+    else mMap[mk].spare += b.totalCost;
+  });
+
+  const mRows = Object.values(mMap).sort((a, b) => b.month.localeCompare(a.month));
+  if (!mRows.length) {
+    mBody.innerHTML = `<tr><td colspan="8" class="table-empty">No monthly maintenance expenses recorded yet.</td></tr>`;
+    mFoot.innerHTML = "";
+  } else {
+    mBody.innerHTML = mRows.map((m) => {
+      const nettKg = drMonthNett[m.month] || 0;
+      const rpKg = nettKg > 0 ? m.total / nettKg : 0;
+      return `
+        <tr>
+          <td><strong>${escapeHtml(m.month)}</strong></td>
+          <td class="num">${fmtNum(m.count)}</td>
+          <td class="num">${fmtRp(m.spare)}</td>
+          <td class="num">${fmtRp(m.wear)}</td>
+          <td class="num">${fmtRp(m.oil)}</td>
+          <td class="num"><strong>${fmtRp(m.total)}</strong></td>
+          <td class="num">${fmtNum(nettKg / 1000, 2)}</td>
+          <td class="num col-sim-highlight"><strong>${fmtRp(rpKg)}</strong></td>
+        </tr>
+      `;
+    }).join("");
+    const totM = mRows.reduce((a, m) => ({ count: a.count + m.count, spare: a.spare + m.spare, wear: a.wear + m.wear, oil: a.oil + m.oil, total: a.total + m.total }), { count: 0, spare: 0, wear: 0, oil: 0, total: 0 });
+    mFoot.innerHTML = `<tr><td>TOTAL ALL MONTHS</td><td class="num">${fmtNum(totM.count)}</td><td class="num">${fmtRp(totM.spare)}</td><td class="num">${fmtRp(totM.wear)}</td><td class="num">${fmtRp(totM.oil)}</td><td class="num">${fmtRp(totM.total)}</td><td class="num">${fmtNum(allDrNettKg / 1000, 2)}</td><td class="num col-sim-highlight">${fmtRp(avgRpKg)}</td></tr>`;
+  }
 }
 
+function openBbkModal(bbk = null) {
+  syncProductSelectOptions();
+  document.getElementById("bbkModalTitle").textContent = bbk ? `Edit BBK — ${bbk.bbkNo}` : "Add Bon Barang Keluar (BBK)";
+  document.getElementById("bbkEditId").value = bbk ? bbk.id : "";
+  document.getElementById("bbkPartPick").value = "";
+  const today = getLocalTodayStr();
+  document.getElementById("bbkDate").value = bbk ? bbk.date : today;
+  document.getElementById("bbkNo").value = bbk ? bbk.bbkNo : `BBK-${today.replace(/-/g, "").slice(4)}-01`;
+  document.getElementById("bbkLine").value = bbk ? bbk.line : "Line 1";
+  document.getElementById("bbkCode").value = bbk ? bbk.code : "";
+  document.getElementById("bbkName").value = bbk ? bbk.name : "";
+  document.getElementById("bbkCategory").value = bbk ? bbk.category : "Sparepart";
+  document.getElementById("bbkQty").value = bbk ? bbk.qty : 1;
+  document.getElementById("bbkUnit").value = bbk ? bbk.unit : "pcs";
+  document.getElementById("bbkPrice").value = bbk ? bbk.price : 0;
+  document.getElementById("bbkNotes").value = bbk ? (bbk.notes || "") : "";
+  document.getElementById("bbkModal").classList.add("open");
+}
+
+function closeBbkModal() { document.getElementById("bbkModal")?.classList.remove("open"); }
+
+function downloadBbkTemplate() {
+  if (typeof XLSX === "undefined") { showToast("warning", "SheetJS Missing", "Library Excel belum termuat."); return; }
+  const rows = [
+    { Date: "2026-12-23", BBK_No: "BBK-1223-01", Line: "Line 1", Part_Code: "SP-SCR-40", Part_Name: "Screen Changer Mesh 40/80/40", Category: "Wearpart", Qty: 2, Unit: "pcs", Unit_Price_Rp: 85000, Notes: "Penggantian rutin" }
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Maintenance_BBK");
+  XLSX.writeFile(wb, "Template_Maintenance_BBK.xlsx");
+}
+
+function handleBbkExcelUpload(file) {
+  if (typeof XLSX === "undefined") return;
+  readExcelFileToJson(file, async (rows) => {
+    const parsed = rows.map((row) => {
+      const nr = {};
+      Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; });
+      const bbkNo = String(pickRowField(nr, ["bbkno", "bbk", "nobbbk", "kode", "no"], "")).trim();
+      const name = String(pickRowField(nr, ["partname", "name", "nama", "namabarang", "sparepart"], "")).trim();
+      if (!bbkNo && !name) return null;
+      return {
+        bbkNo: bbkNo || `BBK-${Date.now().toString().slice(-6)}`,
+        date: parseExcelDateValue(pickRowField(nr, ["date", "tanggal", "tgl"], getLocalTodayStr())),
+        line: String(pickRowField(nr, ["line", "mesin", "machine"], "Line 1")).trim(),
+        code: String(pickRowField(nr, ["partcode", "code", "kodepart"], "-")).trim(),
+        name: name || bbkNo,
+        category: String(pickRowField(nr, ["category", "kategori", "jenis"], "Sparepart")).trim(),
+        qty: Number(pickRowField(nr, ["qty", "jumlah"], 1)) || 1,
+        unit: String(pickRowField(nr, ["unit", "satuan"], "pcs")).trim(),
+        price: Number(pickRowField(nr, ["unitpricerp", "price", "harga", "hargasatuan"], 0)) || 0,
+        notes: String(pickRowField(nr, ["notes", "keterangan", "pic", "catatan"], "")).trim(),
+        updatedAt: Date.now()
+      };
+    }).filter(Boolean);
+    if (!parsed.length) { showToast("warning", "Format Tidak Sesuai", "Pastikan kolom BBK_No / Part_Name & Qty tersedia."); return; }
+    await batchSaveMaintBbkToFirebase(parsed);
+  });
+}
+
+function renderMaintSchedulePage() {
+  const pmBody = document.getElementById("maintPmBody");
+  const dtBody = document.getElementById("maintDtBody");
+  if (!pmBody || !dtBody) return;
+
+  const todayStr = getLocalTodayStr();
+  const statusFilter = document.getElementById("maintPmStatusFilter")?.value || "ALL";
+
+  const enrichedPm = (state.maintSchedules || []).map((raw) => {
+    const s = normalizeMaintSchedule(raw);
+    const effStatus = s.status === "DONE" ? "DONE" : (s.nextDate && todayStr > s.nextDate ? "OVERDUE" : "SCHEDULED");
+    return { ...s, effStatus };
+  });
+
+  const totalPm = enrichedPm.length;
+  const donePm = enrichedPm.filter((s) => s.effStatus === "DONE").length;
+  const overduePm = enrichedPm.filter((s) => s.effStatus === "OVERDUE").length;
+  const compRate = totalPm > 0 ? donePm / totalPm : 0;
+
+  const dtLogs = (state.dailyReports || []).map((r) => normalizeDailyReport(r)).filter((r) => r.maintDt > 0 || r.procLt > 0 || r.coLt > 0);
+  const totalMaintDt = dtLogs.reduce((s, r) => s + r.maintDt, 0);
+
+  document.getElementById("maintKpiDtMin").textContent = `${fmtNum(totalMaintDt)} min`;
+  document.getElementById("maintKpiDtSub").textContent = `${dtLogs.length} DR Logs with DT/LT`;
+  document.getElementById("maintKpiPmTotal").textContent = fmtNum(totalPm);
+  document.getElementById("maintKpiPmSub").textContent = `${totalPm - donePm} Open | ${donePm} Done`;
+  document.getElementById("maintKpiPmOverdue").textContent = fmtNum(overduePm);
+  document.getElementById("maintKpiPmComp").textContent = fmtPct(compRate);
+
+  const visPm = enrichedPm.filter((s) => statusFilter === "ALL" || s.effStatus === statusFilter);
+  if (!visPm.length) {
+    pmBody.innerHTML = `<tr><td colspan="9" class="table-empty">No maintenance schedules found.</td></tr>`;
+  } else {
+    pmBody.innerHTML = visPm.map((s) => {
+      const rowCls = s.effStatus === "OVERDUE" ? "row-delayed" : s.effStatus === "DONE" ? "row-completed" : "";
+      const pillCls = s.effStatus === "DONE" ? "pill-success" : s.effStatus === "OVERDUE" ? "pill-danger" : "pill-info";
+      return `
+        <tr class="${rowCls}">
+          <td><strong>${escapeHtml(s.line)}</strong></td>
+          <td class="wrap-col"><strong>${escapeHtml(s.task)}</strong></td>
+          <td>${escapeHtml(s.type)}</td>
+          <td>${escapeHtml(s.freq)}</td>
+          <td>${escapeHtml(s.lastDate || "—")}</td>
+          <td><strong>${escapeHtml(s.nextDate)}</strong></td>
+          <td>${escapeHtml(s.pic)}</td>
+          <td><span class="pill ${pillCls}">${s.effStatus}</span></td>
+          <td>
+            <div class="action-group">
+              ${s.effStatus !== "DONE" ? `<button type="button" class="btn-success btn-sm" data-done-pm="${escapeHtml(s.id)}">✓ Done</button>` : ""}
+              <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-pm="${escapeHtml(s.id)}">Edit</button>
+              <button type="button" class="btn-danger-ghost btn-sm" data-del-pm="${escapeHtml(s.id)}">Del</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    pmBody.querySelectorAll("[data-done-pm]").forEach((btn) => btn.addEventListener("click", async () => {
+      const target = state.maintSchedules.find((s) => s.id === btn.dataset.donePm);
+      if (!target) return;
+      await saveMaintScheduleToFirebase({ ...target, lastDate: getLocalTodayStr(), status: "DONE", updatedAt: Date.now() });
+    }));
+    pmBody.querySelectorAll("[data-edit-pm]").forEach((btn) => btn.addEventListener("click", () => {
+      const target = state.maintSchedules.find((s) => s.id === btn.dataset.editPm);
+      if (target) openPmModal(target);
+    }));
+    pmBody.querySelectorAll("[data-del-pm]").forEach((btn) => btn.addEventListener("click", async () => {
+      if (!confirm("Hapus jadwal maintenance ini dari Firestore?")) return;
+      await deleteMaintScheduleFromFirebase(btn.dataset.delPm);
+    }));
+  }
+
+  if (!dtLogs.length) {
+    dtBody.innerHTML = `<tr><td colspan="9" class="table-empty">No downtime recorded in Daily Report.</td></tr>`;
+  } else {
+    dtBody.innerHTML = [...dtLogs].reverse().map((r) => `
+      <tr class="${r.maintDt > 0 ? "row-delayed" : ""}">
+        <td>${escapeHtml(r.date)}</td>
+        <td><strong>${escapeHtml(r.line)}</strong></td>
+        <td>Shift ${r.shift}</td>
+        <td><strong>${escapeHtml(r.spk)}</strong></td>
+        <td>${escapeHtml(r.product)}</td>
+        <td class="num ${r.maintDt > 0 ? "text-danger" : ""}"><strong>${fmtNum(r.maintDt)}</strong></td>
+        <td class="num">${fmtNum(r.procLt)}</td>
+        <td class="num">${fmtNum(r.coLt)}</td>
+        <td class="wrap-col">${escapeHtml(r.problem)}</td>
+      </tr>
+    `).join("");
+  }
+}
+
+function openPmModal(pm = null) {
+  document.getElementById("pmModalTitle").textContent = pm ? "Edit Maintenance Schedule" : "Add Maintenance Schedule";
+  document.getElementById("pmEditId").value = pm ? pm.id : "";
+  document.getElementById("pmLine").value = pm ? pm.line : "Line 1";
+  document.getElementById("pmType").value = pm ? pm.type : "Preventive";
+  document.getElementById("pmTask").value = pm ? pm.task : "";
+  document.getElementById("pmFreq").value = pm ? pm.freq : "Monthly";
+  document.getElementById("pmPic").value = pm ? pm.pic : "Tim Electrical / Mechanical";
+  document.getElementById("pmLastDate").value = pm ? (pm.lastDate || "") : "";
+  document.getElementById("pmNextDate").value = pm ? pm.nextDate : getLocalTodayStr();
+  document.getElementById("pmStatus").value = pm ? pm.status : "SCHEDULED";
+  document.getElementById("pmModal").classList.add("open");
+}
+
+function closePmModal() { document.getElementById("pmModal")?.classList.remove("open"); }
+
+/* ============================================================================
+   EXCEL SHARED HELPERS (PPIC PLANNING & INVENTORY)
+============================================================================ */
+function normalizeHeaderKey(k) { return String(k || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 function pickRowField(normRow, aliases, fallback = "") {
   for (const a of aliases) {
-    if (normRow[a] !== undefined && normRow[a] !== null && String(normRow[a]).trim() !== "") {
-      return normRow[a];
-    }
+    if (normRow[a] !== undefined && normRow[a] !== null && String(normRow[a]).trim() !== "") return normRow[a];
   }
   return fallback;
 }
-
 function parseExcelDateValue(raw) {
   if (!raw && raw !== 0) return getLocalTodayStr();
-  if (typeof raw === "number" && raw > 25000 && raw < 80000) {
-    const dt = new Date(Math.round((raw - 25569) * 86400 * 1000));
-    return getLocalTodayStr(dt);
-  }
+  if (typeof raw === "number" && raw > 25000 && raw < 80000) return getLocalTodayStr(new Date(Math.round((raw - 25569) * 86400 * 1000)));
   const s = String(raw).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-  if (dmy) {
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${dmy[3]}-${pad(dmy[2])}-${pad(dmy[1])}`;
-  }
+  if (dmy) { const pad = (n) => String(n).padStart(2, "0"); return `${dmy[3]}-${pad(dmy[2])}-${pad(dmy[1])}`; }
   const parsed = new Date(s);
   return Number.isNaN(parsed.getTime()) ? getLocalTodayStr() : getLocalTodayStr(parsed);
 }
-
+function readExcelFileToJson(file, onRows) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+      if (!rows.length) { showToast("warning", "File Kosong", "Tidak ada baris data pada file Excel."); return; }
+      onRows(rows);
+    } catch (err) { console.error(err); showToast("error", "Gagal Membaca Excel", err.message || "Format tidak valid."); }
+  };
+  reader.readAsArrayBuffer(file);
+}
 function downloadPpicPlanTemplate() {
-  if (typeof XLSX === "undefined") {
-    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat.");
-    return;
-  }
-  const rows = [
-    { SPK: "SPK-1225-01", Customer: "CVT - PT. Sun Paper Source", Product: "Hand Roll Stretch Film (17µm)", Line: "Line 1", Micron: 17, Width_mm: 500, Length_m: 300, Order_Rolls: 600, Margin_Pct: 17, Schedule_Date: "2026-12-25", Due_Date: "2026-12-27", Notes: "Sample schedule" }
-  ];
+  if (typeof XLSX === "undefined") return;
+  const rows = [{ SPK: "SPK-1225-01", Customer: "CVT - PT. Sun Paper Source", Product: "Hand Roll Stretch Film (17µm)", Line: "Line 1", Micron: 17, Width_mm: 500, Length_m: 300, Order_Rolls: 600, Margin_Pct: 17, Schedule_Date: "2026-12-25", Due_Date: "2026-12-27", Notes: "Sample" }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Planning_Production");
   XLSX.writeFile(wb, "Template_PPIC_Planning_Production.xlsx");
 }
-
 function downloadInvTemplate(type) {
-  if (typeof XLSX === "undefined") {
-    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat.");
-    return;
-  }
+  if (typeof XLSX === "undefined") return;
   const samples = {
     rm: [{ Code: "RM-C4-02", Name: "LLDPE C4 Import", Category: "Base Resin", Supplier: "PT Supplier Resin", Qty: 5000, Unit: "kg", Min_Stock: 2000, Price_Rp: 17600 }],
     aux: [{ Code: "AUX-CR-02", Name: "Paper Core 3 inch Heavy", Category: "Paper Core", Supplier: "PT Core Indo", Qty: 3000, Unit: "pcs", Min_Stock: 1000, Price_Rp: 5500 }],
@@ -5078,98 +5015,58 @@ function downloadInvTemplate(type) {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(samples[type] || samples.rm), `Stock_${type.toUpperCase()}`);
   XLSX.writeFile(wb, `Template_PPIC_${type.toUpperCase()}_Stock.xlsx`);
 }
-
-function readExcelFileToJson(file, onRows) {
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const wb = XLSX.read(data, { type: "array" });
-      const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-      if (!rows.length) {
-        showToast("warning", "File Kosong", "Tidak ada baris data yang ditemukan pada file Excel.");
-        return;
-      }
-      onRows(rows);
-    } catch (err) {
-      console.error(err);
-      showToast("error", "Gagal Membaca Excel", err.message || "Format file tidak valid.");
-    }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
 function handlePpicPlanExcelUpload(file) {
-  if (typeof XLSX === "undefined") {
-    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat.");
-    return;
-  }
+  if (typeof XLSX === "undefined") return;
   readExcelFileToJson(file, async (rows) => {
     const parsed = rows.map((row) => {
       const nr = {};
       Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; });
-      const spk = String(pickRowField(nr, ["spk", "spkn", "spkno", "joborder", "jo", "nojoborder", "kode"], "")).trim();
+      const spk = String(pickRowField(nr, ["spk", "spkn", "spkno", "joborder", "jo", "kode"], "")).trim();
       if (!spk) return null;
       const customer = String(pickRowField(nr, ["customer", "pelanggan", "buyer", "client"], "-")).trim();
-      const product = String(pickRowField(nr, ["product", "produk", "producttype", "namaproduk", "tipe"], PRODUCT_CATALOG[0])).trim();
+      const product = String(pickRowField(nr, ["product", "produk", "producttype", "namaproduk"], PRODUCT_CATALOG[0])).trim();
       const rawMargin = pickRowField(nr, ["marginpct", "margin", "targetmargin"], "");
       return {
-        spk,
-        customer,
-        product,
+        spk, customer, product,
         line: String(pickRowField(nr, ["line", "mesin", "machine"], "Line 1")).trim(),
-        micron: Number(pickRowField(nr, ["micron", "mikron", "um", "thickness", "tebal"], parseMicronFromProduct(product))) || 17,
-        width: Number(pickRowField(nr, ["widthmm", "width", "lebar", "lebarroll"], 500)) || 500,
+        micron: Number(pickRowField(nr, ["micron", "mikron", "um", "thickness"], parseMicronFromProduct(product))) || 17,
+        width: Number(pickRowField(nr, ["widthmm", "width", "lebar"], 500)) || 500,
         length: Number(pickRowField(nr, ["lengthm", "length", "panjang"], 300)) || 300,
-        qtyRolls: Number(pickRowField(nr, ["orderrolls", "qtyrolls", "qty", "jumlah", "order", "target"], 0)) || 0,
+        qtyRolls: Number(pickRowField(nr, ["orderrolls", "qtyrolls", "qty", "jumlah", "order"], 0)) || 0,
         marginPct: rawMargin !== "" ? Number(rawMargin) : resolveMarginPct(customer, product),
-        scheduleDate: parseExcelDateValue(pickRowField(nr, ["scheduledate", "schedule", "tglmulai", "tanggaljadwal", "start"], getLocalTodayStr())),
-        dueDate: parseExcelDateValue(pickRowField(nr, ["duedate", "maxfinish", "deadline", "tglselesai", "finish", "maxselesai"], getLocalTodayStr())),
-        notes: String(pickRowField(nr, ["notes", "keterangan", "catatan", "remarks"], "")).trim(),
+        scheduleDate: parseExcelDateValue(pickRowField(nr, ["scheduledate", "schedule", "tglmulai", "start"], getLocalTodayStr())),
+        dueDate: parseExcelDateValue(pickRowField(nr, ["duedate", "maxfinish", "deadline", "finish"], getLocalTodayStr())),
+        notes: String(pickRowField(nr, ["notes", "keterangan", "catatan"], "")).trim(),
         updatedAt: Date.now()
       };
     }).filter(Boolean);
-
-    if (!parsed.length) {
-      showToast("warning", "Format Tidak Sesuai", "Pastikan kolom SPK / Job Order tersedia.");
-      return;
-    }
+    if (!parsed.length) { showToast("warning", "Format Tidak Sesuai", "Kolom SPK / Job Order wajib ada."); return; }
     await batchSaveJobOrdersToFirebase(parsed);
   });
 }
-
 function handleInvExcelUpload(file, type) {
-  if (typeof XLSX === "undefined") {
-    showToast("warning", "SheetJS Missing", "Library Excel (.xlsx) belum termuat.");
-    return;
-  }
+  if (typeof XLSX === "undefined") return;
   readExcelFileToJson(file, async (rows) => {
     const parsed = rows.map((row) => {
       const nr = {};
       Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; });
-      const code = String(pickRowField(nr, ["code", "itemcode", "partcode", "kode", "kodebarang", "spk", "sku"], "")).trim();
-      const name = String(pickRowField(nr, ["name", "itemname", "partname", "nama", "namabarang", "product", "material"], code)).trim();
+      const code = String(pickRowField(nr, ["code", "itemcode", "partcode", "kode", "spk", "sku"], "")).trim();
+      const name = String(pickRowField(nr, ["name", "itemname", "partname", "nama", "product", "material"], code)).trim();
       if (!code && !name) return null;
-      const defaultUnit = type === "rm" ? "kg" : type === "fg" ? "Rolls" : "pcs";
       return {
         type,
         code: code || name.replace(/\s+/g, "-").slice(0, 14).toUpperCase(),
         name: name || code,
-        category: String(pickRowField(nr, ["category", "grade", "kategori", "specs", "spek", "jenis"], "-")).trim(),
-        supplier: String(pickRowField(nr, ["supplier", "vendor", "location", "lokasi", "rack", "rak", "machine", "mesin"], "-")).trim(),
+        category: String(pickRowField(nr, ["category", "grade", "kategori", "specs", "jenis"], "-")).trim(),
+        supplier: String(pickRowField(nr, ["supplier", "vendor", "location", "lokasi", "rack", "machine"], "-")).trim(),
         qty: Number(pickRowField(nr, ["qty", "stock", "stockqty", "stok", "jumlah", "rolls"], 0)) || 0,
-        unit: String(pickRowField(nr, ["unit", "satuan", "uom"], defaultUnit)).trim(),
-        minStock: Number(pickRowField(nr, ["minstock", "min", "safetystock", "stokmin", "minimum"], 0)) || 0,
-        price: Number(pickRowField(nr, ["pricerp", "price", "unitprice", "harga", "nettkg", "beratkg", "nett"], 0)) || 0,
+        unit: String(pickRowField(nr, ["unit", "satuan", "uom"], type === "rm" ? "kg" : type === "fg" ? "Rolls" : "pcs")).trim(),
+        minStock: Number(pickRowField(nr, ["minstock", "min", "safetystock", "minimum"], 0)) || 0,
+        price: Number(pickRowField(nr, ["pricerp", "price", "unitprice", "harga", "nettkg", "nett"], 0)) || 0,
         updatedAt: Date.now()
       };
     }).filter(Boolean);
-
-    if (!parsed.length) {
-      showToast("warning", "Format Tidak Sesuai", "Pastikan kolom Code / Name & Qty tersedia.");
-      return;
-    }
+    if (!parsed.length) { showToast("warning", "Format Tidak Sesuai", "Kolom Code / Name & Qty wajib ada."); return; }
     await batchSaveInvItemsToFirebase(parsed, type);
   });
 }
@@ -5196,6 +5093,8 @@ function refreshAllCalculatedViews() {
   renderPpicInventoryPage("aux");
   renderPpicFgPage();
   renderPpicInventoryPage("tech");
+  renderMaintBbkPage();
+  renderMaintSchedulePage();
   updateLockIcons();
 }
 
@@ -5203,7 +5102,6 @@ function refreshAllCalculatedViews() {
    EVENT LISTENERS
 ============================================================================ */
 function setupEvents() {
-  // Collapsible Sidebar Main Menus
   document.querySelectorAll(".nav-group-toggle").forEach((btn) => {
     btn.addEventListener("click", () => {
       const group = btn.closest(".nav-group");
@@ -5224,47 +5122,36 @@ function setupEvents() {
   document.getElementById("cancelPasswordModal").addEventListener("click", closePasswordModal);
   document.getElementById("passwordForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const val = document.getElementById("passwordInput").value;
-    if (val === MENU_PASSWORD && pendingProtectedPage) {
+    if (document.getElementById("passwordInput").value === MENU_PASSWORD && pendingProtectedPage) {
       const target = pendingProtectedPage;
       unlockedPages[target] = true;
       updateLockIcons();
       closePasswordModal();
       openPageDirectly(target);
-    } else {
-      document.getElementById("passwordError").style.display = "block";
-    }
+    } else document.getElementById("passwordError").style.display = "block";
   });
 
-  // Rename Catalog Modal
+  // Rename & Delete Catalog Modals
   document.getElementById("closeRenameCatalogModal")?.addEventListener("click", closeRenameCatalogModal);
   document.getElementById("cancelRenameCatalogModal")?.addEventListener("click", closeRenameCatalogModal);
   document.getElementById("renameCatalogForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!pendingRenameCatalogId) return;
     const btn = document.getElementById("confirmRenameCatalogBtn");
-    const newName = document.getElementById("renameCatalogInput").value;
-    const orig = btn.textContent;
     btn.disabled = true;
-    btn.textContent = state.lang === "id" ? "Menyimpan..." : "Saving...";
-    const ok = await renameCatalogEntryInFirebase(pendingRenameCatalogId, newName);
+    const ok = await renameCatalogEntryInFirebase(pendingRenameCatalogId, document.getElementById("renameCatalogInput").value);
     btn.disabled = false;
-    btn.textContent = orig;
     if (ok) closeRenameCatalogModal();
   });
 
-  // Delete Catalog Modal
   document.getElementById("closeDeleteCatalogModal")?.addEventListener("click", closeDeleteCatalogModal);
   document.getElementById("cancelDeleteCatalogModal")?.addEventListener("click", closeDeleteCatalogModal);
   document.getElementById("confirmDeleteCatalogBtn")?.addEventListener("click", async () => {
     if (!pendingDeleteCatalogId) return;
     const btn = document.getElementById("confirmDeleteCatalogBtn");
-    const orig = btn.textContent;
     btn.disabled = true;
-    btn.textContent = state.lang === "id" ? "Menghapus..." : "Deleting...";
     await deleteCatalogEntryFromFirebase(pendingDeleteCatalogId);
     btn.disabled = false;
-    btn.textContent = orig;
     closeDeleteCatalogModal();
   });
 
@@ -5274,12 +5161,9 @@ function setupEvents() {
   document.getElementById("confirmDeleteReportBtn")?.addEventListener("click", async () => {
     if (!pendingDeleteReport) return;
     const btn = document.getElementById("confirmDeleteReportBtn");
-    const orig = btn.textContent;
     btn.disabled = true;
-    btn.textContent = state.lang === "id" ? "Menghapus..." : "Deleting...";
     await deleteDailyReportFromFirebase(pendingDeleteReport.docId, pendingDeleteReport.idx, pendingDeleteReport.label);
     btn.disabled = false;
-    btn.textContent = orig;
     closeDeleteReportModal();
   });
 
@@ -5291,14 +5175,13 @@ function setupEvents() {
   document.getElementById("globalLangSwitch").addEventListener("change", (e) => {
     state.lang = e.target.value;
     refreshAllCalculatedViews();
-    scheduleSaveConfigToFirebase(state.lang === "id" ? "Pengaturan Bahasa" : "Language Setting");
+    scheduleSaveConfigToFirebase("Language Setting");
   });
-
   const setActiveLayer = (newLayer) => {
     state.activeLayerKey = newLayer;
     syncStaticInputsFromState();
     refreshAllCalculatedViews();
-    scheduleSaveConfigToFirebase(state.lang === "id" ? "Layer Aktif Global" : "Active Global Layer");
+    scheduleSaveConfigToFirebase("Active Global Layer");
   };
   document.getElementById("globalLayerSwitch").addEventListener("change", (e) => setActiveLayer(e.target.value));
   document.getElementById("simLayerToggle3L")?.addEventListener("click", () => setActiveLayer("3L"));
@@ -5313,62 +5196,34 @@ function setupEvents() {
     });
   });
 
-  // Cost Report Global Filters, Per-Table Filters & Export
+  // Cost Report Filters & Export
   ["crPeriodMode", "crDateFrom", "crDateTo", "crLineFilter", "crJobFilter"].forEach((id) => {
     document.getElementById(id)?.addEventListener("change", () => {
       if (id === "crDateFrom" || id === "crDateTo") userTouchedCrDateFilter = true;
       renderCostReportPage();
     });
   });
-  ["crPeriodSearch", "crJobSearch", "crFohSearch"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("input", renderCostReportPage);
-  });
-  ["crPeriodSort", "crJobCustomerFilter", "crJobProductFilter", "crJobStatusFilter", "crFohSort"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("change", renderCostReportPage);
-  });
+  ["crPeriodSearch", "crJobSearch", "crFohSearch"].forEach((id) => document.getElementById(id)?.addEventListener("input", renderCostReportPage));
+  ["crPeriodSort", "crJobCustomerFilter", "crJobProductFilter", "crJobStatusFilter", "crFohSort"].forEach((id) => document.getElementById(id)?.addEventListener("change", renderCostReportPage));
   document.getElementById("btnExportCostReport")?.addEventListener("click", exportCostReportExcel);
 
-  // Customer Margin Master Events
+  // Customer Margin Master
   document.getElementById("cmSearch")?.addEventListener("input", renderCustomerMarginPage);
   document.getElementById("btnOpenAddCustomerMargin")?.addEventListener("click", () => openCustomerMarginModal(null));
   document.getElementById("closeCustomerMarginModal")?.addEventListener("click", closeCustomerMarginModal);
   document.getElementById("cancelCustomerMarginModal")?.addEventListener("click", closeCustomerMarginModal);
   document.getElementById("btnDlTplCm")?.addEventListener("click", downloadCustomerMarginTemplate);
   document.getElementById("btnUploadCm")?.addEventListener("click", () => document.getElementById("uploadCmExcel")?.click());
-  document.getElementById("uploadCmExcel")?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (file) handleCustomerMarginExcelUpload(file);
-    e.target.value = "";
-  });
-
-  document.getElementById("cmDefaultMargin")?.addEventListener("change", (e) => {
-    state.hpp.defaultMarginPct = Math.min(80, Math.max(0, parseFloat(e.target.value) || 0));
-    renderCostReportPage();
-    renderPpicPlanningPage();
-    renderDashboard();
-    scheduleSaveConfigToFirebase("Default Customer Margin");
-  });
-
-  document.getElementById("cmNettDeduction")?.addEventListener("change", (e) => {
-    state.hpp.nettDeductionPct = Math.min(50, Math.max(0, parseFloat(e.target.value) || 0));
-    renderCostReportPage();
-    scheduleSaveConfigToFirebase("Nett Profit Deduction (%)");
-  });
-
+  document.getElementById("uploadCmExcel")?.addEventListener("change", (e) => { if (e.target.files?.[0]) handleCustomerMarginExcelUpload(e.target.files[0]); e.target.value = ""; });
+  document.getElementById("cmDefaultMargin")?.addEventListener("change", (e) => { state.hpp.defaultMarginPct = Math.min(80, Math.max(0, parseFloat(e.target.value) || 0)); refreshAllCalculatedViews(); scheduleSaveConfigToFirebase("Default Customer Margin"); });
+  document.getElementById("cmNettDeduction")?.addEventListener("change", (e) => { state.hpp.nettDeductionPct = Math.min(50, Math.max(0, parseFloat(e.target.value) || 0)); renderCostReportPage(); scheduleSaveConfigToFirebase("Nett Profit Deduction (%)"); });
   document.getElementById("customerMarginForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const customer = document.getElementById("cmCustomerInput").value.trim();
     if (!customer) return;
-    const oldId = document.getElementById("cmEditId").value || null;
     const btn = document.getElementById("saveCustomerMarginBtn");
     btn.disabled = true;
-    await saveCustomerMarginToFirebase({
-      customer,
-      product: document.getElementById("cmProductSelect").value || "ALL",
-      marginPct: parseFloat(document.getElementById("cmMarginInput").value) || 0,
-      notes: document.getElementById("cmNotesInput").value.trim(),
-      updatedAt: Date.now()
-    }, oldId);
+    await saveCustomerMarginToFirebase({ customer, product: document.getElementById("cmProductSelect").value || "ALL", marginPct: parseFloat(document.getElementById("cmMarginInput").value) || 0, notes: document.getElementById("cmNotesInput").value.trim(), updatedAt: Date.now() }, document.getElementById("cmEditId").value || null);
     btn.disabled = false;
     closeCustomerMarginModal();
   });
@@ -5382,39 +5237,21 @@ function setupEvents() {
   });
 
   // Production Cost Reference FOH Tabs & Parameters
-  document.querySelectorAll("#hppFohTabs .pill-tab").forEach((tab) => {
-    tab.addEventListener("click", () => switchFohTab(tab.dataset.fohTab));
-  });
-
+  document.querySelectorAll("#hppFohTabs .pill-tab").forEach((tab) => tab.addEventListener("click", () => switchFohTab(tab.dataset.fohTab)));
   const bindHppParam = (id, setter, label) => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.addEventListener("input", () => {
-      setter(el.value);
-      updateHppLiveNumbers(false);
-    });
-    el.addEventListener("change", () => {
-      setter(el.value);
-      renderHppPage();
-      renderCostReportPage();
-      scheduleSaveConfigToFirebase(label);
-    });
+    el.addEventListener("input", () => { setter(el.value); updateHppLiveNumbers(false); });
+    el.addEventListener("change", () => { setter(el.value); renderHppPage(); renderCostReportPage(); scheduleSaveConfigToFirebase(label); });
   };
-
-  bindHppParam("hppHoursMonth", (v) => { state.hpp.hoursMonth = parseFloat(v) || 572; }, "Hours/Month (FOH)");
-  bindHppParam("hppPlnRate", (v) => { state.hpp.plnRate = parseFloat(v) || 1160; }, "PLN Rate (FOH)");
-  bindHppParam("hppPowerVoltage", (v) => { state.hpp.voltage = parseFloat(v) || 380; }, "Voltage 3Φ (Power)");
-  bindHppParam("hppPowerPf", (v) => { state.hpp.powerFactor = Math.min(1, Math.max(0.5, parseFloat(v) || 0.85)); }, "Power Factor (Power)");
-  bindHppParam("rateOs", (v) => { state.hpp.laborRates.os = parseFloat(v) || 94500; }, "OS Rate (Per Person)");
-  bindHppParam("rateHl1", (v) => { state.hpp.laborRates.hl1 = parseFloat(v) || 109500; }, "HL1 Rate (Per Person)");
-  bindHppParam("rateHl2", (v) => { state.hpp.laborRates.hl2 = parseFloat(v) || 131250; }, "HL2 Rate (Per Person)");
-
-  document.getElementById("hppLaborBasis")?.addEventListener("change", (e) => {
-    state.hpp.laborBasis = e.target.value;
-    renderHppPage();
-    renderCostReportPage();
-    scheduleSaveConfigToFirebase("Manpower Rate Unit");
-  });
+  bindHppParam("hppHoursMonth", (v) => { state.hpp.hoursMonth = parseFloat(v) || 572; }, "Hours/Month");
+  bindHppParam("hppPlnRate", (v) => { state.hpp.plnRate = parseFloat(v) || 1160; }, "PLN Rate");
+  bindHppParam("hppPowerVoltage", (v) => { state.hpp.voltage = parseFloat(v) || 380; }, "Voltage 3Φ");
+  bindHppParam("hppPowerPf", (v) => { state.hpp.powerFactor = Math.min(1, Math.max(0.5, parseFloat(v) || 0.85)); }, "Power Factor");
+  bindHppParam("rateOs", (v) => { state.hpp.laborRates.os = parseFloat(v) || 94500; }, "OS Rate");
+  bindHppParam("rateHl1", (v) => { state.hpp.laborRates.hl1 = parseFloat(v) || 109500; }, "HL1 Rate");
+  bindHppParam("rateHl2", (v) => { state.hpp.laborRates.hl2 = parseFloat(v) || 131250; }, "HL2 Rate");
+  bindHppParam("rateCustomDefault", (v) => { state.hpp.laborRates.custom = parseFloat(v) || 150000; }, "Custom Rate");
 
   document.getElementById("hppIncludePackaging")?.addEventListener("change", (e) => {
     state.hpp.includePackaging = e.target.checked;
@@ -5427,18 +5264,8 @@ function setupEvents() {
     const m = Math.round(parseFloat(document.getElementById("newPowerMicron").value) || 0);
     const s = Math.round(parseFloat(document.getElementById("newPowerSpeed").value) || 0);
     const a = parseFloat(document.getElementById("newPowerAmpere").value) || 0;
-    if (m < 8 || s < 10 || s > MAX_LINE_SPEED_MPM || a < 10) {
-      showToast(
-        "warning",
-        state.lang === "id" ? "Input Tidak Valid" : "Invalid Input",
-        state.lang === "id"
-          ? "Masukkan Mikron (≥8), Speed (10–150 m/min), dan Ampere (≥10)."
-          : "Enter valid Micron (≥8), Speed (10–150 m/min), and Ampere (≥10)."
-      );
-      return;
-    }
-    const msKey = makeMicronSpeedKey(m, s);
-    state.hpp.micronSpeedAmperes[msKey] = a;
+    if (m < 8 || s < 10 || s > MAX_LINE_SPEED_MPM || a < 10) { showToast("warning", "Input Tidak Valid", "Masukkan Mikron (≥8), Speed (10–150 m/min), dan Ampere (≥10)."); return; }
+    state.hpp.micronSpeedAmperes[makeMicronSpeedKey(m, s)] = a;
     if (s === MAX_LINE_SPEED_MPM) state.hpp.micronAmperes[String(m)] = a;
     document.getElementById("newPowerMicron").value = "";
     document.getElementById("newPowerSpeed").value = "";
@@ -5447,11 +5274,36 @@ function setupEvents() {
     scheduleSaveConfigToFirebase(`Micron ${m}µm @ ${s} mpm Ampere`);
   });
 
+  document.getElementById("newIndTier")?.addEventListener("change", (e) => {
+    const salEl = document.getElementById("newIndSalary");
+    if (!salEl) return;
+    const t = e.target.value;
+    if (t === "OS" || t === "HL1" || t === "HL2") {
+      salEl.value = getTierDailyRate(t) * WORK_DAYS_MONTH;
+      salEl.disabled = true;
+    } else {
+      salEl.disabled = false;
+    }
+  });
+
+  document.getElementById("btnAddIndirectRole")?.addEventListener("click", () => {
+    const role = (document.getElementById("newIndRole").value || "").trim();
+    const count = Math.max(1, parseInt(document.getElementById("newIndQty").value, 10) || 1);
+    const tier = document.getElementById("newIndTier").value || "CUSTOM";
+    const customSalary = Math.max(0, parseFloat(document.getElementById("newIndSalary").value) || 0);
+    if (!role) { showToast("warning", "Jabatan Kosong", "Masukkan nama jabatan/departemen indirect."); return; }
+    state.hpp.indirectRoles.push({ id: `ind_${Date.now()}`, role, tier, count, customSalary });
+    document.getElementById("newIndRole").value = "";
+    renderHppPage();
+    renderCostReportPage();
+    scheduleSaveConfigToFirebase(`Add Indirect Role "${role}"`);
+  });
+
   // Formula Catalog Search & Filter
   document.getElementById("dbLayerFilter")?.addEventListener("change", renderDatabaseQc);
   document.getElementById("dbSearch")?.addEventListener("input", renderDatabaseQc);
 
-  // Daily Report Search, Filters & Tabs
+  // Daily Report Search, Filters, Tabs & Dynamic Crew Modal
   document.getElementById("drSearch")?.addEventListener("input", renderDailyReport);
   document.getElementById("drShiftFilter")?.addEventListener("change", renderDailyReport);
   document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tab) => {
@@ -5463,7 +5315,10 @@ function setupEvents() {
     });
   });
 
-  // Daily Report Modal (Add & Modify)
+  document.getElementById("btnAddMrOperator")?.addEventListener("click", () => addCrewInputRow("mrOperatorList", "Nama Operator...", ""));
+  document.getElementById("btnAddMrHelper")?.addEventListener("click", () => addCrewInputRow("mrHelperList", "Nama Helper...", ""));
+  document.getElementById("mrCoord")?.addEventListener("change", syncDirectOpsAutoCount);
+
   const modal = document.getElementById("reportModal");
   const syncReportAmpereDefault = () => {
     const m = parseFloat(document.getElementById("mrThickness")?.value) || 17;
@@ -5472,8 +5327,7 @@ function setupEvents() {
     if (ampEl) ampEl.value = getAmpereForMicronSpeed(m, s);
   };
   const syncReportProductDefaults = () => {
-    const prod = document.getElementById("mrProduct")?.value || "";
-    const m = parseMicronFromProduct(prod);
+    const m = parseMicronFromProduct(document.getElementById("mrProduct")?.value || "");
     const thEl = document.getElementById("mrThickness");
     if (thEl) thEl.value = m;
     syncReportAmpereDefault();
@@ -5483,21 +5337,15 @@ function setupEvents() {
   document.getElementById("mrSpeed")?.addEventListener("change", syncReportAmpereDefault);
 
   document.getElementById("mrJobOrder")?.addEventListener("change", (e) => {
-    const spkVal = e.target.value;
-    if (!spkVal) return;
-    const jo = state.ppicJobOrders.find((j) => j.spk === spkVal);
+    const jo = state.ppicJobOrders.find((j) => j.spk === e.target.value);
     if (!jo) return;
     document.getElementById("mrSpk").value = jo.spk;
     document.getElementById("mrLine").value = jo.line;
     const prodSel = document.getElementById("mrProduct");
-    if (prodSel && Array.from(prodSel.options).some((o) => o.value === jo.product)) {
-      prodSel.value = jo.product;
-    }
+    if (prodSel && Array.from(prodSel.options).some((o) => o.value === jo.product)) prodSel.value = jo.product;
     document.getElementById("mrThickness").value = jo.micron || parseMicronFromProduct(jo.product);
     const info = computeJobOrderStatus(jo);
-    if (info.shortageRolls > 0 && !document.getElementById("mrEditIdx").value) {
-      document.getElementById("mrQty").value = info.shortageRolls;
-    }
+    if (info.shortageRolls > 0 && !document.getElementById("mrEditIdx").value) document.getElementById("mrQty").value = info.shortageRolls;
     syncReportAmpereDefault();
   });
 
@@ -5509,11 +5357,11 @@ function setupEvents() {
     e.preventDefault();
     const submitBtn = document.getElementById("saveReportBtn");
     const origBtnText = submitBtn ? submitBtn.textContent : "";
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = state.lang === "id" ? "Menyimpan..." : "Saving...";
-    }
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = state.lang === "id" ? "Menyimpan..." : "Saving..."; }
 
+    syncReportAmpereDefault();
+    const operators = collectCrewListValues("mrOperatorList");
+    const helpers = collectCrewListValues("mrHelperList");
     const editId = document.getElementById("mrEditId").value || null;
     const editIdxStr = document.getElementById("mrEditIdx").value;
     const isEdit = editIdxStr !== "";
@@ -5524,15 +5372,13 @@ function setupEvents() {
       line: document.getElementById("mrLine").value,
       shift: parseInt(document.getElementById("mrShift").value, 10),
       coord: document.getElementById("mrCoord").value,
-      op: document.getElementById("mrOp").value,
-      helper: document.getElementById("mrHelper").value,
+      operators,
+      helpers,
       spk: document.getElementById("mrSpk").value,
       product: document.getElementById("mrProduct").value,
       thickness: parseFloat(document.getElementById("mrThickness").value) || 17,
       speed: Math.min(MAX_LINE_SPEED_MPM, parseFloat(document.getElementById("mrSpeed").value) || MAX_LINE_SPEED_MPM),
-      ampere: parseFloat(document.getElementById("mrAmpere").value) || 250,
-      directOps: parseInt(document.getElementById("mrDirectOps")?.value, 10),
-      indirectOps: parseInt(document.getElementById("mrIndirectOps")?.value, 10),
+      ampere: parseFloat(document.getElementById("mrAmpere").value) || getAmpereForMicronSpeed(parseFloat(document.getElementById("mrThickness").value) || 17, parseFloat(document.getElementById("mrSpeed").value) || MAX_LINE_SPEED_MPM),
       gross: parseFloat(document.getElementById("mrGross").value) || 0,
       core: parseFloat(document.getElementById("mrCore").value) || 0,
       qty: parseInt(document.getElementById("mrQty").value, 10) || 0,
@@ -5546,14 +5392,8 @@ function setupEvents() {
       problem: document.getElementById("mrProblem").value || "-"
     });
 
-    const saved = isEdit
-      ? await updateDailyReportInFirebase(editId, editIdx, payloadReport)
-      : await saveDailyReportToFirebase(payloadReport);
-
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = origBtnText;
-    }
+    const saved = isEdit ? await updateDailyReportInFirebase(editId, editIdx, payloadReport) : await saveDailyReportToFirebase(payloadReport);
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
     if (!saved) return;
 
     if (!isEdit && !db) state.dailyReports.push(payloadReport);
@@ -5565,123 +5405,125 @@ function setupEvents() {
     refreshAllCalculatedViews();
   });
 
-  // PPIC Planning Production Events
+  // PPIC Planning Production & Inventory Events
   document.getElementById("ppicPlanStatusFilter")?.addEventListener("change", renderPpicPlanningPage);
   document.getElementById("btnOpenAddJobOrder")?.addEventListener("click", () => openJobOrderModal(null));
   document.getElementById("closeJobOrderModal")?.addEventListener("click", closeJobOrderModal);
   document.getElementById("cancelJobOrderModal")?.addEventListener("click", closeJobOrderModal);
-
   const syncJoMarginAuto = () => {
-    const cust = document.getElementById("joCustomer")?.value || "";
-    const prod = document.getElementById("joProduct")?.value || "";
     const marginEl = document.getElementById("joMarginPct");
-    if (marginEl) marginEl.value = resolveMarginPct(cust, prod);
+    if (marginEl) marginEl.value = resolveMarginPct(document.getElementById("joCustomer")?.value || "", document.getElementById("joProduct")?.value || "");
   };
   document.getElementById("joCustomer")?.addEventListener("change", syncJoMarginAuto);
-  document.getElementById("joProduct")?.addEventListener("change", (e) => {
-    document.getElementById("joMicron").value = parseMicronFromProduct(e.target.value);
-    syncJoMarginAuto();
-  });
-
+  document.getElementById("joProduct")?.addEventListener("change", (e) => { document.getElementById("joMicron").value = parseMicronFromProduct(e.target.value); syncJoMarginAuto(); });
   document.getElementById("btnDlTplPpicPlan")?.addEventListener("click", downloadPpicPlanTemplate);
   document.getElementById("btnUploadPpicPlan")?.addEventListener("click", () => document.getElementById("uploadPpicPlanExcel")?.click());
-  document.getElementById("uploadPpicPlanExcel")?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (file) handlePpicPlanExcelUpload(file);
-    e.target.value = "";
-  });
-
+  document.getElementById("uploadPpicPlanExcel")?.addEventListener("change", (e) => { if (e.target.files?.[0]) handlePpicPlanExcelUpload(e.target.files[0]); e.target.value = ""; });
   document.getElementById("jobOrderForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const spk = document.getElementById("joSpk").value.trim();
     if (!spk) return;
     const btn = document.getElementById("saveJobOrderBtn");
     btn.disabled = true;
-    await saveJobOrderToFirebase({
-      id: document.getElementById("joEditId").value || spk,
-      spk,
-      customer: document.getElementById("joCustomer").value.trim(),
-      product: document.getElementById("joProduct").value,
-      line: document.getElementById("joLine").value,
-      micron: parseFloat(document.getElementById("joMicron").value) || 17,
-      width: parseFloat(document.getElementById("joWidth").value) || 500,
-      length: parseFloat(document.getElementById("joLength").value) || 300,
-      qtyRolls: parseInt(document.getElementById("joQtyRolls").value, 10) || 0,
-      marginPct: parseFloat(document.getElementById("joMarginPct").value),
-      scheduleDate: document.getElementById("joScheduleDate").value,
-      dueDate: document.getElementById("joDueDate").value,
-      notes: document.getElementById("joNotes").value.trim(),
-      updatedAt: Date.now()
-    });
+    await saveJobOrderToFirebase({ id: document.getElementById("joEditId").value || spk, spk, customer: document.getElementById("joCustomer").value.trim(), product: document.getElementById("joProduct").value, line: document.getElementById("joLine").value, micron: parseFloat(document.getElementById("joMicron").value) || 17, width: parseFloat(document.getElementById("joWidth").value) || 500, length: parseFloat(document.getElementById("joLength").value) || 300, qtyRolls: parseInt(document.getElementById("joQtyRolls").value, 10) || 0, marginPct: parseFloat(document.getElementById("joMarginPct").value), scheduleDate: document.getElementById("joScheduleDate").value, dueDate: document.getElementById("joDueDate").value, notes: document.getElementById("joNotes").value.trim(), updatedAt: Date.now() });
     btn.disabled = false;
     closeJobOrderModal();
   });
 
-  // PPIC Inventory Shared Controls (RM, Bahan Pembantu, FG, Gudang Teknik)
-  document.querySelectorAll("[data-dl-tpl]").forEach((btn) => {
-    btn.addEventListener("click", () => downloadInvTemplate(btn.dataset.dlTpl));
-  });
-  document.querySelectorAll("[data-trigger-upload]").forEach((btn) => {
-    btn.addEventListener("click", () => document.getElementById(btn.dataset.triggerUpload)?.click());
-  });
-  document.querySelectorAll("[data-add-inv]").forEach((btn) => {
-    btn.addEventListener("click", () => openInvItemModal(btn.dataset.addInv, null));
-  });
-
-  const bindInvUpload = (inputId, type) => {
-    document.getElementById(inputId)?.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (file) handleInvExcelUpload(file, type);
-      e.target.value = "";
-    });
-  };
-  bindInvUpload("uploadRmExcel", "rm");
-  bindInvUpload("uploadAuxExcel", "aux");
-  bindInvUpload("uploadFgExcel", "fg");
-  bindInvUpload("uploadTechExcel", "tech");
-
+  document.querySelectorAll("[data-dl-tpl]").forEach((btn) => btn.addEventListener("click", () => downloadInvTemplate(btn.dataset.dlTpl)));
+  document.querySelectorAll("[data-trigger-upload]").forEach((btn) => btn.addEventListener("click", () => document.getElementById(btn.dataset.triggerUpload)?.click()));
+  document.querySelectorAll("[data-add-inv]").forEach((btn) => btn.addEventListener("click", () => openInvItemModal(btn.dataset.addInv, null)));
+  const bindInvUpload = (inputId, type) => document.getElementById(inputId)?.addEventListener("change", (e) => { if (e.target.files?.[0]) handleInvExcelUpload(e.target.files[0], type); e.target.value = ""; });
+  bindInvUpload("uploadRmExcel", "rm"); bindInvUpload("uploadAuxExcel", "aux"); bindInvUpload("uploadFgExcel", "fg"); bindInvUpload("uploadTechExcel", "tech");
   document.getElementById("rmSearch")?.addEventListener("input", () => renderPpicInventoryPage("rm"));
   document.getElementById("auxSearch")?.addEventListener("input", () => renderPpicInventoryPage("aux"));
   document.getElementById("fgSearch")?.addEventListener("input", renderPpicFgPage);
   document.getElementById("techSearch")?.addEventListener("input", () => renderPpicInventoryPage("tech"));
-
   document.getElementById("closeInvItemModal")?.addEventListener("click", closeInvItemModal);
   document.getElementById("cancelInvItemModal")?.addEventListener("click", closeInvItemModal);
   document.getElementById("invItemForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const type = document.getElementById("invModalType").value || "rm";
-    const editId = document.getElementById("invEditId").value;
     const code = document.getElementById("invCode").value.trim();
     if (!code) return;
     const btn = document.getElementById("saveInvItemBtn");
     btn.disabled = true;
-    await saveInvItemToFirebase({
-      id: editId || `${type}__${code}`,
-      type,
-      code,
-      name: document.getElementById("invName").value.trim(),
-      category: document.getElementById("invCategory").value.trim() || "-",
-      supplier: document.getElementById("invSupplier").value.trim() || "-",
-      qty: parseFloat(document.getElementById("invQty").value) || 0,
-      unit: document.getElementById("invUnit").value.trim() || (type === "rm" ? "kg" : type === "fg" ? "Rolls" : "pcs"),
-      minStock: parseFloat(document.getElementById("invMinStock").value) || 0,
-      price: parseFloat(document.getElementById("invPrice").value) || 0,
-      updatedAt: Date.now()
-    });
+    await saveInvItemToFirebase({ id: document.getElementById("invEditId").value || `${type}__${code}`, type, code, name: document.getElementById("invName").value.trim(), category: document.getElementById("invCategory").value.trim() || "-", supplier: document.getElementById("invSupplier").value.trim() || "-", qty: parseFloat(document.getElementById("invQty").value) || 0, unit: document.getElementById("invUnit").value.trim() || "pcs", minStock: parseFloat(document.getElementById("invMinStock").value) || 0, price: parseFloat(document.getElementById("invPrice").value) || 0, updatedAt: Date.now() });
     btn.disabled = false;
     closeInvItemModal();
   });
 
+  // Maintenance Dept (BBK & Schedule PM)
+  document.getElementById("maintBbkSearch")?.addEventListener("input", renderMaintBbkPage);
+  document.getElementById("maintBbkLineFilter")?.addEventListener("change", renderMaintBbkPage);
+  document.getElementById("btnOpenAddBbk")?.addEventListener("click", () => openBbkModal(null));
+  document.getElementById("closeBbkModal")?.addEventListener("click", closeBbkModal);
+  document.getElementById("cancelBbkModal")?.addEventListener("click", closeBbkModal);
+  document.getElementById("btnDlTplBbk")?.addEventListener("click", downloadBbkTemplate);
+  document.getElementById("btnUploadBbk")?.addEventListener("click", () => document.getElementById("uploadMaintBbkExcel")?.click());
+  document.getElementById("uploadMaintBbkExcel")?.addEventListener("change", (e) => { if (e.target.files?.[0]) handleBbkExcelUpload(e.target.files[0]); e.target.value = ""; });
+
+  document.getElementById("bbkPartPick")?.addEventListener("change", (e) => {
+    const part = state.ppicInventory.find((it) => it.id === e.target.value);
+    if (!part) return;
+    document.getElementById("bbkCode").value = part.code;
+    document.getElementById("bbkName").value = part.name;
+    document.getElementById("bbkUnit").value = part.unit || "pcs";
+    document.getElementById("bbkPrice").value = part.price || 0;
+    const cat = String(part.category || "").toLowerCase();
+    document.getElementById("bbkCategory").value = cat.includes("wear") ? "Wearpart" : (cat.includes("oil") || cat.includes("consum") ? "Consumable / Oil" : "Sparepart");
+  });
+
+  document.getElementById("bbkForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const bbkNo = document.getElementById("bbkNo").value.trim();
+    if (!bbkNo) return;
+    const btn = document.getElementById("saveBbkBtn");
+    btn.disabled = true;
+    await saveMaintBbkToFirebase({
+      id: bbkNo, bbkNo,
+      date: document.getElementById("bbkDate").value,
+      line: document.getElementById("bbkLine").value,
+      code: document.getElementById("bbkCode").value.trim(),
+      name: document.getElementById("bbkName").value.trim(),
+      category: document.getElementById("bbkCategory").value,
+      qty: parseFloat(document.getElementById("bbkQty").value) || 0,
+      unit: document.getElementById("bbkUnit").value.trim() || "pcs",
+      price: parseFloat(document.getElementById("bbkPrice").value) || 0,
+      notes: document.getElementById("bbkNotes").value.trim(),
+      updatedAt: Date.now()
+    }, document.getElementById("bbkEditId").value || null);
+    btn.disabled = false;
+    closeBbkModal();
+  });
+
+  document.getElementById("maintPmStatusFilter")?.addEventListener("change", renderMaintSchedulePage);
+  document.getElementById("btnOpenAddPm")?.addEventListener("click", () => openPmModal(null));
+  document.getElementById("closePmModal")?.addEventListener("click", closePmModal);
+  document.getElementById("cancelPmModal")?.addEventListener("click", closePmModal);
+  document.getElementById("pmForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("savePmBtn");
+    btn.disabled = true;
+    await saveMaintScheduleToFirebase({
+      id: document.getElementById("pmEditId").value || `PM-${Date.now()}`,
+      line: document.getElementById("pmLine").value,
+      type: document.getElementById("pmType").value,
+      task: document.getElementById("pmTask").value.trim(),
+      freq: document.getElementById("pmFreq").value,
+      pic: document.getElementById("pmPic").value.trim(),
+      lastDate: document.getElementById("pmLastDate").value,
+      nextDate: document.getElementById("pmNextDate").value,
+      status: document.getElementById("pmStatus").value,
+      updatedAt: Date.now()
+    });
+    btn.disabled = false;
+    closePmModal();
+  });
+
   window.addEventListener("beforeunload", (e) => {
-    if (saveConfigTimer) {
-      clearTimeout(saveConfigTimer);
-      saveConfigTimer = null;
-      saveConfigToFirebase(pendingConfigLabel, true);
-    }
-    if (hasPendingLocalConfig || activeConfigWrites > 0) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
+    if (saveConfigTimer) { clearTimeout(saveConfigTimer); saveConfigTimer = null; saveConfigToFirebase(pendingConfigLabel, true); }
+    if (hasPendingLocalConfig || activeConfigWrites > 0) { e.preventDefault(); e.returnValue = ""; }
   });
 }
 
