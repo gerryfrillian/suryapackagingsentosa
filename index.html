@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -59,10 +60,10 @@
                 <span data-i18n="nav_form_sim">Formulation Simulation 3L&amp;5L</span>
                 <span class="nav-lock" id="lock-page-simulasi">🔒</span>
               </button>
-              <button class="nav-item" data-page="page-hpp">
+              <button class="nav-item" data-page="page-cost-report">
                 <span class="nav-dot"></span>
-                <span data-i18n="nav_hpp">Production Cost</span>
-                <span class="nav-lock" id="lock-page-hpp">🔒</span>
+                <span data-i18n="nav_cost_report">Production Cost Report</span>
+                <span class="nav-lock" id="lock-page-cost-report">🔒</span>
               </button>
             </div>
 
@@ -75,6 +76,11 @@
               <button class="nav-item" data-page="page-daily-report">
                 <span class="nav-dot"></span>
                 <span data-i18n="nav_daily">Daily Report</span>
+              </button>
+              <button class="nav-item" data-page="page-hpp">
+                <span class="nav-dot"></span>
+                <span data-i18n="nav_hpp_ref">Production Cost Reference</span>
+                <span class="nav-lock" id="lock-page-hpp">🔒</span>
               </button>
               <button class="nav-item" data-page="page-kapasitas">
                 <span class="nav-dot"></span>
@@ -91,9 +97,25 @@
             <span class="nav-chevron">▾</span>
           </button>
           <div class="nav-group-body">
-            <button class="nav-item" data-page="page-ppic">
+            <button class="nav-item" data-page="page-ppic-planning">
               <span class="nav-dot"></span>
-              <span data-i18n="nav_ppic_home">PPIC Overview</span>
+              <span data-i18n="nav_ppic_planning">Planning Production</span>
+            </button>
+            <button class="nav-item" data-page="page-ppic-rm">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_ppic_rm">Raw Material Stock</span>
+            </button>
+            <button class="nav-item" data-page="page-ppic-aux">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_ppic_aux">Bahan Pembantu</span>
+            </button>
+            <button class="nav-item" data-page="page-ppic-fg">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_ppic_fg">Finish Good Stock</span>
+            </button>
+            <button class="nav-item" data-page="page-ppic-tech">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_ppic_tech">Gudang Teknik</span>
             </button>
           </div>
         </div>
@@ -295,7 +317,7 @@
           <div class="section-banner">
             <span class="badge-burgundy">ZONE B</span>
             <h2 data-i18n="zone_b_title">Live Formulation Monitor &amp; Cost / QC Breakdown</h2>
-            <span class="banner-meta" data-i18n="zone_b_meta">Linked to Formulation Simulation &amp; Production Cost</span>
+            <span class="banner-meta" data-i18n="zone_b_meta">Linked to Formulation Simulation &amp; Production Cost Reference</span>
           </div>
 
           <div class="grid-2-asymmetric">
@@ -336,18 +358,18 @@
             </div>
             <div class="toolbar-actions">
               <span class="pill pill-info" id="simSpeedLimitBadge">Max Line Speed: 150 m/min</span>
-              <span class="pill pill-success" id="simCostSourceBadge">Pricing Synced: Production Cost</span>
+              <span class="pill pill-success" id="simCostSourceBadge">Pricing Synced: Production Cost Reference</span>
             </div>
           </div>
 
           <!-- PART A (UNIFIED SETUP + ROLL/MARGIN/VAT INPUTS), PART B (COMPOSITION), PART C (QC PREDICTION) -->
           <div id="formSimBuilderContainer"></div>
 
-          <!-- PART D: SIMULATION RESULTS (ORDERED 6x2 GRID SYNCED WITH PRODUCTION COST) -->
+          <!-- PART D: SIMULATION RESULTS (ORDERED 6x2 GRID SYNCED WITH PRODUCTION COST REFERENCE) -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="sim_res_title">D. Simulation Results (Synced with Production Cost)</h3>
+                <h3 data-i18n="sim_res_title">D. Simulation Results (Synced with Production Cost Reference)</h3>
                 <p class="muted" id="simResultSourceNote">Conv. Cost / FOH / kg synced from Cost/kg (Simulasi) based on Micron, Order/Batch (kg) &amp; Line Speed</p>
               </div>
               <div class="kv-row" id="simSyncedSpecStrip" style="margin:0;">
@@ -399,14 +421,145 @@
           </div>
         </section>
 
-        <!-- PRODUCTION COST (MASTER PRICING SOURCE, SYNCED WITH DAILY REPORT) -->
+        <!-- NEW: PRODUCTION COST REPORT (ACTUAL FROM DAILY REPORT + PPIC JOB ORDERS + COST REF) -->
+        <section class="page" id="page-cost-report">
+          <div class="card filter-bar">
+            <div class="filter-controls">
+              <div class="field">
+                <label for="crPeriodMode" data-i18n="cr_period_mode">Report Granularity</label>
+                <select id="crPeriodMode">
+                  <option value="daily" selected>Daily (Per Hari)</option>
+                  <option value="monthly">Monthly (Per Bulan)</option>
+                  <option value="yearly">Yearly (Per Tahun)</option>
+                </select>
+              </div>
+              <div class="field"><label for="crDateFrom" data-i18n="from_date">From Date</label><input type="date" id="crDateFrom" value="2026-12-01" /></div>
+              <div class="field"><label for="crDateTo" data-i18n="to_date">To Date</label><input type="date" id="crDateTo" value="2026-12-31" /></div>
+              <div class="field">
+                <label for="crLineFilter" data-i18n="line_filter">Line Filter</label>
+                <select id="crLineFilter">
+                  <option value="ALL" selected>ALL LINES</option>
+                  <option value="Line 1">Line 1</option>
+                  <option value="Line 2">Line 2</option>
+                  <option value="Line 3">Line 3</option>
+                  <option value="Line 4">Line 4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="crJobFilter" data-i18n="cr_job_filter">PPIC Job Order</label>
+                <select id="crJobFilter">
+                  <option value="ALL">All Job Orders / SPK</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-ghost" id="btnExportCostReport">Export Excel (.xlsx)</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid cols-5">
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="cr_kpi_ton">Actual Output (DR)</div>
+              <div class="kpi-value" id="crKpiTon">0,00 Ton</div>
+              <div class="kpi-meta" id="crKpiTonSub">0 Rolls | 0 Logs</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="cr_kpi_resin">Actual Resin + Waste Cost</div>
+              <div class="kpi-value" id="crKpiResinCost">Rp 0</div>
+              <div class="kpi-meta" id="crKpiResinSub">Avg Rp 0 / kg</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="cr_kpi_foh">Actual Conversion &amp; FOH</div>
+              <div class="kpi-value" id="crKpiFohCost">Rp 0</div>
+              <div class="kpi-meta" id="crKpiFohSub">Power, Labor, Depr, Pack</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label" data-i18n="cr_kpi_hpp">Total Actual HPP Out</div>
+              <div class="kpi-value" id="crKpiTotalHpp">Rp 0</div>
+              <div class="kpi-meta" id="crKpiHppKg">Avg HPP: Rp 0 / kg</div>
+            </div>
+            <div class="kpi-card dark">
+              <div class="kpi-label" data-i18n="cr_kpi_profit">Est. Gross Profit (Actual)</div>
+              <div class="kpi-value" id="crKpiProfit">Rp 0</div>
+              <div class="kpi-meta" id="crKpiProfitSub">Sales: Rp 0 | Margin: 0,0%</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="cr_t1">1. Actual Cost &amp; Profit Summary by Period</h3>
+                <p class="muted" id="crPeriodSubtitle">Sourced 100% from Daily Report actuals &amp; synced with Production Cost Reference rates</p>
+              </div>
+              <span class="pill pill-burgundy" id="crRefSyncBadge">Ref Synced: Production Cost Reference</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th class="num">Logs</th>
+                    <th class="num">Qty (Rolls)</th>
+                    <th class="num">Actual Nett (Ton)</th>
+                    <th class="num">Waste (kg)</th>
+                    <th class="num">Resin + Waste (Rp)</th>
+                    <th class="num">FOH Actual (Rp)</th>
+                    <th class="num">Total HPP (Rp)</th>
+                    <th class="num">HPP / kg</th>
+                    <th class="num">Est. Sales (Rp)</th>
+                    <th class="num">Est. Profit (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="crPeriodBody"></tbody>
+                <tfoot id="crPeriodFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="cr_t2">2. Actual Cost &amp; Profit Breakdown by Product &amp; PPIC Job Order</h3>
+                <p class="muted">Linked directly to PPIC Planning Production schedules &amp; Daily Report realizations</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Job Order / SPK</th>
+                    <th>Customer (PPIC)</th>
+                    <th>Product Type</th>
+                    <th class="num">Order (Rolls)</th>
+                    <th class="num">Actual DR (Rolls)</th>
+                    <th class="num">Actual Nett (Ton)</th>
+                    <th class="num">HPP / kg</th>
+                    <th class="num">Total HPP (Rp)</th>
+                    <th class="num">Est. Sales (Rp)</th>
+                    <th class="num">Est. Profit (Rp)</th>
+                    <th>PPIC Status</th>
+                  </tr>
+                </thead>
+                <tbody id="crJobBody"></tbody>
+                <tfoot id="crJobFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card"><div class="card-header"><h3 data-i18n="cr_chart_1">Actual HPP vs Est. Profit by Period</h3></div><div class="chart-box"><canvas id="chartCostReportPeriod"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3 data-i18n="cr_chart_2">Actual Tonnage (Ton) by Product Type</h3></div><div class="chart-box"><canvas id="chartCostReportProduct"></canvas></div></div>
+          </div>
+        </section>
+
+        <!-- PRODUCTION COST REFERENCE (MOVED UNDER CATALOG, OPERATIONS & SPECS — DR SOURCED) -->
         <section class="page" id="page-hpp">
           <!-- DAILY REPORT SYNC BANNER FOR COSTING -->
           <div class="card filter-bar">
             <div class="filter-controls" style="align-items:center;">
               <div>
-                <span class="badge-burgundy">DAILY REPORT SYNC</span>
-                <p class="muted" id="hppDrPeriodInfo" style="margin-top:4px;">FOH Power (Ampere / µm &amp; Speed), Direct/Indirect Labor, Packaging &amp; Waste synced from Daily Report</p>
+                <span class="badge-burgundy">DAILY REPORT SYNC — REFERENCE</span>
+                <p class="muted" id="hppDrPeriodInfo" style="margin-top:4px;">All Actual Cost KPIs &amp; Summary sourced from Daily Report (FOH Power/µm/Speed, Manpower OS/HL1/HL2, Packaging &amp; Waste)</p>
               </div>
             </div>
             <div class="toolbar-actions">
@@ -418,9 +571,9 @@
           </div>
 
           <div class="kpi-grid cols-4">
-            <div class="kpi-card"><div class="kpi-label" data-i18n="hpp_kpi_resin">Net Raw Material Cost</div><div class="kpi-value" id="hppKpiResin">Rp 0</div><div class="kpi-meta" id="hppKpiResinPct">-</div></div>
-            <div class="kpi-card"><div class="kpi-label" data-i18n="hpp_kpi_foh">Conversion &amp; FOH Cost</div><div class="kpi-value" id="hppKpiFoh">Rp 0</div><div class="kpi-meta" id="hppKpiFohSub">-</div></div>
-            <div class="kpi-card accent"><div class="kpi-label" data-i18n="hpp_kpi_tot">Total All-In Cost / kg</div><div class="kpi-value" id="hppKpiTotal">Rp 0</div><div class="kpi-meta" id="hppKpiRoll">-</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="hpp_kpi_resin">Net Raw Material Cost (DR)</div><div class="kpi-value" id="hppKpiResin">Rp 0</div><div class="kpi-meta" id="hppKpiResinPct">-</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="hpp_kpi_foh">Conversion &amp; FOH Cost (DR)</div><div class="kpi-value" id="hppKpiFoh">Rp 0</div><div class="kpi-meta" id="hppKpiFohSub">-</div></div>
+            <div class="kpi-card accent"><div class="kpi-label" data-i18n="hpp_kpi_tot">Total All-In Cost / kg (DR)</div><div class="kpi-value" id="hppKpiTotal">Rp 0</div><div class="kpi-meta" id="hppKpiRoll">-</div></div>
             <div class="kpi-card dark"><div class="kpi-label" data-i18n="hpp_kpi_sell">Final Selling Price (+11% VAT)</div><div class="kpi-value" id="hppKpiFinal">Rp 0</div><div class="kpi-meta" id="hppKpiExcl">-</div></div>
           </div>
 
@@ -486,7 +639,7 @@
               </div>
             </div>
 
-            <!-- PANEL 1: MACHINE & UTILITY POWER BY MICRON & SPEED AMPERE (SYNC DAILY REPORT & SIMULASI BATCH) -->
+            <!-- PANEL 1: MACHINE & UTILITY POWER BY MICRON & SPEED AMPERE -->
             <div class="foh-panel" id="hppFohPanelPower">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
@@ -526,7 +679,7 @@
               </div>
             </div>
 
-            <!-- PANEL 2: DIRECT & INDIRECT OPERATORS (OS / HL1 / HL2 — SYNC DAILY REPORT TONNAGE) -->
+            <!-- PANEL 2: DIRECT & INDIRECT OPERATORS (OS / HL1 / HL2) -->
             <div class="foh-panel" id="hppFohPanelLabor">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
@@ -565,7 +718,7 @@
               </div>
             </div>
 
-            <!-- PANEL 3: PACKAGING & CARTON CALCULATOR PER PRODUCT TYPE (SYNC DAILY REPORT) -->
+            <!-- PANEL 3: PACKAGING & CARTON CALCULATOR PER PRODUCT TYPE -->
             <div class="foh-panel" id="hppFohPanelPack">
               <div class="subpanel-toolbar">
                 <label class="checkbox-pill">
@@ -599,10 +752,10 @@
             </div>
           </div>
 
-          <!-- SECTION C: ALL-IN SUMMARY & RECOMMENDED PRICE -->
+          <!-- SECTION C: ALL-IN SUMMARY & RECOMMENDED PRICE (DR SOURCED) -->
           <div class="card">
             <div class="card-header">
-              <div><h3 data-i18n="hpp_c">C. All-In Production Cost Summary &amp; Recommended Price</h3></div>
+              <div><h3 data-i18n="hpp_c">C. All-In Production Cost Summary &amp; Recommended Price (DR Sourced)</h3></div>
               <div class="field-inline"><label for="hppTargetMargin">Target Margin (%)</label><input type="number" id="hppTargetMargin" value="35" min="1" max="80" step="0.5" /></div>
             </div>
             <div class="table-wrap">
@@ -688,14 +841,299 @@
           <div class="card"><div class="card-header"><h3>D. Machine Specifications — XHD-65/90/65-1850</h3></div><div class="spec-cards-grid" id="capMachineSpecs"></div></div>
         </section>
 
-        <!-- PPIC DEPT (PLACEHOLDER) -->
-        <section class="page" id="page-ppic">
+        <!-- ================================================================
+             PPIC DEPT — 1. PLANNING PRODUCTION & SERVICE LEVEL KPI
+        ================================================================ -->
+        <section class="page" id="page-ppic-planning">
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card dark">
+              <div class="kpi-label" data-i18n="ppic_kpi_sl">KPI Service Level (OTD)</div>
+              <div class="kpi-value" id="ppicKpiServiceLevel">0,0%</div>
+              <div class="kpi-meta" id="ppicKpiServiceLevelSub">0 On-Time / 0 Completed</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="ppic_kpi_total">Total Job Orders</div>
+              <div class="kpi-value" id="ppicKpiTotalOrders">0</div>
+              <div class="kpi-meta" id="ppicKpiTotalSub">0 Completed | 0 Open</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="ppic_kpi_late">Delayed / Late Orders</div>
+              <div class="kpi-value text-danger" id="ppicKpiLate">0</div>
+              <div class="kpi-meta" id="ppicKpiLateSub">Past Max Due Date</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label" data-i18n="ppic_kpi_shortage">Remaining Shortage (Rolls)</div>
+              <div class="kpi-value text-warning" id="ppicKpiShortage">0 Rolls</div>
+              <div class="kpi-meta" id="ppicKpiShortageSub">Synced with DR &amp; FG ACC</div>
+            </div>
+          </div>
+
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="menu_ppic_dept">PPIC Dept</h3>
-                <p class="muted" data-i18n="dept_placeholder">Reserved for future configuration.</p>
+                <h3 data-i18n="ppic_plan_title">Production Schedule &amp; Job Order Control</h3>
+                <p class="muted">Synced with Daily Report (Production) &amp; Finish Good Manual ACC — auto-completes when accepted qty meets order</p>
               </div>
+              <div class="toolbar-actions">
+                <select id="ppicPlanStatusFilter" class="select-compact">
+                  <option value="ALL">All Status</option>
+                  <option value="PLANNED">Planned</option>
+                  <option value="IN PROGRESS">In Progress</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="DELAYED">Delayed</option>
+                </select>
+                <input type="file" id="uploadPpicPlanExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" id="btnDlTplPpicPlan">Template</button>
+                <button type="button" class="btn-burgundy-ghost" id="btnUploadPpicPlan">Upload Excel</button>
+                <button type="button" class="btn-primary" id="btnOpenAddJobOrder">+ Add Job Order</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Job Order / SPK</th>
+                    <th>Customer</th>
+                    <th>Product Type</th>
+                    <th>Specs (µm × mm × m)</th>
+                    <th>Line</th>
+                    <th>Scheduled</th>
+                    <th>Max Finish / Due</th>
+                    <th class="num">Order (Rolls)</th>
+                    <th class="num">DR Prod (Rolls)</th>
+                    <th class="num">PPIC ACC (Rolls)</th>
+                    <th class="num">Shortage (Rolls)</th>
+                    <th>Status</th>
+                    <th>Delivery / OTD</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicPlanningBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PPIC DEPT — 2. RAW MATERIAL STOCK
+        ================================================================ -->
+        <section class="page" id="page-ppic-rm">
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card"><div class="kpi-label">Total RM Items</div><div class="kpi-value" id="rmKpiItems">0</div><div class="kpi-meta">Active SKUs</div></div>
+            <div class="kpi-card accent"><div class="kpi-label">Total Stock Qty</div><div class="kpi-value" id="rmKpiTotalQty">0 kg</div><div class="kpi-meta" id="rmKpiTotalTon">0,00 Ton</div></div>
+            <div class="kpi-card"><div class="kpi-label">Low Stock Alert</div><div class="kpi-value text-warning" id="rmKpiLow">0</div><div class="kpi-meta">Below Min. Safety Stock</div></div>
+            <div class="kpi-card dark"><div class="kpi-label">Est. Inventory Value</div><div class="kpi-value" id="rmKpiValue">Rp 0</div><div class="kpi-meta">Synced to Firebase</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Raw Material Stock (Resin &amp; Polymer)</h3>
+                <p class="muted">Upload Excel (.xlsx/.csv) or add/edit manually — auto-saved to Firestore</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="rmSearch" class="input-search" placeholder="Search code / material..." />
+                <input type="file" id="uploadRmExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" data-dl-tpl="rm">Template Excel</button>
+                <button type="button" class="btn-burgundy-ghost" data-trigger-upload="uploadRmExcel">Upload Excel</button>
+                <button type="button" class="btn-primary" data-add-inv="rm">+ Add RM Item</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Item Code</th>
+                    <th>Material Name</th>
+                    <th>Category / Grade</th>
+                    <th>Supplier</th>
+                    <th class="num">Stock Qty</th>
+                    <th>Unit</th>
+                    <th class="num">Min Stock</th>
+                    <th class="num">Unit Price (Rp)</th>
+                    <th class="num">Total Value (Rp)</th>
+                    <th>Status</th>
+                    <th>Last Update</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicRmBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PPIC DEPT — 3. BAHAN PEMBANTU (CORE, ADITIF, KARTON, DLL)
+        ================================================================ -->
+        <section class="page" id="page-ppic-aux">
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card"><div class="kpi-label">Total Aux Items</div><div class="kpi-value" id="auxKpiItems">0</div><div class="kpi-meta">Core, Carton, Additive, etc.</div></div>
+            <div class="kpi-card accent"><div class="kpi-label">Total Stock Units</div><div class="kpi-value" id="auxKpiTotalQty">0</div><div class="kpi-meta">All Auxiliary Items</div></div>
+            <div class="kpi-card"><div class="kpi-label">Low Stock Alert</div><div class="kpi-value text-warning" id="auxKpiLow">0</div><div class="kpi-meta">Below Min. Safety Stock</div></div>
+            <div class="kpi-card dark"><div class="kpi-label">Est. Inventory Value</div><div class="kpi-value" id="auxKpiValue">Rp 0</div><div class="kpi-meta">Synced to Firebase</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Bahan Pembantu Stock (Core, Karton, Aditif, Packaging)</h3>
+                <p class="muted">Upload Excel (.xlsx/.csv) or add/edit manually — auto-saved to Firestore</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="auxSearch" class="input-search" placeholder="Search code / item..." />
+                <input type="file" id="uploadAuxExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" data-dl-tpl="aux">Template Excel</button>
+                <button type="button" class="btn-burgundy-ghost" data-trigger-upload="uploadAuxExcel">Upload Excel</button>
+                <button type="button" class="btn-primary" data-add-inv="aux">+ Add Bahan Pembantu</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Item Code</th>
+                    <th>Item Name</th>
+                    <th>Category</th>
+                    <th>Supplier</th>
+                    <th class="num">Stock Qty</th>
+                    <th>Unit</th>
+                    <th class="num">Min Stock</th>
+                    <th class="num">Unit Price (Rp)</th>
+                    <th class="num">Total Value (Rp)</th>
+                    <th>Status</th>
+                    <th>Last Update</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicAuxBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PPIC DEPT — 4. FINISH GOOD STOCK (WITH MANUAL ACC TO JOB ORDER)
+        ================================================================ -->
+        <section class="page" id="page-ppic-fg">
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card accent"><div class="kpi-label">Total FG Stock (ACC)</div><div class="kpi-value" id="fgKpiRolls">0 Rolls</div><div class="kpi-meta" id="fgKpiTon">0,00 Ton</div></div>
+            <div class="kpi-card"><div class="kpi-label">Pending PPIC ACC</div><div class="kpi-value text-warning" id="fgKpiPending">0 Logs</div><div class="kpi-meta">From Production Daily Report</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Shortage / Variance</div><div class="kpi-value text-danger" id="fgKpiVariance">0 Rolls</div><div class="kpi-meta">Auto-fed back to Job Orders</div></div>
+            <div class="kpi-card dark"><div class="kpi-label">FG SKU Count</div><div class="kpi-value" id="fgKpiItems">0</div><div class="kpi-meta">Synced to Firebase</div></div>
+          </div>
+
+          <!-- MANUAL ACC PANEL FROM DAILY REPORT -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>1. Manual PPIC ACC — Production Handover (Daily Report → Finish Good &amp; Job Order)</h3>
+                <p class="muted">Example: Production outputs 300 rolls, PPIC accepts 250 rolls → FG Stock +250, Job Order automatically records shortage of 50 rolls</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date / Shift</th>
+                    <th>Job Order / SPK</th>
+                    <th>Product</th>
+                    <th class="num">DR Output (Rolls)</th>
+                    <th class="num">DR Nett (kg)</th>
+                    <th class="num">Qty ACC PPIC (Rolls)</th>
+                    <th class="num">Variance / Reject</th>
+                    <th>ACC Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicFgAccBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- FINISH GOOD INVENTORY TABLE -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>2. Finish Good Stock Inventory</h3>
+                <p class="muted">Accepted goods ready for delivery — supports Excel upload &amp; manual updates synced to Firestore</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="fgSearch" class="input-search" placeholder="Search FG / SPK / product..." />
+                <input type="file" id="uploadFgExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" data-dl-tpl="fg">Template Excel</button>
+                <button type="button" class="btn-burgundy-ghost" data-trigger-upload="uploadFgExcel">Upload Excel</button>
+                <button type="button" class="btn-primary" data-add-inv="fg">+ Add FG Stock</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Item Code / SPK</th>
+                    <th>Product Name</th>
+                    <th>Specs (µm / Grade)</th>
+                    <th>Location / Rack</th>
+                    <th class="num">Stock (Rolls)</th>
+                    <th>Unit</th>
+                    <th class="num">Nett (kg)</th>
+                    <th class="num">Min Stock</th>
+                    <th>Status</th>
+                    <th>Last ACC / Update</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicFgBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PPIC DEPT — 5. GUDANG TEKNIK (SPAREPART, WEARPART, DLL)
+        ================================================================ -->
+        <section class="page" id="page-ppic-tech">
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card"><div class="kpi-label">Total Spareparts</div><div class="kpi-value" id="techKpiItems">0</div><div class="kpi-meta">Sparepart &amp; Wearpart</div></div>
+            <div class="kpi-card accent"><div class="kpi-label">Total Stock Qty</div><div class="kpi-value" id="techKpiTotalQty">0</div><div class="kpi-meta">Units in Warehouse</div></div>
+            <div class="kpi-card"><div class="kpi-label">Critical / Low Stock</div><div class="kpi-value text-danger" id="techKpiLow">0</div><div class="kpi-meta">Needs Purchase Request</div></div>
+            <div class="kpi-card dark"><div class="kpi-label">Est. Warehouse Value</div><div class="kpi-value" id="techKpiValue">Rp 0</div><div class="kpi-meta">Synced to Firebase</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Gudang Teknik (Spareparts, Wearparts &amp; Maintenance Consumables)</h3>
+                <p class="muted">Upload Excel (.xlsx/.csv) or add/edit manually — auto-saved to Firestore</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="techSearch" class="input-search" placeholder="Search part code / name..." />
+                <input type="file" id="uploadTechExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" data-dl-tpl="tech">Template Excel</button>
+                <button type="button" class="btn-burgundy-ghost" data-trigger-upload="uploadTechExcel">Upload Excel</button>
+                <button type="button" class="btn-primary" data-add-inv="tech">+ Add Sparepart</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Part Code</th>
+                    <th>Part Name</th>
+                    <th>Category (Spare/Wear)</th>
+                    <th>Machine / Rack</th>
+                    <th class="num">Stock Qty</th>
+                    <th>Unit</th>
+                    <th class="num">Min Stock</th>
+                    <th class="num">Unit Price (Rp)</th>
+                    <th class="num">Total Value (Rp)</th>
+                    <th>Status</th>
+                    <th>Last Update</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicTechBody"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -745,7 +1183,7 @@
       </div>
       <form id="renameCatalogForm" class="form-grid">
         <p style="font-size:13px;color:var(--text-muted);" data-i18n="ren_cat_desc">
-          The updated product name will sync automatically across Formula Catalog, Formulation Simulation 3L&amp;5L, Production Cost, Dashboard, and Firestore.
+          The updated product name will sync automatically across Formula Catalog, Formulation Simulation 3L&amp;5L, Production Cost Reference, Dashboard, and Firestore.
         </p>
         <div class="kv-row">
           <span id="renameCatalogTargetLayer">3 Layer (ABC)</span>
@@ -772,7 +1210,7 @@
       </div>
       <div class="form-grid">
         <p style="font-size:13.5px;color:var(--text-main);" data-i18n="del_cat_desc">
-          Are you sure you want to permanently delete this formula from Firestore? It will also be removed from Formulation Simulation, Production Cost, and Dashboard dropdowns.
+          Are you sure you want to permanently delete this formula from Firestore? It will also be removed from Formulation Simulation, Production Cost Reference, and Dashboard dropdowns.
         </p>
         <div class="kv-row">
           <span id="deleteCatalogTargetLayer">3 Layer (ABC)</span>
@@ -794,6 +1232,12 @@
         <button class="icon-btn" id="closeReportModal">&times;</button>
       </div>
       <form id="addReportForm" class="form-grid cols-3">
+        <div class="field span-3">
+          <label for="mrJobOrder">Link to PPIC Job Order (Optional — Auto-fills SPK &amp; Product)</label>
+          <select id="mrJobOrder">
+            <option value="">-- Manual Input (No PPIC Job Order) --</option>
+          </select>
+        </div>
         <div class="field"><label>Date</label><input type="date" id="mrDate" value="2026-12-22" required /></div>
         <div class="field"><label>Machine / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
         <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
@@ -828,6 +1272,73 @@
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelReportModal" data-i18n="cancel">Cancel</button>
           <button type="submit" class="btn-primary" data-i18n="save_dr">Save to Daily Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT PPIC JOB ORDER MODAL -->
+  <div class="modal-backdrop" id="jobOrderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="jobOrderModalTitle">Add Production Schedule / Job Order</h3>
+        <button class="icon-btn" id="closeJobOrderModal">&times;</button>
+      </div>
+      <form id="jobOrderForm" class="form-grid cols-3">
+        <input type="hidden" id="joEditId" value="" />
+        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1222-01" required /></div>
+        <div class="field span-2"><label>Customer Name</label><input type="text" id="joCustomer" placeholder="PT Customer Sentosa" required /></div>
+        <div class="field span-2">
+          <label>Product Type</label>
+          <select id="joProduct">
+            <option>Hand Roll Stretch Film (17µm)</option>
+            <option>Machine Roll Stretch Film (23µm)</option>
+            <option>Down-Gauge Film (12µm)</option>
+            <option>Super Pre-Stretch Film (20µm)</option>
+            <option>Economy / Filler Film (18µm)</option>
+            <option>Baby Roll Stretch Film (15µm)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Machine Line</label>
+          <select id="joLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select>
+        </div>
+        <div class="field"><label>Thickness (µm)</label><input type="number" id="joMicron" value="17" min="8" max="60" required /></div>
+        <div class="field"><label>Width (mm)</label><input type="number" id="joWidth" value="500" min="50" step="10" required /></div>
+        <div class="field"><label>Length (m) / Spec</label><input type="number" id="joLength" value="300" min="50" step="10" required /></div>
+        <div class="field"><label>Order Qty (Rolls)</label><input type="number" id="joQtyRolls" value="600" min="1" required /></div>
+        <div class="field"><label>Scheduled Start Date</label><input type="date" id="joScheduleDate" required /></div>
+        <div class="field"><label>Max Finish / Due Date</label><input type="date" id="joDueDate" required /></div>
+        <div class="field span-3"><label>Notes / Delivery Remarks</label><input type="text" id="joNotes" placeholder="Priority delivery / export pallet..." /></div>
+        <div class="modal-actions span-3">
+          <button type="button" class="btn-ghost" id="cancelJobOrderModal">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveJobOrderBtn">Save Job Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT PPIC INVENTORY ITEM MODAL (SHARED FOR RM, BAHAN PEMBANTU, FG, GUDANG TEKNIK) -->
+  <div class="modal-backdrop" id="invItemModal">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-header">
+        <h3 id="invItemModalTitle">Add Inventory Item</h3>
+        <button class="icon-btn" id="closeInvItemModal">&times;</button>
+      </div>
+      <form id="invItemForm" class="form-grid cols-2">
+        <input type="hidden" id="invModalType" value="rm" />
+        <input type="hidden" id="invEditId" value="" />
+        <div class="field"><label>Item Code</label><input type="text" id="invCode" placeholder="RM-001" required /></div>
+        <div class="field"><label>Item / Product Name</label><input type="text" id="invName" placeholder="LLDPE C4 Butene" required /></div>
+        <div class="field"><label id="invCatLabel">Category / Grade</label><input type="text" id="invCategory" placeholder="Base Resin / Core / Wearpart" /></div>
+        <div class="field"><label id="invSupLabel">Supplier / Location</label><input type="text" id="invSupplier" placeholder="Supplier / Rack A1" /></div>
+        <div class="field"><label>Stock Qty</label><input type="number" id="invQty" value="0" step="0.01" required /></div>
+        <div class="field"><label>Unit</label><input type="text" id="invUnit" value="kg" required /></div>
+        <div class="field"><label>Min Safety Stock</label><input type="number" id="invMinStock" value="0" step="0.01" /></div>
+        <div class="field"><label id="invPriceLabel">Unit Price (Rp) / Nett kg</label><input type="number" id="invPrice" value="0" step="1" /></div>
+        <div class="modal-actions span-2">
+          <button type="button" class="btn-ghost" id="cancelInvItemModal">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveInvItemBtn">Save Item</button>
         </div>
       </form>
     </div>
