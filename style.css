@@ -334,6 +334,72 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* DYNAMIC CREW PANEL (OPERATORS & HELPERS IN DAILY REPORT MODAL) */
+.crew-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  background: var(--burgundy-50);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.crew-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.crew-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.crew-col-head label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--burgundy-900);
+}
+
+.crew-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.crew-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.crew-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.crew-remove-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.crew-remove-btn:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
 /* FOH SUB-PANELS (PRODUCTION COST REFERENCE) */
 .foh-panel { display: none; flex-direction: column; gap: 14px; animation: fadeIn 0.18s ease; }
 .foh-panel.active { display: flex; }
@@ -411,6 +477,17 @@ body {
 .data-table tbody tr:last-child td { border-bottom: none; }
 .data-table tbody tr:hover { background: var(--burgundy-50); }
 .data-table tbody tr:hover td.col-sim-highlight { background: var(--burgundy-100); }
+.data-table tbody tr.foh-group-row td {
+  background: var(--burgundy-100);
+  color: var(--burgundy-900);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
 .data-table tbody tr.row-delayed { background: #fff5f5; }
 .data-table tbody tr.row-delayed:hover { background: #feeaea; }
 .data-table tbody tr.row-low-stock { background: #fffbeb; }
@@ -636,7 +713,7 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
 .mini-metric.dark strong { color: #fff; }
 .mini-metric.dark small { color: rgba(255, 255, 255, 0.8); }
 
-/* SIMULATION RESULTS (PART D): STANDARD = SPEED-DRIVEN CAPACITY STYLE; ALL-IN COST = BIGGER BURGUNDY HIGHLIGHT */
+/* SIMULATION RESULTS (PART D) */
 .sim-results-grid { gap: 14px; align-items: stretch; }
 .sim-results-grid .mini-metric {
   background: var(--burgundy-50);
@@ -763,7 +840,7 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
 }
 
 @media (max-width: 640px) {
-  .kpi-grid.cols-5, .kpi-grid.cols-4, .kpi-grid.cols-3, .kpi-grid.cols-2, .grid-2, .welcome-grid, .qc-sim-bar, .live-metrics-grid, .spec-cards-grid, .form-grid.cols-2, .form-grid.cols-3, .form-grid.cols-4, .roll-basis-inputs {
+  .kpi-grid.cols-5, .kpi-grid.cols-4, .kpi-grid.cols-3, .kpi-grid.cols-2, .grid-2, .welcome-grid, .qc-sim-bar, .live-metrics-grid, .spec-cards-grid, .form-grid.cols-2, .form-grid.cols-3, .form-grid.cols-4, .roll-basis-inputs, .crew-panel {
     grid-template-columns: 1fr;
   }
   .span-2, .span-3 { grid-column: span 1; }
