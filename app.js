@@ -1,6 +1,6 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — PRODUCTION & COST WEB SYSTEM
-   Integrated MES: Speed-Driven Formulation Simulation 3L&5L,
+   Integrated MES: Unified Formulation Simulation 3L&5L,
    Daily-Report-Synced Production Cost (Actual vs Simulasi Batch), & Firestore
 ============================================================================ */
 
@@ -301,17 +301,8 @@ const I18N = {
     sim_layer_select: "Layer Structure Mode",
     sim_line: "Machine Line",
     sim_line_spec_lbl: "Active Line Spec",
-    sim_in_title: "D. Commercial & Roll Simulation Inputs",
-    sim_in_sub: "Thickness, width, core, speed, batch & blend sync automatically from Formulation Setup above",
-    sim_prod: "Product Name (Commercial Label)",
-    sim_len: "Roll Length (m)",
-    sim_roll_mode: "Roll Weight Basis",
-    sim_margin: "Target Margin (%)",
-    sim_ppn: "VAT Rate (%)",
-    sim_res_title: "E. Simulation Results (Synced with Production Cost)",
-    sim_cap: "Speed-Driven Capacity",
-    sim_allin: "All-In Cost / kg",
-    sim_qc_title: "F. QC Target Simulator → Blend Recommendation",
+    sim_res_title: "D. Simulation Results (Synced with Production Cost)",
+    sim_qc_title: "E. QC Target Simulator → Blend Recommendation",
     rec_blend: "Recommended Optimal Blend",
     rec_resin: "Est. Resin Net",
     rec_cost: "Est. All-In Cost",
@@ -403,17 +394,8 @@ const I18N = {
     sim_layer_select: "Mode Struktur Layer",
     sim_line: "Line Mesin",
     sim_line_spec_lbl: "Spesifikasi Line Aktif",
-    sim_in_title: "D. Input Simulasi Komersial & Roll",
-    sim_in_sub: "Tebal mikron, lebar, core, speed, batch & blend otomatis sinkron dari Pengaturan Formulasi di atas",
-    sim_prod: "Nama Produk (Label Komersial)",
-    sim_len: "Panjang Roll (m)",
-    sim_roll_mode: "Basis Berat Roll",
-    sim_margin: "Target Margin (%)",
-    sim_ppn: "Tarif PPN (%)",
-    sim_res_title: "E. Hasil Simulasi (Sinkron Biaya Produksi)",
-    sim_cap: "Kapasitas Berbasis Speed",
-    sim_allin: "Biaya All-In / kg",
-    sim_qc_title: "F. Simulator Target QC → Rekomendasi Blend",
+    sim_res_title: "D. Hasil Simulasi (Sinkron Biaya Produksi)",
+    sim_qc_title: "E. Simulator Target QC → Rekomendasi Blend",
     rec_blend: "Rekomendasi Blend Optimal",
     rec_resin: "Est. Resin Bersih",
     rec_cost: "Est. Biaya All-In",
@@ -621,8 +603,12 @@ const state = {
     batchKg: 1000,
     thickness: 17,
     rollWidth: 500,
+    rollLength: 1500,
+    rollCalcMode: "length",
     grossRoll: 2.5,
     coreWeight: 0.4,
+    targetMargin: 15,
+    vatRate: 11,
     shares: [0.25, 0.50, 0.25],
     maxSafe: [78, 194, 78],
     screws: [65, 90, 65],
@@ -636,8 +622,12 @@ const state = {
     batchKg: 1000,
     thickness: 17,
     rollWidth: 500,
+    rollLength: 1500,
+    rollCalcMode: "length",
     grossRoll: 2.5,
     coreWeight: 0.4,
+    targetMargin: 15,
+    vatRate: 11,
     shares: [0.223, 0.554, 0.223],
     maxSafe: [78, 194, 78],
     screws: [65, 90, 65],
@@ -1215,6 +1205,10 @@ async function initFirebaseSync() {
         const keepCustom3L = state.modifyUnlocked["3L"] ? cloneMatrix(state.form3L.custom) : null;
         Object.assign(state.form3L, data.form3L, {
           lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(data.form3L.lineSpeed) || state.form3L.lineSpeed || 150),
+          rollLength: Number(data.form3L.rollLength) || state.form3L.rollLength || 1500,
+          rollCalcMode: data.form3L.rollCalcMode || state.form3L.rollCalcMode || "length",
+          targetMargin: Number.isFinite(Number(data.form3L.targetMargin)) ? Number(data.form3L.targetMargin) : (state.form3L.targetMargin ?? 15),
+          vatRate: Number.isFinite(Number(data.form3L.vatRate)) ? Number(data.form3L.vatRate) : (state.form3L.vatRate ?? 11),
           custom: keepCustom3L || cloneMatrix(data.form3L.custom || state.form3L.custom)
         });
       }
@@ -1222,6 +1216,10 @@ async function initFirebaseSync() {
         const keepCustom5L = state.modifyUnlocked["5L"] ? cloneMatrix(state.form5L.custom) : null;
         Object.assign(state.form5L, data.form5L, {
           lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(data.form5L.lineSpeed) || state.form5L.lineSpeed || 150),
+          rollLength: Number(data.form5L.rollLength) || state.form5L.rollLength || 1500,
+          rollCalcMode: data.form5L.rollCalcMode || state.form5L.rollCalcMode || "length",
+          targetMargin: Number.isFinite(Number(data.form5L.targetMargin)) ? Number(data.form5L.targetMargin) : (state.form5L.targetMargin ?? 15),
+          vatRate: Number.isFinite(Number(data.form5L.vatRate)) ? Number(data.form5L.vatRate) : (state.form5L.vatRate ?? 11),
           custom: keepCustom5L || cloneMatrix(data.form5L.custom || state.form5L.custom)
         });
       }
@@ -1398,7 +1396,6 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
   const drDayCount = daySet.size;
   const drWastePct = totNettKg > 0 ? Math.min(0.5, totWasteKg / totNettKg) : 0;
 
-  // Active simulation formulation parameters for Cost/kg (Simulasi) per micron
   const activeForm = simFormObj || (state.activeLayerKey === "3L" ? state.form3L : state.form5L);
   const activeCalc = simCalc || calcFormulation(state.activeLayerKey, activeForm);
   const simBatchKg = Math.max(1, Number(activeForm.batchKg) || 1000);
@@ -1433,7 +1430,7 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
     const costRp = energyKwh * state.hpp.plnRate;
     const costPerKg = agg.nettKg > 0 ? costRp / agg.nettKg : 0;
 
-    // Cost/kg (Simulasi) for this micron based on Order/Batch (kg) & Speed-Driven Capacity
+    // Cost/kg (Simulasi) based on Order/Batch (kg) & Speed-Driven Capacity
     const simCapKgHr = (simLineSpeed * 60 * micron * simDieWidth * simDensity) / 1000000;
     const simBatchHr = simCapKgHr > 0 ? simBatchKg / simCapKgHr : 0;
     const simBatchEnergyKwh = kw * simBatchHr;
@@ -1638,8 +1635,9 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   let packSimKg = 0;
   if (h.includePackaging) {
     const rollNet = opts.netRollOverride > 0 ? opts.netRollOverride : f.netRoll;
-    const prodKey = opts.productNameForPackaging || document.getElementById("simProductName")?.value || "";
-    const matchedPack = drCtx.packagingRows.find((p) => p.product === prodKey);
+    const prodKey = opts.productNameForPackaging || activeFormObj.recipe || "";
+    const matchedPack = drCtx.packagingRows.find((p) => p.product === prodKey)
+      || drCtx.packagingRows.find((p) => parseMicronFromProduct(p.product) === Math.round(Number(activeFormObj.thickness) || 17));
     if (matchedPack && rollNet > 0) {
       const simBatchRolls = Math.max(1, Math.ceil(simBatchKg / rollNet));
       const simBatchCartons = Math.max(1, Math.ceil(simBatchRolls / matchedPack.rollsPerCarton));
@@ -1945,7 +1943,8 @@ function renderDashboardCharts(prodMap) {
 
 /* ============================================================================
    UNIFIED FORMULATION SIMULATION 3L & 5L
-   - Uses Cost/kg (Simulasi) based on Order/Batch (kg) & Speed Capacity
+   - Part A combines Formulation + Roll Length / Weight Basis / Margin / VAT
+   - Part D renders exact 6x2 Simulation Results Grid synced to Cost/kg (Simulasi)
 ============================================================================ */
 function buildFormulasiQcRowsHtml(f, formObj) {
   const qcRows = [
@@ -1965,11 +1964,12 @@ function updateSimCommercialOutputs() {
   const lineName = document.getElementById("simLine")?.value || "Line 1";
   const lineObj = LINES_DB.find((l) => l.name === lineName) || LINES_DB[0];
 
-  const length = parseFloat(document.getElementById("simLength")?.value) || 1500;
-  const rollMode = document.getElementById("simRollCalcMode")?.value || "length";
-  const margin = (parseFloat(document.getElementById("simMargin")?.value) || 15) / 100;
-  const ppn = (parseFloat(document.getElementById("simPpn")?.value) || 11) / 100;
-  const productName = document.getElementById("simProductName")?.value || "";
+  const length = Number(formObj.rollLength) || 1500;
+  const rollMode = formObj.rollCalcMode || "length";
+  const marginPct = Number.isFinite(Number(formObj.targetMargin)) ? Number(formObj.targetMargin) : 15;
+  const ppnPct = Number.isFinite(Number(formObj.vatRate)) ? Number(formObj.vatRate) : 11;
+  const margin = Math.min(0.95, Math.max(0, marginPct / 100));
+  const ppn = Math.max(0, ppnPct / 100);
 
   const f = calcFormulation(layerKey, formObj);
   const netRollByLength = (formObj.thickness * formObj.rollWidth * length * f.density) / 1000000;
@@ -1979,7 +1979,7 @@ function updateSimCommercialOutputs() {
   // Synced directly with Cost/kg (Simulasi) column from Production Cost based on Order/Batch (kg)
   const hppCalc = calcFohAndHpp(layerKey, formObj, {
     outputOverride: f.output,
-    productNameForPackaging: productName,
+    productNameForPackaging: formObj.recipe,
     netRollOverride: netRoll
   });
 
@@ -1991,6 +1991,7 @@ function updateSimCommercialOutputs() {
   const sellIncl = sellExcl * (1 + ppn);
   const profitKg = sellExcl - hppAllIn;
   const capKgHr = f.output;
+  const rollsPerHr = netRoll > 0 ? capKgHr / netRoll : 0;
   const hoursMo = state.hpp.hoursMonth || 572;
 
   const specEl = document.getElementById("simActiveLineSpec");
@@ -2001,25 +2002,100 @@ function updateSimCommercialOutputs() {
     stripEl.innerHTML = `<span>Synced Spec: ${formObj.thickness} µm × ${formObj.rollWidth} mm | Speed: ${fmtNum(f.lineSpeed, 1)} m/min | Batch: ${fmtNum(hppCalc.simBatchKg)} kg (${fmtNum(hppCalc.simBatchHours, 1)} hr)</span><strong id="simSyncedDensity">${fmtNum(f.density, 3)} g/cm³</strong>`;
   }
 
-  document.getElementById("simOutCap").textContent = `${fmtNum(capKgHr, 1)} kg/h`;
-  document.getElementById("simOutCapSub").textContent = `Daily (22h): ${fmtNum(capKgHr * 22)} kg | Speed: ${fmtNum(f.lineSpeed, 1)} mpm`;
-  document.getElementById("simOutHpp").textContent = fmtRp(hppAllIn);
-  document.getElementById("simOutResinSub").textContent = `Resin Net: ${fmtRp(resinNet)} / kg | FOH (Sim): ${fmtRp(fohSimKg)} / kg`;
+  // Exact 6x2 ordered grid for D. Simulation Results
+  const simCards = [
+    // Row 1
+    {
+      label: "Speed-Driven Capacity",
+      value: `${fmtNum(capKgHr, 1)} kg/h`,
+      sub: `Daily (22h): ${fmtNum(capKgHr * 22)} kg | Speed: ${fmtNum(f.lineSpeed, 1)} mpm`,
+      cls: "accent"
+    },
+    {
+      label: "Output / Hour (Rolls)",
+      value: `${fmtNum(rollsPerHr, 1)} Rolls`,
+      sub: `Daily (22h): ${fmtNum(rollsPerHr * 22)} Rolls`,
+      cls: ""
+    },
+    // Row 2
+    {
+      label: "Net Weight / Roll",
+      value: `${fmtNum(netRoll, 2)} kg`,
+      sub: rollMode === "gross" ? "Basis: Gross − Core" : `Basis: ${fmtNum(length)} m × ${formObj.rollWidth} mm × ${formObj.thickness} µm`,
+      cls: ""
+    },
+    {
+      label: "Gross Weight (+Core)",
+      value: `${fmtNum(grossRoll, 2)} kg`,
+      sub: `Core Weight: ${fmtNum(formObj.coreWeight, 2)} kg`,
+      cls: ""
+    },
+    // Row 3
+    {
+      label: "Waste (Sim)",
+      value: fmtPct(wasteRate, 2),
+      sub: `Waste Cost: ${fmtRp(hppCalc.wasteKg)} / kg (DR Synced)`,
+      cls: ""
+    },
+    {
+      label: `Power Load (${formObj.thickness} µm)`,
+      value: `${fmtNum(hppCalc.simPowerKw, 1)} kW (${fmtRp(hppCalc.simPowerKg)}/kg)`,
+      sub: `Ampere ${formObj.thickness} µm: ${fmtNum(getDefaultAmpereForMicron(formObj.thickness))} A`,
+      cls: ""
+    },
+    // Row 4
+    {
+      label: "All-In Cost / Roll",
+      value: fmtRp(hppAllIn * netRoll),
+      sub: `Net ${fmtNum(netRoll, 2)} kg / Roll`,
+      cls: "highlight"
+    },
+    {
+      label: "All-In Cost / kg",
+      value: fmtRp(hppAllIn),
+      sub: `Resin Net: ${fmtRp(resinNet)} / kg | FOH (Sim): ${fmtRp(fohSimKg)} / kg`,
+      cls: "dark"
+    },
+    // Row 5
+    {
+      label: `Conv. Cost / FOH / kg (Sim)`,
+      value: fmtRp(fohSimKg),
+      sub: `Order/Batch: ${fmtNum(hppCalc.simBatchKg)} kg (${fmtNum(hppCalc.simBatchHours, 1)} hr)`,
+      cls: "highlight"
+    },
+    {
+      label: "Rec. Price (Excl. VAT) / kg",
+      value: fmtRp(sellExcl),
+      sub: `Incl. ${fmtPct(ppn, 1)} VAT: ${fmtRp(sellIncl)} / kg`,
+      cls: "highlight"
+    },
+    // Row 6
+    {
+      label: "Rec. Price (Excl. VAT) / Roll",
+      value: fmtRp(sellExcl * netRoll),
+      sub: `Incl. ${fmtPct(ppn, 1)} VAT: ${fmtRp(sellIncl * netRoll)} / Roll`,
+      cls: "highlight"
+    },
+    {
+      label: "Net Profit / kg",
+      value: fmtRp(profitKg),
+      sub: `Target Margin: ${fmtPct(margin, 1)} | ${fmtRp(profitKg * netRoll)} / Roll`,
+      cls: "highlight"
+    }
+  ];
 
-  document.getElementById("simResultGrid").innerHTML = [
-    ["Net Weight / Roll", `${fmtNum(netRoll, 2)} kg`, false],
-    ["Gross Weight (+Core)", `${fmtNum(grossRoll, 2)} kg`, false],
-    ["DR Accumulated Waste", fmtPct(wasteRate, 2), false],
-    [`Conv. Cost / FOH / kg (Sim — ${fmtNum(hppCalc.simBatchKg)} kg)`, fmtRp(fohSimKg), true],
-    ["All-In Cost / Roll", fmtRp(hppAllIn * netRoll), true],
-    ["Output / Hour (Rolls)", `${fmtNum(netRoll > 0 ? capKgHr / netRoll : 0, 1)} Rolls`, false],
-    ["Rec. Price (Excl. VAT)", fmtRp(sellExcl), true],
-    ["Rec. Price (Excl. VAT) / Roll", fmtRp(sellExcl * netRoll), true],
-    ["Net Profit / kg", fmtRp(profitKg), true],
-    [`Power Load (${formObj.thickness} µm — Sim)`, `${fmtNum(hppCalc.simPowerKw, 1)} kW (${fmtRp(hppCalc.simPowerKg)}/kg)`, false]
-  ].map(([k, v, hl]) => `<div class="mini-metric ${hl ? "highlight" : ""}"><span>${k}</span><strong>${v}</strong></div>`).join("");
+  const gridEl = document.getElementById("simResultGrid");
+  if (gridEl) {
+    gridEl.innerHTML = simCards.map((c) => `
+      <div class="mini-metric ${c.cls}">
+        <span>${c.label}</span>
+        <strong>${c.value}</strong>
+        ${c.sub ? `<small>${c.sub}</small>` : ""}
+      </div>
+    `).join("");
+  }
 
-  // F. QC Target Simulator
+  // E. QC Target Simulator
   const tElong = parseFloat(document.getElementById("qcTargetElong")?.value) || 0;
   const tTens = parseFloat(document.getElementById("qcTargetTensile")?.value) || 0;
   const tDart = parseFloat(document.getElementById("qcTargetDart")?.value) || 0;
@@ -2049,8 +2125,8 @@ function updateSimCommercialOutputs() {
     document.getElementById("qcRecHpp").textContent = "—";
   }
 
-  // G. Financial Projection
-  document.getElementById("simFinTitle").textContent = `G. Financial Projection — ${lineName} (${layerKey}, ${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 1)} m/min → ${fmtNum(capKgHr, 1)} kg/h | Batch ${fmtNum(hppCalc.simBatchKg)} kg)`;
+  // F. Financial Projection
+  document.getElementById("simFinTitle").textContent = `F. Financial Projection — ${lineName} (${layerKey}, ${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 1)} m/min → ${fmtNum(capKgHr, 1)} kg/h | Batch ${fmtNum(hppCalc.simBatchKg)} kg)`;
   document.getElementById("simFinBody").innerHTML = [
     ["All-In Cost", hppAllIn, "Base Cost", ""],
     ["Selling Price (Excl. VAT)", sellExcl, `${fmtPct(margin)} Margin`, ""],
@@ -2182,14 +2258,19 @@ function renderFormulationSimulationPage() {
   const sumC = RESIN_LIST.reduce((s, r) => s + (activeMatrix[r.key]?.[2] || 0), 0);
   const compOk = Math.abs(sumA - 1) < 0.001 && Math.abs(sumB - 1) < 0.001 && Math.abs(sumC - 1) < 0.001;
 
+  const rollLengthVal = Number(formObj.rollLength) || 1500;
+  const rollCalcModeVal = formObj.rollCalcMode || "length";
+  const targetMarginVal = Number.isFinite(Number(formObj.targetMargin)) ? Number(formObj.targetMargin) : 15;
+  const vatRateVal = Number.isFinite(Number(formObj.vatRate)) ? Number(formObj.vatRate) : 11;
+
   container.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:20px;">
-      <!-- A. STRUCTURE, SPEED-DRIVEN CAPACITY & PRODUCT SETUP -->
+      <!-- A. UNIFIED STRUCTURE, SPEED-DRIVEN CAPACITY & COMMERCIAL ROLL SETUP -->
       <div class="card">
         <div class="card-header">
           <div>
-            <h3>A. ${is3L ? "ABC (3-Layer)" : "CABAC (5-Layer)"} Structure &amp; Speed-Driven Capacity Setup</h3>
-            <p class="muted">Max line speed is 150 m/min — output capacity (kg/hr) adjusts automatically from Line Speed, Micron, Die Width &amp; Density</p>
+            <h3>A. ${is3L ? "ABC (3-Layer)" : "CABAC (5-Layer)"} Structure, Speed Capacity &amp; Roll Simulation Setup</h3>
+            <p class="muted">Max line speed is 150 m/min — capacity, roll weight, margin &amp; VAT configured in one place</p>
           </div>
           <span class="pill ${f.machineReady ? "pill-success" : "pill-danger"}" id="formMachinePill_${layerKey}">
             ${f.machineReady ? "Machine Status: READY" : (!f.speedSafe ? "SPEED > 150 MPM LIMIT" : "CHECK LOAD / SHARE")}
@@ -2217,6 +2298,7 @@ function renderFormulationSimulationPage() {
             <label>Film Thickness (µm)</label>
             <input type="number" data-f="${layerKey}" data-prop="thickness" value="${formObj.thickness}" min="8" max="50" step="1" />
           </div>
+
           <div class="field">
             <label>Calculated Capacity (kg/hr)</label>
             <input type="number" id="formCalcOutInput_${layerKey}" class="locked-cell" value="${f.output.toFixed(1)}" readonly title="Auto-calculated from Speed × Thickness × Die Width × Density" />
@@ -2233,6 +2315,27 @@ function renderFormulationSimulationPage() {
             <label>Total Batch / Order (kg)</label>
             <input type="number" data-f="${layerKey}" data-prop="batchKg" value="${formObj.batchKg}" min="1" step="50" />
           </div>
+
+          <div class="field">
+            <label>Roll Length (m)</label>
+            <input type="number" data-f="${layerKey}" data-prop="rollLength" value="${rollLengthVal}" min="100" max="5000" step="50" />
+          </div>
+          <div class="field">
+            <label>Roll Weight Basis</label>
+            <select data-f="${layerKey}" data-prop="rollCalcMode">
+              <option value="length" ${rollCalcModeVal === "length" ? "selected" : ""}>By Length × Width × Micron</option>
+              <option value="gross" ${rollCalcModeVal === "gross" ? "selected" : ""}>By Gross − Core Weight</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Target Margin (%)</label>
+            <input type="number" data-f="${layerKey}" data-prop="targetMargin" value="${targetMarginVal}" min="0" max="70" step="0.5" />
+          </div>
+          <div class="field">
+            <label>VAT Rate (%)</label>
+            <input type="number" data-f="${layerKey}" data-prop="vatRate" value="${vatRateVal}" min="0" max="20" step="0.5" />
+          </div>
+
           <div class="field span-2">
             <label>Gross / Core Weight (kg)</label>
             <div style="display:flex;gap:8px;">
@@ -2420,6 +2523,12 @@ function renderFormulationSimulationPage() {
         formObj.custom = cloneMatrix(getCompositionMatrix(layerKey, formObj, formObj.recipe));
         refreshAllCalculatedViews();
         scheduleSaveConfigToFirebase(state.lang === "id" ? `Produk Aktif ${layerKey}` : `Active Product ${layerKey}`);
+      });
+    } else if (prop === "rollCalcMode") {
+      el.addEventListener("change", () => {
+        formObj.rollCalcMode = el.value;
+        updateFormSimLiveNumbers(layerKey);
+        scheduleSaveConfigToFirebase(state.lang === "id" ? `Basis Berat Roll ${layerKey}` : `Roll Weight Basis ${layerKey}`);
       });
     } else {
       const applyVal = (enforceCap) => {
@@ -3046,18 +3155,12 @@ function setupEvents() {
     });
   });
 
-  // Unified Simulation Commercial & QC Target Inputs
-  ["simLine", "simLength", "simRollCalcMode", "simMargin", "simPpn", "simProductName", "qcTargetElong", "qcTargetTensile", "qcTargetDart", "qcTargetPuncture", "qcTargetCling"].forEach((id) => {
+  // Simulation Line & QC Target Inputs
+  ["simLine", "qcTargetElong", "qcTargetTensile", "qcTargetDart", "qcTargetPuncture", "qcTargetCling"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.addEventListener("input", () => {
-      updateSimCommercialOutputs();
-      renderHppPage();
-    });
-    el.addEventListener("change", () => {
-      updateSimCommercialOutputs();
-      renderHppPage();
-    });
+    el.addEventListener("input", updateSimCommercialOutputs);
+    el.addEventListener("change", updateSimCommercialOutputs);
   });
 
   // Production Cost FOH Tabs & Parameters
