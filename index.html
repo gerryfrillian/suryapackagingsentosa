@@ -415,7 +415,7 @@
           </div>
         </section>
 
-        <!-- PRODUCTION COST REPORT (3 POINTS + NETT PROFIT TOTAL + CUSTOMER MARGIN SYNC) -->
+        <!-- PRODUCTION COST REPORT (SYNCED WITH DAILY REPORT + PER-TABLE FILTERS) -->
         <section class="page" id="page-cost-report">
           <div class="card filter-bar">
             <div class="filter-controls">
@@ -486,14 +486,24 @@
             </div>
           </div>
 
-          <!-- POINT 1: SUMMARY BY PERIOD -->
+          <!-- POINT 1: SUMMARY BY PERIOD (WITH TABLE FILTER & SORT) -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="cr_t1">1. Actual Cost &amp; Profit Summary by Period</h3>
                 <p class="muted" id="crPeriodSubtitle">Sourced from Daily Report actuals, Production Cost Reference rates &amp; per-Customer Margin</p>
               </div>
-              <span class="pill pill-burgundy" id="crRefSyncBadge">Ref Synced: Production Cost Reference</span>
+              <div class="toolbar-actions">
+                <input type="search" id="crPeriodSearch" class="input-search" placeholder="Filter period (e.g. 2026-12)..." />
+                <select id="crPeriodSort" class="select-compact" title="Sort Period Table">
+                  <option value="date_asc">Sort: Period ↑</option>
+                  <option value="date_desc">Sort: Period ↓</option>
+                  <option value="ton_desc">Sort: Highest Tonnage</option>
+                  <option value="hpp_desc">Sort: Highest HPP</option>
+                  <option value="profit_desc">Sort: Highest Profit</option>
+                </select>
+                <span class="pill pill-burgundy" id="crRefSyncBadge">Ref Synced: Production Cost Reference</span>
+              </div>
             </div>
             <div class="table-wrap">
               <table class="data-table">
@@ -519,12 +529,29 @@
             </div>
           </div>
 
-          <!-- POINT 2: BREAKDOWN BY PRODUCT & PPIC JOB ORDER (WITH CUSTOMER MARGIN) -->
+          <!-- POINT 2: BREAKDOWN BY PRODUCT & PPIC JOB ORDER (WITH TABLE FILTERS) -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="cr_t2">2. Actual Cost &amp; Profit Breakdown by Product &amp; PPIC Job Order</h3>
                 <p class="muted">Margin (%) pulled per Customer &amp; Product from Customer Margin / PPIC Job Order</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="crJobSearch" class="input-search" placeholder="Search SPK / Customer / Product..." />
+                <select id="crJobCustomerFilter" class="select-compact">
+                  <option value="ALL">All Customers</option>
+                </select>
+                <select id="crJobProductFilter" class="select-compact">
+                  <option value="ALL">All Products</option>
+                </select>
+                <select id="crJobStatusFilter" class="select-compact">
+                  <option value="ALL">All Status</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="IN PROGRESS">In Progress</option>
+                  <option value="DELAYED">Delayed</option>
+                  <option value="PLANNED">Planned</option>
+                  <option value="NO JO">No JO</option>
+                </select>
               </div>
             </div>
             <div class="table-wrap">
@@ -551,14 +578,23 @@
             </div>
           </div>
 
-          <!-- POINT 3: DETAILED CONVERSION COST & FOH BY PERIOD -->
+          <!-- POINT 3: DETAILED CONVERSION COST & FOH BY PERIOD (WITH TABLE FILTER & SORT) -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="cr_t3">3. Detailed Conversion Cost &amp; FOH Breakdown by Period</h3>
                 <p class="muted">Tracks daily/monthly/yearly FOH variance from actual tonnage, power load &amp; operator headcount changes</p>
               </div>
-              <span class="pill pill-info" id="crFohDetailMeta">Period: Daily</span>
+              <div class="toolbar-actions">
+                <input type="search" id="crFohSearch" class="input-search" placeholder="Filter period..." />
+                <select id="crFohSort" class="select-compact" title="Sort FOH Table">
+                  <option value="date_asc">Sort: Period ↑</option>
+                  <option value="date_desc">Sort: Period ↓</option>
+                  <option value="foh_desc">Sort: Highest Total FOH</option>
+                  <option value="fohkg_desc">Sort: Highest FOH / kg</option>
+                </select>
+                <span class="pill pill-info" id="crFohDetailMeta">Period: Daily</span>
+              </div>
             </div>
             <div class="table-wrap">
               <table class="data-table">
@@ -590,7 +626,7 @@
           </div>
         </section>
 
-        <!-- NEW SUB-MENU: CUSTOMER MARGIN MASTER (EXECUTIVE & COSTING) -->
+        <!-- CUSTOMER MARGIN MASTER (EXECUTIVE & COSTING) -->
         <section class="page" id="page-customer-margin">
           <div class="card filter-bar">
             <div class="filter-controls" style="align-items:flex-end;">
@@ -640,7 +676,7 @@
           </div>
         </section>
 
-        <!-- PRODUCTION COST REFERENCE (PURE PRICE REFERENCE ONLY — NO KG LINK, NO LAYER %, NO SECTION C) -->
+        <!-- PRODUCTION COST REFERENCE (PURE PRICE REFERENCE ONLY) -->
         <section class="page" id="page-hpp">
           <!-- SECTION A: PURE RAW MATERIAL & ADDITIVE BUY PRICES -->
           <div class="card">
@@ -663,7 +699,7 @@
             </div>
           </div>
 
-          <!-- SECTION B: PURE CONVERSION & FOH PRICE REFERENCE (NO KG COLUMNS, PER-PERSON MANPOWER) -->
+          <!-- SECTION B: PURE CONVERSION & FOH PRICE REFERENCE -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -684,7 +720,7 @@
               <button type="button" class="pill-tab" data-foh-tab="packaging">7. Packaging &amp; Carton / Product</button>
             </div>
 
-            <!-- PANEL 0: PURE PRICE REFERENCE FOH SUMMARY (NO /KG COLUMNS) -->
+            <!-- PANEL 0: PURE PRICE REFERENCE FOH SUMMARY -->
             <div class="foh-panel active" id="hppFohPanelSummary">
               <div class="table-wrap">
                 <table class="data-table">
@@ -704,7 +740,7 @@
               </div>
             </div>
 
-            <!-- PANEL 1: PURE POWER & AMPERE REFERENCE BY MICRON & SPEED (NO DR / KG COLUMNS) -->
+            <!-- PANEL 1: PURE POWER & AMPERE REFERENCE BY MICRON & SPEED -->
             <div class="foh-panel" id="hppFohPanelPower">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
@@ -738,7 +774,7 @@
               </div>
             </div>
 
-            <!-- PANEL 2: PURE PER-PERSON MANPOWER RATE (OS / HL1 / HL2 — PER PERSON, NO /KG) -->
+            <!-- PANEL 2: PURE PER-PERSON MANPOWER RATE -->
             <div class="foh-panel" id="hppFohPanelLabor">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
@@ -776,7 +812,7 @@
               </div>
             </div>
 
-            <!-- PANEL 3: PURE PACKAGING & CARTON PRICE REFERENCE (NO DR / KG COLUMNS) -->
+            <!-- PANEL 3: PURE PACKAGING & CARTON PRICE REFERENCE -->
             <div class="foh-panel" id="hppFohPanelPack">
               <div class="subpanel-toolbar">
                 <label class="checkbox-pill">
@@ -841,12 +877,13 @@
           </div>
         </section>
 
-        <!-- DAILY REPORT -->
+        <!-- DAILY REPORT (WITH MODIFY & DELETE SYNCED TO FIREBASE) -->
         <section class="page" id="page-daily-report">
           <div class="card">
             <div class="card-header">
               <div><h3 data-i18n="dr_title">Daily Production &amp; Capacity Report — Stretch Film Division</h3></div>
               <div class="toolbar-actions">
+                <input type="search" id="drSearch" class="input-search" placeholder="Search date / SPK / product..." />
                 <select id="drShiftFilter" class="select-compact">
                   <option value="ALL">All Shifts</option>
                   <option value="1">Shift 1</option>
@@ -1252,6 +1289,29 @@
     </div>
   </div>
 
+  <!-- DELETE DAILY REPORT CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="deleteReportModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 data-i18n="del_dr_title">Delete Daily Report Log</h3>
+        <button class="icon-btn" id="closeDeleteReportModal">&times;</button>
+      </div>
+      <div class="form-grid">
+        <p style="font-size:13.5px;color:var(--text-main);" data-i18n="del_dr_desc">
+          Are you sure you want to permanently delete this Daily Report log from Firestore? Dashboard, Production Cost Report, and PPIC Job Orders will automatically re-sync.
+        </p>
+        <div class="kv-row">
+          <span id="deleteReportTargetSpk">-</span>
+          <strong id="deleteReportTargetDetail">-</strong>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelDeleteReportModal" data-i18n="cancel">Cancel</button>
+          <button type="button" class="btn-danger" id="confirmDeleteReportBtn" data-i18n="confirm_delete">Delete Permanently</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ADD / EDIT CUSTOMER MARGIN MODAL -->
   <div class="modal-backdrop" id="customerMarginModal">
     <div class="modal" style="max-width:520px;">
@@ -1287,14 +1347,16 @@
     </div>
   </div>
 
-  <!-- ADD DAILY REPORT MODAL -->
+  <!-- ADD / EDIT DAILY REPORT MODAL -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 data-i18n="add_log_title">Add Daily Production Log</h3>
+        <h3 id="reportModalTitle" data-i18n="add_log_title">Add Daily Production Log</h3>
         <button class="icon-btn" id="closeReportModal">&times;</button>
       </div>
       <form id="addReportForm" class="form-grid cols-3">
+        <input type="hidden" id="mrEditId" value="" />
+        <input type="hidden" id="mrEditIdx" value="" />
         <div class="field span-3">
           <label for="mrJobOrder">Link to PPIC Job Order (Optional — Auto-fills SPK &amp; Product)</label>
           <select id="mrJobOrder">
@@ -1336,7 +1398,7 @@
         <div class="field span-3"><label>Main Problems</label><input type="text" id="mrProblem" value="Normal operation" /></div>
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelReportModal" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="btn-primary" data-i18n="save_dr">Save to Daily Report</button>
+          <button type="submit" class="btn-primary" id="saveReportBtn" data-i18n="save_dr">Save to Daily Report</button>
         </div>
       </form>
     </div>
