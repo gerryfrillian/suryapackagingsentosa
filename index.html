@@ -125,7 +125,25 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 4: QC DEPT -->
+        <!-- MAIN MENU 4: MAINTENANCE DEPT (NEW) -->
+        <div class="nav-group" data-group="maint">
+          <button type="button" class="nav-group-toggle" data-toggle-group="maint" aria-expanded="true">
+            <span class="nav-main-label" data-i18n="menu_maint_dept">Maintenance Dept</span>
+            <span class="nav-chevron">▾</span>
+          </button>
+          <div class="nav-group-body">
+            <button class="nav-item" data-page="page-maint-bbk">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_maint_bbk">BBK &amp; Monthly Expense</span>
+            </button>
+            <button class="nav-item" data-page="page-maint-schedule">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_maint_sched">Downtime &amp; Schedule PM</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MAIN MENU 5: QC DEPT -->
         <div class="nav-group" data-group="qc">
           <button type="button" class="nav-group-toggle" data-toggle-group="qc" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_qc_dept">QC Dept</span>
@@ -148,7 +166,7 @@
               <strong class="context-ton-val" id="sidebarTonToday">0,00 Ton</strong>
             </div>
             <div class="context-ton-row">
-              <span class="context-ton-label" id="sidebarTonMtdLabel">MTD (1–22)</span>
+              <span class="context-ton-label" id="sidebarTonMtdLabel">MTD (1–23)</span>
               <strong class="context-ton-val highlight" id="sidebarTonMtd">0,00 Ton</strong>
             </div>
           </div>
@@ -183,7 +201,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Tue, 22 Dec 2026 • 17:07:00 WIB</span>
+            <span id="liveDateTimeText">Wed, 23 Dec 2026 • 00:32:00 WIB</span>
           </div>
         </div>
       </header>
@@ -231,12 +249,12 @@
           </div>
         </section>
 
-        <!-- DASHBOARD (ZONE B REMOVED) -->
+        <!-- DASHBOARD -->
         <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
               <div class="field"><label for="dashDateFrom" data-i18n="from_date">From Date</label><input type="date" id="dashDateFrom" value="2026-12-15" /></div>
-              <div class="field"><label for="dashDateTo" data-i18n="to_date">To Date</label><input type="date" id="dashDateTo" value="2026-12-18" /></div>
+              <div class="field"><label for="dashDateTo" data-i18n="to_date">To Date</label><input type="date" id="dashDateTo" value="2026-12-23" /></div>
               <div class="field">
                 <label for="dashLineFilter" data-i18n="line_filter">Line Filter</label>
                 <select id="dashLineFilter">
@@ -257,7 +275,7 @@
           <div class="section-banner">
             <span class="badge-burgundy">ZONE A</span>
             <h2 data-i18n="zone_a_title">Production, Capacity &amp; Cost Value Dashboard</h2>
-            <span class="banner-meta" id="dashFilterLabel">Line 1 (2026-12-15 to 2026-12-18)</span>
+            <span class="banner-meta" id="dashFilterLabel">Line 1 (2026-12-15 to 2026-12-23)</span>
           </div>
 
           <div class="kpi-grid cols-5">
@@ -322,7 +340,6 @@
 
         <!-- UNIFIED FORMULATION SIMULATION 3L & 5L -->
         <section class="page" id="page-simulasi">
-          <!-- TOP LAYER & LINE CONTROL BAR -->
           <div class="card filter-bar">
             <div class="filter-controls" style="align-items:flex-end;">
               <div class="field">
@@ -356,10 +373,8 @@
             </div>
           </div>
 
-          <!-- PART A (UNIFIED SETUP + ROLL/MARGIN/VAT INPUTS), PART B (COMPOSITION), PART C (QC PREDICTION) -->
           <div id="formSimBuilderContainer"></div>
 
-          <!-- PART D: SIMULATION RESULTS (ORDERED 6x2 GRID SYNCED WITH PRODUCTION COST REFERENCE) -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -374,7 +389,6 @@
             <div class="live-metrics-grid sim-results-grid" id="simResultGrid"></div>
           </div>
 
-          <!-- PART E: QC TARGET SIMULATOR -->
           <div class="card">
             <div class="card-header"><div><h3 data-i18n="sim_qc_title">E. QC Target Simulator → Blend Recommendation</h3></div></div>
             <div class="qc-sim-bar">
@@ -393,7 +407,6 @@
             </div>
           </div>
 
-          <!-- PART F: FINANCIAL PROJECTION -->
           <div class="card">
             <div class="card-header"><div><h3 id="simFinTitle">F. Financial Projection</h3></div></div>
             <div class="table-wrap">
@@ -415,7 +428,7 @@
           </div>
         </section>
 
-        <!-- PRODUCTION COST REPORT (SYNCED WITH DAILY REPORT + PER-TABLE FILTERS) -->
+        <!-- PRODUCTION COST REPORT (SYNCED WITH DAILY REPORT, BBK MAINTENANCE & DAILY/FIXED COST REF) -->
         <section class="page" id="page-cost-report">
           <div class="card filter-bar">
             <div class="filter-controls">
@@ -452,7 +465,7 @@
             </div>
           </div>
 
-          <!-- 6 MAIN KPI BUBBLES (INCLUDING NETT PROFIT TOTAL) -->
+          <!-- 6 MAIN KPI BUBBLES -->
           <div class="kpi-grid cols-3">
             <div class="kpi-card">
               <div class="kpi-label" data-i18n="cr_kpi_ton">Actual Output (DR)</div>
@@ -465,9 +478,9 @@
               <div class="kpi-meta" id="crKpiResinSub">Avg Rp 0 / kg</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="cr_kpi_foh">Actual Conversion &amp; FOH</div>
+              <div class="kpi-label" data-i18n="cr_kpi_foh">Actual Conversion &amp; FOH (Daily + Fixed)</div>
               <div class="kpi-value" id="crKpiFohCost">Rp 0</div>
-              <div class="kpi-meta" id="crKpiFohSub">Power, Labor, Depr, Pack</div>
+              <div class="kpi-meta" id="crKpiFohSub">Daily: Rp 0 | Fixed (All Lines): Rp 0</div>
             </div>
             <div class="kpi-card accent">
               <div class="kpi-label" data-i18n="cr_kpi_hpp">Total Actual HPP Out</div>
@@ -486,12 +499,12 @@
             </div>
           </div>
 
-          <!-- POINT 1: SUMMARY BY PERIOD (WITH TABLE FILTER & SORT) -->
+          <!-- POINT 1: SUMMARY BY PERIOD -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="cr_t1">1. Actual Cost &amp; Profit Summary by Period</h3>
-                <p class="muted" id="crPeriodSubtitle">Sourced from Daily Report actuals, Production Cost Reference rates &amp; per-Customer Margin</p>
+                <p class="muted" id="crPeriodSubtitle">Sourced from Daily Report actuals, Maintenance BBK, Production Cost Reference (Daily + Fixed) &amp; Customer Margin</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crPeriodSearch" class="input-search" placeholder="Filter period (e.g. 2026-12)..." />
@@ -502,7 +515,7 @@
                   <option value="hpp_desc">Sort: Highest HPP</option>
                   <option value="profit_desc">Sort: Highest Profit</option>
                 </select>
-                <span class="pill pill-burgundy" id="crRefSyncBadge">Ref Synced: Production Cost Reference</span>
+                <span class="pill pill-burgundy" id="crRefSyncBadge">Ref Synced</span>
               </div>
             </div>
             <div class="table-wrap">
@@ -515,7 +528,7 @@
                     <th class="num">Actual Nett (Ton)</th>
                     <th class="num">Waste (kg)</th>
                     <th class="num">Resin + Waste (Rp)</th>
-                    <th class="num">FOH Actual (Rp)</th>
+                    <th class="num">FOH Daily + Fixed (Rp)</th>
                     <th class="num">Total HPP (Rp)</th>
                     <th class="num">HPP / kg</th>
                     <th class="num">Est. Sales (Rp)</th>
@@ -529,7 +542,7 @@
             </div>
           </div>
 
-          <!-- POINT 2: BREAKDOWN BY PRODUCT & PPIC JOB ORDER (WITH TABLE FILTERS) -->
+          <!-- POINT 2: BREAKDOWN BY PRODUCT & PPIC JOB ORDER -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -578,12 +591,12 @@
             </div>
           </div>
 
-          <!-- POINT 3: DETAILED CONVERSION COST & FOH BY PERIOD (WITH TABLE FILTER & SORT) -->
+          <!-- POINT 3: DETAILED DAILY (VARIABLE) & FIXED (ALL LINES) FOH BREAKDOWN BY PERIOD -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cr_t3">3. Detailed Conversion Cost &amp; FOH Breakdown by Period</h3>
-                <p class="muted">Tracks daily/monthly/yearly FOH variance from actual tonnage, power load &amp; operator headcount changes</p>
+                <h3 data-i18n="cr_t3">3. Detailed Conversion Cost &amp; FOH Breakdown (Daily vs Fixed All-Lines)</h3>
+                <p class="muted">Daily Cost (Power, Direct Ops, BBK Sparepart/Wearpart, Packaging) compared vs Product Tonnage; Fixed Monthly (Indirect Labor, Depr., Overhead) allocated across All Lines</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crFohSearch" class="input-search" placeholder="Filter period..." />
@@ -593,7 +606,7 @@
                   <option value="foh_desc">Sort: Highest Total FOH</option>
                   <option value="fohkg_desc">Sort: Highest FOH / kg</option>
                 </select>
-                <span class="pill pill-info" id="crFohDetailMeta">Period: Daily</span>
+                <span class="pill pill-info" id="crFohDetailMeta">Daily (Per Product) + Fixed (All Lines)</span>
               </div>
             </div>
             <div class="table-wrap">
@@ -602,16 +615,16 @@
                   <tr>
                     <th>Period</th>
                     <th class="num">Actual Nett (Ton)</th>
-                    <th class="num">Power (kWh)</th>
-                    <th class="num">Power Cost (Rp)</th>
-                    <th class="num">Direct Ops (Org / Rp)</th>
-                    <th class="num">Indirect Staff (Org / Rp)</th>
-                    <th class="num">Maint. (Rp)</th>
-                    <th class="num">Depr. (Rp)</th>
-                    <th class="num">Overhead (Rp)</th>
-                    <th class="num">Packaging (Rp)</th>
+                    <th class="num">Power [Daily] (kWh / Rp)</th>
+                    <th class="num">Direct Ops [Daily] (Org / Rp)</th>
+                    <th class="num">BBK Sparepart [Daily] (Rp)</th>
+                    <th class="num">Packaging [Daily] (Rp)</th>
+                    <th class="num">Subtotal Daily (Rp / kg)</th>
+                    <th class="num">Indirect Labor [Fixed] (Rp)</th>
+                    <th class="num">Depr. + Ovh [Fixed] (Rp)</th>
+                    <th class="num">Subtotal Fixed (Rp / kg)</th>
                     <th class="num">Total FOH (Rp)</th>
-                    <th class="num col-sim-highlight">FOH / kg (Rp)</th>
+                    <th class="num col-sim-highlight">Total FOH / kg</th>
                   </tr>
                 </thead>
                 <tbody id="crFohDetailBody"></tbody>
@@ -626,7 +639,7 @@
           </div>
         </section>
 
-        <!-- CUSTOMER MARGIN MASTER (EXECUTIVE & COSTING) -->
+        <!-- CUSTOMER MARGIN MASTER -->
         <section class="page" id="page-customer-margin">
           <div class="card filter-bar">
             <div class="filter-controls" style="align-items:flex-end;">
@@ -636,7 +649,7 @@
               </div>
               <div class="field">
                 <label for="cmNettDeduction">Nett Profit Deduction — Tax / Opex (%)</label>
-                <input type="number" id="cmNettDeduction" value="0" min="0" max="50" step="0.5" style="width:190px;" title="Optional % deduction from Gross Profit to compute Nett Profit Total in Production Cost Report" />
+                <input type="number" id="cmNettDeduction" value="0" min="0" max="50" step="0.5" style="width:190px;" />
               </div>
             </div>
             <div class="toolbar-actions">
@@ -648,7 +661,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="cm_title">Customer &amp; Product Margin Matrix</h3>
-                <p class="muted">Set specific Margin (%) per Customer &amp; Product (e.g. CVT - PT. Sun Paper Source 17%, PM - PT. Sun Paper Source 14%). Syncs automatically with PPIC Job Orders &amp; Production Cost Report.</p>
+                <p class="muted">Set specific Margin (%) per Customer &amp; Product (e.g. CVT - PT. Sun Paper Source 17%, PM - PT. Sun Paper Source 14%). Syncs with PPIC Job Orders &amp; Production Cost Report.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="cmSearch" class="input-search" placeholder="Search customer / product..." />
@@ -676,7 +689,7 @@
           </div>
         </section>
 
-        <!-- PRODUCTION COST REFERENCE (PURE PRICE REFERENCE ONLY) -->
+        <!-- PRODUCTION COST REFERENCE (DAILY VARIABLE VS FIXED MONTHLY ALL-LINES) -->
         <section class="page" id="page-hpp">
           <!-- SECTION A: PURE RAW MATERIAL & ADDITIVE BUY PRICES -->
           <div class="card">
@@ -699,12 +712,12 @@
             </div>
           </div>
 
-          <!-- SECTION B: PURE CONVERSION & FOH PRICE REFERENCE -->
+          <!-- SECTION B: CONVERSION & FOH REFERENCE (SPLIT DAILY VARIABLE VS FIXED MONTHLY ALL-LINES) -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="hpp_b">B. Conversion &amp; Factory Overhead (FOH) Reference</h3>
-                <p class="muted" data-i18n="hpp_b_sub">Pure unit cost &amp; rate reference (Power/Ampere, Per-Person Manpower OS/HL1/HL2, Fixed Monthly FOH &amp; Packaging/Roll)</p>
+                <p class="muted" data-i18n="hpp_b_sub">Separated into DAILY (Variable per Machine/Product: Power, Direct Labor, BBK Sparepart, Packaging) &amp; FIXED MONTHLY (All Lines: Indirect Labor, Depreciation, Plant Overhead)</p>
               </div>
               <div class="inline-params">
                 <div class="field-inline"><label for="hppHoursMonth">Hrs/Month</label><input type="number" id="hppHoursMonth" value="572" step="1" /></div>
@@ -714,24 +727,26 @@
 
             <!-- SUB-TABS FOR FOH MODULES -->
             <div class="pill-tabs" id="hppFohTabs">
-              <button type="button" class="pill-tab active" data-foh-tab="summary">FOH Summary (1–7)</button>
-              <button type="button" class="pill-tab" data-foh-tab="power">1. Power &amp; Ampere / Micron &amp; Speed</button>
-              <button type="button" class="pill-tab" data-foh-tab="labor">2–3. Manpower Rate (Per Person)</button>
-              <button type="button" class="pill-tab" data-foh-tab="packaging">7. Packaging &amp; Carton / Product</button>
+              <button type="button" class="pill-tab active" data-foh-tab="summary">FOH Summary (Daily vs Fixed)</button>
+              <button type="button" class="pill-tab" data-foh-tab="power">1. Power [Daily]</button>
+              <button type="button" class="pill-tab" data-foh-tab="direct">2. Direct Labor Rate [Daily]</button>
+              <button type="button" class="pill-tab" data-foh-tab="indirect">3. Indirect Labor [Fixed/Mo]</button>
+              <button type="button" class="pill-tab" data-foh-tab="packaging">4. Packaging [Daily]</button>
             </div>
 
-            <!-- PANEL 0: PURE PRICE REFERENCE FOH SUMMARY -->
+            <!-- PANEL 0: FOH SUMMARY SPLIT INTO DAILY & FIXED MONTHLY -->
             <div class="foh-panel active" id="hppFohPanelSummary">
               <div class="table-wrap">
                 <table class="data-table">
                   <thead>
                     <tr>
                       <th>FOH Cost Component</th>
+                      <th>Cost Type</th>
                       <th class="num">Parameter</th>
                       <th>Unit</th>
-                      <th class="num">Cost / Month (Rp)</th>
-                      <th class="num">Cost / Hour (Rp)</th>
-                      <th>Notes</th>
+                      <th class="num">Ref. Cost / Month (Rp)</th>
+                      <th class="num">Ref. Cost / Hour (Rp)</th>
+                      <th>Basis &amp; Notes</th>
                     </tr>
                   </thead>
                   <tbody id="hppFohBody"></tbody>
@@ -740,14 +755,14 @@
               </div>
             </div>
 
-            <!-- PANEL 1: PURE POWER & AMPERE REFERENCE BY MICRON & SPEED -->
+            <!-- PANEL 1: POWER & AMPERE BY MICRON & SPEED [DAILY] -->
             <div class="foh-panel" id="hppFohPanelPower">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
                   <div class="field-inline"><label for="hppPowerVoltage">Voltage 3Φ (V)</label><input type="number" id="hppPowerVoltage" value="380" step="10" /></div>
                   <div class="field-inline"><label for="hppPowerPf">Power Factor (cos φ)</label><input type="number" id="hppPowerPf" value="0.85" min="0.5" max="1" step="0.01" /></div>
                 </div>
-                <div class="subpanel-summary-pill" id="hppPowerDrSummary">Pure Power Rate Reference by Micron &amp; Speed</div>
+                <div class="subpanel-summary-pill" id="hppPowerDrSummary">Daily Variable Power Rate by Micron &amp; Speed</div>
               </div>
 
               <div class="create-product-bar">
@@ -774,52 +789,85 @@
               </div>
             </div>
 
-            <!-- PANEL 2: PURE PER-PERSON MANPOWER RATE -->
-            <div class="foh-panel" id="hppFohPanelLabor">
+            <!-- PANEL 2: DIRECT LABOR RATE [DAILY — SHIFT COORD, OPERATOR, HELPER] -->
+            <div class="foh-panel" id="hppFohPanelDirect">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
-                  <div class="field-inline"><label for="rateOs">OS (Rp/Orang)</label><input type="number" id="rateOs" value="94500" step="500" class="wide-param" /></div>
-                  <div class="field-inline"><label for="rateHl1">HL1 (Rp/Orang)</label><input type="number" id="rateHl1" value="109500" step="500" class="wide-param" /></div>
-                  <div class="field-inline"><label for="rateHl2">HL2 (Rp/Orang)</label><input type="number" id="rateHl2" value="131250" step="250" class="wide-param" /></div>
-                  <div class="field-inline">
-                    <label for="hppLaborBasis">Rate Unit</label>
-                    <select id="hppLaborBasis" class="select-compact">
-                      <option value="shift">Per Orang / Shift</option>
-                      <option value="day">Per Orang / Hari</option>
-                    </select>
-                  </div>
+                  <div class="field-inline"><label for="rateOs">OS (Rp/Org/Shift)</label><input type="number" id="rateOs" value="94500" step="500" class="wide-param" /></div>
+                  <div class="field-inline"><label for="rateHl1">HL1 (Rp/Org/Shift)</label><input type="number" id="rateHl1" value="109500" step="500" class="wide-param" /></div>
+                  <div class="field-inline"><label for="rateHl2">HL2 (Rp/Org/Shift)</label><input type="number" id="rateHl2" value="131250" step="250" class="wide-param" /></div>
+                  <div class="field-inline"><label for="rateCustomDefault">Custom Default (Rp)</label><input type="number" id="rateCustomDefault" value="150000" step="1000" class="wide-param" /></div>
                 </div>
-                <div class="subpanel-summary-pill" id="hppLaborDrSummary">Manpower Reference — Per Person Rate</div>
+                <div class="subpanel-summary-pill" id="hppDirectLaborSummary">Direct Labor (Daily): Shift Coordinator + Operator + Helper</div>
               </div>
 
               <div class="table-wrap">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Manpower Group</th>
-                      <th class="num">OS (Orang)</th>
-                      <th class="num">HL1 (Orang)</th>
-                      <th class="num">HL2 (Orang)</th>
-                      <th class="num">Total Orang</th>
-                      <th class="num">Avg Rate / Orang (Rp)</th>
-                      <th class="num">Total Cost (Rp)</th>
-                      <th class="num">Est. Cost / Month (Rp)</th>
+                      <th>Direct Role (Per Machine / Shift)</th>
+                      <th>Salary Tier</th>
+                      <th class="num">Rate / Orang / Shift (Rp)</th>
+                      <th class="num">Default Headcount</th>
+                      <th class="num">Subtotal / Shift (Rp)</th>
+                      <th>Notes</th>
                     </tr>
                   </thead>
-                  <tbody id="hppLaborBody"></tbody>
-                  <tfoot id="hppLaborFoot"></tfoot>
+                  <tbody id="hppDirectLaborBody"></tbody>
+                  <tfoot id="hppDirectLaborFoot"></tfoot>
                 </table>
               </div>
             </div>
 
-            <!-- PANEL 3: PURE PACKAGING & CARTON PRICE REFERENCE -->
+            <!-- PANEL 3: INDIRECT LABOR [FIXED MONTHLY — MILLHEAD, STAFF PROD, PPIC, QC, ADMIN, ETC.] -->
+            <div class="foh-panel" id="hppFohPanelIndirect">
+              <div class="subpanel-toolbar">
+                <div>
+                  <span class="badge-burgundy">FIXED MONTHLY — ALL LINES</span>
+                  <span class="muted" style="margin-left:8px;">Millhead, Staff Produksi, PPIC, QC, Admin, Maintenance Staff, dll. (kecuali Shift Coord, Operator, Helper)</span>
+                </div>
+                <div class="subpanel-summary-pill" id="hppIndirectLaborSummary">Total: 0 Orang | Rp 0 / Bulan</div>
+              </div>
+
+              <div class="create-product-bar">
+                <input type="text" id="newIndRole" placeholder="Jabatan / Dept (e.g. Millhead, Staff PPIC, QC, Admin)" style="flex:1;min-width:220px;" />
+                <input type="number" id="newIndQty" placeholder="Jml Orang" value="1" min="1" step="1" style="width:110px;" />
+                <select id="newIndTier" class="select-compact">
+                  <option value="CUSTOM">Custom (Rp/Bln)</option>
+                  <option value="OS">OS (×26 hr)</option>
+                  <option value="HL1">HL1 (×26 hr)</option>
+                  <option value="HL2">HL2 (×26 hr)</option>
+                </select>
+                <input type="number" id="newIndSalary" placeholder="Gaji / Orang / Bln (Rp)" value="5500000" min="0" step="100000" style="width:190px;" />
+                <button type="button" class="btn-primary" id="btnAddIndirectRole">+ Add Indirect Staff</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Position / Department (Indirect)</th>
+                      <th>Salary Type</th>
+                      <th class="num">Headcount (Orang)</th>
+                      <th class="num">Salary / Orang / Month (Rp)</th>
+                      <th class="num">Total / Month (Rp)</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppIndirectLaborBody"></tbody>
+                  <tfoot id="hppIndirectLaborFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- PANEL 4: PACKAGING & CARTON PRICE REFERENCE [DAILY] -->
             <div class="foh-panel" id="hppFohPanelPack">
               <div class="subpanel-toolbar">
                 <label class="checkbox-pill">
                   <input type="checkbox" id="hppIncludePackaging" checked />
-                  <span>Include Packaging &amp; Carton Cost in Costing</span>
+                  <span>Include Packaging &amp; Carton Cost in Daily Costing</span>
                 </label>
-                <div class="subpanel-summary-pill" id="hppPackDrSummary">Pure Packaging &amp; Carton Unit Price per Product</div>
+                <div class="subpanel-summary-pill" id="hppPackDrSummary">Daily Variable Packaging Price per Roll</div>
               </div>
 
               <div class="table-wrap">
@@ -842,7 +890,7 @@
           </div>
         </section>
 
-        <!-- FORMULA CATALOG (WITH RENAME, LOAD & DELETE SYNCED TO FIREBASE) -->
+        <!-- FORMULA CATALOG -->
         <section class="page" id="page-database-qc">
           <div class="card">
             <div class="card-header">
@@ -877,7 +925,7 @@
           </div>
         </section>
 
-        <!-- DAILY REPORT (WITH MODIFY & DELETE SYNCED TO FIREBASE) -->
+        <!-- DAILY REPORT -->
         <section class="page" id="page-daily-report">
           <div class="card">
             <div class="card-header">
@@ -917,7 +965,7 @@
           <div class="card"><div class="card-header"><h3>D. Machine Specifications — XHD-65/90/65-1850</h3></div><div class="spec-cards-grid" id="capMachineSpecs"></div></div>
         </section>
 
-        <!-- PPIC DEPT — 1. PLANNING PRODUCTION & SERVICE LEVEL KPI -->
+        <!-- PPIC DEPT — 1. PLANNING PRODUCTION -->
         <section class="page" id="page-ppic-planning">
           <div class="kpi-grid cols-4">
             <div class="kpi-card dark">
@@ -1203,6 +1251,202 @@
           </div>
         </section>
 
+        <!-- ================================================================
+             MAINTENANCE DEPT — 1. BBK (BON BARANG KELUAR) & MONTHLY EXPENSE
+        ================================================================ -->
+        <section class="page" id="page-maint-bbk">
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card dark">
+              <div class="kpi-label" data-i18n="maint_kpi_month">Monthly Maintenance Expense</div>
+              <div class="kpi-value" id="maintKpiMonthCost">Rp 0</div>
+              <div class="kpi-meta" id="maintKpiMonthSub">Current Month BBK</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label" data-i18n="maint_kpi_today">Today BBK Expense</div>
+              <div class="kpi-value" id="maintKpiTodayCost">Rp 0</div>
+              <div class="kpi-meta" id="maintKpiTodaySub">Synced to Daily Cost (Rp/kg)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="maint_kpi_rp_kg">Avg Sparepart Cost / kg</div>
+              <div class="kpi-value text-burgundy" id="maintKpiRpKg">Rp 0 / kg</div>
+              <div class="kpi-meta" id="maintKpiRpKgSub">vs Actual DR Production</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="maint_kpi_bbk_cnt">Total BBK Transactions</div>
+              <div class="kpi-value" id="maintKpiCount">0</div>
+              <div class="kpi-meta" id="maintKpiCountSub">Spareparts &amp; Wearparts Issued</div>
+            </div>
+          </div>
+
+          <!-- BON BARANG KELUAR (BBK) LOG TABLE -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>1. Bon Barang Keluar (BBK) — Sparepart &amp; Wearpart</h3>
+                <p class="muted">Every BBK issued automatically syncs into Daily Cost &amp; Rp/kg in Production Cost Report</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="maintBbkSearch" class="input-search" placeholder="Search BBK / part / line..." />
+                <select id="maintBbkLineFilter" class="select-compact">
+                  <option value="ALL">All Lines</option>
+                  <option value="Line 1">Line 1</option>
+                  <option value="Line 2">Line 2</option>
+                  <option value="Line 3">Line 3</option>
+                  <option value="Line 4">Line 4</option>
+                  <option value="Utility / General">Utility / General</option>
+                </select>
+                <input type="file" id="uploadMaintBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" id="btnDlTplBbk">Template</button>
+                <button type="button" class="btn-burgundy-ghost" id="btnUploadBbk">Upload Excel</button>
+                <button type="button" class="btn-primary" id="btnOpenAddBbk">+ Add BBK</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>BBK No.</th>
+                    <th>Line / Machine</th>
+                    <th>Part Code</th>
+                    <th>Sparepart / Wearpart Name</th>
+                    <th>Category</th>
+                    <th class="num">Qty</th>
+                    <th>Unit</th>
+                    <th class="num">Unit Price (Rp)</th>
+                    <th class="num">Total Cost (Rp)</th>
+                    <th>Notes / PIC</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="maintBbkBody"></tbody>
+                <tfoot id="maintBbkFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- MONTHLY MAINTENANCE EXPENSE SUMMARY -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>2. Monthly Maintenance Expense Summary</h3>
+                <p class="muted">Accumulated BBK Sparepart &amp; Wearpart spending per month vs actual production tonnage</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th class="num">BBK Count</th>
+                    <th class="num">Sparepart (Rp)</th>
+                    <th class="num">Wearpart (Rp)</th>
+                    <th class="num">Consumable / Oil (Rp)</th>
+                    <th class="num">Total Expense (Rp)</th>
+                    <th class="num">DR Tonnage (Ton)</th>
+                    <th class="num col-sim-highlight">Maint. Cost / kg (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="maintMonthlyBody"></tbody>
+                <tfoot id="maintMonthlyFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MAINTENANCE DEPT — 2. DOWNTIME MONITOR & SCHEDULE MAINTENANCE
+        ================================================================ -->
+        <section class="page" id="page-maint-schedule">
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Maint. Downtime (DR)</div>
+              <div class="kpi-value text-danger" id="maintKpiDtMin">0 min</div>
+              <div class="kpi-meta" id="maintKpiDtSub">Synced from Daily Report</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label">Scheduled PM Tasks</div>
+              <div class="kpi-value" id="maintKpiPmTotal">0</div>
+              <div class="kpi-meta" id="maintKpiPmSub">0 Scheduled | 0 Done</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Overdue PM</div>
+              <div class="kpi-value text-warning" id="maintKpiPmOverdue">0</div>
+              <div class="kpi-meta">Needs Immediate Action</div>
+            </div>
+            <div class="kpi-card dark">
+              <div class="kpi-label">PM Compliance Rate</div>
+              <div class="kpi-value" id="maintKpiPmComp">0,0%</div>
+              <div class="kpi-meta">Completed On Schedule</div>
+            </div>
+          </div>
+
+          <!-- PREVENTIVE MAINTENANCE SCHEDULE -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>1. Preventive &amp; Corrective Maintenance Schedule</h3>
+                <p class="muted">Plan and track machine maintenance schedules across Line 1–4 &amp; Utilities — synced to Firestore</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="maintPmStatusFilter" class="select-compact">
+                  <option value="ALL">All Status</option>
+                  <option value="SCHEDULED">Scheduled</option>
+                  <option value="OVERDUE">Overdue</option>
+                  <option value="DONE">Done</option>
+                </select>
+                <button type="button" class="btn-primary" id="btnOpenAddPm">+ Add Maintenance Schedule</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Line / Equipment</th>
+                    <th>Maintenance Task</th>
+                    <th>Type</th>
+                    <th>Frequency</th>
+                    <th>Last Done</th>
+                    <th>Next Due Date</th>
+                    <th>PIC</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="maintPmBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- MACHINE DOWNTIME LOG (AUTO-SYNCED FROM DAILY REPORT) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>2. Machine Downtime History (Synced from Daily Report)</h3>
+                <p class="muted">Automatically pulls Maintenance DT, Process LT &amp; Change Order LT from Daily Report logs</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Line</th>
+                    <th>Shift</th>
+                    <th>SPK</th>
+                    <th>Product</th>
+                    <th class="num">Maint. DT (min)</th>
+                    <th class="num">Process LT (min)</th>
+                    <th class="num">CO LT (min)</th>
+                    <th>Main Problems / Root Cause</th>
+                  </tr>
+                </thead>
+                <tbody id="maintDtBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- QC DEPT (PLACEHOLDER) -->
         <section class="page" id="page-qc">
           <div class="card">
@@ -1347,7 +1591,7 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT DAILY REPORT MODAL -->
+  <!-- ADD / EDIT DAILY PRODUCTION LOG MODAL (DAILY ONLY FOR SHIFT COORDINATOR) -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
@@ -1357,19 +1601,50 @@
       <form id="addReportForm" class="form-grid cols-3">
         <input type="hidden" id="mrEditId" value="" />
         <input type="hidden" id="mrEditIdx" value="" />
+        <!-- Auto-calculated Power fields kept in background (hidden from shift head UI) -->
+        <input type="hidden" id="mrAmpere" value="250" />
+        <input type="hidden" id="mrCoeff" value="0.41" />
+
         <div class="field span-3">
           <label for="mrJobOrder">Link to PPIC Job Order (Optional — Auto-fills SPK &amp; Product)</label>
           <select id="mrJobOrder">
             <option value="">-- Manual Input (No PPIC Job Order) --</option>
           </select>
         </div>
-        <div class="field"><label>Date</label><input type="date" id="mrDate" value="2026-12-22" required /></div>
+        <div class="field"><label>Date</label><input type="date" id="mrDate" value="2026-12-23" required /></div>
         <div class="field"><label>Machine / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
         <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
-        <div class="field"><label>Shift Coordinator</label><select id="mrCoord"><option>BUDI SANTOSO</option><option>HENDRI WIJAYA</option><option>RAYA KUSUMA</option></select></div>
-        <div class="field"><label>Operator</label><input type="text" id="mrOp" value="ANDI PRATAMA" required /></div>
-        <div class="field"><label>Helper</label><input type="text" id="mrHelper" value="RIKI SAPUTRA" required /></div>
-        <div class="field"><label>SPK No.</label><input type="text" id="mrSpk" value="SPK-1222-01" required /></div>
+
+        <div class="field span-2">
+          <label>Shift Coordinator (1 Orang)</label>
+          <select id="mrCoord"><option>BUDI SANTOSO</option><option>HENDRI WIJAYA</option><option>RAYA KUSUMA</option></select>
+        </div>
+        <div class="field">
+          <label>Total Direct Ops (Auto)</label>
+          <input type="number" id="mrDirectOps" value="3" readonly class="locked-cell" title="Auto-calculated: Shift Coordinator (1) + Operators + Helpers" />
+        </div>
+
+        <!-- DYNAMIC OPERATORS & HELPERS -->
+        <div class="field span-3">
+          <div class="crew-panel">
+            <div class="crew-col">
+              <div class="crew-col-head">
+                <label>Operators (<span id="mrOpCount">1</span>)</label>
+                <button type="button" class="btn-burgundy-ghost btn-sm" id="btnAddMrOperator">+ Add Operator</button>
+              </div>
+              <div class="crew-list" id="mrOperatorList"></div>
+            </div>
+            <div class="crew-col">
+              <div class="crew-col-head">
+                <label>Helpers (<span id="mrHelperCount">1</span>)</label>
+                <button type="button" class="btn-burgundy-ghost btn-sm" id="btnAddMrHelper">+ Add Helper</button>
+              </div>
+              <div class="crew-list" id="mrHelperList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field"><label>SPK No.</label><input type="text" id="mrSpk" value="SPK-1223-01" required /></div>
         <div class="field span-2">
           <label>Product</label>
           <select id="mrProduct">
@@ -1381,21 +1656,22 @@
             <option>Baby Roll Stretch Film (15µm)</option>
           </select>
         </div>
+
         <div class="field"><label>Thickness (µm)</label><input type="number" id="mrThickness" value="17" min="8" max="60" step="1" required /></div>
         <div class="field"><label>Line Speed (m/min)</label><input type="number" id="mrSpeed" value="150" min="10" max="150" step="1" required /></div>
-        <div class="field"><label>Actual Ampere (A)</label><input type="number" id="mrAmpere" value="250" min="10" max="1000" step="1" required /></div>
-        <div class="field"><label>Direct Ops (Orang)</label><input type="number" id="mrDirectOps" value="4" min="0" step="1" /></div>
-        <div class="field"><label>Indirect Staff (Orang)</label><input type="number" id="mrIndirectOps" value="3" min="0" step="1" /></div>
-        <div class="field"><label>Power Coeff (kWh/kg)</label><input type="number" id="mrCoeff" value="0.41" step="0.01" /></div>
+        <div class="field"><label>Qty (Rolls)</label><input type="number" id="mrQty" value="600" required /></div>
+
         <div class="field"><label>Gross / Roll (kg)</label><input type="number" id="mrGross" value="2.5" step="0.1" required /></div>
         <div class="field"><label>Core / Roll (kg)</label><input type="number" id="mrCore" value="0.5" step="0.05" required /></div>
-        <div class="field"><label>Qty (Rolls)</label><input type="number" id="mrQty" value="600" required /></div>
         <div class="field"><label>Waste (kg)</label><input type="number" id="mrWaste" value="25" step="0.5" required /></div>
+
         <div class="field"><label>Runtime (min)</label><input type="number" id="mrRuntime" value="450" max="480" required /></div>
         <div class="field"><label>Process LT (min)</label><input type="number" id="mrProcLt" value="15" /></div>
         <div class="field"><label>Change Order LT (min)</label><input type="number" id="mrCoLt" value="10" /></div>
+
         <div class="field"><label>Maintenance DT (min)</label><input type="number" id="mrMaintDt" value="5" /></div>
-        <div class="field span-3"><label>Main Problems</label><input type="text" id="mrProblem" value="Normal operation" /></div>
+        <div class="field span-2"><label>Main Problems</label><input type="text" id="mrProblem" value="Normal operation" /></div>
+
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelReportModal" data-i18n="cancel">Cancel</button>
           <button type="submit" class="btn-primary" id="saveReportBtn" data-i18n="save_dr">Save to Daily Report</button>
@@ -1413,7 +1689,7 @@
       </div>
       <form id="jobOrderForm" class="form-grid cols-3">
         <input type="hidden" id="joEditId" value="" />
-        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1222-01" required /></div>
+        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1223-01" required /></div>
         <div class="field span-2"><label>Customer Name</label><input type="text" id="joCustomer" list="customerSuggestionsList" placeholder="CVT - PT. Sun Paper Source" required /></div>
         <datalist id="customerSuggestionsList"></datalist>
         <div class="field span-2">
@@ -1435,7 +1711,7 @@
         <div class="field"><label>Width (mm)</label><input type="number" id="joWidth" value="500" min="50" step="10" required /></div>
         <div class="field"><label>Length (m) / Spec</label><input type="number" id="joLength" value="300" min="50" step="10" required /></div>
         <div class="field"><label>Order Qty (Rolls)</label><input type="number" id="joQtyRolls" value="600" min="1" required /></div>
-        <div class="field"><label>Target Margin (%)</label><input type="number" id="joMarginPct" value="15" min="0" max="80" step="0.5" title="Auto-filled from Customer Margin; can be overridden per Job Order" /></div>
+        <div class="field"><label>Target Margin (%)</label><input type="number" id="joMarginPct" value="15" min="0" max="80" step="0.5" /></div>
         <div class="field"><label>Scheduled Start Date</label><input type="date" id="joScheduleDate" required /></div>
         <div class="field"><label>Max Finish / Due Date</label><input type="date" id="joDueDate" required /></div>
         <div class="field span-2"><label>Notes / Delivery Remarks</label><input type="text" id="joNotes" placeholder="Priority delivery / export pallet..." /></div>
@@ -1447,7 +1723,7 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT PPIC INVENTORY ITEM MODAL (SHARED FOR RM, BAHAN PEMBANTU, FG, GUDANG TEKNIK) -->
+  <!-- ADD / EDIT PPIC INVENTORY ITEM MODAL -->
   <div class="modal-backdrop" id="invItemModal">
     <div class="modal" style="max-width:620px;">
       <div class="modal-header">
@@ -1468,6 +1744,113 @@
         <div class="modal-actions span-2">
           <button type="button" class="btn-ghost" id="cancelInvItemModal">Cancel</button>
           <button type="submit" class="btn-primary" id="saveInvItemBtn">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT MAINTENANCE BBK MODAL (BON BARANG KELUAR) -->
+  <div class="modal-backdrop" id="bbkModal">
+    <div class="modal" style="max-width:660px;">
+      <div class="modal-header">
+        <h3 id="bbkModalTitle">Add Bon Barang Keluar (BBK)</h3>
+        <button class="icon-btn" id="closeBbkModal">&times;</button>
+      </div>
+      <form id="bbkForm" class="form-grid cols-3">
+        <input type="hidden" id="bbkEditId" value="" />
+        <div class="field span-3">
+          <label for="bbkPartPick">Pick from Gudang Teknik (Optional — Auto-fills Code, Name &amp; Price)</label>
+          <select id="bbkPartPick">
+            <option value="">-- Manual Input --</option>
+          </select>
+        </div>
+        <div class="field"><label>Date</label><input type="date" id="bbkDate" required /></div>
+        <div class="field"><label>BBK No.</label><input type="text" id="bbkNo" placeholder="BBK-1223-01" required /></div>
+        <div class="field">
+          <label>Line / Machine</label>
+          <select id="bbkLine">
+            <option>Line 1</option>
+            <option>Line 2</option>
+            <option>Line 3</option>
+            <option>Line 4</option>
+            <option>Utility / General</option>
+          </select>
+        </div>
+        <div class="field"><label>Part Code</label><input type="text" id="bbkCode" placeholder="SP-SCR-40" required /></div>
+        <div class="field span-2"><label>Sparepart / Wearpart Name</label><input type="text" id="bbkName" placeholder="Screen Changer Mesh 40/80/40" required /></div>
+        <div class="field">
+          <label>Category</label>
+          <select id="bbkCategory">
+            <option value="Sparepart">Sparepart</option>
+            <option value="Wearpart">Wearpart</option>
+            <option value="Consumable / Oil">Consumable / Oil</option>
+          </select>
+        </div>
+        <div class="field"><label>Qty</label><input type="number" id="bbkQty" value="1" min="0.01" step="0.01" required /></div>
+        <div class="field"><label>Unit</label><input type="text" id="bbkUnit" value="pcs" required /></div>
+        <div class="field"><label>Unit Price (Rp)</label><input type="number" id="bbkPrice" value="0" min="0" step="500" required /></div>
+        <div class="field span-2"><label>Notes / PIC Technician</label><input type="text" id="bbkNotes" placeholder="Penggantian heater extruder B..." /></div>
+        <div class="modal-actions span-3">
+          <button type="button" class="btn-ghost" id="cancelBbkModal">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveBbkBtn">Save BBK</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT PREVENTIVE MAINTENANCE SCHEDULE MODAL -->
+  <div class="modal-backdrop" id="pmModal">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h3 id="pmModalTitle">Add Maintenance Schedule</h3>
+        <button class="icon-btn" id="closePmModal">&times;</button>
+      </div>
+      <form id="pmForm" class="form-grid cols-2">
+        <input type="hidden" id="pmEditId" value="" />
+        <div class="field">
+          <label>Line / Equipment</label>
+          <select id="pmLine">
+            <option>Line 1</option>
+            <option>Line 2</option>
+            <option>Line 3</option>
+            <option>Line 4</option>
+            <option>Chiller &amp; Compressor</option>
+            <option>Electrical / Transformer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Maintenance Type</label>
+          <select id="pmType">
+            <option value="Preventive">Preventive</option>
+            <option value="Corrective">Corrective</option>
+            <option value="Calibration">Calibration</option>
+            <option value="Overhaul">Overhaul</option>
+          </select>
+        </div>
+        <div class="field span-2"><label>Maintenance Task</label><input type="text" id="pmTask" placeholder="Die lip cleaning, heater check &amp; gearbox oil inspect" required /></div>
+        <div class="field">
+          <label>Frequency</label>
+          <select id="pmFreq">
+            <option value="Weekly">Weekly</option>
+            <option value="Bi-Weekly">Bi-Weekly</option>
+            <option value="Monthly">Monthly</option>
+            <option value="Quarterly">Quarterly</option>
+            <option value="One-Time">One-Time</option>
+          </select>
+        </div>
+        <div class="field"><label>PIC Technician</label><input type="text" id="pmPic" placeholder="Tim Electrical / Mechanical" required /></div>
+        <div class="field"><label>Last Done Date</label><input type="date" id="pmLastDate" /></div>
+        <div class="field"><label>Next Due Date</label><input type="date" id="pmNextDate" required /></div>
+        <div class="field span-2">
+          <label>Status</label>
+          <select id="pmStatus">
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="DONE">Done</option>
+          </select>
+        </div>
+        <div class="modal-actions span-2">
+          <button type="button" class="btn-ghost" id="cancelPmModal">Cancel</button>
+          <button type="submit" class="btn-primary" id="savePmBtn">Save Schedule</button>
         </div>
       </form>
     </div>
