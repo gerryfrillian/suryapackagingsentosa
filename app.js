@@ -25,6 +25,7 @@ let activeConfigWrites = 0;
 let lastLocalConfigWriteAt = 0;
 let userTouchedDashDateFilter = false;
 let pendingDeleteCatalogId = null;
+let pendingRenameCatalogId = null;
 const SESSION_CLIENT_ID = "cli_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
 
 if (typeof firebase !== "undefined") {
@@ -253,15 +254,12 @@ const I18N = {
     nav_ppic_home: "PPIC Overview",
     menu_qc_dept: "QC Dept",
     nav_qc_home: "QC Overview",
-    active_form_live: "Active Formulation (Live)",
     badge_portal: "OPERATIONAL PORTAL",
     hero_title: 'Welcome!-"Wrapping Your Trust"',
     hero_tagline: '"Manufacturing Executive System"',
     btn_open_dash: "🔒 Open Dashboard",
     btn_open_sim: "🔒 Formulation Simulation 3L&5L",
     btn_input_dr: "Input Daily Report",
-    hero_locked_count: "3 Locked Menus",
-    hero_locked_sub: "Dashboard, Form. Sim & Cost",
     est_oee: "Estimated OEE",
     kpi_nett_period: "Actual Nett (Period)",
     kpi_eff: "Production Efficiency",
@@ -314,7 +312,7 @@ const I18N = {
     hpp_kpi_sell: "Final Selling Price (+11% VAT)",
     hpp_a: "A. Raw Material & Additive Purchase Prices",
     hpp_b: "B. Conversion & Factory Overhead (FOH)",
-    hpp_b_sub: "Point 1 (Power/Ampere per µm), Point 2–3 (OS/HL1/HL2 Manpower), Point 7 (Carton/Product) & Waste auto-sync with Daily Report",
+    hpp_b_sub: "Point 1 (Power/Ampere per µm & Speed), Point 2–3 (OS/HL1/HL2 Manpower), Point 7 (Carton/Product) & Waste auto-sync with Daily Report",
     hpp_c: "C. All-In Production Cost Summary & Recommended Price",
     cat_title: "Saved Formula Catalog (3L ABC & 5L CABAC)",
     dr_title: "Daily Production & Capacity Report — Stretch Film Division",
@@ -324,6 +322,10 @@ const I18N = {
     pwd_err: "Incorrect password!",
     cancel: "Cancel",
     unlock: "Unlock",
+    ren_cat_title: "Edit Product / Formula Name",
+    ren_cat_desc: "The updated product name will sync automatically across Formula Catalog, Formulation Simulation 3L&5L, Production Cost, Dashboard, and Firestore.",
+    ren_cat_label: "New Product / Blend Name",
+    save_name: "Save Name",
     del_cat_title: "Delete Formula from Firebase",
     del_cat_desc: "Are you sure you want to permanently delete this formula from Firestore? It will also be removed from Formulation Simulation, Production Cost, and Dashboard dropdowns.",
     confirm_delete: "Delete Permanently",
@@ -346,15 +348,12 @@ const I18N = {
     nav_ppic_home: "Ringkasan PPIC",
     menu_qc_dept: "Dept QC",
     nav_qc_home: "Ringkasan QC",
-    active_form_live: "Formulasi Aktif (Live)",
     badge_portal: "PORTAL OPERASIONAL",
     hero_title: 'Selamat Datang!-"Wrapping Your Trust"',
     hero_tagline: '"Manufacturing Executive System"',
     btn_open_dash: "🔒 Buka Dasbor",
     btn_open_sim: "🔒 Formulation Simulation 3L&5L",
     btn_input_dr: "Input Laporan Harian",
-    hero_locked_count: "3 Menu Terkunci",
-    hero_locked_sub: "Dasbor, Simulasi Formulasi & Biaya",
     est_oee: "Estimasi OEE",
     kpi_nett_period: "Netto Aktual (Periode)",
     kpi_eff: "Efisiensi Produksi",
@@ -407,7 +406,7 @@ const I18N = {
     hpp_kpi_sell: "Harga Jual Akhir (+PPN 11%)",
     hpp_a: "A. Harga Pembelian Bahan Baku & Aditif",
     hpp_b: "B. Konversi & Factory Overhead (FOH)",
-    hpp_b_sub: "Poin 1 (Daya/Ampere per µm), Poin 2–3 (Manpower OS/HL1/HL2), Poin 7 (Karton/Produk) & Waste sinkron otomatis dari Daily Report",
+    hpp_b_sub: "Poin 1 (Daya/Ampere per µm & Speed), Poin 2–3 (Manpower OS/HL1/HL2), Poin 7 (Karton/Produk) & Waste sinkron otomatis dari Daily Report",
     hpp_c: "C. Ringkasan Biaya All-In & Rekomendasi Harga",
     cat_title: "Katalog Formula Tersimpan (3L ABC & 5L CABAC)",
     dr_title: "Laporan Produksi & Kapasitas Harian — Divisi Stretch Film",
@@ -417,6 +416,10 @@ const I18N = {
     pwd_err: "Sandi salah!",
     cancel: "Batal",
     unlock: "Buka Kunci",
+    ren_cat_title: "Edit Nama Produk / Formula",
+    ren_cat_desc: "Nama produk baru akan otomatis tersinkron ke Katalog Formula, Formulation Simulation 3L&5L, Biaya Produksi, Dasbor, dan Firestore.",
+    ren_cat_label: "Nama Produk / Blend Baru",
+    save_name: "Simpan Nama",
     del_cat_title: "Hapus Formula dari Firebase",
     del_cat_desc: "Yakin ingin menghapus permanen formula ini dari Firestore? Formula juga akan hilang dari Formulation Simulation, Production Cost, dan Dashboard.",
     confirm_delete: "Hapus Permanen",
@@ -432,7 +435,7 @@ const PAGE_META_I18N = {
     "page-simulasi": ["Formulation Simulation 3L & 5L", "Unified 3L/5L Formulation, Speed-Driven Capacity (Max 150 mpm) & Price Simulation"],
     "page-hpp": ["Production Cost Calculator", "Master Resin Pricing, Daily-Report-Synced FOH (Actual & Simulasi Batch)"],
     "page-database-qc": ["Formula Catalog", "Saved Outputs from Formulation Simulation 3L (ABC) & 5L (CABAC) + QC"],
-    "page-daily-report": ["Daily Production & Capacity Report", "Multi-Product Shift Logs, Micron Ampere, Lost Time, DT & Power"],
+    "page-daily-report": ["Daily Production & Capacity Report", "Multi-Product Shift Logs, Micron & Speed Ampere, Lost Time, DT & Power"],
     "page-kapasitas": ["Capacity & Specifications", "L1–L4 Line Database, 1.730 kVA Projection & XHD-65/90/65-1850 Specs"],
     "page-ppic": ["PPIC Dept", "Production Planning & Inventory Control"],
     "page-qc": ["QC Dept", "Quality Control Department"]
@@ -443,7 +446,7 @@ const PAGE_META_I18N = {
     "page-simulasi": ["Formulation Simulation 3L & 5L", "Formulasi 3L/5L Terpadu, Kapasitas Berbasis Speed (Maks 150 mpm) & Simulasi Harga"],
     "page-hpp": ["Kalkulator Biaya Produksi", "Sumber Harga Resin, FOH Sinkron Daily Report (Actual & Simulasi Batch)"],
     "page-database-qc": ["Katalog Formula", "Output Tersimpan dari Formulation Simulation 3L (ABC) & 5L (CABAC) + QC"],
-    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Log Shift Multi-Produk, Ampere Mikron, Lost Time, DT & Daya"],
+    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Log Shift Multi-Produk, Ampere Mikron & Speed, Lost Time, DT & Daya"],
     "page-kapasitas": ["Kapasitas & Spesifikasi", "Database Line L1–L4, Proyeksi 1.730 kVA & Spesifikasi XHD-65/90/65-1850"],
     "page-ppic": ["Dept PPIC", "Perencanaan & Pengendalian Produksi/Persediaan"],
     "page-qc": ["Dept QC", "Departemen Kontrol Kualitas"]
@@ -506,6 +509,15 @@ const DEFAULT_MICRON_AMPERE = {
   "23": 295
 };
 
+const DEFAULT_MICRON_SPEED_AMPERE = {
+  "12@150": 210,
+  "15@150": 230,
+  "17@150": 250,
+  "18@150": 258,
+  "20@150": 272,
+  "23@150": 295
+};
+
 const DEFAULT_PACKAGING_BY_PRODUCT = {
   "Hand Roll Stretch Film (17µm)": { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 18000 },
   "Machine Roll Stretch Film (23µm)": { rollsPerCarton: 1, cartonPrice: 15000, corePrice: 5500, deliveryRollsMo: 2400 },
@@ -542,6 +554,19 @@ function parseMicronFromProduct(productName) {
   return m ? Math.round(parseFloat(m[1])) : 17;
 }
 
+function makeMicronSpeedKey(micron, speed = MAX_LINE_SPEED_MPM) {
+  const m = Math.round(Number(micron) || 17);
+  const s = Math.round(Math.min(MAX_LINE_SPEED_MPM, Math.max(10, Number(speed) || MAX_LINE_SPEED_MPM)));
+  return `${m}@${s}`;
+}
+
+function parseMicronSpeedKey(key) {
+  const parts = String(key || "").split("@");
+  const micron = Math.round(Number(parts[0]) || 17);
+  const speed = Math.round(Number(parts[1]) || MAX_LINE_SPEED_MPM);
+  return { micron, speed };
+}
+
 function getDefaultAmpereForMicron(micron) {
   const key = String(Math.round(Number(micron) || 17));
   if (state?.hpp?.micronAmperes && Number(state.hpp.micronAmperes[key]) > 0) {
@@ -551,10 +576,49 @@ function getDefaultAmpereForMicron(micron) {
   return Math.max(120, Math.round(250 + (Number(key) - 17) * 7.5));
 }
 
+function getAmpereForMicronSpeed(micron, speed = MAX_LINE_SPEED_MPM) {
+  const m = Math.round(Number(micron) || 17);
+  const s = Math.round(Math.min(MAX_LINE_SPEED_MPM, Math.max(10, Number(speed) || MAX_LINE_SPEED_MPM)));
+  const exactKey = `${m}@${s}`;
+  const map = state?.hpp?.micronSpeedAmperes || DEFAULT_MICRON_SPEED_AMPERE;
+
+  if (Number(map[exactKey]) > 0) return Number(map[exactKey]);
+
+  // Check if other speeds exist for the same micron
+  const sameMicronPoints = Object.entries(map)
+    .map(([k, v]) => ({ ...parseMicronSpeedKey(k), amp: Number(v) || 0 }))
+    .filter((p) => p.micron === m && p.amp > 0)
+    .sort((a, b) => a.speed - b.speed);
+
+  if (sameMicronPoints.length >= 2) {
+    const lower = [...sameMicronPoints].reverse().find((p) => p.speed <= s);
+    const upper = sameMicronPoints.find((p) => p.speed >= s);
+    if (lower && upper && lower.speed !== upper.speed) {
+      const ratio = (s - lower.speed) / (upper.speed - lower.speed);
+      return Math.round(lower.amp + ratio * (upper.amp - lower.amp));
+    }
+  }
+
+  if (sameMicronPoints.length >= 1) {
+    const nearest = sameMicronPoints.reduce((best, cur) =>
+      Math.abs(cur.speed - s) < Math.abs(best.speed - s) ? cur : best
+    );
+    if (nearest.speed === s) return nearest.amp;
+    return Math.max(40, Math.round(nearest.amp * (0.35 + 0.65 * (s / nearest.speed))));
+  }
+
+  const baseAmp150 = getDefaultAmpereForMicron(m);
+  if (s === MAX_LINE_SPEED_MPM) return baseAmp150;
+  return Math.max(40, Math.round(baseAmp150 * (0.35 + 0.65 * (s / MAX_LINE_SPEED_MPM))));
+}
+
 function normalizeDailyReport(r) {
   const product = String(r?.product || PRODUCT_CATALOG[0]).trim();
   const thickness = Number(r?.thickness) > 0 ? Number(r.thickness) : parseMicronFromProduct(product);
-  const ampere = Number(r?.ampere) > 0 ? Number(r.ampere) : getDefaultAmpereForMicron(thickness);
+  const speed = Number(r?.speed) > 0
+    ? Math.min(MAX_LINE_SPEED_MPM, Math.max(10, Number(r.speed)))
+    : MAX_LINE_SPEED_MPM;
+  const ampere = Number(r?.ampere) > 0 ? Number(r.ampere) : getAmpereForMicronSpeed(thickness, speed);
   return {
     ...r,
     date: String(r?.date || "").trim(),
@@ -566,6 +630,7 @@ function normalizeDailyReport(r) {
     spk: String(r?.spk || "-").trim(),
     product,
     thickness,
+    speed,
     ampere,
     gross: Number(r?.gross) || 0,
     core: Number(r?.core) || 0,
@@ -641,6 +706,7 @@ const state = {
     powerFactor: 0.85,
     kwLoad: 145,
     micronAmperes: { ...DEFAULT_MICRON_AMPERE },
+    micronSpeedAmperes: { ...DEFAULT_MICRON_SPEED_AMPERE },
     laborRates: { os: 94500, hl1: 109500, hl2: 131250 },
     laborBasis: "shift",
     directStaff: { os: 2, hl1: 1, hl2: 1 },
@@ -653,21 +719,21 @@ const state = {
     targetMargin: 0.35
   },
   dailyReports: [
-    { date: "2026-12-15", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1215-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, ampere: 250, gross: 2.5, core: 0.5, qty: 620, waste: 32, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Startup & roll tension adjustment" },
-    { date: "2026-12-15", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1215-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, ampere: 295, gross: 16.2, core: 1.2, qty: 118, waste: 38, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal, gauge change to 23µm" },
-    { date: "2026-12-15", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1215-03", product: "Hand Roll Stretch Film (17µm)", thickness: 17, ampere: 250, gross: 2.5, core: 0.5, qty: 650, waste: 30, runtime: 470, procLt: 10, coLt: 0, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Smooth operation" },
-    { date: "2026-12-16", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1216-01", product: "Down-Gauge Film (12µm)", thickness: 12, ampere: 210, gross: 2.1, core: 0.5, qty: 690, waste: 48, runtime: 420, procLt: 20, coLt: 20, maintDt: 20, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.45, problem: "Die lip cleaning & screen change" },
-    { date: "2026-12-16", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1216-02", product: "Super Pre-Stretch Film (20µm)", thickness: 20, ampere: 272, gross: 15.8, core: 1.2, qty: 122, waste: 29, runtime: 460, procLt: 10, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Stable operation" },
-    { date: "2026-12-16", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1216-03", product: "Economy / Filler Film (18µm)", thickness: 18, ampere: 258, gross: 2.6, core: 0.5, qty: 610, waste: 52, runtime: 435, procLt: 25, coLt: 20, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Edge trim tear at high speed" },
-    { date: "2026-12-17", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1217-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, ampere: 250, gross: 2.5, core: 0.5, qty: 660, waste: 30, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal operation" },
-    { date: "2026-12-17", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1217-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, ampere: 295, gross: 16.2, core: 1.2, qty: 125, waste: 34, runtime: 460, procLt: 5, coLt: 0, maintDt: 15, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Chill roll temp check" },
-    { date: "2026-12-17", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1217-03", product: "Baby Roll Stretch Film (15µm)", thickness: 15, ampere: 230, gross: 1.2, core: 0.25, qty: 1180, waste: 40, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Baby roll rewinder mandrel swap" },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01A", product: "Hand Roll Stretch Film (17µm)", thickness: 17, ampere: 250, gross: 2.5, core: 0.5, qty: 420, waste: 14, runtime: 180, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Batch 1: Hand Roll 17µm (180 min)" },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01B", product: "Down-Gauge Film (12µm)", thickness: 12, ampere: 210, gross: 2.1, core: 0.5, qty: 410, waste: 22, runtime: 160, procLt: 10, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Batch 2: Change order to 12µm (160 min)" },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01C", product: "Baby Roll Stretch Film (15µm)", thickness: 15, ampere: 230, gross: 1.2, core: 0.25, qty: 510, waste: 16, runtime: 110, procLt: 0, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Batch 3: Rush Baby Roll (110 min)" },
-    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02A", product: "Machine Roll Stretch Film (23µm)", thickness: 23, ampere: 295, gross: 16.2, core: 1.2, qty: 82, waste: 20, runtime: 280, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 1: Machine Roll 23µm (280 min)" },
-    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02B", product: "Super Pre-Stretch Film (20µm)", thickness: 20, ampere: 272, gross: 15.8, core: 1.2, qty: 56, waste: 15, runtime: 180, procLt: 0, coLt: 5, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 2: Super Pre-Stretch (180 min)" },
-    { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", thickness: 18, ampere: 258, gross: 2.6, core: 0.5, qty: 740, waste: 36, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm" }
+    { date: "2026-12-15", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1215-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 620, waste: 32, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Startup & roll tension adjustment" },
+    { date: "2026-12-15", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1215-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 118, waste: 38, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal, gauge change to 23µm" },
+    { date: "2026-12-15", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1215-03", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 650, waste: 30, runtime: 470, procLt: 10, coLt: 0, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Smooth operation" },
+    { date: "2026-12-16", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1216-01", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 690, waste: 48, runtime: 420, procLt: 20, coLt: 20, maintDt: 20, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.45, problem: "Die lip cleaning & screen change" },
+    { date: "2026-12-16", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1216-02", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 122, waste: 29, runtime: 460, procLt: 10, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Stable operation" },
+    { date: "2026-12-16", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1216-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 610, waste: 52, runtime: 435, procLt: 25, coLt: 20, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Edge trim tear at high speed" },
+    { date: "2026-12-17", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1217-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 660, waste: 30, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal operation" },
+    { date: "2026-12-17", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1217-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 125, waste: 34, runtime: 460, procLt: 5, coLt: 0, maintDt: 15, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Chill roll temp check" },
+    { date: "2026-12-17", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1217-03", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 1180, waste: 40, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Baby roll rewinder mandrel swap" },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01A", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 420, waste: 14, runtime: 180, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Batch 1: Hand Roll 17µm (180 min)" },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01B", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 410, waste: 22, runtime: 160, procLt: 10, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Batch 2: Change order to 12µm (160 min)" },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", op: "ANDI PRATAMA", helper: "RIKI SAPUTRA", spk: "SPK-1218-01C", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 510, waste: 16, runtime: 110, procLt: 0, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Batch 3: Rush Baby Roll (110 min)" },
+    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02A", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 82, waste: 20, runtime: 280, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 1: Machine Roll 23µm (280 min)" },
+    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", op: "DONI KURNIAWAN", helper: "FAJAR RAMADHAN", spk: "SPK-1218-02B", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 56, waste: 15, runtime: 180, procLt: 0, coLt: 5, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 2: Super Pre-Stretch (180 min)" },
+    { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", op: "EKO SUSANTO", helper: "WAHYU HIDAYAT", spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 740, waste: 36, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm" }
   ]
 };
 
@@ -722,7 +788,7 @@ function applyLanguage() {
 }
 
 /* ============================================================================
-   CATALOG & FORMULATION HELPERS (SYNCED WITH DELETE)
+   CATALOG & FORMULATION HELPERS (SYNCED WITH RENAME & DELETE)
 ============================================================================ */
 function getRecipesForLayer(layerKey) {
   const fromCatalog = state.catalog
@@ -812,6 +878,112 @@ async function saveCurrentFormToCatalog(layerKey, customName = null, sourceLabel
     )
   ]);
   return catOk;
+}
+
+function openRenameCatalogModal(catalogId) {
+  const item = state.catalog.find((c) => c.id === catalogId);
+  if (!item) return;
+  pendingRenameCatalogId = catalogId;
+  document.getElementById("renameCatalogTargetLayer").textContent = item.layerLabel;
+  document.getElementById("renameCatalogOldName").textContent = item.name;
+  const input = document.getElementById("renameCatalogInput");
+  input.value = item.name;
+  document.getElementById("renameCatalogModal").classList.add("open");
+  input.focus();
+  input.select();
+}
+
+function closeRenameCatalogModal() {
+  pendingRenameCatalogId = null;
+  document.getElementById("renameCatalogModal").classList.remove("open");
+}
+
+async function renameCatalogEntryInFirebase(catalogId, rawNewName) {
+  const item = state.catalog.find((c) => c.id === catalogId);
+  if (!item) return false;
+  const newName = String(rawNewName || "").trim();
+  if (!newName) return false;
+  if (newName === item.name) return true;
+
+  const newId = `${item.layerKey}|${newName}`;
+  const duplicate = state.catalog.find(
+    (c) => c.id === newId && c.id !== catalogId && !state.deletedCatalogIds.includes(c.id)
+  );
+  if (duplicate) {
+    showToast(
+      "warning",
+      state.lang === "id" ? "Nama Sudah Digunakan" : "Name Already Exists",
+      state.lang === "id"
+        ? `Produk "${newName}" sudah ada di ${item.layerLabel}.`
+        : `Product "${newName}" already exists in ${item.layerLabel}.`
+    );
+    return false;
+  }
+
+  const oldName = item.name;
+  const oldId = item.id;
+  const renamedEntry = {
+    ...item,
+    id: newId,
+    name: newName,
+    source: item.source === "Preset" ? "Renamed" : item.source,
+    updatedAt: Date.now()
+  };
+
+  // Update catalog array & tombstones
+  state.catalog = state.catalog.map((c) => (c.id === oldId ? renamedEntry : c));
+  if (!state.deletedCatalogIds.includes(oldId)) state.deletedCatalogIds.push(oldId);
+  state.deletedCatalogIds = state.deletedCatalogIds.filter((id) => id !== newId);
+
+  // Sync active recipe across Formulation Simulation 3L/5L, Production Cost, Dashboard
+  if (item.layerKey === "3L" && state.form3L.recipe === oldName) {
+    state.form3L.recipe = newName;
+  }
+  if (item.layerKey === "5L" && state.form5L.recipe === oldName) {
+    state.form5L.recipe = newName;
+  }
+
+  // Sync Packaging config key if present
+  if (state.hpp.packagingByProduct?.[oldName] && !state.hpp.packagingByProduct[newName]) {
+    state.hpp.packagingByProduct[newName] = state.hpp.packagingByProduct[oldName];
+    delete state.hpp.packagingByProduct[oldName];
+  }
+
+  refreshAllCalculatedViews();
+
+  const label = state.lang === "id"
+    ? `Ubah Nama "${oldName}" → "${newName}" (${item.layerKey})`
+    : `Rename "${oldName}" → "${newName}" (${item.layerKey})`;
+
+  if (!db) {
+    notifySaveSuccess(label + " (Local)");
+    return true;
+  }
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    setSyncStatus("Offline — Not Saved");
+    notifySaveError(label, state.lang === "id" ? "Perangkat sedang offline." : "Device is offline.");
+    return false;
+  }
+
+  try {
+    setSyncStatus("Renaming Formula...");
+    const oldDocId = encodeURIComponent(oldId).replace(/\./g, "%2E");
+    const newDocId = encodeURIComponent(newId).replace(/\./g, "%2E");
+    const payload = sanitizeForFirestore({ ...renamedEntry, updatedBy: SESSION_CLIENT_ID });
+    await Promise.all([
+      writeWithTimeout(db.collection("formula_catalog").doc(newDocId).set(payload, { merge: true })),
+      writeWithTimeout(db.collection("formula_catalog").doc(oldDocId).delete()),
+      saveConfigToFirebase(label, true)
+    ]);
+    setSyncStatus("Firestore Synced");
+    notifySaveSuccess(label);
+    return true;
+  } catch (err) {
+    console.error(err);
+    setSyncStatus("Rename Error");
+    notifySaveError(label, getFirebaseErrorReason(err));
+    return false;
+  }
 }
 
 function openDeleteCatalogModal(catalogId) {
@@ -1226,6 +1398,11 @@ async function initFirebaseSync() {
       if (data.hpp) {
         Object.assign(state.hpp, data.hpp);
         state.hpp.micronAmperes = { ...DEFAULT_MICRON_AMPERE, ...(data.hpp.micronAmperes || {}) };
+        const migratedSpeedMap = { ...DEFAULT_MICRON_SPEED_AMPERE };
+        Object.entries(state.hpp.micronAmperes).forEach(([m, a]) => {
+          if (Number(a) > 0) migratedSpeedMap[`${Math.round(Number(m))}@${MAX_LINE_SPEED_MPM}`] = Number(a);
+        });
+        state.hpp.micronSpeedAmperes = { ...migratedSpeedMap, ...(data.hpp.micronSpeedAmperes || {}) };
         state.hpp.laborRates = { os: 94500, hl1: 109500, hl2: 131250, ...(data.hpp.laborRates || {}) };
         state.hpp.directStaff = { os: 2, hl1: 1, hl2: 1, ...(data.hpp.directStaff || {}) };
         state.hpp.indirectStaff = { os: 1, hl1: 1, hl2: 1, ...(data.hpp.indirectStaff || {}) };
@@ -1294,7 +1471,7 @@ async function initFirebaseSync() {
 /* ============================================================================
    CORE CALCULATION ENGINE
    - Speed-Driven Capacity (Max 150 mpm) & Micron Dependency
-   - Daily-Report-Synced FOH (Actual) + Order/Batch-Based FOH (Simulasi)
+   - Daily-Report-Synced FOH (Actual) + Order/Batch & Speed FOH (Simulasi)
 ============================================================================ */
 function calcKwFromAmpere(ampere, voltage = state.hpp.voltage, pf = state.hpp.powerFactor) {
   const v = Number(voltage) || 380;
@@ -1353,7 +1530,7 @@ function calcFormulation(layerKey, formObj, recipeOverride = null) {
 }
 
 /* ============================================================================
-   DAILY-REPORT-SYNCED FOH SUB-CALCULATIONS (ACTUAL + SIMULASI BATCH)
+   DAILY-REPORT-SYNCED FOH SUB-CALCULATIONS (ACTUAL + SIMULASI BATCH & SPEED)
 ============================================================================ */
 function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
   const reports = state.dailyReports || [];
@@ -1364,7 +1541,7 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
 
   const shiftSet = new Set();
   const daySet = new Set();
-  const micronAgg = {};
+  const micronSpeedAgg = {};
   const prodAgg = {};
 
   reports.forEach((raw) => {
@@ -1380,12 +1557,21 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
       shiftSet.add(`${r.date}|S${r.shift}`);
     }
 
-    const mKey = String(Math.round(r.thickness));
-    if (!micronAgg[mKey]) micronAgg[mKey] = { micron: Number(mKey), rolls: 0, nettKg: 0, runtimeMin: 0, ampSumWeighted: 0 };
-    micronAgg[mKey].rolls += r.qty;
-    micronAgg[mKey].nettKg += nettKg;
-    micronAgg[mKey].runtimeMin += r.runtime;
-    micronAgg[mKey].ampSumWeighted += r.ampere * Math.max(1, r.runtime);
+    const msKey = makeMicronSpeedKey(r.thickness, r.speed);
+    if (!micronSpeedAgg[msKey]) {
+      micronSpeedAgg[msKey] = {
+        micron: Math.round(r.thickness),
+        speed: Math.round(r.speed),
+        rolls: 0,
+        nettKg: 0,
+        runtimeMin: 0,
+        ampSumWeighted: 0
+      };
+    }
+    micronSpeedAgg[msKey].rolls += r.qty;
+    micronSpeedAgg[msKey].nettKg += nettKg;
+    micronSpeedAgg[msKey].runtimeMin += r.runtime;
+    micronSpeedAgg[msKey].ampSumWeighted += r.ampere * Math.max(1, r.runtime);
 
     if (!prodAgg[r.product]) prodAgg[r.product] = { rolls: 0, nettKg: 0 };
     prodAgg[r.product].rolls += r.qty;
@@ -1399,20 +1585,22 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
   const activeForm = simFormObj || (state.activeLayerKey === "3L" ? state.form3L : state.form5L);
   const activeCalc = simCalc || calcFormulation(state.activeLayerKey, activeForm);
   const simBatchKg = Math.max(1, Number(activeForm.batchKg) || 1000);
-  const simLineSpeed = Math.max(1, Number(activeForm.lineSpeed) || 150);
+  const simLineSpeed = Math.min(MAX_LINE_SPEED_MPM, Math.max(10, Number(activeForm.lineSpeed) || 150));
   const simDieWidth = Math.max(100, Number(activeForm.dieWidth) || 1500);
   const simDensity = activeCalc.density || 0.918;
+  const activeMicronSpeedKey = makeMicronSpeedKey(activeForm.thickness, simLineSpeed);
 
-  // 1. Power & Ampere per Micron (Actual DR + Simulasi Batch)
-  const allMicrons = new Set([
-    ...Object.keys(state.hpp.micronAmperes || {}),
-    ...Object.keys(micronAgg),
-    String(Math.round(Number(activeForm.thickness) || 17))
+  // 1. Power & Ampere per Micron & Speed (Actual DR + Simulasi Batch)
+  const allKeys = new Set([
+    ...Object.keys(state.hpp.micronSpeedAmperes || {}),
+    ...Object.keys(micronSpeedAgg),
+    activeMicronSpeedKey
   ]);
-  const sortedMicrons = Array.from(allMicrons)
-    .map((k) => Number(k))
-    .filter((n) => Number.isFinite(n) && n > 0)
-    .sort((a, b) => a - b);
+
+  const sortedKeys = Array.from(allKeys)
+    .map((k) => ({ key: k, ...parseMicronSpeedKey(k) }))
+    .filter((o) => Number.isFinite(o.micron) && o.micron > 0 && Number.isFinite(o.speed) && o.speed > 0)
+    .sort((a, b) => a.micron - b.micron || a.speed - b.speed);
 
   let powerTotRolls = 0;
   let powerTotNettKg = 0;
@@ -1420,18 +1608,17 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
   let powerTotKwh = 0;
   let powerTotCostRp = 0;
 
-  const micronPowerRows = sortedMicrons.map((micron) => {
-    const k = String(micron);
-    const agg = micronAgg[k] || { rolls: 0, nettKg: 0, runtimeMin: 0 };
-    const amp = Number(state.hpp.micronAmperes?.[k]) || getDefaultAmpereForMicron(micron);
+  const micronPowerRows = sortedKeys.map(({ key, micron, speed }) => {
+    const agg = micronSpeedAgg[key] || { rolls: 0, nettKg: 0, runtimeMin: 0 };
+    const amp = Number(state.hpp.micronSpeedAmperes?.[key]) || getAmpereForMicronSpeed(micron, speed);
     const kw = calcKwFromAmpere(amp, state.hpp.voltage, state.hpp.powerFactor);
     const runHr = agg.runtimeMin / 60;
     const energyKwh = kw * runHr;
     const costRp = energyKwh * state.hpp.plnRate;
     const costPerKg = agg.nettKg > 0 ? costRp / agg.nettKg : 0;
 
-    // Cost/kg (Simulasi) based on Order/Batch (kg) & Speed-Driven Capacity
-    const simCapKgHr = (simLineSpeed * 60 * micron * simDieWidth * simDensity) / 1000000;
+    // Cost/kg (Simulasi) based on Micron, Speed & Order/Batch (kg)
+    const simCapKgHr = (speed * 60 * micron * simDieWidth * simDensity) / 1000000;
     const simBatchHr = simCapKgHr > 0 ? simBatchKg / simCapKgHr : 0;
     const simBatchEnergyKwh = kw * simBatchHr;
     const simBatchPowerCostRp = simBatchEnergyKwh * state.hpp.plnRate;
@@ -1444,8 +1631,9 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
     powerTotCostRp += costRp;
 
     return {
+      key,
       micron,
-      key: k,
+      speed,
       amp,
       kw,
       rolls: agg.rolls,
@@ -1463,8 +1651,7 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
 
   const avgDrKw = powerTotRunHr > 0 ? powerTotKwh / powerTotRunHr : (Number(state.hpp.kwLoad) || 145);
   const drPowerCostPerKg = powerTotNettKg > 0 ? powerTotCostRp / powerTotNettKg : 0;
-  const activeMicronKey = String(Math.round(Number(activeForm.thickness) || 17));
-  const activeMicronPowerRow = micronPowerRows.find((r) => r.key === activeMicronKey) || micronPowerRows[0];
+  const activeMicronPowerRow = micronPowerRows.find((r) => r.key === activeMicronSpeedKey) || micronPowerRows[0];
   const simPowerCostPerKg = activeMicronPowerRow ? activeMicronPowerRow.simCostPerKg : 0;
 
   // 2 & 3. Direct & Indirect Manpower (OS / HL1 / HL2) synced to DR Tonnage per Shift / Day
@@ -1571,19 +1758,19 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   const outAct = opts.outputOverride > 0 ? opts.outputOverride : (f.output > 0 ? f.output : 200);
   const wasteAct = opts.wasteOverride !== undefined && opts.wasteOverride !== null ? opts.wasteOverride : drCtx.drWastePct;
 
-  // Order/Batch parameters for Cost/kg (Simulasi)
+  // Order/Batch & Speed parameters for Cost/kg (Simulasi)
   const simBatchKg = Math.max(1, Number(activeFormObj.batchKg) || 1000);
   const simCapKgHr = f.output > 0 ? f.output : outAct;
   const simBatchHours = simCapKgHr > 0 ? simBatchKg / simCapKgHr : 0;
   const simBatchShifts = Math.max(1, Math.ceil(simBatchHours / 8));
   const simBatchDays = Math.max(1, Math.ceil(simBatchHours / 22));
 
-  // Point 1: Power (Actual DR vs Simulasi Batch by Micron Ampere)
+  // Point 1: Power (Actual DR vs Simulasi Batch by Micron & Speed Ampere)
   let powerKw = drCtx.avgDrKw;
   let powerHr = powerKw * h.plnRate;
   let powerMo = powerHr * hoursMo;
   let powerKg = drCtx.totNettKg > 0 ? drCtx.drPowerCostPerKg : (powerHr / outAct);
-  let powerNote = `DR synced (${fmtNum(drCtx.avgDrKw, 1)} kW avg) | Sim ${activeFormObj.thickness}µm (${fmtNum(simBatchKg)} kg)`;
+  let powerNote = `DR synced (${fmtNum(drCtx.avgDrKw, 1)} kW avg) | Sim ${activeFormObj.thickness}µm @ ${fmtNum(f.lineSpeed, 0)} mpm (${fmtNum(simBatchKg)} kg)`;
 
   if (opts.kwOverride !== undefined && opts.kwOverride !== null) {
     powerKw = opts.kwOverride;
@@ -1592,7 +1779,7 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
     powerKg = outAct > 0 ? powerHr / outAct : 0;
   }
 
-  const mAmp = getDefaultAmpereForMicron(activeFormObj.thickness);
+  const mAmp = getAmpereForMicronSpeed(activeFormObj.thickness, f.lineSpeed);
   const simPowerKw = calcKwFromAmpere(mAmp, h.voltage, h.powerFactor);
   const simPowerBatchCost = simPowerKw * simBatchHours * h.plnRate;
   const simPowerKg = simBatchKg > 0 ? simPowerBatchCost / simBatchKg : 0;
@@ -1649,7 +1836,7 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   }
 
   const rows = [
-    { name: "1. Machine & Utility Power", param: powerKw, unit: "kW (DR/µm)", mo: powerMo, hr: powerHr, kg: powerKg, simKg: simPowerKg, simKw: simPowerKw, note: powerNote, tabLink: "power" },
+    { name: "1. Machine & Utility Power", param: powerKw, unit: "kW (DR/µm/mpm)", mo: powerMo, hr: powerHr, kg: powerKg, simKg: simPowerKg, simKw: simPowerKw, note: powerNote, tabLink: "power" },
     { name: "2. Direct Operators (OS/HL1/HL2)", param: drCtx.directLabor.totalStaff3Shifts, unit: "Staff (3S)", mo: dirMo, hr: dirHr, kg: dirKg, simKg: dirSimKg, note: `DR: ${state.hpp.laborBasis === "day" ? drCtx.drDayCount + "d" : drCtx.drShiftCount + "S"} | Sim Batch: ${state.hpp.laborBasis === "day" ? simBatchDays + "d" : simBatchShifts + "S"}`, tabLink: "labor" },
     { name: "3. Indirect Staff (OS/HL1/HL2)", param: drCtx.indirectLabor.totalStaff3Shifts, unit: "Staff (3S)", mo: indMo, hr: indHr, kg: indKg, simKg: indSimKg, note: `OS:${drCtx.indirectLabor.os} HL1:${drCtx.indirectLabor.hl1} HL2:${drCtx.indirectLabor.hl2}/shift`, tabLink: "labor" },
     { name: "4. Spare Parts, Oil & Maintenance", param: 1, unit: "Pkg", mo: h.maintMonth, hr: maintHr, kg: maintHr / outAct, simKg: maintSimKg, note: "Screen mesh & heaters", editMoneyKey: "maintMonth" },
@@ -1680,6 +1867,7 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
     simBatchHours,
     simBatchShifts,
     simBatchDays,
+    simPowerAmp: mAmp,
     simPowerKw,
     simPowerKg,
     wasteAct,
@@ -1844,11 +2032,6 @@ function renderDashboard() {
   const dashSellExcl = liveHpp / (1 - dashMargin);
   const dashProfitKg = dashSellExcl - liveHpp;
 
-  const sidebarLayerEl = document.getElementById("sidebarActiveLayer");
-  if (sidebarLayerEl) sidebarLayerEl.textContent = state.activeLayerKey === "3L" ? "3 Layer (ABC)" : "5 Layer (CABAC)";
-  const sidebarHppEl = document.getElementById("sidebarActiveHpp");
-  if (sidebarHppEl) sidebarHppEl.textContent = `Cost: ${fmtRp(liveHpp)} / kg`;
-
   const estValHpp = m.totNett * liveHpp;
   document.getElementById("dashFilterLabel").textContent = `${lineFilter === "ALL" ? "ALL LINES" : lineFilter} (${from} to ${to})`;
   document.getElementById("dashOee").textContent = fmtPct(m.oee);
@@ -1943,8 +2126,9 @@ function renderDashboardCharts(prodMap) {
 
 /* ============================================================================
    UNIFIED FORMULATION SIMULATION 3L & 5L
-   - Part A combines Formulation + Roll Length / Weight Basis / Margin / VAT
-   - Part D renders exact 6x2 Simulation Results Grid synced to Cost/kg (Simulasi)
+   - Part A: Conditional Roll Weight Basis (Roll Length vs Gross Target + Core)
+   - Part D: All-In Cost / Roll & All-In Cost / kg featured in Burgundy;
+             all other bubbles styled like Speed-Driven Capacity
 ============================================================================ */
 function buildFormulasiQcRowsHtml(f, formObj) {
   const qcRows = [
@@ -1976,7 +2160,7 @@ function updateSimCommercialOutputs() {
   const netRoll = rollMode === "gross" ? f.netRoll : Math.max(0.01, netRollByLength);
   const grossRoll = netRoll + formObj.coreWeight;
 
-  // Synced directly with Cost/kg (Simulasi) column from Production Cost based on Order/Batch (kg)
+  // Synced directly with Cost/kg (Simulasi) column from Production Cost based on Micron, Order/Batch (kg) & Speed
   const hppCalc = calcFohAndHpp(layerKey, formObj, {
     outputOverride: f.output,
     productNameForPackaging: formObj.recipe,
@@ -2003,13 +2187,15 @@ function updateSimCommercialOutputs() {
   }
 
   // Exact 6x2 ordered grid for D. Simulation Results
+  // All-In Cost / Roll & All-In Cost / kg get .sim-featured (bigger burgundy highlight);
+  // all others match Speed-Driven Capacity style via .sim-results-grid .mini-metric
   const simCards = [
     // Row 1
     {
       label: "Speed-Driven Capacity",
       value: `${fmtNum(capKgHr, 1)} kg/h`,
       sub: `Daily (22h): ${fmtNum(capKgHr * 22)} kg | Speed: ${fmtNum(f.lineSpeed, 1)} mpm`,
-      cls: "accent"
+      cls: ""
     },
     {
       label: "Output / Hour (Rolls)",
@@ -2021,7 +2207,7 @@ function updateSimCommercialOutputs() {
     {
       label: "Net Weight / Roll",
       value: `${fmtNum(netRoll, 2)} kg`,
-      sub: rollMode === "gross" ? "Basis: Gross − Core" : `Basis: ${fmtNum(length)} m × ${formObj.rollWidth} mm × ${formObj.thickness} µm`,
+      sub: rollMode === "gross" ? `Basis: Gross (${fmtNum(formObj.grossRoll, 2)} kg) − Core (${fmtNum(formObj.coreWeight, 2)} kg)` : `Basis: ${fmtNum(length)} m × ${formObj.rollWidth} mm × ${formObj.thickness} µm`,
       cls: ""
     },
     {
@@ -2038,49 +2224,49 @@ function updateSimCommercialOutputs() {
       cls: ""
     },
     {
-      label: `Power Load (${formObj.thickness} µm)`,
+      label: `Power Load (${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 0)} mpm)`,
       value: `${fmtNum(hppCalc.simPowerKw, 1)} kW (${fmtRp(hppCalc.simPowerKg)}/kg)`,
-      sub: `Ampere ${formObj.thickness} µm: ${fmtNum(getDefaultAmpereForMicron(formObj.thickness))} A`,
+      sub: `Ampere ${formObj.thickness} µm / ${fmtNum(f.lineSpeed, 0)} mpm: ${fmtNum(hppCalc.simPowerAmp)} A`,
       cls: ""
     },
-    // Row 4
+    // Row 4 (BOTH HIGHLIGHTED BURGUNDY & SLIGHTLY LARGER)
     {
       label: "All-In Cost / Roll",
       value: fmtRp(hppAllIn * netRoll),
       sub: `Net ${fmtNum(netRoll, 2)} kg / Roll`,
-      cls: "highlight"
+      cls: "sim-featured"
     },
     {
       label: "All-In Cost / kg",
       value: fmtRp(hppAllIn),
       sub: `Resin Net: ${fmtRp(resinNet)} / kg | FOH (Sim): ${fmtRp(fohSimKg)} / kg`,
-      cls: "dark"
+      cls: "sim-featured"
     },
     // Row 5
     {
-      label: `Conv. Cost / FOH / kg (Sim)`,
+      label: "Conv. Cost / FOH / kg (Sim)",
       value: fmtRp(fohSimKg),
       sub: `Order/Batch: ${fmtNum(hppCalc.simBatchKg)} kg (${fmtNum(hppCalc.simBatchHours, 1)} hr)`,
-      cls: "highlight"
+      cls: ""
     },
     {
       label: "Rec. Price (Excl. VAT) / kg",
       value: fmtRp(sellExcl),
       sub: `Incl. ${fmtPct(ppn, 1)} VAT: ${fmtRp(sellIncl)} / kg`,
-      cls: "highlight"
+      cls: ""
     },
     // Row 6
     {
       label: "Rec. Price (Excl. VAT) / Roll",
       value: fmtRp(sellExcl * netRoll),
       sub: `Incl. ${fmtPct(ppn, 1)} VAT: ${fmtRp(sellIncl * netRoll)} / Roll`,
-      cls: "highlight"
+      cls: ""
     },
     {
       label: "Net Profit / kg",
       value: fmtRp(profitKg),
       sub: `Target Margin: ${fmtPct(margin, 1)} | ${fmtRp(profitKg * netRoll)} / Roll`,
-      cls: "highlight"
+      cls: ""
     }
   ];
 
@@ -2263,6 +2449,34 @@ function renderFormulationSimulationPage() {
   const targetMarginVal = Number.isFinite(Number(formObj.targetMargin)) ? Number(formObj.targetMargin) : 15;
   const vatRateVal = Number.isFinite(Number(formObj.vatRate)) ? Number(formObj.vatRate) : 11;
 
+  const rollBasisBubbleHtml = rollCalcModeVal === "gross"
+    ? `
+      <div class="roll-basis-bubble span-2">
+        <div class="roll-basis-bubble-title">Gross Weight Basis Input</div>
+        <div class="roll-basis-inputs">
+          <div class="field">
+            <label>Gross Target (kg)</label>
+            <input type="number" data-f="${layerKey}" data-prop="grossRoll" value="${formObj.grossRoll}" min="0.1" step="0.1" />
+          </div>
+          <div class="field">
+            <label>Core Weight (kg)</label>
+            <input type="number" data-f="${layerKey}" data-prop="coreWeight" value="${formObj.coreWeight}" min="0" step="0.01" />
+          </div>
+        </div>
+      </div>
+    `
+    : `
+      <div class="roll-basis-bubble span-2">
+        <div class="roll-basis-bubble-title">Roll Length Basis Input</div>
+        <div class="roll-basis-inputs single">
+          <div class="field">
+            <label>Roll Length (m)</label>
+            <input type="number" data-f="${layerKey}" data-prop="rollLength" value="${rollLengthVal}" min="100" max="5000" step="50" />
+          </div>
+        </div>
+      </div>
+    `;
+
   container.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:20px;">
       <!-- A. UNIFIED STRUCTURE, SPEED-DRIVEN CAPACITY & COMMERCIAL ROLL SETUP -->
@@ -2270,7 +2484,7 @@ function renderFormulationSimulationPage() {
         <div class="card-header">
           <div>
             <h3>A. ${is3L ? "ABC (3-Layer)" : "CABAC (5-Layer)"} Structure, Speed Capacity &amp; Roll Simulation Setup</h3>
-            <p class="muted">Max line speed is 150 m/min — capacity, roll weight, margin &amp; VAT configured in one place</p>
+            <p class="muted">Max line speed is 150 m/min — capacity, roll weight basis, margin &amp; VAT configured in one place</p>
           </div>
           <span class="pill ${f.machineReady ? "pill-success" : "pill-danger"}" id="formMachinePill_${layerKey}">
             ${f.machineReady ? "Machine Status: READY" : (!f.speedSafe ? "SPEED > 150 MPM LIMIT" : "CHECK LOAD / SHARE")}
@@ -2316,15 +2530,11 @@ function renderFormulationSimulationPage() {
             <input type="number" data-f="${layerKey}" data-prop="batchKg" value="${formObj.batchKg}" min="1" step="50" />
           </div>
 
-          <div class="field">
-            <label>Roll Length (m)</label>
-            <input type="number" data-f="${layerKey}" data-prop="rollLength" value="${rollLengthVal}" min="100" max="5000" step="50" />
-          </div>
-          <div class="field">
+          <div class="field span-2">
             <label>Roll Weight Basis</label>
             <select data-f="${layerKey}" data-prop="rollCalcMode">
-              <option value="length" ${rollCalcModeVal === "length" ? "selected" : ""}>By Length × Width × Micron</option>
-              <option value="gross" ${rollCalcModeVal === "gross" ? "selected" : ""}>By Gross − Core Weight</option>
+              <option value="length" ${rollCalcModeVal === "length" ? "selected" : ""}>Roll Length (Length × Width × Micron)</option>
+              <option value="gross" ${rollCalcModeVal === "gross" ? "selected" : ""}>Gross (Gross Target − Core Weight)</option>
             </select>
           </div>
           <div class="field">
@@ -2336,13 +2546,7 @@ function renderFormulationSimulationPage() {
             <input type="number" data-f="${layerKey}" data-prop="vatRate" value="${vatRateVal}" min="0" max="20" step="0.5" />
           </div>
 
-          <div class="field span-2">
-            <label>Gross / Core Weight (kg)</label>
-            <div style="display:flex;gap:8px;">
-              <input type="number" style="width:50%" data-f="${layerKey}" data-prop="grossRoll" value="${formObj.grossRoll}" step="0.1" />
-              <input type="number" style="width:50%" data-f="${layerKey}" data-prop="coreWeight" value="${formObj.coreWeight}" step="0.05" />
-            </div>
-          </div>
+          ${rollBasisBubbleHtml}
         </div>
 
         <div class="table-wrap">
@@ -2527,6 +2731,7 @@ function renderFormulationSimulationPage() {
     } else if (prop === "rollCalcMode") {
       el.addEventListener("change", () => {
         formObj.rollCalcMode = el.value;
+        renderFormulationSimulationPage();
         updateFormSimLiveNumbers(layerKey);
         scheduleSaveConfigToFirebase(state.lang === "id" ? `Basis Berat Roll ${layerKey}` : `Roll Weight Basis ${layerKey}`);
       });
@@ -2585,7 +2790,7 @@ function renderFormulationSimulationPage() {
 }
 
 /* ============================================================================
-   PRODUCTION COST RENDERERS (ACTUAL DR + SIMULASI BATCH COLUMN)
+   PRODUCTION COST RENDERERS (ACTUAL DR + SIMULASI BATCH & SPEED COLUMN)
 ============================================================================ */
 function buildHppRecapRowsHtml(calc) {
   const f = calc.form;
@@ -2619,17 +2824,18 @@ function renderHppSubModules(calc) {
   if (batchBadge) batchBadge.textContent = `Sim Batch: ${fmtNum(calc.simBatchKg)} kg`;
   if (wasteInput) wasteInput.value = (drCtx.drWastePct * 100).toFixed(2);
 
-  // PANEL 1: Power & Ampere per Micron (with Cost/kg Actual & Cost/kg Simulasi)
+  // PANEL 1: Power & Ampere per Micron & Speed (with Cost/kg Actual & Cost/kg Simulasi)
   const pSum = document.getElementById("hppPowerDrSummary");
   if (pSum) {
-    pSum.textContent = `DR Avg: ${fmtNum(drCtx.avgDrKw, 1)} kW (${fmtRp(drCtx.drPowerCostPerKg)}/kg) | Sim Batch ${fmtNum(calc.simBatchKg)} kg (${activeForm.thickness}µm): ${fmtRp(calc.simPowerKg)}/kg`;
+    pSum.textContent = `DR Avg: ${fmtNum(drCtx.avgDrKw, 1)} kW (${fmtRp(drCtx.drPowerCostPerKg)}/kg) | Sim ${activeForm.thickness}µm @ ${fmtNum(activeForm.lineSpeed, 0)} mpm (${fmtNum(calc.simBatchKg)} kg): ${fmtRp(calc.simPowerKg)}/kg`;
   }
   const mpBody = document.getElementById("hppMicronPowerBody");
   if (mpBody) {
     mpBody.innerHTML = drCtx.micronPowerRows.map((row) => `
       <tr>
         <td><strong>${row.micron} µm</strong></td>
-        <td class="num"><input type="number" class="input-table sm" data-micron-amp="${row.key}" value="${row.amp}" min="10" max="1000" step="1" /></td>
+        <td class="num"><strong>${fmtNum(row.speed)} m/min</strong></td>
+        <td class="num"><input type="number" class="input-table sm" data-micron-speed-amp="${row.key}" value="${row.amp}" min="10" max="1000" step="1" /></td>
         <td class="num">${fmtNum(row.kw, 1)} kW</td>
         <td class="num">${fmtNum(row.rolls)}</td>
         <td class="num">${fmtNum(row.nettKg, 1)}</td>
@@ -2641,16 +2847,21 @@ function renderHppSubModules(calc) {
       </tr>
     `).join("");
 
-    mpBody.querySelectorAll("[data-micron-amp]").forEach((el) => {
-      const mKey = el.dataset.micronAmp;
+    mpBody.querySelectorAll("[data-micron-speed-amp]").forEach((el) => {
+      const msKey = el.dataset.micronSpeedAmp;
+      const { micron, speed } = parseMicronSpeedKey(msKey);
       el.addEventListener("input", () => {
-        state.hpp.micronAmperes[mKey] = parseFloat(el.value) || 0;
+        const val = parseFloat(el.value) || 0;
+        state.hpp.micronSpeedAmperes[msKey] = val;
+        if (speed === MAX_LINE_SPEED_MPM) state.hpp.micronAmperes[String(micron)] = val;
         updateHppLiveNumbers(true);
       });
       el.addEventListener("change", () => {
-        state.hpp.micronAmperes[mKey] = parseFloat(el.value) || 0;
+        const val = parseFloat(el.value) || 0;
+        state.hpp.micronSpeedAmperes[msKey] = val;
+        if (speed === MAX_LINE_SPEED_MPM) state.hpp.micronAmperes[String(micron)] = val;
         renderHppPage();
-        scheduleSaveConfigToFirebase(`Ampere ${mKey}µm`);
+        scheduleSaveConfigToFirebase(`Ampere ${micron}µm @ ${speed} mpm`);
       });
     });
   }
@@ -2660,6 +2871,7 @@ function renderHppSubModules(calc) {
       <tr>
         <td>TOTAL / AVG (DR)</td>
         <td class="num">—</td>
+        <td class="num">—</td>
         <td class="num">${fmtNum(drCtx.avgDrKw, 1)} kW</td>
         <td class="num">${fmtNum(drCtx.powerTotRolls)}</td>
         <td class="num">${fmtNum(drCtx.powerTotNettKg, 1)}</td>
@@ -2667,7 +2879,7 @@ function renderHppSubModules(calc) {
         <td class="num">${fmtNum(drCtx.powerTotKwh, 1)}</td>
         <td class="num">${fmtRp(drCtx.powerTotCostRp)}</td>
         <td class="num">${fmtRp(drCtx.drPowerCostPerKg)}</td>
-        <td class="num col-sim-highlight" title="Active Simulation Micron (${activeForm.thickness} µm)">${fmtRp(calc.simPowerKg)} (${activeForm.thickness}µm)</td>
+        <td class="num col-sim-highlight" title="Active Simulation (${activeForm.thickness} µm @ ${fmtNum(activeForm.lineSpeed, 0)} mpm)">${fmtRp(calc.simPowerKg)} (${activeForm.thickness}µm/${fmtNum(activeForm.lineSpeed, 0)})</td>
       </tr>
     `;
   }
@@ -2929,7 +3141,7 @@ function switchFohTab(tabKey) {
 }
 
 /* ============================================================================
-   FORMULA CATALOG (LOAD & DELETE SYNCED WITH FIREBASE)
+   FORMULA CATALOG (EDIT NAME, LOAD & DELETE SYNCED WITH FIREBASE)
 ============================================================================ */
 function renderDatabaseQc() {
   const layerFilter = document.getElementById("dbLayerFilter").value;
@@ -2959,12 +3171,17 @@ function renderDatabaseQc() {
       <td class="num">${d.calc.qc.peelCling} N</td>
       <td>
         <div class="action-group">
+          <button type="button" class="btn-burgundy-ghost btn-sm" data-rename-catalog="${d.id}" title="Edit Product Name">Edit</button>
           <button type="button" class="btn-ghost btn-sm" data-load-catalog="${d.id}">Load</button>
           <button type="button" class="btn-danger-ghost btn-sm" data-delete-catalog="${d.id}" title="Delete from Firebase">Delete</button>
         </div>
       </td>
     </tr>
   `).join("");
+
+  document.querySelectorAll("[data-rename-catalog]").forEach((btn) => {
+    btn.addEventListener("click", () => openRenameCatalogModal(btn.dataset.renameCatalog));
+  });
 
   document.querySelectorAll("[data-load-catalog]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -3012,13 +3229,13 @@ function renderDailyReport() {
     const totalLt = r.procLt + r.coLt;
     const kw = calcKwFromAmpere(r.ampere, state.hpp.voltage, state.hpp.powerFactor);
     const kwh = r.runtime > 0 ? kw * (r.runtime / 60) : totNett * r.coeff;
-    return { ...r, totGross, grossTodate, totNett, nettTodate, wastePct, targetDay: 2000, targetKg, availPct: r.runtime / 480, totalDt, totalLt, ltPct: totalLt / 480, dtPct: totalDt / 480, speed: r.runtime > 0 ? totNett / (r.runtime / 60) : 0, eff: targetKg > 0 ? totNett / targetKg : 0, kw, kwh };
+    return { ...r, totGross, grossTodate, totNett, nettTodate, wastePct, targetDay: 2000, targetKg, availPct: r.runtime / 480, totalDt, totalLt, ltPct: totalLt / 480, dtPct: totalDt / 480, speedKgHr: r.runtime > 0 ? totNett / (r.runtime / 60) : 0, eff: targetKg > 0 ? totNett / targetKg : 0, kw, kwh };
   }).filter((r) => shiftFilter === "ALL" || String(r.shift) === shiftFilter);
 
   const head = document.getElementById("drHead"), body = document.getElementById("drBody");
   if (group === "all") {
-    head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Ampere</th><th class="num">Qty Rolls</th><th class="num">Total Nett (kg)</th><th class="num">Waste (%)</th><th class="num">Runtime</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${r.date}</td><td>${r.line}</td><td>Shift ${r.shift}</td><td>${r.coord}</td><td><strong>${r.spk}</strong></td><td>${r.product}</td><td class="num">${r.thickness}</td><td class="num">${r.ampere} A</td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${r.problem}</td></tr>`).join("");
+    head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Speed (mpm)</th><th class="num">Ampere</th><th class="num">Qty Rolls</th><th class="num">Total Nett (kg)</th><th class="num">Waste (%)</th><th class="num">Runtime</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${r.date}</td><td>${r.line}</td><td>Shift ${r.shift}</td><td>${r.coord}</td><td><strong>${r.spk}</strong></td><td>${r.product}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.ampere} A</td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${r.problem}</td></tr>`).join("");
   } else if (group === "weight") {
     head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num">Gross/Roll</th><th class="num">Core/Roll</th><th class="num">Qty</th><th class="num">Gross (kg)</th><th class="num">Gross Todate</th><th class="num">Nett (kg)</th><th class="num">Nett Todate</th><th class="num">Waste (kg)</th><th class="num">Waste (%)</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${r.date}</td><td><strong>${r.spk}</strong></td><td>${r.product}</td><td class="num">${fmtNum(r.gross, 2)}</td><td class="num">${fmtNum(r.core, 2)}</td><td class="num">${fmtNum(r.qty)}</td><td class="num">${fmtNum(r.totGross, 1)}</td><td class="num">${fmtNum(r.grossTodate, 1)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtNum(r.nettTodate, 1)}</td><td class="num">${fmtNum(r.waste, 1)}</td><td class="num">${fmtPct(r.wastePct, 2)}</td></tr>`).join("");
@@ -3029,8 +3246,8 @@ function renderDailyReport() {
     head.innerHTML = `<tr><th>Date</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th class="num">Proc LT</th><th class="num">CO LT</th><th class="num">LT (%)</th><th class="num">Maint DT</th><th class="num">Ord DT</th><th class="num">MP DT</th><th class="num">Ext DT</th><th class="num">Total DT</th><th class="num">DT (%)</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${r.date}</td><td>S${r.shift}</td><td>${r.coord}</td><td><strong>${r.spk}</strong></td><td class="num">${r.procLt}</td><td class="num">${r.coLt}</td><td class="num">${fmtPct(r.ltPct)}</td><td class="num">${r.maintDt}</td><td class="num">${r.ordDt}</td><td class="num">${r.mpDt}</td><td class="num">${r.extDt}</td><td class="num"><strong>${r.totalDt}</strong></td><td class="num">${fmtPct(r.dtPct)}</td></tr>`).join("");
   } else {
-    head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Ampere</th><th class="num">Load (kW)</th><th class="num">Speed (kg/h)</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${r.date}</td><td><strong>${r.spk}</strong></td><td>${r.product}</td><td class="num">${r.thickness}</td><td class="num">${r.ampere} A</td><td class="num">${fmtNum(r.kw, 1)}</td><td class="num">${fmtNum(r.speed, 1)}</td><td class="num"><strong>${fmtPct(r.eff)}</strong></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${r.problem}</td></tr>`).join("");
+    head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Line Speed (mpm)</th><th class="num">Ampere</th><th class="num">Load (kW)</th><th class="num">Output (kg/h)</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${r.date}</td><td><strong>${r.spk}</strong></td><td>${r.product}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.ampere} A</td><td class="num">${fmtNum(r.kw, 1)}</td><td class="num">${fmtNum(r.speedKgHr, 1)}</td><td class="num"><strong>${fmtPct(r.eff)}</strong></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${r.problem}</td></tr>`).join("");
   }
 }
 
@@ -3086,6 +3303,16 @@ function refreshAllCalculatedViews() {
    EVENT LISTENERS
 ============================================================================ */
 function setupEvents() {
+  // Collapsible Sidebar Main Menus (Home, Production Dept, PPIC Dept, QC Dept)
+  document.querySelectorAll(".nav-group-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const group = btn.closest(".nav-group");
+      if (!group) return;
+      const isCollapsed = group.classList.toggle("collapsed");
+      btn.setAttribute("aria-expanded", String(!isCollapsed));
+    });
+  });
+
   document.querySelectorAll(".nav-item").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.page)));
   document.querySelectorAll("[data-jump]").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.jump)));
 
@@ -3107,6 +3334,23 @@ function setupEvents() {
     } else {
       document.getElementById("passwordError").style.display = "block";
     }
+  });
+
+  // Rename Catalog Modal
+  document.getElementById("closeRenameCatalogModal")?.addEventListener("click", closeRenameCatalogModal);
+  document.getElementById("cancelRenameCatalogModal")?.addEventListener("click", closeRenameCatalogModal);
+  document.getElementById("renameCatalogForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!pendingRenameCatalogId) return;
+    const btn = document.getElementById("confirmRenameCatalogBtn");
+    const newName = document.getElementById("renameCatalogInput").value;
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = state.lang === "id" ? "Menyimpan..." : "Saving...";
+    const ok = await renameCatalogEntryInFirebase(pendingRenameCatalogId, newName);
+    btn.disabled = false;
+    btn.textContent = orig;
+    if (ok) closeRenameCatalogModal();
   });
 
   // Delete Catalog Modal
@@ -3205,16 +3449,26 @@ function setupEvents() {
 
   document.getElementById("btnAddMicronPower")?.addEventListener("click", () => {
     const m = Math.round(parseFloat(document.getElementById("newPowerMicron").value) || 0);
+    const s = Math.round(parseFloat(document.getElementById("newPowerSpeed").value) || 0);
     const a = parseFloat(document.getElementById("newPowerAmpere").value) || 0;
-    if (m < 8 || a < 10) {
-      showToast("warning", state.lang === "id" ? "Input Tidak Valid" : "Invalid Input", state.lang === "id" ? "Masukkan nilai Mikron (≥8) dan Ampere (≥10)." : "Enter valid Micron (≥8) and Ampere (≥10).");
+    if (m < 8 || s < 10 || s > MAX_LINE_SPEED_MPM || a < 10) {
+      showToast(
+        "warning",
+        state.lang === "id" ? "Input Tidak Valid" : "Invalid Input",
+        state.lang === "id"
+          ? "Masukkan Mikron (≥8), Speed (10–150 m/min), dan Ampere (≥10)."
+          : "Enter valid Micron (≥8), Speed (10–150 m/min), and Ampere (≥10)."
+      );
       return;
     }
-    state.hpp.micronAmperes[String(m)] = a;
+    const msKey = makeMicronSpeedKey(m, s);
+    state.hpp.micronSpeedAmperes[msKey] = a;
+    if (s === MAX_LINE_SPEED_MPM) state.hpp.micronAmperes[String(m)] = a;
     document.getElementById("newPowerMicron").value = "";
+    document.getElementById("newPowerSpeed").value = "";
     document.getElementById("newPowerAmpere").value = "";
     renderHppPage();
-    scheduleSaveConfigToFirebase(`Micron ${m}µm Ampere`);
+    scheduleSaveConfigToFirebase(`Micron ${m}µm @ ${s} mpm Ampere`);
   });
 
   // Formula Catalog Search & Filter
@@ -3232,25 +3486,30 @@ function setupEvents() {
     });
   });
 
-  // Daily Report Modal (with smart Micron & Ampere auto-fill)
+  // Daily Report Modal (with smart Micron & Speed Ampere auto-fill)
   const modal = document.getElementById("reportModal");
+  const syncReportAmpereDefault = () => {
+    const m = parseFloat(document.getElementById("mrThickness")?.value) || 17;
+    const s = parseFloat(document.getElementById("mrSpeed")?.value) || MAX_LINE_SPEED_MPM;
+    const ampEl = document.getElementById("mrAmpere");
+    if (ampEl) ampEl.value = getAmpereForMicronSpeed(m, s);
+  };
   const syncReportProductDefaults = () => {
     const prod = document.getElementById("mrProduct")?.value || "";
     const m = parseMicronFromProduct(prod);
     const thEl = document.getElementById("mrThickness");
-    const ampEl = document.getElementById("mrAmpere");
     if (thEl) thEl.value = m;
-    if (ampEl) ampEl.value = getDefaultAmpereForMicron(m);
+    syncReportAmpereDefault();
   };
   document.getElementById("mrProduct")?.addEventListener("change", syncReportProductDefaults);
-  document.getElementById("mrThickness")?.addEventListener("change", (e) => {
-    const ampEl = document.getElementById("mrAmpere");
-    if (ampEl) ampEl.value = getDefaultAmpereForMicron(parseFloat(e.target.value) || 17);
-  });
+  document.getElementById("mrThickness")?.addEventListener("change", syncReportAmpereDefault);
+  document.getElementById("mrSpeed")?.addEventListener("change", syncReportAmpereDefault);
 
   document.getElementById("btnOpenAddReport").addEventListener("click", () => {
     const mrDateEl = document.getElementById("mrDate");
     if (mrDateEl) mrDateEl.value = getLocalTodayStr();
+    const mrSpeedEl = document.getElementById("mrSpeed");
+    if (mrSpeedEl) mrSpeedEl.value = MAX_LINE_SPEED_MPM;
     syncReportProductDefaults();
     modal.classList.add("open");
   });
@@ -3276,6 +3535,7 @@ function setupEvents() {
       spk: document.getElementById("mrSpk").value,
       product: document.getElementById("mrProduct").value,
       thickness: parseFloat(document.getElementById("mrThickness").value) || 17,
+      speed: Math.min(MAX_LINE_SPEED_MPM, parseFloat(document.getElementById("mrSpeed").value) || MAX_LINE_SPEED_MPM),
       ampere: parseFloat(document.getElementById("mrAmpere").value) || 250,
       gross: parseFloat(document.getElementById("mrGross").value) || 0,
       core: parseFloat(document.getElementById("mrCore").value) || 0,
