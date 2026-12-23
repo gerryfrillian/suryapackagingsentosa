@@ -40,6 +40,119 @@ const SESSION_CLIENT_ID = "cli_" + Math.random().toString(36).slice(2, 10) + "_"
 if (typeof firebase !== "undefined") {
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   db = firebase.firestore();
+   let auth = null;
+let firebaseSyncStarted = false;
+let currentUserRole = null;
+
+if (typeof firebase !== "undefined") {
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  if (firebase.auth) auth = firebase.auth();
+}
+
+// Atur email & role sesuai akun yang dibuat di Firebase Console
+const USER_ROLE_MAP = {
+  "admin@sps.com": "ADMIN",
+  "produksi@sps.com": "PRODUKSI",
+  "ppic@sps.com": "PPIC",
+  "maintenance@sps.com": "MAINTENANCE"
+};
+
+const ROLE_ALLOWED_PAGES = {
+  ADMIN: "ALL",
+  PRODUKSI: ["page-home", "page-database-qc", "page-daily-report", "page-kapasitas"],
+  PPIC: ["page-home", "page-daily-report", "page-ppic-planning", "page-ppic-rm", "page-ppic-aux", "page-ppic-fg", "page-ppic-tech"],
+  MAINTENANCE: ["page-home", "page-ppic-tech", "page-maint-bbk", "page-maint-schedule", "page-kapasitas"]
+};
+
+function getRoleForEmail(email) {
+  return USER_ROLE_MAP[String(email || "").trim().toLowerCase()] || "PRODUKSI";
+}
+
+function isPageAllowedForRole(pageId, role) {
+  const allowed = ROLE_ALLOWED_PAGES[role];
+  if (!allowed) return false;
+  if (allowed === "ALL") return true;
+  return allowed.includes(pageId);
+}
+
+function applyRolePermissions(role) {
+  currentUserRole = role;
+  // ADMIN otomatis membuka semua halaman yang sebelumnya dikunci password lokal
+  if (role === "ADMIN") {
+    PROTECTED_PAGES.forEach((p) => { unlockedPages[p] = true; });
+  } else {
+    unlockedPages = {};
+  }
+  updateLockIcons();
+
+  // Sembunyikan menu sidebar yang tidak diizinkan untuk role tersebut
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    const allowed = isPageAllowedForRole(btn.dataset.page, role);
+    btn.style.display = allowed ? "" : "none";
+  });
+
+  // Sembunyikan tombol Full Excel Report untuk non-ADMIN jika diperlukan
+  const fullBtn = document.getElementById("btnExportFullExcel");
+  if (fullBtn) fullBtn.style.display = role === "ADMIN" ? "" : "none";
+}
+
+function initFirebaseAuth() {
+  const overlay = document.getElementById("authOverlay");
+  const form = document.getElementById("authLoginForm");
+  const errEl = document.getElementById("authErrorMsg");
+  const loginBtn = document.getElementById("authLoginBtn");
+  const userBadge = document.getElementById("authUserBadge");
+
+  if (!auth) {
+    if (overlay) overlay.classList.add("hidden");
+    initFirebaseSync();
+    return;
+  }
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errEl.style.display = "none";
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Memverifikasi...";
+    try {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      await auth.signInWithEmailAndPassword(email, pass);
+    } catch (err) {
+      errEl.textContent = "Email atau password salah, atau akun tidak terdaftar.";
+      errEl.style.display = "block";
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = "🔒 Sign In to MES";
+    }
+  });
+
+  document.getElementById("btnAuthLogout")?.addEventListener("click", async () => {
+    await auth.signOut();
+    window.location.reload();
+  });
+
+  auth.onAuthStateChanged((user) => {
+    if (user) {
+      const role = getRoleForEmail(user.email);
+      applyRolePermissions(role);
+      if (overlay) overlay.classList.add("hidden");
+      if (userBadge) userBadge.style.display = "inline-flex";
+      document.getElementById("authUserEmail").textContent = user.email;
+      document.getElementById("authUserRole").textContent = role;
+
+      if (!firebaseSyncStarted) {
+        firebaseSyncStarted = true;
+        initFirebaseSync();
+      }
+    } else {
+      if (overlay) overlay.classList.remove("hidden");
+      if (userBadge) userBadge.style.display = "none";
+    }
+  });
+}
+
 }
 
 /* ============================================================================
@@ -5006,5 +5119,5 @@ document.addEventListener("DOMContentLoaded", () => {
   syncStaticInputsFromState();
   startLiveClock();
   refreshAllCalculatedViews();
-  initFirebaseSync();
+  initFirebaseAuth();
 });
