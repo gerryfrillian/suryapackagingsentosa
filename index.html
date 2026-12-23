@@ -13,6 +13,34 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
+    <!-- FIREBASE AUTH LOGIN SCREEN -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">
+          <img src="./logosps.jpeg" alt="SPS Logo" class="brand-logo" onerror="this.style.display='none';this.parentElement.textContent='SPS';" />
+        </div>
+        <div>
+          <h2>PT. Surya Packaging Sentosa</h2>
+          <p>Manufacturing Executive System — Restricted Access</p>
+        </div>
+      </div>
+      <form id="authLoginForm" class="form-grid">
+        <div class="field">
+          <label for="authEmail">Email Internal</label>
+          <input type="email" id="authEmail" placeholder="nama@sps.com" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <div id="authErrorMsg" class="auth-error" style="display:none;"></div>
+        <button type="submit" class="btn-primary" id="authLoginBtn" style="width:100%;padding:11px;">🔒 Sign In to MES</button>
+      </form>
+      <p class="auth-footer">Hubungi Admin / Manajemen untuk permintaan akun baru.</p>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- SIDEBAR NAVIGATION -->
     <aside class="sidebar" id="sidebar">
@@ -188,6 +216,12 @@
         <div class="topbar-right topbar-right-stack">
           <div class="topbar-controls-row">
             <button type="button" class="btn-primary btn-sm" id="btnExportFullExcel" title="Download Complete Multi-Sheet Executive Presentation Excel (.xlsx)" data-i18n="btn_full_excel">📊 Full Excel Report</button>
+                        <div class="user-pill" id="authUserBadge" style="display:none;">
+              <span id="authUserEmail">-</span>
+              <span class="pill pill-burgundy" id="authUserRole">-</span>
+              <button type="button" class="btn-danger-ghost btn-sm" id="btnAuthLogout">Logout</button>
+            </div>
+
             <div class="live-pill">
               <span class="pulse"></span>
               <span>Formula Sync Active</span>
@@ -220,7 +254,7 @@
                 <button class="btn-primary" id="btnHomeUnlockDashboard" data-i18n="btn_open_dash">🔒 Open Dashboard</button>
                 <button class="btn-ghost btn-light-ghost" id="btnHomeOpenSimulasi" data-i18n="btn_open_sim">🔒 Formulation Simulation 3L&amp;5L</button>
                 <button class="btn-ghost btn-light-ghost" data-jump="page-daily-report" data-i18n="btn_input_dr">Input Daily Report</button>
-                <button class="btn-ghost btn-light-ghost" id="btnHomeExportFull" data-i18n="btn_full_excel">📊 Full Excel Report</button>
+                <button class="btn-ghost btn-light-ghost" id="btnHomeExportFull" data-i18n="btn_full_excel">📊  Full Excel Report</button>
               </div>
             </div>
             <div class="profile-stats">
