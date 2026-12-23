@@ -52,7 +52,7 @@ if (typeof firebase !== "undefined") {
 
 // Atur email & role sesuai akun yang dibuat di Firebase Console
 const USER_ROLE_MAP = {
-  "gerryfrillian@spscorporate.com": "ADMIN",
+  "gerryfrillian00@gmail.com": "ADMIN",
 };
 
 const ROLE_ALLOWED_PAGES = {
