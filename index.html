@@ -70,7 +70,32 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 2: PRODUCTION DEPT -->
+        <!-- MAIN MENU 2: EXECUTIVE COSTING (ADMIN ONLY — MILLHEAD & DIREKTUR) -->
+        <div class="nav-group nav-exec" data-group="exec">
+          <button type="button" class="nav-group-toggle" data-toggle-group="exec" aria-expanded="true">
+            <span class="nav-main-label" data-i18n="menu_exec_costing">Executive Costing</span>
+            <span class="nav-chevron">▾</span>
+          </button>
+          <div class="nav-group-body">
+            <button class="nav-item" data-page="page-exec-cost-report">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_exec_conv">Conversion Cost Report</span>
+              <span class="nav-lock" id="lock-page-exec-cost-report">🔒</span>
+            </button>
+            <button class="nav-item" data-page="page-customer-margin">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_cust_margin">Customer Margin</span>
+              <span class="nav-lock" id="lock-page-customer-margin">🔒</span>
+            </button>
+            <button class="nav-item" data-page="page-hpp">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_all_cost_ref">All Cost Reference</span>
+              <span class="nav-lock" id="lock-page-hpp">🔒</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MAIN MENU 3: PRODUCTION DEPT (NO SALES / MARGIN / PROFIT) -->
         <div class="nav-group nav-dept" data-group="prod">
           <button type="button" class="nav-group-toggle" data-toggle-group="prod" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_prod_dept">Production Dept</span>
@@ -78,7 +103,7 @@
           </button>
           <div class="nav-group-body">
             <div class="nav-subgroup">
-              <div class="nav-label" data-i18n="sub_exec_sim">Executive &amp; Costing</div>
+              <div class="nav-label" data-i18n="sub_prod_kpi">Monitoring &amp; Production Cost</div>
               <button class="nav-item" data-page="page-dashboard">
                 <span class="nav-dot"></span>
                 <span data-i18n="nav_dashboard">Dashboard</span>
@@ -94,11 +119,6 @@
                 <span data-i18n="nav_cost_report">Production Cost Report</span>
                 <span class="nav-lock" id="lock-page-cost-report">🔒</span>
               </button>
-              <button class="nav-item" data-page="page-customer-margin">
-                <span class="nav-dot"></span>
-                <span data-i18n="nav_cust_margin">Customer Margin</span>
-                <span class="nav-lock" id="lock-page-customer-margin">🔒</span>
-              </button>
             </div>
 
             <div class="nav-subgroup">
@@ -113,11 +133,6 @@
                 <span data-i18n="nav_daily">Daily Report</span>
                 <span class="nav-lock" id="lock-page-daily-report">🔒</span>
               </button>
-              <button class="nav-item" data-page="page-hpp">
-                <span class="nav-dot"></span>
-                <span data-i18n="nav_hpp_ref">Production Cost Reference</span>
-                <span class="nav-lock" id="lock-page-hpp">🔒</span>
-              </button>
               <button class="nav-item" data-page="page-kapasitas">
                 <span class="nav-dot"></span>
                 <span data-i18n="nav_kapasitas">Capacity &amp; Specs</span>
@@ -127,7 +142,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 3: PPIC DEPT -->
+        <!-- MAIN MENU 4: PPIC DEPT -->
         <div class="nav-group" data-group="ppic">
           <button type="button" class="nav-group-toggle" data-toggle-group="ppic" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_ppic_dept">PPIC Dept</span>
@@ -162,7 +177,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 4: MAINTENANCE DEPT -->
+        <!-- MAIN MENU 5: MAINTENANCE DEPT -->
         <div class="nav-group" data-group="maint">
           <button type="button" class="nav-group-toggle" data-toggle-group="maint" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_maint_dept">Maintenance Dept</span>
@@ -182,7 +197,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 5: QC DEPT -->
+        <!-- MAIN MENU 6: QC DEPT -->
         <div class="nav-group" data-group="qc">
           <button type="button" class="nav-group-toggle" data-toggle-group="qc" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_qc_dept">QC Dept</span>
@@ -247,13 +262,15 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Wed, 23 Dec 2026 • 16:03:00 WIB</span>
+            <span id="liveDateTimeText">Wed, 23 Dec 2026 • 19:11:00 WIB</span>
           </div>
         </div>
       </header>
 
       <main class="content">
-        <!-- HOME (NON-FINANCIAL ONLY) -->
+        <!-- ================================================================
+             HOME (NON-FINANCIAL ONLY)
+        ================================================================ -->
         <section class="page active" id="page-home">
           <div class="profile-hero">
             <div>
@@ -296,7 +313,482 @@
           </div>
         </section>
 
-        <!-- DASHBOARD -->
+        <!-- ================================================================
+             EXECUTIVE COSTING — 1. CONVERSION COST REPORT (ADMIN ONLY)
+             All Departments: Direct, All Indirect, FOH, Sales, Margin, Gross & Nett Profit
+        ================================================================ -->
+        <section class="page" id="page-exec-cost-report">
+          <div class="card filter-bar">
+            <div class="filter-controls">
+              <div class="field">
+                <label for="execCrPeriodMode" data-i18n="cr_period_mode">Report Granularity</label>
+                <select id="execCrPeriodMode">
+                  <option value="daily" selected>Daily (Per Hari)</option>
+                  <option value="monthly">Monthly (Per Bulan)</option>
+                  <option value="yearly">Yearly (Per Tahun)</option>
+                </select>
+              </div>
+              <div class="field"><label for="execCrDateFrom" data-i18n="from_date">From Date</label><input type="date" id="execCrDateFrom" value="2026-12-01" /></div>
+              <div class="field"><label for="execCrDateTo" data-i18n="to_date">To Date</label><input type="date" id="execCrDateTo" value="2026-12-31" /></div>
+              <div class="field">
+                <label for="execCrLineFilter" data-i18n="line_filter">Line Filter</label>
+                <select id="execCrLineFilter">
+                  <option value="ALL" selected>ALL LINES</option>
+                  <option value="Line 1">Line 1</option>
+                  <option value="Line 2">Line 2</option>
+                  <option value="Line 3">Line 3</option>
+                  <option value="Line 4">Line 4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="execCrJobFilter" data-i18n="cr_job_filter">PPIC Job Order</label>
+                <select id="execCrJobFilter">
+                  <option value="ALL">All Job Orders / SPK</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-burgundy-ghost" data-jump="page-customer-margin" data-i18n="btn_manage_margin">Set Customer Margin</button>
+              <button type="button" class="btn-ghost" id="btnExportExecCostReport">Download Excel</button>
+            </div>
+          </div>
+
+          <div class="section-banner">
+            <span class="badge-burgundy">EXECUTIVE ONLY</span>
+            <h2>All-Department Conversion Cost, Sales, Gross &amp; Nett Profit Report</h2>
+            <span class="banner-meta">Millhead &amp; Director Access</span>
+          </div>
+
+          <!-- 6 EXECUTIVE KPI CARDS -->
+          <div class="kpi-grid cols-3">
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="cr_kpi_ton">Actual Output (DR)</div>
+              <div class="kpi-value" id="execCrKpiTon">0,00 Ton</div>
+              <div class="kpi-meta" id="execCrKpiTonSub">0 Rolls | 0 Logs</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="cr_kpi_resin">Actual Resin + Waste Cost</div>
+              <div class="kpi-value" id="execCrKpiResinCost">Rp 0</div>
+              <div class="kpi-meta" id="execCrKpiResinSub">Avg Rp 0 / kg</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">All-Dept Conversion &amp; FOH (Daily + Fixed)</div>
+              <div class="kpi-value" id="execCrKpiFohCost">Rp 0</div>
+              <div class="kpi-meta" id="execCrKpiFohSub">Daily: Rp 0 | Fixed All-Dept: Rp 0</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label" data-i18n="cr_kpi_hpp">Total Actual HPP Out</div>
+              <div class="kpi-value" id="execCrKpiTotalHpp">Rp 0</div>
+              <div class="kpi-meta" id="execCrKpiHppKg">Avg HPP: Rp 0 / kg</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label" data-i18n="cr_kpi_profit">Est. Gross Profit (Actual)</div>
+              <div class="kpi-value text-success" id="execCrKpiProfit">Rp 0</div>
+              <div class="kpi-meta" id="execCrKpiProfitSub">Sales: Rp 0 | Avg Margin: 0,0%</div>
+            </div>
+            <div class="kpi-card dark">
+              <div class="kpi-label" data-i18n="cr_kpi_nett_profit">Nett Profit Total (Actual)</div>
+              <div class="kpi-value" id="execCrKpiNettProfit">Rp 0</div>
+              <div class="kpi-meta" id="execCrKpiNettProfitSub">After Tax / Opex Deduction (0,0%)</div>
+            </div>
+          </div>
+
+          <!-- EXEC TABLE 1: ALL-DEPT COST, SALES & PROFIT SUMMARY BY PERIOD -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>1. Executive Cost, Sales &amp; Profit Summary by Period (All Departments)</h3>
+                <p class="muted" id="execCrPeriodSubtitle">Full plant costing: Daily Report + BBK + All-Dept Indirect + Fixed FOH + Customer Margin → Gross &amp; Nett Profit</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="execCrPeriodSearch" class="input-search" placeholder="Filter period (e.g. 2026-12)..." />
+                <select id="execCrPeriodSort" class="select-compact" title="Sort Period Table">
+                  <option value="date_asc">Sort: Period ↑</option>
+                  <option value="date_desc">Sort: Period ↓</option>
+                  <option value="ton_desc">Sort: Highest Tonnage</option>
+                  <option value="hpp_desc">Sort: Highest HPP</option>
+                  <option value="profit_desc">Sort: Highest Profit</option>
+                </select>
+                <span class="pill pill-burgundy" id="execCrRefSyncBadge">Ref Synced</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th class="num">Logs</th>
+                    <th class="num">Qty (Rolls)</th>
+                    <th class="num">Actual Nett (Ton)</th>
+                    <th class="num">Waste (kg)</th>
+                    <th class="num">Resin + Waste (Rp)</th>
+                    <th class="num">All-Dept FOH (Rp)</th>
+                    <th class="num">Total HPP (Rp)</th>
+                    <th class="num">HPP / kg</th>
+                    <th class="num">Est. Sales (Rp)</th>
+                    <th class="num">Gross Profit (Rp)</th>
+                    <th class="num">Nett Profit (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="execCrPeriodBody"></tbody>
+                <tfoot id="execCrPeriodFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- EXEC TABLE 2: BREAKDOWN BY PRODUCT, JOB ORDER & CUSTOMER MARGIN -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>2. Actual Cost, Sales &amp; Profit by Product &amp; PPIC Job Order</h3>
+                <p class="muted">Margin (%) pulled per Customer &amp; Product from Customer Margin Master</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="execCrJobSearch" class="input-search" placeholder="Search SPK / Customer / Product..." />
+                <select id="execCrJobCustomerFilter" class="select-compact"><option value="ALL">All Customers</option></select>
+                <select id="execCrJobProductFilter" class="select-compact"><option value="ALL">All Products</option></select>
+                <select id="execCrJobStatusFilter" class="select-compact">
+                  <option value="ALL">All Status</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="IN PROGRESS">In Progress</option>
+                  <option value="DELAYED">Delayed</option>
+                  <option value="PLANNED">Planned</option>
+                  <option value="NO JO">No JO</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Job Order / SPK</th>
+                    <th>Customer (PPIC)</th>
+                    <th>Product Type</th>
+                    <th class="num">Margin (%)</th>
+                    <th class="num">Order (Rolls)</th>
+                    <th class="num">Actual DR (Rolls)</th>
+                    <th class="num">Actual Nett (Ton)</th>
+                    <th class="num">HPP / kg</th>
+                    <th class="num">Total HPP (Rp)</th>
+                    <th class="num">Est. Sales (Rp)</th>
+                    <th class="num">Gross Profit (Rp)</th>
+                    <th>PPIC Status</th>
+                  </tr>
+                </thead>
+                <tbody id="execCrJobBody"></tbody>
+                <tfoot id="execCrJobFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- EXEC TABLE 3: DETAILED ALL-DEPT CONVERSION COST & FOH -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>3. Detailed All-Department Conversion Cost &amp; FOH Breakdown (Daily vs Fixed All-Lines)</h3>
+                <p class="muted">Includes Daily Variable (Power, Direct Labor, BBK Sparepart, Packaging) + Fixed All-Department (All Indirect Labor, Depr., Plant Overhead)</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="execCrFohSearch" class="input-search" placeholder="Filter period..." />
+                <select id="execCrFohSort" class="select-compact" title="Sort FOH Table">
+                  <option value="date_asc">Sort: Period ↑</option>
+                  <option value="date_desc">Sort: Period ↓</option>
+                  <option value="foh_desc">Sort: Highest Total FOH</option>
+                  <option value="fohkg_desc">Sort: Highest FOH / kg</option>
+                </select>
+                <span class="pill pill-info" id="execCrFohDetailMeta">All Departments</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th class="num">Actual Nett (Ton)</th>
+                    <th class="num">Power [Daily] (kWh / Rp)</th>
+                    <th class="num">Direct Ops [Daily] (Rp)</th>
+                    <th class="num">BBK Sparepart [Daily] (Rp)</th>
+                    <th class="num">Packaging [Daily] (Rp)</th>
+                    <th class="num">Subtotal Daily (Rp / kg)</th>
+                    <th class="num">All Indirect [Fixed] (Rp)</th>
+                    <th class="num">Depr. + Ovh [Fixed] (Rp)</th>
+                    <th class="num">Subtotal Fixed (Rp / kg)</th>
+                    <th class="num">Total FOH (Rp)</th>
+                    <th class="num col-sim-highlight">Total FOH / kg</th>
+                  </tr>
+                </thead>
+                <tbody id="execCrFohDetailBody"></tbody>
+                <tfoot id="execCrFohDetailFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card"><div class="card-header"><h3 data-i18n="cr_chart_1">Actual HPP vs Est. Profit by Period</h3></div><div class="chart-box"><canvas id="chartExecCostPeriod"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3 data-i18n="cr_chart_2">Actual Tonnage (Ton) by Product Type</h3></div><div class="chart-box"><canvas id="chartExecCostProduct"></canvas></div></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             EXECUTIVE COSTING — 2. CUSTOMER MARGIN MASTER (ADMIN ONLY)
+        ================================================================ -->
+        <section class="page" id="page-customer-margin">
+          <div class="card filter-bar">
+            <div class="filter-controls" style="align-items:flex-end;">
+              <div class="field">
+                <label for="cmDefaultMargin">Default Fallback Margin (%)</label>
+                <input type="number" id="cmDefaultMargin" value="15" min="0" max="80" step="0.5" style="width:150px;" />
+              </div>
+              <div class="field">
+                <label for="cmNettDeduction">Nett Profit Deduction — Tax / Opex (%)</label>
+                <input type="number" id="cmNettDeduction" value="0" min="0" max="50" step="0.5" style="width:190px;" />
+              </div>
+            </div>
+            <div class="toolbar-actions">
+              <span class="pill pill-success" id="cmCountBadge">0 Customer Rules Saved</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="cm_title">Customer &amp; Product Margin Matrix</h3>
+                <p class="muted">Set specific Margin (%) per Customer &amp; Product (e.g. CVT - PT. Sun Paper Source 17%, PM - PT. Sun Paper Source 14%). Syncs with Executive Conversion Cost Report.</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="cmSearch" class="input-search" placeholder="Search customer / product..." />
+                <input type="file" id="uploadCmExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" id="btnDlTplCm">Template</button>
+                <button type="button" class="btn-burgundy-ghost" id="btnUploadCm">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportCm">Download Excel</button>
+                <button type="button" class="btn-primary" id="btnOpenAddCustomerMargin">+ Add Customer Margin</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Product Scope</th>
+                    <th class="num">Target Margin (%)</th>
+                    <th>Notes / Agreement</th>
+                    <th>Last Update</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cmTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             EXECUTIVE COSTING — 3. ALL COST REFERENCE (ADMIN ONLY — NO HEADCOUNT)
+        ================================================================ -->
+        <section class="page" id="page-hpp">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="hpp_a">A. Raw Material &amp; Additive Purchase Prices</h3>
+                <p class="muted">Master unit purchase price reference (Rp/kg) — synced to Formulation Simulation, Production Cost Report &amp; Executive Conversion Cost Report</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="file" id="uploadHppExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" id="btnDlTplHpp">Template</button>
+                <button type="button" class="btn-burgundy-ghost" id="btnUploadHpp">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportHpp">Download Excel</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Raw Material / Additive</th>
+                    <th class="num">Buy Price (Rp/kg)</th>
+                  </tr>
+                </thead>
+                <tbody id="hppResinBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="hpp_b">B. All Conversion &amp; Factory Overhead (FOH) Price Reference</h3>
+                <p class="muted" data-i18n="hpp_b_sub">Pure price/cost reference without headcount — separated into DAILY (Variable) &amp; FIXED MONTHLY (Production Indirect vs Factory All-Lines)</p>
+              </div>
+              <div class="inline-params">
+                <div class="field-inline"><label for="hppHoursMonth">Hrs/Month</label><input type="number" id="hppHoursMonth" value="572" step="1" /></div>
+                <div class="field-inline"><label for="hppPlnRate">PLN Rate (Rp/kWh)</label><input type="number" id="hppPlnRate" value="1160" step="5" /></div>
+              </div>
+            </div>
+
+            <div class="pill-tabs" id="hppFohTabs">
+              <button type="button" class="pill-tab active" data-foh-tab="summary">FOH Summary (Daily vs Fixed)</button>
+              <button type="button" class="pill-tab" data-foh-tab="power">1. Power [Daily]</button>
+              <button type="button" class="pill-tab" data-foh-tab="direct">2. Direct Labor Rate [Daily]</button>
+              <button type="button" class="pill-tab" data-foh-tab="indirect">3. Indirect Cost [Fixed/Mo]</button>
+              <button type="button" class="pill-tab" data-foh-tab="packaging">4. Packaging [Daily]</button>
+            </div>
+
+            <!-- PANEL 0: FOH SUMMARY (NO HEADCOUNT) -->
+            <div class="foh-panel active" id="hppFohPanelSummary">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>FOH Cost Component</th>
+                      <th>Cost Type</th>
+                      <th class="num">Ref. Cost / Month (Rp)</th>
+                      <th class="num">Ref. Cost / Hour (Rp)</th>
+                      <th>Basis &amp; Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppFohBody"></tbody>
+                  <tfoot id="hppFohFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- PANEL 1: POWER & AMPERE -->
+            <div class="foh-panel" id="hppFohPanelPower">
+              <div class="subpanel-toolbar">
+                <div class="inline-params">
+                  <div class="field-inline"><label for="hppPowerVoltage">Voltage 3Φ (V)</label><input type="number" id="hppPowerVoltage" value="380" step="10" /></div>
+                  <div class="field-inline"><label for="hppPowerPf">Power Factor (cos φ)</label><input type="number" id="hppPowerPf" value="0.85" min="0.5" max="1" step="0.01" /></div>
+                </div>
+                <div class="subpanel-summary-pill" id="hppPowerDrSummary">Daily Variable Power Rate by Micron &amp; Speed</div>
+              </div>
+
+              <div class="create-product-bar">
+                <input type="number" id="newPowerMicron" placeholder="Micron (µm), e.g. 17" min="8" max="60" step="1" style="width:170px;" />
+                <input type="number" id="newPowerSpeed" placeholder="Speed (m/min), e.g. 150" min="10" max="150" step="5" style="width:185px;" />
+                <input type="number" id="newPowerAmpere" placeholder="Ampere (A), e.g. 250" min="10" max="1000" step="1" style="width:175px;" />
+                <button type="button" class="btn-primary" id="btnAddMicronPower">+ Add / Update Micron &amp; Speed Ampere</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Micron <span style="text-transform:none;">(µm)</span></th>
+                      <th class="num">Speed (m/min)</th>
+                      <th class="num">Ampere (A)</th>
+                      <th class="num">Power (kW)</th>
+                      <th class="num">PLN Rate (Rp/kWh)</th>
+                      <th class="num">Power Cost / Hour (Rp/hr)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppMicronPowerBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- PANEL 2: DIRECT LABOR RATE ONLY (NO HEADCOUNT COLUMN) -->
+            <div class="foh-panel" id="hppFohPanelDirect">
+              <div class="subpanel-toolbar">
+                <div class="inline-params">
+                  <div class="field-inline"><label for="rateOs">OS (Rp/Shift)</label><input type="number" id="rateOs" value="94500" step="500" class="wide-param" /></div>
+                  <div class="field-inline"><label for="rateHl1">HL1 (Rp/Shift)</label><input type="number" id="rateHl1" value="109500" step="500" class="wide-param" /></div>
+                  <div class="field-inline"><label for="rateHl2">HL2 (Rp/Shift)</label><input type="number" id="rateHl2" value="131250" step="250" class="wide-param" /></div>
+                  <div class="field-inline"><label for="rateCustomDefault">Custom Default (Rp)</label><input type="number" id="rateCustomDefault" value="150000" step="1000" class="wide-param" /></div>
+                </div>
+                <div class="subpanel-summary-pill" id="hppDirectLaborSummary">Pure Daily Shift Rate Reference (Actual crew auto-pulled from Daily Report)</div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Direct Role (Daily Report)</th>
+                      <th>Salary Tier</th>
+                      <th class="num">Rate / Shift (Rp)</th>
+                      <th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppDirectLaborBody"></tbody>
+                  <tfoot id="hppDirectLaborFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- PANEL 3: INDIRECT COST ONLY (NO HEADCOUNT — FULL MONTHLY BUDGET PER POSITION/DEPT) -->
+            <div class="foh-panel" id="hppFohPanelIndirect">
+              <div class="subpanel-toolbar">
+                <div>
+                  <span class="badge-burgundy">FIXED MONTHLY COST — NO HEADCOUNT</span>
+                  <span class="muted" style="margin-left:8px;">Pilih Scope "Production Dept" agar masuk ke Production Cost Report; "Factory / Other Dept" hanya masuk ke Executive Conversion Cost Report.</span>
+                </div>
+                <div class="subpanel-summary-pill" id="hppIndirectLaborSummary">Total Indirect: Rp 0 / Bulan</div>
+              </div>
+
+              <div class="create-product-bar">
+                <input type="text" id="newIndRole" placeholder="Jabatan / Dept (e.g. Millhead, Staff Produksi, PPIC, QC, Admin)" style="flex:1;min-width:210px;" />
+                <select id="newIndScope" class="select-compact" title="Cost Scope">
+                  <option value="PROD">Production Dept</option>
+                  <option value="FACTORY">Factory / Other Dept</option>
+                </select>
+                <select id="newIndTier" class="select-compact">
+                  <option value="CUSTOM">Custom (Rp/Bln)</option>
+                  <option value="OS">OS (×26 hr)</option>
+                  <option value="HL1">HL1 (×26 hr)</option>
+                  <option value="HL2">HL2 (×26 hr)</option>
+                </select>
+                <input type="number" id="newIndSalary" placeholder="Total Biaya / Bulan (Rp)" value="5500000" min="0" step="100000" style="width:190px;" />
+                <button type="button" class="btn-primary" id="btnAddIndirectRole">+ Add Indirect Cost</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Position / Department (Indirect)</th>
+                      <th>Cost Scope</th>
+                      <th>Salary Type</th>
+                      <th class="num">Total Cost / Month (Rp)</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppIndirectLaborBody"></tbody>
+                  <tfoot id="hppIndirectLaborFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- PANEL 4: PACKAGING -->
+            <div class="foh-panel" id="hppFohPanelPack">
+              <div class="subpanel-toolbar">
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="hppIncludePackaging" checked />
+                  <span>Include Packaging &amp; Carton Cost in Daily Costing</span>
+                </label>
+                <div class="subpanel-summary-pill" id="hppPackDrSummary">Daily Variable Packaging Price per Roll</div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Product Type</th>
+                      <th class="num">Rolls / Carton</th>
+                      <th class="num">Carton Price (Rp)</th>
+                      <th class="num">Core / Roll (Rp)</th>
+                      <th class="num">Carton / Roll (Rp)</th>
+                      <th class="num">Total Pack / Roll (Rp)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hppPackBody"></tbody>
+                  <tfoot id="hppPackFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PRODUCTION DEPT — 1. DASHBOARD (NO SALES / MARGIN / PROFIT)
+        ================================================================ -->
         <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
@@ -323,8 +815,8 @@
           </div>
 
           <div class="section-banner">
-            <span class="badge-burgundy">ZONE A</span>
-            <h2 data-i18n="zone_a_title">Production, Capacity &amp; Cost Value Dashboard</h2>
+            <span class="badge-burgundy">PRODUCTION KPI</span>
+            <h2 data-i18n="zone_a_title">Production, Capacity &amp; HPP Cost Dashboard</h2>
             <span class="banner-meta" id="dashFilterLabel">Line 1 (2026-12-15 to 2026-12-23)</span>
           </div>
 
@@ -332,8 +824,8 @@
             <div class="kpi-card"><div class="kpi-label" data-i18n="kpi_nett_period">Actual Nett (Period)</div><div class="kpi-value" id="kpiNett">0,00 Ton</div><div class="kpi-meta" id="kpiNettSub">Todate: 0,00 Ton</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="kpi_eff_rt">Efficiency &amp; Runtime</div><div class="kpi-value text-success" id="kpiEff">0,0%</div><div class="kpi-meta" id="kpiEffSub">Runtime: 0 min</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="kpi_waste_pwr">Waste &amp; Power</div><div class="kpi-value text-warning" id="kpiWaste">0,00%</div><div class="kpi-meta" id="kpiWasteSub">Waste: 0 kg</div></div>
-            <div class="kpi-card accent"><div class="kpi-label" data-i18n="kpi_allin">All-In Cost / kg (Live)</div><div class="kpi-value" id="kpiHpp">Rp 0</div><div class="kpi-meta" id="kpiHppSub">Resin Net</div></div>
-            <div class="kpi-card dark"><div class="kpi-label" data-i18n="kpi_est_val">Est. Output Value (Cost)</div><div class="kpi-value" id="kpiValue">Rp 0</div><div class="kpi-meta" id="kpiValueSub">Est. Sales</div></div>
+            <div class="kpi-card accent"><div class="kpi-label" data-i18n="kpi_allin">Prod. HPP / kg (Live)</div><div class="kpi-value" id="kpiHpp">Rp 0</div><div class="kpi-meta" id="kpiHppSub">Resin Net</div></div>
+            <div class="kpi-card dark"><div class="kpi-label" data-i18n="kpi_est_val">Total Output Cost (HPP)</div><div class="kpi-value" id="kpiValue">Rp 0</div><div class="kpi-meta" id="kpiValueSub">Production Cost Value</div></div>
           </div>
 
           <div class="card">
@@ -344,7 +836,7 @@
                   <tr>
                     <th data-i18n="col_product">Stretch Film Product</th><th class="num" data-i18n="col_qty">Qty (Rolls)</th><th class="num" data-i18n="col_nett_ton">Nett (Ton)</th>
                     <th class="num" data-i18n="col_runtime">Runtime (min)</th><th class="num" data-i18n="col_target_kg">Target (kg)</th><th class="num" data-i18n="col_nett_kg">Nett (kg)</th>
-                    <th class="num" data-i18n="col_eff">Eff (%)</th><th class="num" data-i18n="col_waste">Waste (%)</th><th class="num" data-i18n="col_cost_kg">Cost / kg</th><th class="num" data-i18n="col_est_val">Est. Value (Rp)</th>
+                    <th class="num" data-i18n="col_eff">Eff (%)</th><th class="num" data-i18n="col_waste">Waste (%)</th><th class="num" data-i18n="col_cost_kg">HPP / kg</th><th class="num" data-i18n="col_est_val">Total HPP (Rp)</th>
                   </tr>
                 </thead>
                 <tbody id="dashProductBody"></tbody>
@@ -388,7 +880,9 @@
           </div>
         </section>
 
-        <!-- UNIFIED FORMULATION SIMULATION 3L & 5L -->
+        <!-- ================================================================
+             PRODUCTION DEPT — 2. FORMULATION SIMULATION 3L & 5L (COST ONLY, NO SALES/PROFIT)
+        ================================================================ -->
         <section class="page" id="page-simulasi">
           <div class="card filter-bar">
             <div class="filter-controls" style="align-items:flex-end;">
@@ -420,18 +914,17 @@
             <div class="toolbar-actions">
               <button type="button" class="btn-ghost" id="btnExportSimulasi">Download Excel</button>
               <span class="pill pill-info" id="simSpeedLimitBadge">Max Line Speed: 150 m/min</span>
-              <span class="pill pill-success" id="simCostSourceBadge">Pricing Synced: Production Cost Reference</span>
+              <span class="pill pill-success" id="simCostSourceBadge">Cost Synced: All Cost Reference</span>
             </div>
           </div>
 
-          <!-- PART A (CATEGORY HG/MG/EC + PRODUCT TYPE + SETUP), PART B (COMPOSITION), PART C (QC PREDICTION) -->
           <div id="formSimBuilderContainer"></div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="sim_res_title">D. Simulation Results (Synced with Production Cost Reference)</h3>
-                <p class="muted" id="simResultSourceNote">Conv. Cost / FOH / kg calculated from Production Cost Reference rates based on Micron, Order/Batch (kg) &amp; Line Speed</p>
+                <h3 data-i18n="sim_res_title">D. Production Cost Simulation Results (HPP Only)</h3>
+                <p class="muted" id="simResultSourceNote">Resin Net, Waste, Production Conversion Cost &amp; HPP based on Micron, Order/Batch (kg) &amp; Line Speed</p>
               </div>
               <div class="kv-row" id="simSyncedSpecStrip" style="margin:0;">
                 <span>Synced Spec: 17 µm × 500 mm | Speed: 150 m/min | Batch: 1.000 kg</span>
@@ -454,24 +947,24 @@
               <div><span class="rec-label" data-i18n="rec_blend">Recommended Optimal Blend</span><div class="rec-title" id="qcRecName">-</div></div>
               <div class="rec-metrics">
                 <div><span class="rec-label" data-i18n="rec_resin">Est. Resin Net</span><strong id="qcRecResin">-</strong></div>
-                <div><span class="rec-label" data-i18n="rec_cost">Est. All-In Cost</span><strong class="text-burgundy" id="qcRecHpp">-</strong></div>
+                <div><span class="rec-label" data-i18n="rec_cost">Est. Prod. HPP</span><strong class="text-burgundy" id="qcRecHpp">-</strong></div>
               </div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-header"><div><h3 id="simFinTitle">F. Financial Projection</h3></div></div>
+            <div class="card-header"><div><h3 id="simFinTitle">F. Production Cost Projection (HPP Breakdown)</h3></div></div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th data-i18n="fin_metric">Financial Metric</th>
+                    <th data-i18n="fin_metric">Cost Component</th>
                     <th class="num">Per kg</th>
                     <th class="num">Per Roll</th>
                     <th class="num">Per Hour</th>
                     <th class="num">Per Day (22h)</th>
                     <th class="num">Per Month (572h)</th>
-                    <th data-i18n="fin_tag">Margin / VAT</th>
+                    <th data-i18n="fin_tag">Basis</th>
                   </tr>
                 </thead>
                 <tbody id="simFinBody"></tbody>
@@ -480,7 +973,10 @@
           </div>
         </section>
 
-        <!-- PRODUCTION COST REPORT -->
+        <!-- ================================================================
+             PRODUCTION DEPT — 3. PRODUCTION COST REPORT (PRODUCTION KPI ONLY)
+             NO Sales, NO Margin, NO Profit — Only Prod. Direct + Prod. Indirect + HPP
+        ================================================================ -->
         <section class="page" id="page-cost-report">
           <div class="card filter-bar">
             <div class="filter-controls">
@@ -512,12 +1008,12 @@
               </div>
             </div>
             <div class="toolbar-actions">
-              <button type="button" class="btn-burgundy-ghost" data-jump="page-customer-margin" data-i18n="btn_manage_margin">Set Customer Margin</button>
               <button type="button" class="btn-ghost" id="btnExportCostReport">Download Excel</button>
             </div>
           </div>
 
-          <div class="kpi-grid cols-3">
+          <!-- 4 PRODUCTION KPI CARDS (NO PROFIT / NO SALES) -->
+          <div class="kpi-grid cols-4">
             <div class="kpi-card">
               <div class="kpi-label" data-i18n="cr_kpi_ton">Actual Output (DR)</div>
               <div class="kpi-value" id="crKpiTon">0,00 Ton</div>
@@ -528,33 +1024,24 @@
               <div class="kpi-value" id="crKpiResinCost">Rp 0</div>
               <div class="kpi-meta" id="crKpiResinSub">Avg Rp 0 / kg</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label" data-i18n="cr_kpi_foh">Actual Conversion &amp; FOH (Daily + Fixed)</div>
+            <div class="kpi-card accent">
+              <div class="kpi-label">Production Conv. Cost (Daily + Prod. Indirect)</div>
               <div class="kpi-value" id="crKpiFohCost">Rp 0</div>
-              <div class="kpi-meta" id="crKpiFohSub">Daily: Rp 0 | Fixed (All Lines): Rp 0</div>
-            </div>
-            <div class="kpi-card accent">
-              <div class="kpi-label" data-i18n="cr_kpi_hpp">Total Actual HPP Out</div>
-              <div class="kpi-value" id="crKpiTotalHpp">Rp 0</div>
-              <div class="kpi-meta" id="crKpiHppKg">Avg HPP: Rp 0 / kg</div>
-            </div>
-            <div class="kpi-card accent">
-              <div class="kpi-label" data-i18n="cr_kpi_profit">Est. Gross Profit (Actual)</div>
-              <div class="kpi-value text-success" id="crKpiProfit">Rp 0</div>
-              <div class="kpi-meta" id="crKpiProfitSub">Sales: Rp 0 | Avg Margin: 0,0%</div>
+              <div class="kpi-meta" id="crKpiFohSub">Daily: Rp 0 | Prod. Indirect: Rp 0</div>
             </div>
             <div class="kpi-card dark">
-              <div class="kpi-label" data-i18n="cr_kpi_nett_profit">Nett Profit Total (Actual)</div>
-              <div class="kpi-value" id="crKpiNettProfit">Rp 0</div>
-              <div class="kpi-meta" id="crKpiNettProfitSub">After Tax / Opex Deduction (0,0%)</div>
+              <div class="kpi-label" data-i18n="cr_kpi_hpp">Total Actual Production HPP</div>
+              <div class="kpi-value" id="crKpiTotalHpp">Rp 0</div>
+              <div class="kpi-meta" id="crKpiHppKg">Avg Prod. HPP: Rp 0 / kg</div>
             </div>
           </div>
 
+          <!-- PROD TABLE 1: SUMMARY BY PERIOD (MAX HPP ONLY) -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cr_t1">1. Actual Cost &amp; Profit Summary by Period</h3>
-                <p class="muted" id="crPeriodSubtitle">Sourced from Daily Report actuals, Maintenance BBK, Production Cost Reference (Daily + Fixed) &amp; Customer Margin</p>
+                <h3 data-i18n="cr_t1">1. Actual Production Cost &amp; HPP Summary by Period</h3>
+                <p class="muted" id="crPeriodSubtitle">Production Dept KPI only: Direct Labor (Daily Report), Power, BBK, Packaging &amp; Production Indirect Staff (excluding Factory Head / Non-Prod)</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crPeriodSearch" class="input-search" placeholder="Filter period (e.g. 2026-12)..." />
@@ -563,9 +1050,8 @@
                   <option value="date_desc">Sort: Period ↓</option>
                   <option value="ton_desc">Sort: Highest Tonnage</option>
                   <option value="hpp_desc">Sort: Highest HPP</option>
-                  <option value="profit_desc">Sort: Highest Profit</option>
                 </select>
-                <span class="pill pill-burgundy" id="crRefSyncBadge">Ref Synced</span>
+                <span class="pill pill-burgundy" id="crRefSyncBadge">Production Dept Scope</span>
               </div>
             </div>
             <div class="table-wrap">
@@ -578,12 +1064,9 @@
                     <th class="num">Actual Nett (Ton)</th>
                     <th class="num">Waste (kg)</th>
                     <th class="num">Resin + Waste (Rp)</th>
-                    <th class="num">FOH Daily + Fixed (Rp)</th>
-                    <th class="num">Total HPP (Rp)</th>
-                    <th class="num">HPP / kg</th>
-                    <th class="num">Est. Sales (Rp)</th>
-                    <th class="num">Est. Profit (Rp)</th>
-                    <th class="num">Nett Profit (Rp)</th>
+                    <th class="num">Prod. Conv. Cost (Rp)</th>
+                    <th class="num">Total Actual HPP (Rp)</th>
+                    <th class="num col-sim-highlight">Prod. HPP / kg</th>
                   </tr>
                 </thead>
                 <tbody id="crPeriodBody"></tbody>
@@ -592,11 +1075,12 @@
             </div>
           </div>
 
+          <!-- PROD TABLE 2: BREAKDOWN BY PRODUCT & JOB ORDER (NO MARGIN / NO SALES / NO PROFIT) -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cr_t2">2. Actual Cost &amp; Profit Breakdown by Product &amp; PPIC Job Order</h3>
-                <p class="muted">Margin (%) pulled per Customer &amp; Product from Customer Margin / PPIC Job Order</p>
+                <h3 data-i18n="cr_t2">2. Actual Production Cost Breakdown by Product &amp; PPIC Job Order</h3>
+                <p class="muted">Actual production tonnage &amp; HPP realization per Job Order / SPK</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crJobSearch" class="input-search" placeholder="Search SPK / Customer / Product..." />
@@ -619,14 +1103,11 @@
                     <th>Job Order / SPK</th>
                     <th>Customer (PPIC)</th>
                     <th>Product Type</th>
-                    <th class="num">Margin (%)</th>
                     <th class="num">Order (Rolls)</th>
                     <th class="num">Actual DR (Rolls)</th>
                     <th class="num">Actual Nett (Ton)</th>
-                    <th class="num">HPP / kg</th>
-                    <th class="num">Total HPP (Rp)</th>
-                    <th class="num">Est. Sales (Rp)</th>
-                    <th class="num">Est. Profit (Rp)</th>
+                    <th class="num">Prod. HPP / kg</th>
+                    <th class="num">Total Prod. HPP (Rp)</th>
                     <th>PPIC Status</th>
                   </tr>
                 </thead>
@@ -636,21 +1117,22 @@
             </div>
           </div>
 
+          <!-- PROD TABLE 3: DETAILED PRODUCTION CONVERSION COST (NO FACTORY HEAD / NO DEPR) -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cr_t3">3. Detailed Conversion Cost &amp; FOH Breakdown (Daily vs Fixed All-Lines)</h3>
-                <p class="muted">Daily Cost (Power, Direct Ops, BBK Sparepart/Wearpart, Packaging) compared vs Product Tonnage; Fixed Monthly (Indirect Labor, Depr., Overhead) allocated across All Lines</p>
+                <h3 data-i18n="cr_t3">3. Detailed Production Conversion Cost Breakdown (Daily + Production Indirect)</h3>
+                <p class="muted">Direct Ops (from Daily Report), Power, BBK Sparepart, Packaging &amp; Production-only Indirect Staff</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crFohSearch" class="input-search" placeholder="Filter period..." />
-                <select id="crFohSort" class="select-compact" title="Sort FOH Table">
+                <select id="crFohSort" class="select-compact" title="Sort Conv. Cost Table">
                   <option value="date_asc">Sort: Period ↑</option>
                   <option value="date_desc">Sort: Period ↓</option>
-                  <option value="foh_desc">Sort: Highest Total FOH</option>
-                  <option value="fohkg_desc">Sort: Highest FOH / kg</option>
+                  <option value="foh_desc">Sort: Highest Conv. Cost</option>
+                  <option value="fohkg_desc">Sort: Highest Conv. / kg</option>
                 </select>
-                <span class="pill pill-info" id="crFohDetailMeta">Daily (Per Product) + Fixed (All Lines)</span>
+                <span class="pill pill-info" id="crFohDetailMeta">Production Dept Only</span>
               </div>
             </div>
             <div class="table-wrap">
@@ -660,15 +1142,13 @@
                     <th>Period</th>
                     <th class="num">Actual Nett (Ton)</th>
                     <th class="num">Power [Daily] (kWh / Rp)</th>
-                    <th class="num">Direct Ops [Daily] (Org / Rp)</th>
+                    <th class="num">Direct Ops [Daily] (Rp)</th>
                     <th class="num">BBK Sparepart [Daily] (Rp)</th>
                     <th class="num">Packaging [Daily] (Rp)</th>
                     <th class="num">Subtotal Daily (Rp / kg)</th>
-                    <th class="num">Indirect Labor [Fixed] (Rp)</th>
-                    <th class="num">Depr. + Ovh [Fixed] (Rp)</th>
-                    <th class="num">Subtotal Fixed (Rp / kg)</th>
-                    <th class="num">Total FOH (Rp)</th>
-                    <th class="num col-sim-highlight">Total FOH / kg</th>
+                    <th class="num">Prod. Indirect [Fixed] (Rp)</th>
+                    <th class="num">Total Prod. Conv. (Rp)</th>
+                    <th class="num col-sim-highlight">Conv. Cost / kg</th>
                   </tr>
                 </thead>
                 <tbody id="crFohDetailBody"></tbody>
@@ -678,258 +1158,8 @@
           </div>
 
           <div class="grid-2">
-            <div class="card"><div class="card-header"><h3 data-i18n="cr_chart_1">Actual HPP vs Est. Profit by Period</h3></div><div class="chart-box"><canvas id="chartCostReportPeriod"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3>Actual Resin vs Production Conversion Cost by Period</h3></div><div class="chart-box"><canvas id="chartCostReportPeriod"></canvas></div></div>
             <div class="card"><div class="card-header"><h3 data-i18n="cr_chart_2">Actual Tonnage (Ton) by Product Type</h3></div><div class="chart-box"><canvas id="chartCostReportProduct"></canvas></div></div>
-          </div>
-        </section>
-
-        <!-- CUSTOMER MARGIN MASTER -->
-        <section class="page" id="page-customer-margin">
-          <div class="card filter-bar">
-            <div class="filter-controls" style="align-items:flex-end;">
-              <div class="field">
-                <label for="cmDefaultMargin">Default Fallback Margin (%)</label>
-                <input type="number" id="cmDefaultMargin" value="15" min="0" max="80" step="0.5" style="width:150px;" />
-              </div>
-              <div class="field">
-                <label for="cmNettDeduction">Nett Profit Deduction — Tax / Opex (%)</label>
-                <input type="number" id="cmNettDeduction" value="0" min="0" max="50" step="0.5" style="width:190px;" />
-              </div>
-            </div>
-            <div class="toolbar-actions">
-              <span class="pill pill-success" id="cmCountBadge">0 Customer Rules Saved</span>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 data-i18n="cm_title">Customer &amp; Product Margin Matrix</h3>
-                <p class="muted">Set specific Margin (%) per Customer &amp; Product (e.g. CVT - PT. Sun Paper Source 17%, PM - PT. Sun Paper Source 14%). Syncs with PPIC Job Orders &amp; Production Cost Report.</p>
-              </div>
-              <div class="toolbar-actions">
-                <input type="search" id="cmSearch" class="input-search" placeholder="Search customer / product..." />
-                <input type="file" id="uploadCmExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-                <button type="button" class="btn-ghost" id="btnDlTplCm">Template</button>
-                <button type="button" class="btn-burgundy-ghost" id="btnUploadCm">Upload Excel</button>
-                <button type="button" class="btn-ghost" id="btnExportCm">Download Excel</button>
-                <button type="button" class="btn-primary" id="btnOpenAddCustomerMargin">+ Add Customer Margin</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Customer Name</th>
-                    <th>Product Scope</th>
-                    <th class="num">Target Margin (%)</th>
-                    <th>Notes / Agreement</th>
-                    <th>Last Update</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="cmTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- PRODUCTION COST REFERENCE -->
-        <section class="page" id="page-hpp">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 data-i18n="hpp_a">A. Raw Material &amp; Additive Purchase Prices</h3>
-                <p class="muted">Master unit purchase price reference (Rp/kg) — synced to Formulation Simulation &amp; Production Cost Report</p>
-              </div>
-              <div class="toolbar-actions">
-                <input type="file" id="uploadHppExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-                <button type="button" class="btn-ghost" id="btnDlTplHpp">Template</button>
-                <button type="button" class="btn-burgundy-ghost" id="btnUploadHpp">Upload Excel</button>
-                <button type="button" class="btn-ghost" id="btnExportHpp">Download Excel</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Raw Material / Additive</th>
-                    <th class="num">Buy Price (Rp/kg)</th>
-                  </tr>
-                </thead>
-                <tbody id="hppResinBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 data-i18n="hpp_b">B. Conversion &amp; Factory Overhead (FOH) Reference</h3>
-                <p class="muted" data-i18n="hpp_b_sub">Separated into DAILY (Variable per Machine/Product: Power, Direct Labor, BBK Sparepart, Packaging) &amp; FIXED MONTHLY (All Lines: Indirect Labor, Depreciation, Plant Overhead)</p>
-              </div>
-              <div class="inline-params">
-                <div class="field-inline"><label for="hppHoursMonth">Hrs/Month</label><input type="number" id="hppHoursMonth" value="572" step="1" /></div>
-                <div class="field-inline"><label for="hppPlnRate">PLN Rate (Rp/kWh)</label><input type="number" id="hppPlnRate" value="1160" step="5" /></div>
-              </div>
-            </div>
-
-            <div class="pill-tabs" id="hppFohTabs">
-              <button type="button" class="pill-tab active" data-foh-tab="summary">FOH Summary (Daily vs Fixed)</button>
-              <button type="button" class="pill-tab" data-foh-tab="power">1. Power [Daily]</button>
-              <button type="button" class="pill-tab" data-foh-tab="direct">2. Direct Labor Rate [Daily]</button>
-              <button type="button" class="pill-tab" data-foh-tab="indirect">3. Indirect Labor [Fixed/Mo]</button>
-              <button type="button" class="pill-tab" data-foh-tab="packaging">4. Packaging [Daily]</button>
-            </div>
-
-            <div class="foh-panel active" id="hppFohPanelSummary">
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>FOH Cost Component</th>
-                      <th>Cost Type</th>
-                      <th class="num">Parameter</th>
-                      <th>Unit</th>
-                      <th class="num">Ref. Cost / Month (Rp)</th>
-                      <th class="num">Ref. Cost / Hour (Rp)</th>
-                      <th>Basis &amp; Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody id="hppFohBody"></tbody>
-                  <tfoot id="hppFohFoot"></tfoot>
-                </table>
-              </div>
-            </div>
-
-            <div class="foh-panel" id="hppFohPanelPower">
-              <div class="subpanel-toolbar">
-                <div class="inline-params">
-                  <div class="field-inline"><label for="hppPowerVoltage">Voltage 3Φ (V)</label><input type="number" id="hppPowerVoltage" value="380" step="10" /></div>
-                  <div class="field-inline"><label for="hppPowerPf">Power Factor (cos φ)</label><input type="number" id="hppPowerPf" value="0.85" min="0.5" max="1" step="0.01" /></div>
-                </div>
-                <div class="subpanel-summary-pill" id="hppPowerDrSummary">Daily Variable Power Rate by Micron &amp; Speed</div>
-              </div>
-
-              <div class="create-product-bar">
-                <input type="number" id="newPowerMicron" placeholder="Micron (µm), e.g. 17" min="8" max="60" step="1" style="width:170px;" />
-                <input type="number" id="newPowerSpeed" placeholder="Speed (m/min), e.g. 150" min="10" max="150" step="5" style="width:185px;" />
-                <input type="number" id="newPowerAmpere" placeholder="Ampere (A), e.g. 250" min="10" max="1000" step="1" style="width:175px;" />
-                <button type="button" class="btn-primary" id="btnAddMicronPower">+ Add / Update Micron &amp; Speed Ampere</button>
-              </div>
-
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Micron <span style="text-transform:none;">(µm)</span></th>
-                      <th class="num">Speed (m/min)</th>
-                      <th class="num">Ampere (A)</th>
-                      <th class="num">Power (kW)</th>
-                      <th class="num">PLN Rate (Rp/kWh)</th>
-                      <th class="num">Power Cost / Hour (Rp/hr)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="hppMicronPowerBody"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="foh-panel" id="hppFohPanelDirect">
-              <div class="subpanel-toolbar">
-                <div class="inline-params">
-                  <div class="field-inline"><label for="rateOs">OS (Rp/Org/Shift)</label><input type="number" id="rateOs" value="94500" step="500" class="wide-param" /></div>
-                  <div class="field-inline"><label for="rateHl1">HL1 (Rp/Org/Shift)</label><input type="number" id="rateHl1" value="109500" step="500" class="wide-param" /></div>
-                  <div class="field-inline"><label for="rateHl2">HL2 (Rp/Org/Shift)</label><input type="number" id="rateHl2" value="131250" step="250" class="wide-param" /></div>
-                  <div class="field-inline"><label for="rateCustomDefault">Custom Default (Rp)</label><input type="number" id="rateCustomDefault" value="150000" step="1000" class="wide-param" /></div>
-                </div>
-                <div class="subpanel-summary-pill" id="hppDirectLaborSummary">Direct Labor (Daily): Shift Coordinator + Operator + Helper</div>
-              </div>
-
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Direct Role (Per Machine / Shift)</th>
-                      <th>Salary Tier</th>
-                      <th class="num">Rate / Orang / Shift (Rp)</th>
-                      <th class="num">Default Headcount</th>
-                      <th class="num">Subtotal / Shift (Rp)</th>
-                      <th>Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody id="hppDirectLaborBody"></tbody>
-                  <tfoot id="hppDirectLaborFoot"></tfoot>
-                </table>
-              </div>
-            </div>
-
-            <div class="foh-panel" id="hppFohPanelIndirect">
-              <div class="subpanel-toolbar">
-                <div>
-                  <span class="badge-burgundy">FIXED MONTHLY — ALL LINES</span>
-                  <span class="muted" style="margin-left:8px;">Millhead, Staff Produksi, PPIC, QC, Admin, Maintenance Staff, dll. (kecuali Shift Coord, Operator, Helper)</span>
-                </div>
-                <div class="subpanel-summary-pill" id="hppIndirectLaborSummary">Total: 0 Orang | Rp 0 / Bulan</div>
-              </div>
-
-              <div class="create-product-bar">
-                <input type="text" id="newIndRole" placeholder="Jabatan / Dept (e.g. Millhead, Staff PPIC, QC, Admin)" style="flex:1;min-width:220px;" />
-                <input type="number" id="newIndQty" placeholder="Jml Orang" value="1" min="1" step="1" style="width:110px;" />
-                <select id="newIndTier" class="select-compact">
-                  <option value="CUSTOM">Custom (Rp/Bln)</option>
-                  <option value="OS">OS (×26 hr)</option>
-                  <option value="HL1">HL1 (×26 hr)</option>
-                  <option value="HL2">HL2 (×26 hr)</option>
-                </select>
-                <input type="number" id="newIndSalary" placeholder="Gaji / Orang / Bln (Rp)" value="5500000" min="0" step="100000" style="width:190px;" />
-                <button type="button" class="btn-primary" id="btnAddIndirectRole">+ Add Indirect Staff</button>
-              </div>
-
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Position / Department (Indirect)</th>
-                      <th>Salary Type</th>
-                      <th class="num">Headcount (Orang)</th>
-                      <th class="num">Salary / Orang / Month (Rp)</th>
-                      <th class="num">Total / Month (Rp)</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="hppIndirectLaborBody"></tbody>
-                  <tfoot id="hppIndirectLaborFoot"></tfoot>
-                </table>
-              </div>
-            </div>
-
-            <div class="foh-panel" id="hppFohPanelPack">
-              <div class="subpanel-toolbar">
-                <label class="checkbox-pill">
-                  <input type="checkbox" id="hppIncludePackaging" checked />
-                  <span>Include Packaging &amp; Carton Cost in Daily Costing</span>
-                </label>
-                <div class="subpanel-summary-pill" id="hppPackDrSummary">Daily Variable Packaging Price per Roll</div>
-              </div>
-
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Product Type</th>
-                      <th class="num">Rolls / Carton</th>
-                      <th class="num">Carton Price (Rp)</th>
-                      <th class="num">Core / Roll (Rp)</th>
-                      <th class="num">Carton / Roll (Rp)</th>
-                      <th class="num">Total Pack / Roll (Rp)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="hppPackBody"></tbody>
-                  <tfoot id="hppPackFoot"></tfoot>
-                </table>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -1349,7 +1579,7 @@
             <div class="card-header">
               <div>
                 <h3>1. Bon Barang Keluar (BBK) — Sparepart &amp; Wearpart</h3>
-                <p class="muted">Every BBK issued automatically syncs into Daily Cost &amp; Rp/kg in Production Cost Report</p>
+                <p class="muted">Every BBK issued automatically syncs into Daily Cost &amp; Rp/kg in Production Cost Report &amp; Executive Conversion Cost Report</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="maintBbkSearch" class="input-search" placeholder="Search BBK / part / line..." />
@@ -1528,7 +1758,7 @@
     </div>
   </div>
 
-  <!-- DEPARTMENT / MENU PASSWORD MODAL -->
+  <!-- DEPARTMENT / ADMIN PASSWORD MODAL -->
   <div class="modal-backdrop" id="passwordModal">
     <div class="modal" style="max-width:400px;">
       <div class="modal-header">
