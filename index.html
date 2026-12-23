@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -125,7 +126,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 4: MAINTENANCE DEPT (NEW) -->
+        <!-- MAIN MENU 4: MAINTENANCE DEPT -->
         <div class="nav-group" data-group="maint">
           <button type="button" class="nav-group-toggle" data-toggle-group="maint" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_maint_dept">Maintenance Dept</span>
@@ -186,6 +187,7 @@
         </div>
         <div class="topbar-right topbar-right-stack">
           <div class="topbar-controls-row">
+            <button type="button" class="btn-primary btn-sm" id="btnExportFullExcel" title="Download Complete Multi-Sheet Executive Presentation Excel (.xlsx)" data-i18n="btn_full_excel">📊 Full Excel Report</button>
             <div class="live-pill">
               <span class="pulse"></span>
               <span>Formula Sync Active</span>
@@ -201,7 +203,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Wed, 23 Dec 2026 • 00:32:00 WIB</span>
+            <span id="liveDateTimeText">Wed, 23 Dec 2026 • 09:52:00 WIB</span>
           </div>
         </div>
       </header>
@@ -218,6 +220,7 @@
                 <button class="btn-primary" id="btnHomeUnlockDashboard" data-i18n="btn_open_dash">🔒 Open Dashboard</button>
                 <button class="btn-ghost btn-light-ghost" id="btnHomeOpenSimulasi" data-i18n="btn_open_sim">🔒 Formulation Simulation 3L&amp;5L</button>
                 <button class="btn-ghost btn-light-ghost" data-jump="page-daily-report" data-i18n="btn_input_dr">Input Daily Report</button>
+                <button class="btn-ghost btn-light-ghost" id="btnHomeExportFull" data-i18n="btn_full_excel">📊 Full Excel Report</button>
               </div>
             </div>
             <div class="profile-stats">
@@ -266,9 +269,12 @@
                 </select>
               </div>
             </div>
-            <div class="oee-chip">
-              <span class="oee-label" data-i18n="est_oee">Estimated OEE</span>
-              <span class="oee-value" id="dashOee">0,0%</span>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-ghost" id="btnExportDashboard">Download Excel</button>
+              <div class="oee-chip">
+                <span class="oee-label" data-i18n="est_oee">Estimated OEE</span>
+                <span class="oee-value" id="dashOee">0,0%</span>
+              </div>
             </div>
           </div>
 
@@ -368,11 +374,13 @@
               </div>
             </div>
             <div class="toolbar-actions">
+              <button type="button" class="btn-ghost" id="btnExportSimulasi">Download Excel</button>
               <span class="pill pill-info" id="simSpeedLimitBadge">Max Line Speed: 150 m/min</span>
               <span class="pill pill-success" id="simCostSourceBadge">Pricing Synced: Production Cost Reference</span>
             </div>
           </div>
 
+          <!-- PART A (CATEGORY HG/MG/EC + PRODUCT TYPE + SETUP), PART B (COMPOSITION), PART C (QC PREDICTION) -->
           <div id="formSimBuilderContainer"></div>
 
           <div class="card">
@@ -428,7 +436,7 @@
           </div>
         </section>
 
-        <!-- PRODUCTION COST REPORT (SYNCED WITH DAILY REPORT, BBK MAINTENANCE & DAILY/FIXED COST REF) -->
+        <!-- PRODUCTION COST REPORT -->
         <section class="page" id="page-cost-report">
           <div class="card filter-bar">
             <div class="filter-controls">
@@ -461,11 +469,10 @@
             </div>
             <div class="toolbar-actions">
               <button type="button" class="btn-burgundy-ghost" data-jump="page-customer-margin" data-i18n="btn_manage_margin">Set Customer Margin</button>
-              <button type="button" class="btn-ghost" id="btnExportCostReport">Export Excel (.xlsx)</button>
+              <button type="button" class="btn-ghost" id="btnExportCostReport">Download Excel</button>
             </div>
           </div>
 
-          <!-- 6 MAIN KPI BUBBLES -->
           <div class="kpi-grid cols-3">
             <div class="kpi-card">
               <div class="kpi-label" data-i18n="cr_kpi_ton">Actual Output (DR)</div>
@@ -499,7 +506,6 @@
             </div>
           </div>
 
-          <!-- POINT 1: SUMMARY BY PERIOD -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -542,7 +548,6 @@
             </div>
           </div>
 
-          <!-- POINT 2: BREAKDOWN BY PRODUCT & PPIC JOB ORDER -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -551,12 +556,8 @@
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crJobSearch" class="input-search" placeholder="Search SPK / Customer / Product..." />
-                <select id="crJobCustomerFilter" class="select-compact">
-                  <option value="ALL">All Customers</option>
-                </select>
-                <select id="crJobProductFilter" class="select-compact">
-                  <option value="ALL">All Products</option>
-                </select>
+                <select id="crJobCustomerFilter" class="select-compact"><option value="ALL">All Customers</option></select>
+                <select id="crJobProductFilter" class="select-compact"><option value="ALL">All Products</option></select>
                 <select id="crJobStatusFilter" class="select-compact">
                   <option value="ALL">All Status</option>
                   <option value="COMPLETED">Completed</option>
@@ -591,7 +592,6 @@
             </div>
           </div>
 
-          <!-- POINT 3: DETAILED DAILY (VARIABLE) & FIXED (ALL LINES) FOH BREAKDOWN BY PERIOD -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -666,8 +666,9 @@
               <div class="toolbar-actions">
                 <input type="search" id="cmSearch" class="input-search" placeholder="Search customer / product..." />
                 <input type="file" id="uploadCmExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-                <button type="button" class="btn-ghost" id="btnDlTplCm">Template Excel</button>
+                <button type="button" class="btn-ghost" id="btnDlTplCm">Template</button>
                 <button type="button" class="btn-burgundy-ghost" id="btnUploadCm">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportCm">Download Excel</button>
                 <button type="button" class="btn-primary" id="btnOpenAddCustomerMargin">+ Add Customer Margin</button>
               </div>
             </div>
@@ -689,14 +690,19 @@
           </div>
         </section>
 
-        <!-- PRODUCTION COST REFERENCE (DAILY VARIABLE VS FIXED MONTHLY ALL-LINES) -->
+        <!-- PRODUCTION COST REFERENCE -->
         <section class="page" id="page-hpp">
-          <!-- SECTION A: PURE RAW MATERIAL & ADDITIVE BUY PRICES -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="hpp_a">A. Raw Material &amp; Additive Purchase Prices</h3>
                 <p class="muted">Master unit purchase price reference (Rp/kg) — synced to Formulation Simulation &amp; Production Cost Report</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="file" id="uploadHppExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" id="btnDlTplHpp">Template</button>
+                <button type="button" class="btn-burgundy-ghost" id="btnUploadHpp">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportHpp">Download Excel</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -712,7 +718,6 @@
             </div>
           </div>
 
-          <!-- SECTION B: CONVERSION & FOH REFERENCE (SPLIT DAILY VARIABLE VS FIXED MONTHLY ALL-LINES) -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -725,7 +730,6 @@
               </div>
             </div>
 
-            <!-- SUB-TABS FOR FOH MODULES -->
             <div class="pill-tabs" id="hppFohTabs">
               <button type="button" class="pill-tab active" data-foh-tab="summary">FOH Summary (Daily vs Fixed)</button>
               <button type="button" class="pill-tab" data-foh-tab="power">1. Power [Daily]</button>
@@ -734,7 +738,6 @@
               <button type="button" class="pill-tab" data-foh-tab="packaging">4. Packaging [Daily]</button>
             </div>
 
-            <!-- PANEL 0: FOH SUMMARY SPLIT INTO DAILY & FIXED MONTHLY -->
             <div class="foh-panel active" id="hppFohPanelSummary">
               <div class="table-wrap">
                 <table class="data-table">
@@ -755,7 +758,6 @@
               </div>
             </div>
 
-            <!-- PANEL 1: POWER & AMPERE BY MICRON & SPEED [DAILY] -->
             <div class="foh-panel" id="hppFohPanelPower">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
@@ -789,7 +791,6 @@
               </div>
             </div>
 
-            <!-- PANEL 2: DIRECT LABOR RATE [DAILY — SHIFT COORD, OPERATOR, HELPER] -->
             <div class="foh-panel" id="hppFohPanelDirect">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
@@ -819,7 +820,6 @@
               </div>
             </div>
 
-            <!-- PANEL 3: INDIRECT LABOR [FIXED MONTHLY — MILLHEAD, STAFF PROD, PPIC, QC, ADMIN, ETC.] -->
             <div class="foh-panel" id="hppFohPanelIndirect">
               <div class="subpanel-toolbar">
                 <div>
@@ -860,7 +860,6 @@
               </div>
             </div>
 
-            <!-- PANEL 4: PACKAGING & CARTON PRICE REFERENCE [DAILY] -->
             <div class="foh-panel" id="hppFohPanelPack">
               <div class="subpanel-toolbar">
                 <label class="checkbox-pill">
@@ -890,28 +889,39 @@
           </div>
         </section>
 
-        <!-- FORMULA CATALOG -->
+        <!-- FORMULA CATALOG (WITH HG / MG / EC + CUSTOM CATEGORIES & MARKET PRESETS + EXCEL) -->
         <section class="page" id="page-database-qc">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cat_title">Saved Formula Catalog (3L ABC &amp; 5L CABAC)</h3>
-                <p class="muted" id="catalogSubtitle">Saved outputs from Formulation Simulation 3L &amp; 5L — synced with Firestore</p>
+                <h3 data-i18n="cat_title">Formula Catalog &amp; Market Reference (HG / MG / EC — 3L &amp; 5L)</h3>
+                <p class="muted" id="catalogSubtitle">Industry reference &amp; custom formulas grouped by Product Category (HG, MG, EC) — synced with Formulation Simulation &amp; Firestore</p>
               </div>
               <div class="toolbar-actions">
+                <select id="dbCategoryFilter" class="select-compact" title="Filter by Product Category">
+                  <option value="ALL">All Categories (HG / MG / EC)</option>
+                </select>
                 <select id="dbLayerFilter" class="select-compact">
                   <option value="ALL">All Layer Structures</option>
                   <option value="3 Layer (ABC)">3 Layer (ABC)</option>
                   <option value="5 Layer (CABAC)">5 Layer (CABAC)</option>
                 </select>
                 <input type="search" id="dbSearch" class="input-search" placeholder="Search product / type..." />
+                <button type="button" class="btn-burgundy-ghost" id="btnManageCategories">⚙ Categories</button>
+                <input type="file" id="uploadCatalogExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" id="btnDlTplCatalog">Template</button>
+                <button type="button" class="btn-burgundy-ghost" id="btnUploadCatalog">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportCatalog">Download Excel</button>
               </div>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Product / Blend Type</th><th>Layer</th><th>Source</th>
+                    <th>Category (Jenis)</th>
+                    <th>Product / Blend Type</th>
+                    <th>Layer</th>
+                    <th>Source</th>
                     <th class="num">C4 %</th><th class="num">C6 %</th><th class="num">mLLDPE %</th>
                     <th class="num">Cling %</th><th class="num">Filler %</th><th class="num">Density</th>
                     <th class="num">Opt. Stretch</th><th class="num">Elong</th><th class="num">Tensile</th>
@@ -925,7 +935,7 @@
           </div>
         </section>
 
-        <!-- DAILY REPORT -->
+        <!-- DAILY REPORT (WITH EXCEL UPLOAD / DOWNLOAD + MODIFY & DELETE) -->
         <section class="page" id="page-daily-report">
           <div class="card">
             <div class="card-header">
@@ -938,6 +948,10 @@
                   <option value="2">Shift 2</option>
                   <option value="3">Shift 3</option>
                 </select>
+                <input type="file" id="uploadDrExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" id="btnDlTplDr">Template</button>
+                <button type="button" class="btn-burgundy-ghost" id="btnUploadDr">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportDr">Download Excel</button>
                 <button class="btn-primary" id="btnOpenAddReport" data-i18n="btn_add_log">+ Add Shift Log</button>
               </div>
             </div>
@@ -959,13 +973,19 @@
 
         <!-- CAPACITY & SPECS -->
         <section class="page" id="page-kapasitas">
-          <div class="card"><div class="card-header"><h3>A. Machine Line Database &amp; Capacity</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Status</th><th>Machine Model</th><th>Layer Structure</th><th class="num">Effective Width (mm)</th><th class="num">Max Speed (mpm)</th><th class="num">Max Cap (kg/h)</th><th class="num">Active Output (kg/h)</th><th class="num">Power (kW)</th><th class="num">Hrs/Mo</th><th class="num">Daily Output (kg)</th><th class="num">Monthly Output (kg)</th></tr></thead><tbody id="capLineBody"></tbody></table></div></div>
+          <div class="card">
+            <div class="card-header">
+              <h3>A. Machine Line Database &amp; Capacity</h3>
+              <button type="button" class="btn-ghost" id="btnExportKapasitas">Download Excel</button>
+            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Status</th><th>Machine Model</th><th>Layer Structure</th><th class="num">Effective Width (mm)</th><th class="num">Max Speed (mpm)</th><th class="num">Max Cap (kg/h)</th><th class="num">Active Output (kg/h)</th><th class="num">Power (kW)</th><th class="num">Hrs/Mo</th><th class="num">Daily Output (kg)</th><th class="num">Monthly Output (kg)</th></tr></thead><tbody id="capLineBody"></tbody></table></div>
+          </div>
           <div class="card"><div class="card-header"><h3>B. Capacity Projection &amp; Power Utilization</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Plant Scenario</th><th class="num">Lines</th><th class="num">Output (kg/h)</th><th class="num">Daily (Ton)</th><th class="num">Monthly (Ton)</th><th class="num">Resin/Mo (Ton)</th><th class="num">Power Load (kW)</th><th class="num">vs 1.730 kVA</th><th>Notes</th></tr></thead><tbody id="capExpansionBody"></tbody></table></div></div>
           <div class="card"><div class="card-header"><h3>C. Conversion Cost, FOH &amp; Waste Parameters per Line</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th class="num">Waste</th><th class="num">Operators</th><th class="num">Indirect/Mo</th><th class="num">Maint</th><th class="num">Depreciation</th><th class="num">Overhead</th><th class="num">Packaging</th><th class="num">Power/Hr</th><th class="num">Total FOH/Mo</th><th class="num">Conv. / kg</th></tr></thead><tbody id="capFohBody"></tbody></table></div></div>
           <div class="card"><div class="card-header"><h3>D. Machine Specifications — XHD-65/90/65-1850</h3></div><div class="spec-cards-grid" id="capMachineSpecs"></div></div>
         </section>
 
-        <!-- PPIC DEPT — 1. PLANNING PRODUCTION -->
+        <!-- PPIC DEPT — 1. PLANNING PRODUCTION (WITH DIRECT PPIC ACC BUTTON + EXCEL) -->
         <section class="page" id="page-ppic-planning">
           <div class="kpi-grid cols-4">
             <div class="kpi-card dark">
@@ -986,7 +1006,7 @@
             <div class="kpi-card accent">
               <div class="kpi-label" data-i18n="ppic_kpi_shortage">Remaining Shortage (Rolls)</div>
               <div class="kpi-value text-warning" id="ppicKpiShortage">0 Rolls</div>
-              <div class="kpi-meta" id="ppicKpiShortageSub">Synced with DR &amp; FG ACC</div>
+              <div class="kpi-meta" id="ppicKpiShortageSub">Synced with DR &amp; PPIC ACC</div>
             </div>
           </div>
 
@@ -994,7 +1014,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="ppic_plan_title">Production Schedule &amp; Job Order Control</h3>
-                <p class="muted">Synced with Daily Report (Production), Customer Margin &amp; Finish Good Manual ACC</p>
+                <p class="muted">Click "ACC Gudang" on any Job Order to input warehouse received quantity &amp; mark order Done when matched</p>
               </div>
               <div class="toolbar-actions">
                 <select id="ppicPlanStatusFilter" class="select-compact">
@@ -1007,6 +1027,7 @@
                 <input type="file" id="uploadPpicPlanExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
                 <button type="button" class="btn-ghost" id="btnDlTplPpicPlan">Template</button>
                 <button type="button" class="btn-burgundy-ghost" id="btnUploadPpicPlan">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportPpicPlan">Download Excel</button>
                 <button type="button" class="btn-primary" id="btnOpenAddJobOrder">+ Add Job Order</button>
               </div>
             </div>
@@ -1055,8 +1076,9 @@
               <div class="toolbar-actions">
                 <input type="search" id="rmSearch" class="input-search" placeholder="Search code / material..." />
                 <input type="file" id="uploadRmExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-                <button type="button" class="btn-ghost" data-dl-tpl="rm">Template Excel</button>
+                <button type="button" class="btn-ghost" data-dl-tpl="rm">Template</button>
                 <button type="button" class="btn-burgundy-ghost" data-trigger-upload="uploadRmExcel">Upload Excel</button>
+                <button type="button" class="btn-ghost" data-export-inv="rm">Download Excel</button>
                 <button type="button" class="btn-primary" data-add-inv="rm">+ Add RM Item</button>
               </div>
             </div>
@@ -1102,8 +1124,9 @@
               <div class="toolbar-actions">
                 <input type="search" id="auxSearch" class="input-search" placeholder="Search code / item..." />
                 <input type="file" id="uploadAuxExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-                <button type="button" class="btn-ghost" data-dl-tpl="aux">Template Excel</button>
+                <button type="button" class="btn-ghost" data-dl-tpl="aux">Template</button>
                 <button type="button" class="btn-burgundy-ghost" data-trigger-upload="uploadAuxExcel">Upload Excel</button>
+                <button type="button" class="btn-ghost" data-export-inv="aux">Download Excel</button>
                 <button type="button" class="btn-primary" data-add-inv="aux">+ Add Bahan Pembantu</button>
               </div>
             </div>
@@ -1171,13 +1194,14 @@
             <div class="card-header">
               <div>
                 <h3>2. Finish Good Stock Inventory</h3>
-                <p class="muted">Accepted goods ready for delivery — supports Excel upload &amp; manual updates synced to Firestore</p>
+                <p class="muted">Accepted goods ready for delivery — supports Excel upload &amp; download synced to Firestore</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="fgSearch" class="input-search" placeholder="Search FG / SPK / product..." />
                 <input type="file" id="uploadFgExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-                <button type="button" class="btn-ghost" data-dl-tpl="fg">Template Excel</button>
+                <button type="button" class="btn-ghost" data-dl-tpl="fg">Template</button>
                 <button type="button" class="btn-burgundy-ghost" data-trigger-upload="uploadFgExcel">Upload Excel</button>
+                <button type="button" class="btn-ghost" data-export-inv="fg">Download Excel</button>
                 <button type="button" class="btn-primary" data-add-inv="fg">+ Add FG Stock</button>
               </div>
             </div>
@@ -1222,8 +1246,9 @@
               <div class="toolbar-actions">
                 <input type="search" id="techSearch" class="input-search" placeholder="Search part code / name..." />
                 <input type="file" id="uploadTechExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
-                <button type="button" class="btn-ghost" data-dl-tpl="tech">Template Excel</button>
+                <button type="button" class="btn-ghost" data-dl-tpl="tech">Template</button>
                 <button type="button" class="btn-burgundy-ghost" data-trigger-upload="uploadTechExcel">Upload Excel</button>
+                <button type="button" class="btn-ghost" data-export-inv="tech">Download Excel</button>
                 <button type="button" class="btn-primary" data-add-inv="tech">+ Add Sparepart</button>
               </div>
             </div>
@@ -1251,9 +1276,7 @@
           </div>
         </section>
 
-        <!-- ================================================================
-             MAINTENANCE DEPT — 1. BBK (BON BARANG KELUAR) & MONTHLY EXPENSE
-        ================================================================ -->
+        <!-- MAINTENANCE DEPT — 1. BBK & MONTHLY EXPENSE -->
         <section class="page" id="page-maint-bbk">
           <div class="kpi-grid cols-4">
             <div class="kpi-card dark">
@@ -1278,7 +1301,6 @@
             </div>
           </div>
 
-          <!-- BON BARANG KELUAR (BBK) LOG TABLE -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -1298,6 +1320,7 @@
                 <input type="file" id="uploadMaintBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
                 <button type="button" class="btn-ghost" id="btnDlTplBbk">Template</button>
                 <button type="button" class="btn-burgundy-ghost" id="btnUploadBbk">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportBbk">Download Excel</button>
                 <button type="button" class="btn-primary" id="btnOpenAddBbk">+ Add BBK</button>
               </div>
             </div>
@@ -1325,7 +1348,6 @@
             </div>
           </div>
 
-          <!-- MONTHLY MAINTENANCE EXPENSE SUMMARY -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -1354,9 +1376,7 @@
           </div>
         </section>
 
-        <!-- ================================================================
-             MAINTENANCE DEPT — 2. DOWNTIME MONITOR & SCHEDULE MAINTENANCE
-        ================================================================ -->
+        <!-- MAINTENANCE DEPT — 2. DOWNTIME MONITOR & SCHEDULE MAINTENANCE -->
         <section class="page" id="page-maint-schedule">
           <div class="kpi-grid cols-4">
             <div class="kpi-card">
@@ -1381,7 +1401,6 @@
             </div>
           </div>
 
-          <!-- PREVENTIVE MAINTENANCE SCHEDULE -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -1395,6 +1414,10 @@
                   <option value="OVERDUE">Overdue</option>
                   <option value="DONE">Done</option>
                 </select>
+                <input type="file" id="uploadPmExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
+                <button type="button" class="btn-ghost" id="btnDlTplPm">Template</button>
+                <button type="button" class="btn-burgundy-ghost" id="btnUploadPm">Upload Excel</button>
+                <button type="button" class="btn-ghost" id="btnExportPm">Download Excel</button>
                 <button type="button" class="btn-primary" id="btnOpenAddPm">+ Add Maintenance Schedule</button>
               </div>
             </div>
@@ -1418,7 +1441,6 @@
             </div>
           </div>
 
-          <!-- MACHINE DOWNTIME LOG (AUTO-SYNCED FROM DAILY REPORT) -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -1483,20 +1505,94 @@
     </div>
   </div>
 
-  <!-- RENAME FORMULA MODAL -->
+  <!-- MANAGE PRODUCT CATEGORIES MODAL (HG / MG / EC + CUSTOM) -->
+  <div class="modal-backdrop" id="categoryModal">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <h3>Manage Product Categories (Jenis Produk)</h3>
+        <button class="icon-btn" id="closeCategoryModal">&times;</button>
+      </div>
+      <div class="form-grid">
+        <p style="font-size:12.5px;color:var(--text-muted);">
+          Default categories: <strong>HG</strong> (Manual Hand Wrap), <strong>MG</strong> (Machine Wrap), <strong>EC</strong> (Economy). You can add custom categories anytime — synced with Formulation Simulation &amp; Formula Catalog.
+        </p>
+        <div class="create-product-bar" style="margin-bottom:4px;">
+          <input type="text" id="newCatCode" placeholder="Code (e.g. SP)" maxlength="6" style="width:110px;text-transform:uppercase;" />
+          <input type="text" id="newCatLabel" placeholder="Category Name (e.g. Specialty / UV Film)" style="flex:1;min-width:180px;" />
+          <button type="button" class="btn-primary" id="btnAddCategory">+ Add</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Code</th><th>Category Name</th><th>Action</th></tr></thead>
+            <tbody id="categoryListBody"></tbody>
+          </table>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelCategoryModal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PPIC ACC RECONCILIATION MODAL (FROM PLANNING PRODUCTION) -->
+  <div class="modal-backdrop" id="ppicAccModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3>PPIC ACC — Verifikasi Penerimaan Gudang</h3>
+        <button class="icon-btn" id="closePpicAccModal">&times;</button>
+      </div>
+      <form id="ppicAccForm" class="form-grid cols-2">
+        <input type="hidden" id="accModalSpk" value="" />
+        <div class="kv-row span-2">
+          <span id="accModalCustomer">-</span>
+          <strong id="accModalSpkLabel">-</strong>
+        </div>
+        <div class="kv-row">
+          <span>Order Qty</span>
+          <strong id="accModalOrderQty">0 Rolls</strong>
+        </div>
+        <div class="kv-row">
+          <span>Produksi (DR)</span>
+          <strong id="accModalDrQty">0 Rolls</strong>
+        </div>
+        <div class="field span-2">
+          <label for="accModalReceivedQty">Jumlah Diterima di Gudang PPIC (Rolls)</label>
+          <input type="number" id="accModalReceivedQty" min="0" step="1" required />
+        </div>
+        <div class="field span-2">
+          <label for="accModalNote">Catatan Pencocokan (PPIC &amp; Produksi)</label>
+          <input type="text" id="accModalNote" placeholder="Sesuai / Reject 10 roll edge defect..." />
+        </div>
+        <div class="kv-row span-2" id="accModalPreviewRow">
+          <span>Status Rekonsiliasi</span>
+          <strong id="accModalPreviewStatus">-</strong>
+        </div>
+        <div class="modal-actions span-2">
+          <button type="button" class="btn-ghost" id="cancelPpicAccModal">Cancel</button>
+          <button type="submit" class="btn-success" id="confirmPpicAccBtn">✓ Simpan ACC Gudang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RENAME / EDIT FORMULA MODAL -->
   <div class="modal-backdrop" id="renameCatalogModal">
-    <div class="modal" style="max-width:440px;">
+    <div class="modal" style="max-width:460px;">
       <div class="modal-header">
         <h3 data-i18n="ren_cat_title">Edit Product / Formula Name</h3>
         <button class="icon-btn" id="closeRenameCatalogModal">&times;</button>
       </div>
       <form id="renameCatalogForm" class="form-grid">
         <p style="font-size:13px;color:var(--text-muted);" data-i18n="ren_cat_desc">
-          The updated product name will sync automatically across Formula Catalog, Formulation Simulation 3L&amp;5L, Production Cost Reference, Dashboard, and Firestore.
+          The updated product name &amp; category will sync automatically across Formula Catalog, Formulation Simulation 3L&amp;5L, Dashboard, and Firestore.
         </p>
         <div class="kv-row">
           <span id="renameCatalogTargetLayer">3 Layer (ABC)</span>
           <strong id="renameCatalogOldName">-</strong>
+        </div>
+        <div class="field">
+          <label for="renameCatalogCategory">Product Category (Jenis Produk)</label>
+          <select id="renameCatalogCategory"></select>
         </div>
         <div class="field">
           <label for="renameCatalogInput" data-i18n="ren_cat_label">New Product / Blend Name</label>
@@ -1504,7 +1600,7 @@
         </div>
         <div class="modal-actions">
           <button type="button" class="btn-ghost" id="cancelRenameCatalogModal" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="btn-primary" id="confirmRenameCatalogBtn" data-i18n="save_name">Save Name</button>
+          <button type="submit" class="btn-primary" id="confirmRenameCatalogBtn" data-i18n="save_name">Save Changes</button>
         </div>
       </form>
     </div>
@@ -1591,7 +1687,7 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT DAILY PRODUCTION LOG MODAL (DAILY ONLY FOR SHIFT COORDINATOR) -->
+  <!-- ADD / EDIT DAILY PRODUCTION LOG MODAL -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
@@ -1601,7 +1697,6 @@
       <form id="addReportForm" class="form-grid cols-3">
         <input type="hidden" id="mrEditId" value="" />
         <input type="hidden" id="mrEditIdx" value="" />
-        <!-- Auto-calculated Power fields kept in background (hidden from shift head UI) -->
         <input type="hidden" id="mrAmpere" value="250" />
         <input type="hidden" id="mrCoeff" value="0.41" />
 
@@ -1624,7 +1719,6 @@
           <input type="number" id="mrDirectOps" value="3" readonly class="locked-cell" title="Auto-calculated: Shift Coordinator (1) + Operators + Helpers" />
         </div>
 
-        <!-- DYNAMIC OPERATORS & HELPERS -->
         <div class="field span-3">
           <div class="crew-panel">
             <div class="crew-col">
@@ -1649,11 +1743,6 @@
           <label>Product</label>
           <select id="mrProduct">
             <option>Hand Roll Stretch Film (17µm)</option>
-            <option>Machine Roll Stretch Film (23µm)</option>
-            <option>Down-Gauge Film (12µm)</option>
-            <option>Super Pre-Stretch Film (20µm)</option>
-            <option>Economy / Filler Film (18µm)</option>
-            <option>Baby Roll Stretch Film (15µm)</option>
           </select>
         </div>
 
@@ -1694,14 +1783,7 @@
         <datalist id="customerSuggestionsList"></datalist>
         <div class="field span-2">
           <label>Product Type</label>
-          <select id="joProduct">
-            <option>Hand Roll Stretch Film (17µm)</option>
-            <option>Machine Roll Stretch Film (23µm)</option>
-            <option>Down-Gauge Film (12µm)</option>
-            <option>Super Pre-Stretch Film (20µm)</option>
-            <option>Economy / Filler Film (18µm)</option>
-            <option>Baby Roll Stretch Film (15µm)</option>
-          </select>
+          <select id="joProduct"></select>
         </div>
         <div class="field">
           <label>Machine Line</label>
@@ -1749,7 +1831,7 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT MAINTENANCE BBK MODAL (BON BARANG KELUAR) -->
+  <!-- ADD / EDIT MAINTENANCE BBK MODAL -->
   <div class="modal-backdrop" id="bbkModal">
     <div class="modal" style="max-width:660px;">
       <div class="modal-header">
@@ -1760,31 +1842,19 @@
         <input type="hidden" id="bbkEditId" value="" />
         <div class="field span-3">
           <label for="bbkPartPick">Pick from Gudang Teknik (Optional — Auto-fills Code, Name &amp; Price)</label>
-          <select id="bbkPartPick">
-            <option value="">-- Manual Input --</option>
-          </select>
+          <select id="bbkPartPick"><option value="">-- Manual Input --</option></select>
         </div>
         <div class="field"><label>Date</label><input type="date" id="bbkDate" required /></div>
         <div class="field"><label>BBK No.</label><input type="text" id="bbkNo" placeholder="BBK-1223-01" required /></div>
         <div class="field">
           <label>Line / Machine</label>
-          <select id="bbkLine">
-            <option>Line 1</option>
-            <option>Line 2</option>
-            <option>Line 3</option>
-            <option>Line 4</option>
-            <option>Utility / General</option>
-          </select>
+          <select id="bbkLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option><option>Utility / General</option></select>
         </div>
         <div class="field"><label>Part Code</label><input type="text" id="bbkCode" placeholder="SP-SCR-40" required /></div>
         <div class="field span-2"><label>Sparepart / Wearpart Name</label><input type="text" id="bbkName" placeholder="Screen Changer Mesh 40/80/40" required /></div>
         <div class="field">
           <label>Category</label>
-          <select id="bbkCategory">
-            <option value="Sparepart">Sparepart</option>
-            <option value="Wearpart">Wearpart</option>
-            <option value="Consumable / Oil">Consumable / Oil</option>
-          </select>
+          <select id="bbkCategory"><option value="Sparepart">Sparepart</option><option value="Wearpart">Wearpart</option><option value="Consumable / Oil">Consumable / Oil</option></select>
         </div>
         <div class="field"><label>Qty</label><input type="number" id="bbkQty" value="1" min="0.01" step="0.01" required /></div>
         <div class="field"><label>Unit</label><input type="text" id="bbkUnit" value="pcs" required /></div>
@@ -1809,44 +1879,23 @@
         <input type="hidden" id="pmEditId" value="" />
         <div class="field">
           <label>Line / Equipment</label>
-          <select id="pmLine">
-            <option>Line 1</option>
-            <option>Line 2</option>
-            <option>Line 3</option>
-            <option>Line 4</option>
-            <option>Chiller &amp; Compressor</option>
-            <option>Electrical / Transformer</option>
-          </select>
+          <select id="pmLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option><option>Chiller &amp; Compressor</option><option>Electrical / Transformer</option></select>
         </div>
         <div class="field">
           <label>Maintenance Type</label>
-          <select id="pmType">
-            <option value="Preventive">Preventive</option>
-            <option value="Corrective">Corrective</option>
-            <option value="Calibration">Calibration</option>
-            <option value="Overhaul">Overhaul</option>
-          </select>
+          <select id="pmType"><option value="Preventive">Preventive</option><option value="Corrective">Corrective</option><option value="Calibration">Calibration</option><option value="Overhaul">Overhaul</option></select>
         </div>
         <div class="field span-2"><label>Maintenance Task</label><input type="text" id="pmTask" placeholder="Die lip cleaning, heater check &amp; gearbox oil inspect" required /></div>
         <div class="field">
           <label>Frequency</label>
-          <select id="pmFreq">
-            <option value="Weekly">Weekly</option>
-            <option value="Bi-Weekly">Bi-Weekly</option>
-            <option value="Monthly">Monthly</option>
-            <option value="Quarterly">Quarterly</option>
-            <option value="One-Time">One-Time</option>
-          </select>
+          <select id="pmFreq"><option value="Weekly">Weekly</option><option value="Bi-Weekly">Bi-Weekly</option><option value="Monthly">Monthly</option><option value="Quarterly">Quarterly</option><option value="One-Time">One-Time</option></select>
         </div>
         <div class="field"><label>PIC Technician</label><input type="text" id="pmPic" placeholder="Tim Electrical / Mechanical" required /></div>
         <div class="field"><label>Last Done Date</label><input type="date" id="pmLastDate" /></div>
         <div class="field"><label>Next Due Date</label><input type="date" id="pmNextDate" required /></div>
         <div class="field span-2">
           <label>Status</label>
-          <select id="pmStatus">
-            <option value="SCHEDULED">Scheduled</option>
-            <option value="DONE">Done</option>
-          </select>
+          <select id="pmStatus"><option value="SCHEDULED">Scheduled</option><option value="DONE">Done</option></select>
         </div>
         <div class="modal-actions span-2">
           <button type="button" class="btn-ghost" id="cancelPmModal">Cancel</button>
