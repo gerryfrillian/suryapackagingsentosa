@@ -52,10 +52,7 @@ if (typeof firebase !== "undefined") {
 
 // Atur email & role sesuai akun yang dibuat di Firebase Console
 const USER_ROLE_MAP = {
-  "admin@sps.com": "ADMIN",
-  "produksi@sps.com": "PRODUKSI",
-  "ppic@sps.com": "PPIC",
-  "maintenance@sps.com": "MAINTENANCE"
+  "gerryfrillian@spscorporate.com": "ADMIN",
 };
 
 const ROLE_ALLOWED_PAGES = {
@@ -78,13 +75,22 @@ function isPageAllowedForRole(pageId, role) {
 
 function applyRolePermissions(role) {
   currentUserRole = role;
-  // ADMIN otomatis membuka semua halaman yang sebelumnya dikunci password lokal
-  if (role === "ADMIN") {
-    PROTECTED_PAGES.forEach((p) => { unlockedPages[p] = true; });
-  } else {
-    unlockedPages = {};
-  }
   updateLockIcons();
+     if (role === "ADMIN") {
+    PROTECTED_PAGES.forEach((p) => { unlockedPages[p] = true; });
+  }
+
+
+  // Tampilkan kembali SEMUA menu di sidebar
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.style.display = "";
+  });
+
+  // Tampilkan kembali tombol Full Excel Report
+  const fullBtn = document.getElementById("btnExportFullExcel");
+  if (fullBtn) fullBtn.style.display = "";
+}
+
 
   // Sembunyikan menu sidebar yang tidak diizinkan untuk role tersebut
   document.querySelectorAll(".nav-item").forEach((btn) => {
