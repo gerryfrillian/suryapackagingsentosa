@@ -1,6 +1,7 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — PRODUCTION & COST WEB SYSTEM
-   Integrated MES: HG/MG/EC Product Categories & Market Formula Catalog,
+   Integrated MES: Firebase Auth + Per-Department Lock/Unlock,
+   HG/MG/EC Product Categories & Market Formula Catalog,
    Formulation Simulation 3L&5L, Production Cost Report (Daily + Fixed),
    PPIC Planning & Direct Warehouse ACC, Maintenance BBK/PM,
    Full Branded Burgundy ExcelJS Presentation Export & Firestore Sync
@@ -19,6 +20,10 @@ const firebaseConfig = {
 };
 
 let db = null;
+let auth = null;
+let firebaseSyncStarted = false;
+let currentUserRole = null;
+let currentUserEmail = "";
 let isApplyingRemote = false;
 let saveConfigTimer = null;
 let pendingConfigLabel = "";
@@ -40,125 +45,7 @@ const SESSION_CLIENT_ID = "cli_" + Math.random().toString(36).slice(2, 10) + "_"
 if (typeof firebase !== "undefined") {
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   db = firebase.firestore();
-   let auth = null;
-let firebaseSyncStarted = false;
-let currentUserRole = null;
-
-if (typeof firebase !== "undefined") {
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  db = firebase.firestore();
   if (firebase.auth) auth = firebase.auth();
-}
-
-// Atur email & role sesuai akun yang dibuat di Firebase Console
-const USER_ROLE_MAP = {
-  "gerryfrillian00@gmail.com": "ADMIN",
-};
-
-const ROLE_ALLOWED_PAGES = {
-  ADMIN: "ALL",
-  PRODUKSI: ["page-home", "page-database-qc", "page-daily-report", "page-kapasitas"],
-  PPIC: ["page-home", "page-daily-report", "page-ppic-planning", "page-ppic-rm", "page-ppic-aux", "page-ppic-fg", "page-ppic-tech"],
-  MAINTENANCE: ["page-home", "page-ppic-tech", "page-maint-bbk", "page-maint-schedule", "page-kapasitas"]
-};
-
-function getRoleForEmail(email) {
-  return USER_ROLE_MAP[String(email || "").trim().toLowerCase()] || "PRODUKSI";
-}
-
-function isPageAllowedForRole(pageId, role) {
-  const allowed = ROLE_ALLOWED_PAGES[role];
-  if (!allowed) return false;
-  if (allowed === "ALL") return true;
-  return allowed.includes(pageId);
-}
-
-function applyRolePermissions(role) {
-  currentUserRole = role;
-  updateLockIcons();
-     if (role === "ADMIN") {
-    PROTECTED_PAGES.forEach((p) => { unlockedPages[p] = true; });
-  }
-
-
-  // Tampilkan kembali SEMUA menu di sidebar
-  document.querySelectorAll(".nav-item").forEach((btn) => {
-    btn.style.display = "";
-  });
-
-  // Tampilkan kembali tombol Full Excel Report
-  const fullBtn = document.getElementById("btnExportFullExcel");
-  if (fullBtn) fullBtn.style.display = "";
-}
-
-
-  // Sembunyikan menu sidebar yang tidak diizinkan untuk role tersebut
-  document.querySelectorAll(".nav-item").forEach((btn) => {
-    const allowed = isPageAllowedForRole(btn.dataset.page, role);
-    btn.style.display = allowed ? "" : "none";
-  });
-
-  // Sembunyikan tombol Full Excel Report untuk non-ADMIN jika diperlukan
-  const fullBtn = document.getElementById("btnExportFullExcel");
-  if (fullBtn) fullBtn.style.display = role === "ADMIN" ? "" : "none";
-}
-
-function initFirebaseAuth() {
-  const overlay = document.getElementById("authOverlay");
-  const form = document.getElementById("authLoginForm");
-  const errEl = document.getElementById("authErrorMsg");
-  const loginBtn = document.getElementById("authLoginBtn");
-  const userBadge = document.getElementById("authUserBadge");
-
-  if (!auth) {
-    if (overlay) overlay.classList.add("hidden");
-    initFirebaseSync();
-    return;
-  }
-
-  form?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    errEl.style.display = "none";
-    loginBtn.disabled = true;
-    loginBtn.textContent = "Memverifikasi...";
-    try {
-      const email = document.getElementById("authEmail").value.trim();
-      const pass = document.getElementById("authPassword").value;
-      await auth.signInWithEmailAndPassword(email, pass);
-    } catch (err) {
-      errEl.textContent = "Email atau password salah, atau akun tidak terdaftar.";
-      errEl.style.display = "block";
-    } finally {
-      loginBtn.disabled = false;
-      loginBtn.textContent = "🔒 Sign In to MES";
-    }
-  });
-
-  document.getElementById("btnAuthLogout")?.addEventListener("click", async () => {
-    await auth.signOut();
-    window.location.reload();
-  });
-
-  auth.onAuthStateChanged((user) => {
-    if (user) {
-      const role = getRoleForEmail(user.email);
-      applyRolePermissions(role);
-      if (overlay) overlay.classList.add("hidden");
-      if (userBadge) userBadge.style.display = "inline-flex";
-      document.getElementById("authUserEmail").textContent = user.email;
-      document.getElementById("authUserRole").textContent = role;
-
-      if (!firebaseSyncStarted) {
-        firebaseSyncStarted = true;
-        initFirebaseSync();
-      }
-    } else {
-      if (overlay) overlay.classList.remove("hidden");
-      if (userBadge) userBadge.style.display = "none";
-    }
-  });
-}
-
 }
 
 /* ============================================================================
@@ -468,7 +355,7 @@ const I18N = {
     maint_kpi_rp_kg: "Avg Sparepart Cost / kg",
     maint_kpi_bbk_cnt: "Total BBK Transactions",
     dept_placeholder: "Reserved for future configuration.",
-    pwd_enter: "Enter Password",
+    pwd_enter: "Enter Department / Admin Password",
     pwd_err: "Incorrect password!",
     cancel: "Cancel",
     unlock: "Unlock",
@@ -589,7 +476,7 @@ const I18N = {
     maint_kpi_rp_kg: "Rata-rata Biaya Sparepart / kg",
     maint_kpi_bbk_cnt: "Total Transaksi BBK",
     dept_placeholder: "Disiapkan untuk konfigurasi berikutnya.",
-    pwd_enter: "Masukkan Sandi",
+    pwd_enter: "Masukkan Sandi Departemen / Admin",
     pwd_err: "Sandi salah!",
     cancel: "Batal",
     unlock: "Buka Kunci",
@@ -648,11 +535,224 @@ const PAGE_META_I18N = {
   }
 };
 
-const PROTECTED_PAGES = ["page-dashboard", "page-simulasi", "page-cost-report", "page-customer-margin", "page-hpp"];
-const MENU_PASSWORD = "spsfilm";
-let unlockedPages = {};
+/* ============================================================================
+   ACCESS CONTROL — FIREBASE AUTH + PER-DEPARTMENT LOCK / UNLOCK
+============================================================================ */
+const USER_ROLE_MAP = {
+  "gerryfrillian@sps.com": "ADMIN",
+  "gerryfrillian@spscorporate.com": "ADMIN",
+  "prod.spsfilm@sps.com": "PRODUCTION",
+  "ppic.spsfilm@sps.com": "PPIC",
+  "qc.spsfilm@sps.com": "QC",
+  "maint.spsfilm@spscorporate.com": "MAINTENANCE",
+  "maint.spsfilm@sps.com": "MAINTENANCE"
+};
+
+const DEPT_PASSWORDS = {
+  ADMIN: "Admspsfilm",
+  PRODUCTION: "Prod-spsfilm",
+  PPIC: "Ppic-spsfilm",
+  QC: "Qc-spsfilm",
+  MAINTENANCE: "Maint-spsfilm"
+};
+
+const DEPT_LABELS = {
+  ADMIN: "Admin",
+  PRODUCTION: "Production Dept",
+  PPIC: "PPIC Dept",
+  QC: "QC Dept",
+  MAINTENANCE: "Maintenance Dept"
+};
+
+const PAGE_DEPARTMENT_MAP = {
+  "page-dashboard": "PRODUCTION",
+  "page-simulasi": "PRODUCTION",
+  "page-cost-report": "PRODUCTION",
+  "page-customer-margin": "PRODUCTION",
+  "page-database-qc": "PRODUCTION",
+  "page-daily-report": "PRODUCTION",
+  "page-hpp": "PRODUCTION",
+  "page-kapasitas": "PRODUCTION",
+  "page-ppic-planning": "PPIC",
+  "page-ppic-rm": "PPIC",
+  "page-ppic-aux": "PPIC",
+  "page-ppic-fg": "PPIC",
+  "page-ppic-tech": "PPIC",
+  "page-maint-bbk": "MAINTENANCE",
+  "page-maint-schedule": "MAINTENANCE",
+  "page-qc": "QC"
+};
+
+const PROTECTED_PAGES = Object.keys(PAGE_DEPARTMENT_MAP);
+let unlockedDepartments = {};
 let pendingProtectedPage = null;
 
+function getRoleForEmail(email) {
+  return USER_ROLE_MAP[String(email || "").trim().toLowerCase()] || "GUEST";
+}
+
+function isPageUnlocked(pageId) {
+  if (pageId === "page-home") return true;
+  if (currentUserRole === "ADMIN" || unlockedDepartments.ADMIN) return true;
+  const dept = PAGE_DEPARTMENT_MAP[pageId];
+  if (!dept) return true;
+  return !!unlockedDepartments[dept];
+}
+
+function updateLockIcons() {
+  PROTECTED_PAGES.forEach((pageId) => {
+    const el = document.getElementById("lock-" + pageId);
+    if (el) el.textContent = isPageUnlocked(pageId) ? "🔓" : "🔒";
+  });
+}
+
+function applyRolePermissions(role) {
+  currentUserRole = role;
+  unlockedDepartments = {};
+  if (role === "ADMIN") {
+    Object.keys(DEPT_PASSWORDS).forEach((d) => { unlockedDepartments[d] = true; });
+  } else if (DEPT_PASSWORDS[role]) {
+    unlockedDepartments[role] = true;
+  }
+
+  // Pastikan SEMUA menu tetap tampil di sidebar (yang beda departemen berstatus terkunci 🔒)
+  document.querySelectorAll(".nav-item").forEach((btn) => { btn.style.display = ""; });
+  const fullBtn = document.getElementById("btnExportFullExcel");
+  if (fullBtn) fullBtn.style.display = "";
+
+  updateLockIcons();
+}
+
+function initFirebaseAuth() {
+  const overlay = document.getElementById("authOverlay");
+  const form = document.getElementById("authLoginForm");
+  const errEl = document.getElementById("authErrorMsg");
+  const loginBtn = document.getElementById("authLoginBtn");
+  const userBadge = document.getElementById("authUserBadge");
+
+  if (!auth) {
+    applyRolePermissions("ADMIN");
+    if (overlay) overlay.classList.add("hidden");
+    initFirebaseSync();
+    return;
+  }
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errEl.style.display = "none";
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Memverifikasi...";
+    try {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      await auth.signInWithEmailAndPassword(email, pass);
+    } catch (err) {
+      errEl.textContent = "Email atau password salah, atau akun belum terdaftar di Firebase Auth.";
+      errEl.style.display = "block";
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = "🔒 Sign In to MES";
+    }
+  });
+
+  document.getElementById("btnAuthLogout")?.addEventListener("click", async () => {
+    await auth.signOut();
+    window.location.reload();
+  });
+
+  auth.onAuthStateChanged((user) => {
+    if (user) {
+      currentUserEmail = user.email || "";
+      const role = getRoleForEmail(currentUserEmail);
+      applyRolePermissions(role);
+      if (overlay) overlay.classList.add("hidden");
+      if (userBadge) userBadge.style.display = "inline-flex";
+      const emailEl = document.getElementById("authUserEmail");
+      const roleEl = document.getElementById("authUserRole");
+      if (emailEl) emailEl.textContent = currentUserEmail;
+      if (roleEl) roleEl.textContent = DEPT_LABELS[role] || role;
+
+      if (!firebaseSyncStarted) {
+        firebaseSyncStarted = true;
+        initFirebaseSync();
+      }
+    } else {
+      currentUserEmail = "";
+      currentUserRole = null;
+      unlockedDepartments = {};
+      updateLockIcons();
+      if (overlay) overlay.classList.remove("hidden");
+      if (userBadge) userBadge.style.display = "none";
+    }
+  });
+}
+
+function openPageDirectly(target) {
+  if (target === "page-formulasi-3l") { state.activeLayerKey = "3L"; target = "page-simulasi"; }
+  else if (target === "page-formulasi-5l") { state.activeLayerKey = "5L"; target = "page-simulasi"; }
+  else if (target === "page-ppic") target = "page-ppic-planning";
+
+  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === target));
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === target));
+
+  const [title, sub] = (PAGE_META_I18N[state.lang] || PAGE_META_I18N.en)[target] || ["Welcome", ""];
+  document.getElementById("topbarTitle").textContent = title;
+  document.getElementById("topbarSubtitle").textContent = sub;
+  document.getElementById("sidebar").classList.remove("open");
+
+  if (target === "page-dashboard") renderDashboard();
+  if (target === "page-simulasi") renderFormulationSimulationPage();
+  if (target === "page-cost-report") renderCostReportPage();
+  if (target === "page-customer-margin") renderCustomerMarginPage();
+  if (target === "page-hpp") renderHppPage();
+  if (target === "page-database-qc") renderDatabaseQc();
+  if (target === "page-daily-report") renderDailyReport();
+  if (target === "page-ppic-planning") renderPpicPlanningPage();
+  if (target === "page-ppic-rm") renderPpicInventoryPage("rm");
+  if (target === "page-ppic-aux") renderPpicInventoryPage("aux");
+  if (target === "page-ppic-fg") renderPpicFgPage();
+  if (target === "page-ppic-tech") renderPpicInventoryPage("tech");
+  if (target === "page-maint-bbk") renderMaintBbkPage();
+  if (target === "page-maint-schedule") renderMaintSchedulePage();
+}
+
+function openPasswordModal(targetPage) {
+  pendingProtectedPage = targetPage;
+  const dept = PAGE_DEPARTMENT_MAP[targetPage] || "ADMIN";
+  const deptLabel = DEPT_LABELS[dept] || "Protected Menu";
+  document.getElementById("passwordModalTitle").textContent = `🔒 ${deptLabel} Access`;
+  const hintEl = document.getElementById("passwordModalHint");
+  if (hintEl) {
+    hintEl.textContent = state.lang === "id"
+      ? `Masukkan sandi ${deptLabel} (atau sandi Admin) untuk membuka menu ini.`
+      : `Enter ${deptLabel} password (or Admin password) to unlock this menu.`;
+  }
+  document.getElementById("passwordInput").value = "";
+  document.getElementById("passwordError").style.display = "none";
+  document.getElementById("passwordModal").classList.add("open");
+  document.getElementById("passwordInput").focus();
+}
+
+function closePasswordModal() {
+  pendingProtectedPage = null;
+  document.getElementById("passwordModal")?.classList.remove("open");
+}
+
+function navigateToPage(target) {
+  let resolved = target;
+  if (resolved === "page-formulasi-3l" || resolved === "page-formulasi-5l") resolved = "page-simulasi";
+  if (resolved === "page-ppic") resolved = "page-ppic-planning";
+
+  if (!isPageUnlocked(resolved)) {
+    openPasswordModal(resolved);
+    return;
+  }
+  openPageDirectly(target);
+}
+
+/* ============================================================================
+   RESIN, PRODUCT CATEGORIES (HG / MG / EC) & MARKET FORMULA PRESETS
+============================================================================ */
 const RESIN_LIST = [
   { key: "c4", name: "LLDPE C4 (Butene) — Base Resin", price: 17500 },
   { key: "c6", name: "LLDPE C6 (Hexene) — High Toughness", price: 18800 },
@@ -661,9 +761,6 @@ const RESIN_LIST = [
   { key: "filler", name: "Filler CaCO3 / Oxo-Bio — Core Layer B", price: 9500 }
 ];
 
-/* ============================================================================
-   PRODUCT CATEGORIES (HG / MG / EC + CUSTOMIZABLE) & MARKET FORMULA PRESETS
-============================================================================ */
 const DEFAULT_PRODUCT_CATEGORIES = [
   { code: "HG", label: "Manual Hand Wrap (HG)", isDefault: true },
   { code: "MG", label: "Machine Wrap (MG)", isDefault: true },
@@ -671,7 +768,6 @@ const DEFAULT_PRODUCT_CATEGORIES = [
 ];
 
 const MARKET_FORMULA_PRESETS = [
-  // --- HG: MANUAL HAND WRAP ---
   {
     category: "HG", name: "HG-01. Standard Hand Wrap (17–20 µm)", thickness: 17, lineSpeed: 150,
     matrix: { c4: [0.75, 0.65, 0.75], c6: [0.20, 0.30, 0.25], mlldpe: [0.00, 0.05, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
@@ -696,8 +792,6 @@ const MARKET_FORMULA_PRESETS = [
     category: "HG", name: "HG-00. RnD Custom Hand", thickness: 17, lineSpeed: 150,
     matrix: { c4: [0.55, 0.50, 0.60], c6: [0.25, 0.25, 0.25], mlldpe: [0.15, 0.20, 0.15], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.05, 0.00] }
   },
-
-  // --- MG: MACHINE WRAP ---
   {
     category: "MG", name: "MG-01. Standard Machine Wrap 150–200% (20–23 µm)", thickness: 23, lineSpeed: 145,
     matrix: { c4: [0.50, 0.35, 0.50], c6: [0.35, 0.45, 0.35], mlldpe: [0.10, 0.20, 0.15], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
@@ -718,8 +812,6 @@ const MARKET_FORMULA_PRESETS = [
     category: "MG", name: "MG-05. Ultra Down-Gauge Machine (12–15 µm)", thickness: 15, lineSpeed: 145,
     matrix: { c4: [0.20, 0.00, 0.20], c6: [0.30, 0.40, 0.30], mlldpe: [0.45, 0.60, 0.50], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
   },
-
-  // --- EC: ECONOMY ---
   {
     category: "EC", name: "EC-01. Economy Filler 10% (17–20 µm)", thickness: 18, lineSpeed: 150,
     matrix: { c4: [0.75, 0.65, 0.75], c6: [0.20, 0.25, 0.25], mlldpe: [0.00, 0.00, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.10, 0.00] }
@@ -864,30 +956,14 @@ function buildDefaultCatalog() {
   const list = [];
   MARKET_FORMULA_PRESETS.forEach((p, idx) => {
     list.push({
-      id: `3L|${p.name}`,
-      name: p.name,
-      category: p.category,
-      layerKey: "3L",
-      layerLabel: "3 Layer (ABC)",
-      source: "Market Preset",
-      shares: [0.25, 0.50, 0.25],
-      matrix: cloneMatrix(p.matrix),
-      thickness: p.thickness,
-      lineSpeed: p.lineSpeed,
-      updatedAt: 10 + idx
+      id: `3L|${p.name}`, name: p.name, category: p.category, layerKey: "3L", layerLabel: "3 Layer (ABC)",
+      source: "Market Preset", shares: [0.25, 0.50, 0.25], matrix: cloneMatrix(p.matrix),
+      thickness: p.thickness, lineSpeed: p.lineSpeed, updatedAt: 10 + idx
     });
     list.push({
-      id: `5L|${p.name}`,
-      name: p.name,
-      category: p.category,
-      layerKey: "5L",
-      layerLabel: "5 Layer (CABAC)",
-      source: "Market Preset",
-      shares: [0.223, 0.554, 0.223],
-      matrix: cloneMatrix(p.matrix),
-      thickness: p.thickness,
-      lineSpeed: p.lineSpeed,
-      updatedAt: 100 + idx
+      id: `5L|${p.name}`, name: p.name, category: p.category, layerKey: "5L", layerLabel: "5 Layer (CABAC)",
+      source: "Market Preset", shares: [0.223, 0.554, 0.223], matrix: cloneMatrix(p.matrix),
+      thickness: p.thickness, lineSpeed: p.lineSpeed, updatedAt: 100 + idx
     });
   });
   return list;
@@ -906,9 +982,7 @@ function makeMicronSpeedKey(micron, speed = MAX_LINE_SPEED_MPM) {
 
 function parseMicronSpeedKey(key) {
   const parts = String(key || "").split("@");
-  const micron = Math.round(Number(parts[0]) || 17);
-  const speed = Math.round(Number(parts[1]) || MAX_LINE_SPEED_MPM);
-  return { micron, speed };
+  return { micron: Math.round(Number(parts[0]) || 17), speed: Math.round(Number(parts[1]) || MAX_LINE_SPEED_MPM) };
 }
 
 function getDefaultAmpereForMicron(micron) {
@@ -1369,7 +1443,7 @@ function syncProductSelectOptions() {
 }
 
 /* ============================================================================
-   CATALOG & FORMULATION HELPERS (CATEGORY-AWARE HG / MG / EC + CUSTOM)
+   CATALOG & FORMULATION HELPERS
 ============================================================================ */
 function getRecipesForLayer(layerKey, categoryFilter = null) {
   const fromCatalog = state.catalog
@@ -1429,26 +1503,18 @@ async function saveCurrentFormToCatalog(layerKey, customName = null, sourceLabel
   if (!targetName) return false;
 
   const isEditing = !!state.modifyUnlocked[layerKey];
-  const matrixToSave = cloneMatrix(
-    isEditing ? formObj.custom : getCompositionMatrix(layerKey, formObj, formObj.recipe)
-  );
+  const matrixToSave = cloneMatrix(isEditing ? formObj.custom : getCompositionMatrix(layerKey, formObj, formObj.recipe));
   formObj.custom = cloneMatrix(matrixToSave);
 
   const catCode = String(customCategory || formObj.category || inferCategoryFromName(targetName)).toUpperCase();
   const calc = calcFormulation(layerKey, formObj, formObj.recipe);
   const entry = {
-    id: `${layerKey}|${targetName}`,
-    name: targetName,
-    category: catCode,
-    layerKey,
-    layerLabel: is3L ? "3 Layer (ABC)" : "5 Layer (CABAC)",
-    source: sourceLabel,
-    shares: [...formObj.shares],
-    matrix: matrixToSave,
+    id: `${layerKey}|${targetName}`, name: targetName, category: catCode, layerKey,
+    layerLabel: is3L ? "3 Layer (ABC)" : "5 Layer (CABAC)", source: sourceLabel,
+    shares: [...formObj.shares], matrix: matrixToSave,
     thickness: Number(formObj.thickness) || 17,
     lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(formObj.lineSpeed) || 150),
-    output: Number(calc.output.toFixed(1)),
-    updatedAt: Date.now()
+    output: Number(calc.output.toFixed(1)), updatedAt: Date.now()
   };
 
   state.deletedCatalogIds = state.deletedCatalogIds.filter((id) => id !== entry.id);
@@ -1499,37 +1565,17 @@ async function renameCatalogEntryInFirebase(catalogId, rawNewName, newCategory =
   const catCode = String(newCategory || item.category || inferCategoryFromName(newName)).toUpperCase();
 
   const newId = `${item.layerKey}|${newName}`;
-  const duplicate = state.catalog.find(
-    (c) => c.id === newId && c.id !== catalogId && !state.deletedCatalogIds.includes(c.id)
-  );
-  if (duplicate) {
-    showToast("warning", state.lang === "id" ? "Nama Sudah Digunakan" : "Name Already Exists", `"${newName}" already exists.`);
-    return false;
-  }
+  const duplicate = state.catalog.find((c) => c.id === newId && c.id !== catalogId && !state.deletedCatalogIds.includes(c.id));
+  if (duplicate) { showToast("warning", "Name Already Exists", `"${newName}" already exists.`); return false; }
 
-  const oldName = item.name;
-  const oldId = item.id;
-  const renamedEntry = {
-    ...item,
-    id: newId,
-    name: newName,
-    category: catCode,
-    source: item.source === "Market Preset" || item.source === "Preset" ? "Customized" : item.source,
-    updatedAt: Date.now()
-  };
-
+  const oldName = item.name, oldId = item.id;
+  const renamedEntry = { ...item, id: newId, name: newName, category: catCode, source: item.source === "Market Preset" || item.source === "Preset" ? "Customized" : item.source, updatedAt: Date.now() };
   state.catalog = state.catalog.map((c) => (c.id === oldId ? renamedEntry : c));
   if (oldId !== newId && !state.deletedCatalogIds.includes(oldId)) state.deletedCatalogIds.push(oldId);
   state.deletedCatalogIds = state.deletedCatalogIds.filter((id) => id !== newId);
 
-  if (item.layerKey === "3L" && state.form3L.recipe === oldName) {
-    state.form3L.recipe = newName;
-    state.form3L.category = catCode;
-  }
-  if (item.layerKey === "5L" && state.form5L.recipe === oldName) {
-    state.form5L.recipe = newName;
-    state.form5L.category = catCode;
-  }
+  if (item.layerKey === "3L" && state.form3L.recipe === oldName) { state.form3L.recipe = newName; state.form3L.category = catCode; }
+  if (item.layerKey === "5L" && state.form5L.recipe === oldName) { state.form5L.recipe = newName; state.form5L.category = catCode; }
   if (state.hpp.packagingByProduct?.[oldName] && !state.hpp.packagingByProduct[newName]) {
     state.hpp.packagingByProduct[newName] = state.hpp.packagingByProduct[oldName];
     delete state.hpp.packagingByProduct[oldName];
@@ -1542,29 +1588,19 @@ async function renameCatalogEntryInFirebase(catalogId, rawNewName, newCategory =
   try {
     setSyncStatus("Updating Formula...");
     const payload = sanitizeForFirestore({ ...renamedEntry, updatedBy: SESSION_CLIENT_ID });
-    const ops = [
-      writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(newId)).set(payload, { merge: true })),
-      saveConfigToFirebase(label, true)
-    ];
+    const ops = [writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(newId)).set(payload, { merge: true })), saveConfigToFirebase(label, true)];
     if (oldId !== newId) ops.push(writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(oldId)).delete()));
     await Promise.all(ops);
     setSyncStatus("Firestore Synced");
     notifySaveSuccess(label);
     return true;
-  } catch (err) {
-    console.error(err);
-    notifySaveError(label, getFirebaseErrorReason(err));
-    return false;
-  }
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 function openDeleteCatalogModal(catalogId) {
   const item = state.catalog.find((c) => c.id === catalogId);
   if (!item) return;
-  if (getRecipesForLayer(item.layerKey).length <= 1) {
-    showToast("warning", "Cannot Delete", `At least 1 formula must remain for ${item.layerLabel}.`);
-    return;
-  }
+  if (getRecipesForLayer(item.layerKey).length <= 1) { showToast("warning", "Cannot Delete", `At least 1 formula must remain for ${item.layerLabel}.`); return; }
   pendingDeleteCatalogId = catalogId;
   document.getElementById("deleteCatalogTargetLayer").textContent = `${item.layerLabel} • ${item.category || "HG"}`;
   document.getElementById("deleteCatalogTargetName").textContent = item.name;
@@ -1587,87 +1623,10 @@ async function deleteCatalogEntryFromFirebase(catalogId) {
 
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Deleting Formula...");
-    await Promise.all([
-      writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(catalogId)).delete()),
-      saveConfigToFirebase(label, true)
-    ]);
-    setSyncStatus("Firestore Synced");
+    await Promise.all([writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(catalogId)).delete()), saveConfigToFirebase(label, true)]);
     notifyDeleteSuccess(label);
     return true;
-  } catch (err) {
-    console.error(err);
-    notifySaveError(label, getFirebaseErrorReason(err));
-    return false;
-  }
-}
-
-/* ============================================================================
-   PASSWORD LOCK & NAVIGATION
-============================================================================ */
-function updateLockIcons() {
-  PROTECTED_PAGES.forEach((pageId) => {
-    const el = document.getElementById("lock-" + pageId);
-    if (el) el.textContent = unlockedPages[pageId] ? "🔓" : "🔒";
-  });
-}
-
-function openPageDirectly(target) {
-  if (target === "page-formulasi-3l") { state.activeLayerKey = "3L"; target = "page-simulasi"; }
-  else if (target === "page-formulasi-5l") { state.activeLayerKey = "5L"; target = "page-simulasi"; }
-  else if (target === "page-ppic") target = "page-ppic-planning";
-
-  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === target));
-  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === target));
-
-  const [title, sub] = (PAGE_META_I18N[state.lang] || PAGE_META_I18N.en)[target] || ["Welcome", ""];
-  document.getElementById("topbarTitle").textContent = title;
-  document.getElementById("topbarSubtitle").textContent = sub;
-  document.getElementById("sidebar").classList.remove("open");
-
-  if (target === "page-dashboard") renderDashboard();
-  if (target === "page-simulasi") renderFormulationSimulationPage();
-  if (target === "page-cost-report") renderCostReportPage();
-  if (target === "page-customer-margin") renderCustomerMarginPage();
-  if (target === "page-hpp") renderHppPage();
-  if (target === "page-database-qc") renderDatabaseQc();
-  if (target === "page-daily-report") renderDailyReport();
-  if (target === "page-ppic-planning") renderPpicPlanningPage();
-  if (target === "page-ppic-rm") renderPpicInventoryPage("rm");
-  if (target === "page-ppic-aux") renderPpicInventoryPage("aux");
-  if (target === "page-ppic-fg") renderPpicFgPage();
-  if (target === "page-ppic-tech") renderPpicInventoryPage("tech");
-  if (target === "page-maint-bbk") renderMaintBbkPage();
-  if (target === "page-maint-schedule") renderMaintSchedulePage();
-}
-
-function openPasswordModal(targetPage) {
-  pendingProtectedPage = targetPage;
-  const labelMap = {
-    "page-dashboard": "Dashboard",
-    "page-simulasi": "Formulation Simulation 3L&5L",
-    "page-cost-report": "Production Cost Report",
-    "page-customer-margin": "Customer Margin",
-    "page-hpp": "Production Cost Reference"
-  };
-  document.getElementById("passwordModalTitle").textContent = `${labelMap[targetPage] || "Protected"} Password`;
-  document.getElementById("passwordInput").value = "";
-  document.getElementById("passwordError").style.display = "none";
-  document.getElementById("passwordModal").classList.add("open");
-  document.getElementById("passwordInput").focus();
-}
-
-function closePasswordModal() {
-  pendingProtectedPage = null;
-  document.getElementById("passwordModal")?.classList.remove("open");
-}
-
-function navigateToPage(target) {
-  if (PROTECTED_PAGES.includes(target) && !unlockedPages[target]) {
-    openPasswordModal(target);
-    return;
-  }
-  openPageDirectly(target);
+  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 /* ============================================================================
@@ -1691,10 +1650,7 @@ function applyResinPricesFromCloud(prices) {
 }
 
 function syncStaticInputsFromState() {
-  const setVal = (id, val) => {
-    const el = document.getElementById(id);
-    if (el && document.activeElement !== el) el.value = val;
-  };
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val; };
   setVal("globalLayerSwitch", state.activeLayerKey);
   setVal("globalLangSwitch", state.lang);
   setVal("hppHoursMonth", state.hpp.hoursMonth);
@@ -1707,7 +1663,6 @@ function syncStaticInputsFromState() {
   setVal("rateCustomDefault", state.hpp.laborRates.custom ?? 150000);
   setVal("cmDefaultMargin", state.hpp.defaultMarginPct ?? 15);
   setVal("cmNettDeduction", state.hpp.nettDeductionPct ?? 0);
-
   const incPack = document.getElementById("hppIncludePackaging");
   if (incPack) incPack.checked = !!state.hpp.includePackaging;
 }
@@ -1716,18 +1671,14 @@ function syncDashDateRangeWithReports() {
   if (!state.dailyReports.length) return;
   const dates = state.dailyReports.map((r) => r.date).filter(Boolean).sort();
   if (!dates.length) return;
-  const earliest = dates[0];
-  const latest = dates[dates.length - 1];
-
+  const earliest = dates[0], latest = dates[dates.length - 1];
   if (!userTouchedDashDateFilter) {
-    const fromEl = document.getElementById("dashDateFrom");
-    const toEl = document.getElementById("dashDateTo");
+    const fromEl = document.getElementById("dashDateFrom"), toEl = document.getElementById("dashDateTo");
     if (fromEl && (!fromEl.value || earliest < fromEl.value)) fromEl.value = earliest;
     if (toEl && (!toEl.value || latest > toEl.value)) toEl.value = latest;
   }
   if (!userTouchedCrDateFilter) {
-    const crFrom = document.getElementById("crDateFrom");
-    const crTo = document.getElementById("crDateTo");
+    const crFrom = document.getElementById("crDateFrom"), crTo = document.getElementById("crDateTo");
     if (crFrom && (!crFrom.value || earliest < crFrom.value)) crFrom.value = earliest;
     if (crTo && (!crTo.value || latest > crTo.value)) crTo.value = latest;
   }
@@ -1742,8 +1693,7 @@ function scheduleSaveConfigToFirebase(label = "", silentSuccess = false) {
   clearTimeout(saveConfigTimer);
   saveConfigTimer = setTimeout(() => {
     saveConfigTimer = null;
-    const lbl = pendingConfigLabel;
-    const silent = pendingConfigSilentSuccess;
+    const lbl = pendingConfigLabel, silent = pendingConfigSilentSuccess;
     pendingConfigSilentSuccess = true;
     saveConfigToFirebase(lbl, silent);
   }, 250);
@@ -1753,12 +1703,7 @@ async function saveConfigToFirebase(label = "", silentSuccess = false) {
   if (isApplyingRemote) return false;
   const saveLabel = label || (state.lang === "id" ? "Pengaturan Aplikasi" : "App Settings");
   if (!db) { hasPendingLocalConfig = false; return false; }
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    hasPendingLocalConfig = false;
-    setSyncStatus("Offline — Not Saved");
-    notifySaveError(saveLabel, "Device is offline.");
-    return false;
-  }
+  if (typeof navigator !== "undefined" && !navigator.onLine) { hasPendingLocalConfig = false; setSyncStatus("Offline — Not Saved"); notifySaveError(saveLabel, "Device is offline."); return false; }
 
   const writeTs = Date.now();
   lastLocalConfigWriteAt = writeTs;
@@ -1768,31 +1713,19 @@ async function saveConfigToFirebase(label = "", silentSuccess = false) {
   try {
     setSyncStatus("Saving...");
     const payload = sanitizeForFirestore({
-      activeLayerKey: state.activeLayerKey,
-      lang: state.lang,
-      deletedCatalogIds: state.deletedCatalogIds,
-      productCategories: state.productCategories,
-      resinPrices: getResinPricesPayload(),
-      form3L: state.form3L,
-      form5L: state.form5L,
-      hpp: state.hpp,
-      updatedAt: writeTs,
-      updatedBy: SESSION_CLIENT_ID
+      activeLayerKey: state.activeLayerKey, lang: state.lang, deletedCatalogIds: state.deletedCatalogIds,
+      productCategories: state.productCategories, resinPrices: getResinPricesPayload(),
+      form3L: state.form3L, form5L: state.form5L, hpp: state.hpp, updatedAt: writeTs, updatedBy: SESSION_CLIENT_ID
     });
     await writeWithTimeout(db.collection("config").doc("app_settings").set(payload, { merge: true }));
     setSyncStatus("Firestore Synced");
     if (!silentSuccess) notifySaveSuccess(saveLabel);
     return true;
-  } catch (err) {
-    console.error(err);
-    setSyncStatus("Firestore Save Error");
-    notifySaveError(saveLabel, getFirebaseErrorReason(err));
-    return false;
-  } finally {
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
+  finally {
     activeConfigWrites = Math.max(0, activeConfigWrites - 1);
     if (hasPendingLocalConfig && !saveConfigTimer) {
-      const nextLabel = pendingConfigLabel;
-      const nextSilent = pendingConfigSilentSuccess;
+      const nextLabel = pendingConfigLabel, nextSilent = pendingConfigSilentSuccess;
       pendingConfigSilentSuccess = true;
       saveConfigToFirebase(nextLabel, nextSilent);
     }
@@ -1803,12 +1736,8 @@ async function saveCatalogEntryToFirebase(entry) {
   const saveLabel = `Formula "${entry.name}" (${entry.layerKey})`;
   if (!db) { notifySaveSuccess(saveLabel + " (Local)"); return true; }
   try {
-    setSyncStatus("Saving Formula...");
-    const payload = sanitizeForFirestore({ ...entry, updatedBy: SESSION_CLIENT_ID });
-    await writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(entry.id)).set(payload, { merge: true }));
-    setSyncStatus("Firestore Synced");
-    notifySaveSuccess(saveLabel);
-    return true;
+    await writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(entry.id)).set(sanitizeForFirestore({ ...entry, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
+    notifySaveSuccess(saveLabel); return true;
   } catch (err) { console.error(err); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
 }
 
@@ -1816,55 +1745,40 @@ async function batchSaveCatalogToFirebase(entries) {
   if (!entries.length) return false;
   const label = `Excel Upload (${entries.length} Formulas)`;
   const map = new Map(state.catalog.map((c) => [c.id, c]));
-  entries.forEach((e) => {
-    state.deletedCatalogIds = state.deletedCatalogIds.filter((id) => id !== e.id);
-    map.set(e.id, e);
-  });
+  entries.forEach((e) => { state.deletedCatalogIds = state.deletedCatalogIds.filter((id) => id !== e.id); map.set(e.id, e); });
   state.catalog = Array.from(map.values());
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     for (let i = 0; i < entries.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
-      entries.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((e) => {
-        batch.set(db.collection("formula_catalog").doc(makeSafeDocId(e.id)), sanitizeForFirestore({ ...e, updatedBy: SESSION_CLIENT_ID }), { merge: true });
-      });
+      entries.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((e) => batch.set(db.collection("formula_catalog").doc(makeSafeDocId(e.id)), sanitizeForFirestore({ ...e, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label);
-    return true;
+    notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveCustomerMarginToFirebase(cmObj, oldId = null) {
-  const norm = normalizeCustomerMargin(cmObj);
-  const label = `Customer Margin "${norm.customer}" (${norm.marginPct}%)`;
+  const norm = normalizeCustomerMargin(cmObj), label = `Customer Margin "${norm.customer}" (${norm.marginPct}%)`;
   if (oldId && oldId !== norm.id) state.customerMargins = state.customerMargins.filter((c) => c.id !== oldId);
   const idx = state.customerMargins.findIndex((c) => c.id === norm.id);
-  if (idx >= 0) state.customerMargins[idx] = norm;
-  else state.customerMargins.unshift(norm);
+  if (idx >= 0) state.customerMargins[idx] = norm; else state.customerMargins.unshift(norm);
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     const ops = [writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(oldId)).delete()));
-    await Promise.all(ops);
-    notifySaveSuccess(label);
-    return true;
+    await Promise.all(ops); notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteCustomerMarginFromFirebase(cmId) {
-  const target = state.customerMargins.find((c) => c.id === cmId);
-  const label = target ? `Margin "${target.customer}"` : cmId;
-  state.customerMargins = state.customerMargins.filter((c) => c.id !== cmId);
-  refreshAllCalculatedViews();
+  const target = state.customerMargins.find((c) => c.id === cmId), label = target ? `Margin "${target.customer}"` : cmId;
+  state.customerMargins = state.customerMargins.filter((c) => c.id !== cmId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try {
-    await writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(cmId)).delete());
-    notifyDeleteSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(cmId)).delete()); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveCustomerMarginsToFirebase(cmList) {
@@ -1872,82 +1786,51 @@ async function batchSaveCustomerMarginsToFirebase(cmList) {
   if (!clean.length) return false;
   const label = `Excel Upload (${clean.length} Customer Margins)`;
   const map = new Map(state.customerMargins.map((c) => [c.id, c]));
-  clean.forEach((c) => map.set(c.id, c));
-  state.customerMargins = Array.from(map.values());
-  refreshAllCalculatedViews();
+  clean.forEach((c) => map.set(c.id, c)); state.customerMargins = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
-      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((cm) => {
-        batch.set(db.collection("customer_margins").doc(makeSafeDocId(cm.id)), sanitizeForFirestore({ ...cm, updatedBy: SESSION_CLIENT_ID }), { merge: true });
-      });
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((cm) => batch.set(db.collection("customer_margins").doc(makeSafeDocId(cm.id)), sanitizeForFirestore({ ...cm, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label);
-    return true;
+    notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveDailyReportToFirebase(newEntry) {
   const saveLabel = `Daily Report (${newEntry.spk || newEntry.date})`;
   if (!db) { notifySaveSuccess(saveLabel + " (Local)"); return true; }
-  try {
-    setSyncStatus("Saving Log...");
-    await writeWithTimeout(db.collection("daily_reports").add(sanitizeForFirestore({ ...normalizeDailyReport(newEntry), createdAt: Date.now(), updatedBy: SESSION_CLIENT_ID })));
-    setSyncStatus("Firestore Synced");
-    notifySaveSuccess(saveLabel);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("daily_reports").add(sanitizeForFirestore({ ...normalizeDailyReport(newEntry), createdAt: Date.now(), updatedBy: SESSION_CLIENT_ID }))); notifySaveSuccess(saveLabel); return true; }
+  catch (err) { console.error(err); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveDailyReportsToFirebase(drList) {
   const clean = drList.map((r) => normalizeDailyReport(r)).filter((r) => r.date && r.spk);
   if (!clean.length) return false;
   const label = `Excel Upload (${clean.length} Daily Reports)`;
-  if (!db) {
-    state.dailyReports.push(...clean);
-    refreshAllCalculatedViews();
-    notifySaveSuccess(label + " (Local)");
-    return true;
-  }
+  if (!db) { state.dailyReports.push(...clean); refreshAllCalculatedViews(); notifySaveSuccess(label + " (Local)"); return true; }
   try {
     const baseTime = Date.now();
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
-      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((r, idx) => {
-        batch.set(db.collection("daily_reports").doc(), sanitizeForFirestore({ ...r, createdAt: baseTime + i + idx, updatedBy: SESSION_CLIENT_ID }));
-      });
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((r, idx) => batch.set(db.collection("daily_reports").doc(), sanitizeForFirestore({ ...r, createdAt: baseTime + i + idx, updatedBy: SESSION_CLIENT_ID })));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label);
-    return true;
+    notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function updateDailyReportInFirebase(docId, localIdx, updatedEntry) {
-  const norm = normalizeDailyReport(updatedEntry);
-  const saveLabel = `Update Daily Report (${norm.spk || norm.date})`;
+  const norm = normalizeDailyReport(updatedEntry), saveLabel = `Update Daily Report (${norm.spk || norm.date})`;
   const existing = (docId ? state.dailyReports.find((r) => r._id === docId) : null) || state.dailyReports[localIdx];
-  const merged = {
-    ...norm,
-    _id: docId || existing?._id || undefined,
-    createdAt: existing?.createdAt || Date.now(),
-    ppicAccStatus: existing?.ppicAccStatus || norm.ppicAccStatus || "PENDING",
-    ppicAccQty: existing?.ppicAccQty !== undefined ? existing.ppicAccQty : norm.ppicAccQty,
-    ppicAccAt: existing?.ppicAccAt || norm.ppicAccAt || null,
-    updatedAt: Date.now()
-  };
+  const merged = { ...norm, _id: docId || existing?._id || undefined, createdAt: existing?.createdAt || Date.now(), ppicAccStatus: existing?.ppicAccStatus || norm.ppicAccStatus || "PENDING", ppicAccQty: existing?.ppicAccQty !== undefined ? existing.ppicAccQty : norm.ppicAccQty, ppicAccAt: existing?.ppicAccAt || norm.ppicAccAt || null, updatedAt: Date.now() };
   const targetIdx = docId ? state.dailyReports.findIndex((r) => r._id === docId) : localIdx;
   if (targetIdx >= 0 && targetIdx < state.dailyReports.length) state.dailyReports[targetIdx] = merged;
   refreshAllCalculatedViews();
   if (!db || !docId) { notifySaveSuccess(saveLabel + (db ? "" : " (Local)")); return true; }
-  try {
-    const { _id, ...toSave } = merged;
-    await writeWithTimeout(db.collection("daily_reports").doc(docId).set(sanitizeForFirestore({ ...toSave, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
-    notifySaveSuccess(saveLabel);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
+  try { const { _id, ...toSave } = merged; await writeWithTimeout(db.collection("daily_reports").doc(docId).set(sanitizeForFirestore({ ...toSave, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(saveLabel); return true; }
+  catch (err) { console.error(err); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteDailyReportFromFirebase(docId, localIdx, labelHint = "") {
@@ -1956,117 +1839,75 @@ async function deleteDailyReportFromFirebase(docId, localIdx, labelHint = "") {
   else if (Number.isInteger(localIdx) && localIdx >= 0) state.dailyReports.splice(localIdx, 1);
   refreshAllCalculatedViews();
   if (!db || !docId) { notifyDeleteSuccess(label + (db ? "" : " (Local)")); return true; }
-  try {
-    await writeWithTimeout(db.collection("daily_reports").doc(docId).delete());
-    notifyDeleteSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("daily_reports").doc(docId).delete()); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
-  const label = `Finish Good ACC (${drRow.spk})`;
-  const nowTs = Date.now();
-  const netPerRoll = drRow.qty > 0 ? Math.max(0, drRow.gross - drRow.core) : 0;
-  const fgId = `fg__${drRow.spk}`;
-
+  const label = `Finish Good ACC (${drRow.spk})`, nowTs = Date.now(), netPerRoll = drRow.qty > 0 ? Math.max(0, drRow.gross - drRow.core) : 0, fgId = `fg__${drRow.spk}`;
   const idx = state.dailyReports.findIndex((r) => (r._id && r._id === reportDocId) || (!r._id && r === drRow));
   const prevAccQty = idx >= 0 && state.dailyReports[idx].ppicAccStatus === "ACC" ? (Number(state.dailyReports[idx].ppicAccQty) || 0) : 0;
   if (idx >= 0) state.dailyReports[idx] = { ...state.dailyReports[idx], ppicAccStatus: "ACC", ppicAccQty: accQty, ppicAccAt: nowTs };
 
-  const deltaRolls = accQty - prevAccQty;
-  const deltaNettKg = deltaRolls * netPerRoll;
+  const deltaRolls = accQty - prevAccQty, deltaNettKg = deltaRolls * netPerRoll;
   const existingFg = state.ppicInventory.find((it) => it.id === fgId);
   const updatedFg = existingFg
     ? normalizeInvItem({ ...existingFg, qty: Math.max(0, existingFg.qty + deltaRolls), price: Math.max(0, (Number(existingFg.price) || 0) + deltaNettKg), updatedAt: nowTs }, "fg")
     : normalizeInvItem({ id: fgId, type: "fg", code: drRow.spk, name: drRow.product, category: `${drRow.thickness}µm / ${drRow.line}`, supplier: "PPIC FG Staging", qty: Math.max(0, accQty), unit: "Rolls", minStock: 0, price: Math.max(0, accQty * netPerRoll), updatedAt: nowTs }, "fg");
-
-  if (existingFg) state.ppicInventory = state.ppicInventory.map((it) => (it.id === fgId ? updatedFg : it));
-  else state.ppicInventory.push(updatedFg);
+  if (existingFg) state.ppicInventory = state.ppicInventory.map((it) => (it.id === fgId ? updatedFg : it)); else state.ppicInventory.push(updatedFg);
   refreshAllCalculatedViews();
-
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     const ops = [writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(updatedFg.id)).set(sanitizeForFirestore({ ...updatedFg, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (reportDocId) ops.push(writeWithTimeout(db.collection("daily_reports").doc(reportDocId).set(sanitizeForFirestore({ ppicAccStatus: "ACC", ppicAccQty: accQty, ppicAccAt: nowTs, updatedBy: SESSION_CLIENT_ID }), { merge: true })));
-    await Promise.all(ops);
-    notifySaveSuccess(label);
-    return true;
+    await Promise.all(ops); notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
-/* --- DIRECT PPIC WAREHOUSE ACC ON JOB ORDER (PLANNING PRODUCTION) --- */
 async function saveJobOrderAccToFirebase(spk, receivedQty, note = "") {
   const jo = state.ppicJobOrders.find((j) => j.spk === spk);
   if (!jo) return false;
-  const nowTs = Date.now();
-  const prevAcc = Number.isFinite(Number(jo.ppicAccQty)) ? Number(jo.ppicAccQty) : 0;
-  const qtyNum = Math.max(0, Number(receivedQty) || 0);
-  const isDone = jo.qtyRolls > 0 && qtyNum >= jo.qtyRolls;
-
-  const updatedJo = normalizeJobOrder({
-    ...jo,
-    ppicAccQty: qtyNum,
-    ppicAccDone: isDone,
-    ppicAccNote: String(note || "").trim(),
-    ppicAccAt: nowTs,
-    updatedAt: nowTs
-  });
-
+  const nowTs = Date.now(), prevAcc = Number.isFinite(Number(jo.ppicAccQty)) ? Number(jo.ppicAccQty) : 0;
+  const qtyNum = Math.max(0, Number(receivedQty) || 0), isDone = jo.qtyRolls > 0 && qtyNum >= jo.qtyRolls;
+  const updatedJo = normalizeJobOrder({ ...jo, ppicAccQty: qtyNum, ppicAccDone: isDone, ppicAccNote: String(note || "").trim(), ppicAccAt: nowTs, updatedAt: nowTs });
   state.ppicJobOrders = state.ppicJobOrders.map((j) => (j.id === updatedJo.id ? updatedJo : j));
 
-  // Sync delta into Finish Good Inventory
   const matchedDr = (state.dailyReports || []).find((r) => String(r.spk || "").trim().toUpperCase() === spk.toUpperCase());
   const estNetRoll = matchedDr ? Math.max(0.5, (Number(matchedDr.gross) || 2.5) - (Number(matchedDr.core) || 0.5)) : 2.0;
-  const fgId = `fg__${spk}`;
-  const existingFg = state.ppicInventory.find((it) => it.id === fgId);
-  const deltaRolls = qtyNum - prevAcc;
+  const fgId = `fg__${spk}`, existingFg = state.ppicInventory.find((it) => it.id === fgId), deltaRolls = qtyNum - prevAcc;
   const updatedFg = existingFg
     ? normalizeInvItem({ ...existingFg, qty: Math.max(0, existingFg.qty + deltaRolls), price: Math.max(0, (Number(existingFg.price) || 0) + (deltaRolls * estNetRoll)), updatedAt: nowTs }, "fg")
     : normalizeInvItem({ id: fgId, type: "fg", code: spk, name: jo.product, category: `${jo.micron}µm / ${jo.width}mm`, supplier: "Gudang PPIC", qty: qtyNum, unit: "Rolls", minStock: 0, price: qtyNum * estNetRoll, updatedAt: nowTs }, "fg");
-
-  if (existingFg) state.ppicInventory = state.ppicInventory.map((it) => (it.id === fgId ? updatedFg : it));
-  else state.ppicInventory.push(updatedFg);
-
+  if (existingFg) state.ppicInventory = state.ppicInventory.map((it) => (it.id === fgId ? updatedFg : it)); else state.ppicInventory.push(updatedFg);
   refreshAllCalculatedViews();
+
   const label = `PPIC ACC "${spk}" (${fmtNum(qtyNum)} Rolls — ${isDone ? "DONE" : "SHORTAGE"})`;
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
-    setSyncStatus("Saving PPIC ACC...");
     await Promise.all([
       writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(updatedJo.id)).set(sanitizeForFirestore({ ...updatedJo, updatedBy: SESSION_CLIENT_ID }), { merge: true })),
       writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(updatedFg.id)).set(sanitizeForFirestore({ ...updatedFg, updatedBy: SESSION_CLIENT_ID }), { merge: true }))
     ]);
-    setSyncStatus("Firestore Synced");
-    notifySaveSuccess(label);
-    return true;
+    notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveJobOrderToFirebase(joObj) {
-  const norm = normalizeJobOrder(joObj);
-  const label = `Job Order "${norm.spk}"`;
+  const norm = normalizeJobOrder(joObj), label = `Job Order "${norm.spk}"`;
   const idx = state.ppicJobOrders.findIndex((j) => j.id === norm.id);
-  if (idx >= 0) state.ppicJobOrders[idx] = { ...state.ppicJobOrders[idx], ...norm };
-  else state.ppicJobOrders.unshift(norm);
+  if (idx >= 0) state.ppicJobOrders[idx] = { ...state.ppicJobOrders[idx], ...norm }; else state.ppicJobOrders.unshift(norm);
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
-  try {
-    await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
-    notifySaveSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteJobOrderFromFirebase(jobId) {
   const label = `Job Order "${jobId}"`;
-  state.ppicJobOrders = state.ppicJobOrders.filter((j) => j.id !== jobId);
-  refreshAllCalculatedViews();
+  state.ppicJobOrders = state.ppicJobOrders.filter((j) => j.id !== jobId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try {
-    await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(jobId)).delete());
-    notifyDeleteSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(jobId)).delete()); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveJobOrdersToFirebase(joList) {
@@ -2074,49 +1915,34 @@ async function batchSaveJobOrdersToFirebase(joList) {
   if (!clean.length) return false;
   const label = `Excel Upload (${clean.length} Job Orders)`;
   const map = new Map(state.ppicJobOrders.map((j) => [j.id, j]));
-  clean.forEach((j) => map.set(j.id, j));
-  state.ppicJobOrders = Array.from(map.values());
-  refreshAllCalculatedViews();
+  clean.forEach((j) => map.set(j.id, j)); state.ppicJobOrders = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
-      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((jo) => {
-        batch.set(db.collection("ppic_job_orders").doc(makeSafeDocId(jo.id)), sanitizeForFirestore({ ...jo, updatedBy: SESSION_CLIENT_ID }), { merge: true });
-      });
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((jo) => batch.set(db.collection("ppic_job_orders").doc(makeSafeDocId(jo.id)), sanitizeForFirestore({ ...jo, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label);
-    return true;
+    notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveInvItemToFirebase(itemObj) {
-  const norm = normalizeInvItem(itemObj);
-  const label = `${norm.type.toUpperCase()} "${norm.code}"`;
+  const norm = normalizeInvItem(itemObj), label = `${norm.type.toUpperCase()} "${norm.code}"`;
   const idx = state.ppicInventory.findIndex((it) => it.id === norm.id);
-  if (idx >= 0) state.ppicInventory[idx] = norm;
-  else state.ppicInventory.unshift(norm);
+  if (idx >= 0) state.ppicInventory[idx] = norm; else state.ppicInventory.unshift(norm);
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
-  try {
-    await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
-    notifySaveSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteInvItemFromFirebase(itemId) {
-  const target = state.ppicInventory.find((it) => it.id === itemId);
-  const label = target ? `${target.type.toUpperCase()} "${target.code}"` : itemId;
-  state.ppicInventory = state.ppicInventory.filter((it) => it.id !== itemId);
-  refreshAllCalculatedViews();
+  const target = state.ppicInventory.find((it) => it.id === itemId), label = target ? `${target.type.toUpperCase()} "${target.code}"` : itemId;
+  state.ppicInventory = state.ppicInventory.filter((it) => it.id !== itemId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try {
-    await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(itemId)).delete());
-    notifyDeleteSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(itemId)).delete()); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveInvItemsToFirebase(items, type) {
@@ -2124,51 +1950,38 @@ async function batchSaveInvItemsToFirebase(items, type) {
   if (!clean.length) return false;
   const label = `Excel Upload ${type.toUpperCase()} (${clean.length} items)`;
   const map = new Map(state.ppicInventory.map((it) => [it.id, it]));
-  clean.forEach((it) => map.set(it.id, it));
-  state.ppicInventory = Array.from(map.values());
-  refreshAllCalculatedViews();
+  clean.forEach((it) => map.set(it.id, it)); state.ppicInventory = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
-      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((it) => {
-        batch.set(db.collection("ppic_inventory").doc(makeSafeDocId(it.id)), sanitizeForFirestore({ ...it, updatedBy: SESSION_CLIENT_ID }), { merge: true });
-      });
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((it) => batch.set(db.collection("ppic_inventory").doc(makeSafeDocId(it.id)), sanitizeForFirestore({ ...it, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label);
-    return true;
+    notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveMaintBbkToFirebase(bbkObj, oldId = null) {
-  const norm = normalizeMaintBbk(bbkObj);
-  const label = `BBK "${norm.bbkNo}" (${fmtRp(norm.totalCost)})`;
+  const norm = normalizeMaintBbk(bbkObj), label = `BBK "${norm.bbkNo}" (${fmtRp(norm.totalCost)})`;
   if (oldId && oldId !== norm.id) state.maintBbk = state.maintBbk.filter((b) => b.id !== oldId);
   const idx = state.maintBbk.findIndex((b) => b.id === norm.id);
-  if (idx >= 0) state.maintBbk[idx] = norm;
-  else state.maintBbk.unshift(norm);
+  if (idx >= 0) state.maintBbk[idx] = norm; else state.maintBbk.unshift(norm);
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     const ops = [writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(oldId)).delete()));
-    await Promise.all(ops);
-    notifySaveSuccess(label);
-    return true;
+    await Promise.all(ops); notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteMaintBbkFromFirebase(bbkId) {
   const label = `BBK "${bbkId}"`;
-  state.maintBbk = state.maintBbk.filter((b) => b.id !== bbkId);
-  refreshAllCalculatedViews();
+  state.maintBbk = state.maintBbk.filter((b) => b.id !== bbkId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try {
-    await writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(bbkId)).delete());
-    notifyDeleteSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(bbkId)).delete()); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveMaintBbkToFirebase(bbkList) {
@@ -2176,36 +1989,26 @@ async function batchSaveMaintBbkToFirebase(bbkList) {
   if (!clean.length) return false;
   const label = `Excel Upload BBK (${clean.length} items)`;
   const map = new Map(state.maintBbk.map((b) => [b.id, b]));
-  clean.forEach((b) => map.set(b.id, b));
-  state.maintBbk = Array.from(map.values());
-  refreshAllCalculatedViews();
+  clean.forEach((b) => map.set(b.id, b)); state.maintBbk = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
-      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((b) => {
-        batch.set(db.collection("maint_bbk").doc(makeSafeDocId(b.id)), sanitizeForFirestore({ ...b, updatedBy: SESSION_CLIENT_ID }), { merge: true });
-      });
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((b) => batch.set(db.collection("maint_bbk").doc(makeSafeDocId(b.id)), sanitizeForFirestore({ ...b, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label);
-    return true;
+    notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveMaintScheduleToFirebase(pmObj) {
-  const norm = normalizeMaintSchedule(pmObj);
-  const label = `PM Schedule (${norm.line})`;
+  const norm = normalizeMaintSchedule(pmObj), label = `PM Schedule (${norm.line})`;
   const idx = state.maintSchedules.findIndex((s) => s.id === norm.id);
-  if (idx >= 0) state.maintSchedules[idx] = norm;
-  else state.maintSchedules.unshift(norm);
+  if (idx >= 0) state.maintSchedules[idx] = norm; else state.maintSchedules.unshift(norm);
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
-  try {
-    await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
-    notifySaveSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveMaintSchedulesToFirebase(pmList) {
@@ -2213,33 +2016,24 @@ async function batchSaveMaintSchedulesToFirebase(pmList) {
   if (!clean.length) return false;
   const label = `Excel Upload PM (${clean.length} schedules)`;
   const map = new Map(state.maintSchedules.map((s) => [s.id, s]));
-  clean.forEach((s) => map.set(s.id, s));
-  state.maintSchedules = Array.from(map.values());
-  refreshAllCalculatedViews();
+  clean.forEach((s) => map.set(s.id, s)); state.maintSchedules = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
-      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((s) => {
-        batch.set(db.collection("maint_schedules").doc(makeSafeDocId(s.id)), sanitizeForFirestore({ ...s, updatedBy: SESSION_CLIENT_ID }), { merge: true });
-      });
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((s) => batch.set(db.collection("maint_schedules").doc(makeSafeDocId(s.id)), sanitizeForFirestore({ ...s, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label);
-    return true;
+    notifySaveSuccess(label); return true;
   } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteMaintScheduleFromFirebase(pmId) {
   const label = `PM Schedule "${pmId}"`;
-  state.maintSchedules = state.maintSchedules.filter((s) => s.id !== pmId);
-  refreshAllCalculatedViews();
+  state.maintSchedules = state.maintSchedules.filter((s) => s.id !== pmId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try {
-    await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(pmId)).delete());
-    notifyDeleteSuccess(label);
-    return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(pmId)).delete()); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function initFirebaseSync() {
@@ -2269,8 +2063,7 @@ async function initFirebaseSync() {
     const seedIfEmpty = async (colRef, list, normalizer, useCustomId = true) => {
       const snap = await writeWithTimeout(colRef.limit(1).get());
       if (!snap.empty) return;
-      const batch = db.batch();
-      const baseTime = Date.now();
+      const batch = db.batch(), baseTime = Date.now();
       list.forEach((row, idx) => {
         const norm = normalizer(row);
         const docRef = useCustomId ? colRef.doc(makeSafeDocId(norm.id)) : colRef.doc();
@@ -2291,10 +2084,7 @@ async function initFirebaseSync() {
     configRef.onSnapshot((doc) => {
       if (!doc.exists || hasPendingLocalConfig || activeConfigWrites > 0) return;
       const data = doc.data();
-      if (data.updatedBy === SESSION_CLIENT_ID && (Number(data.updatedAt) || 0) <= lastLocalConfigWriteAt) {
-        setSyncStatus("Firestore Synced");
-        return;
-      }
+      if (data.updatedBy === SESSION_CLIENT_ID && (Number(data.updatedAt) || 0) <= lastLocalConfigWriteAt) { setSyncStatus("Firestore Synced"); return; }
       isApplyingRemote = true;
       if (data.activeLayerKey) state.activeLayerKey = data.activeLayerKey;
       if (data.lang) state.lang = data.lang;
@@ -2310,17 +2100,11 @@ async function initFirebaseSync() {
       if (data.resinPrices) applyResinPricesFromCloud(data.resinPrices);
       if (data.form3L) {
         const keepCustom3L = state.modifyUnlocked["3L"] ? cloneMatrix(state.form3L.custom) : null;
-        Object.assign(state.form3L, data.form3L, {
-          lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(data.form3L.lineSpeed) || state.form3L.lineSpeed || 150),
-          custom: keepCustom3L || cloneMatrix(data.form3L.custom || state.form3L.custom)
-        });
+        Object.assign(state.form3L, data.form3L, { lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(data.form3L.lineSpeed) || state.form3L.lineSpeed || 150), custom: keepCustom3L || cloneMatrix(data.form3L.custom || state.form3L.custom) });
       }
       if (data.form5L) {
         const keepCustom5L = state.modifyUnlocked["5L"] ? cloneMatrix(state.form5L.custom) : null;
-        Object.assign(state.form5L, data.form5L, {
-          lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(data.form5L.lineSpeed) || state.form5L.lineSpeed || 150),
-          custom: keepCustom5L || cloneMatrix(data.form5L.custom || state.form5L.custom)
-        });
+        Object.assign(state.form5L, data.form5L, { lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(data.form5L.lineSpeed) || state.form5L.lineSpeed || 150), custom: keepCustom5L || cloneMatrix(data.form5L.custom || state.form5L.custom) });
       }
       if (data.hpp) {
         Object.assign(state.hpp, data.hpp);
@@ -2343,12 +2127,7 @@ async function initFirebaseSync() {
     catalogRef.onSnapshot((snap) => {
       const defaults = buildDefaultCatalog().filter((c) => !state.deletedCatalogIds.includes(c.id));
       const map = new Map(defaults.map((c) => [c.id, c]));
-      snap.forEach((doc) => {
-        const item = doc.data();
-        if (item?.id && !state.deletedCatalogIds.includes(item.id)) {
-          map.set(item.id, { ...item, category: item.category || inferCategoryFromName(item.name) });
-        }
-      });
+      snap.forEach((doc) => { const item = doc.data(); if (item?.id && !state.deletedCatalogIds.includes(item.id)) map.set(item.id, { ...item, category: item.category || inferCategoryFromName(item.name) }); });
       state.catalog = Array.from(map.values());
       ensureValidActiveRecipes();
       refreshAllCalculatedViews();
@@ -2411,7 +2190,7 @@ async function initFirebaseSync() {
 }
 
 /* ============================================================================
-   CORE CALCULATION ENGINE
+   CORE CALCULATION ENGINE (UNCHANGED FORMULAS)
 ============================================================================ */
 function calcKwFromAmpere(ampere, voltage = state.hpp.voltage, pf = state.hpp.powerFactor) {
   return (1.7320508 * (Number(voltage) || 380) * (Number(ampere) || 0) * (Number(pf) || 0.85)) / 1000;
@@ -2669,11 +2448,8 @@ function getAllCatalogCalculations() {
     .map((item) => {
       const baseForm = item.layerKey === "3L" ? state.form3L : state.form5L;
       const tempForm = {
-        ...baseForm,
-        recipe: item.name,
-        shares: [...(item.shares || baseForm.shares)],
-        custom: cloneMatrix(item.matrix),
-        thickness: item.thickness || baseForm.thickness,
+        ...baseForm, recipe: item.name, shares: [...(item.shares || baseForm.shares)],
+        custom: cloneMatrix(item.matrix), thickness: item.thickness || baseForm.thickness,
         lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(item.lineSpeed) || baseForm.lineSpeed || 150)
       };
       const wasUnlocked = state.modifyUnlocked[item.layerKey];
@@ -2743,7 +2519,6 @@ function computeJobOrderStatus(jo) {
     if (r.ppicAccStatus === "ACC") { hasDrAcc = true; drAccRolls += Number(r.ppicAccQty) || 0; }
   });
 
-  // Direct PPIC ACC on Job Order takes priority; falls back to DR-level ACC
   const hasDirectAcc = jo.ppicAccQty !== null && jo.ppicAccQty !== undefined;
   const hasAccLog = hasDirectAcc || hasDrAcc;
   const ppicAccRolls = hasDirectAcc ? Number(jo.ppicAccQty) : drAccRolls;
@@ -4431,7 +4206,6 @@ function addStyledSheet(wb, sheetName, title, subtitle, headers, rows, opts = {}
   const ws = wb.addWorksheet(sheetName.slice(0, 31), { views: [{ state: "frozen", ySplit: 4 }] });
   const colCount = Math.max(headers.length, 2);
 
-  // Title Banner Row 1
   ws.mergeCells(1, 1, 1, colCount);
   const titleCell = ws.getCell(1, 1);
   titleCell.value = `PT SURYA PACKAGING SENTOSA — ${title}`;
@@ -4440,7 +4214,6 @@ function addStyledSheet(wb, sheetName, title, subtitle, headers, rows, opts = {}
   titleCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
   ws.getRow(1).height = 28;
 
-  // Subtitle Row 2
   ws.mergeCells(2, 1, 2, colCount);
   const subCell = ws.getCell(2, 1);
   subCell.value = `${subtitle} | Generated: ${formatLiveDateTime(new Date())}`;
@@ -4448,10 +4221,8 @@ function addStyledSheet(wb, sheetName, title, subtitle, headers, rows, opts = {}
   subCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF9EAEE" } };
   subCell.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
   ws.getRow(2).height = 20;
-
   ws.getRow(3).height = 8;
 
-  // Table Header Row 4
   const headerRow = ws.getRow(4);
   headers.forEach((h, i) => {
     const cell = headerRow.getCell(i + 1);
@@ -4463,7 +4234,6 @@ function addStyledSheet(wb, sheetName, title, subtitle, headers, rows, opts = {}
   });
   headerRow.height = 24;
 
-  // Data Rows
   rows.forEach((r, rIdx) => {
     const row = ws.getRow(5 + rIdx);
     const isTotal = opts.totalRowIndex === rIdx;
@@ -4491,7 +4261,6 @@ function addStyledSheet(wb, sheetName, title, subtitle, headers, rows, opts = {}
     row.height = 20;
   });
 
-  // Auto column widths
   headers.forEach((h, i) => {
     let maxLen = String(h).length + 4;
     rows.forEach((r) => { maxLen = Math.max(maxLen, String(r[i] ?? "").length + 3); });
@@ -4647,7 +4416,7 @@ async function exportFullExecutiveExcel() {
 }
 
 /* ============================================================================
-   SHEETJS EXCEL TEMPLATES & UPLOAD HANDLERS (ALL INPUT MENUS)
+   SHEETJS EXCEL TEMPLATES & UPLOAD HANDLERS
 ============================================================================ */
 function normalizeHeaderKey(k) { return String(k || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 function pickRowField(normRow, aliases, fallback = "") {
@@ -4756,7 +4525,7 @@ function setupEvents() {
     scheduleSaveConfigToFirebase(`Add Product Category ${code}`);
   });
 
-  // PPIC ACC Modal (Direct Warehouse Verification from Planning Production)
+  // PPIC ACC Modal
   document.getElementById("closePpicAccModal")?.addEventListener("click", closePpicAccModal);
   document.getElementById("cancelPpicAccModal")?.addEventListener("click", closePpicAccModal);
   document.getElementById("accModalReceivedQty")?.addEventListener("input", updatePpicAccPreview);
@@ -4772,17 +4541,34 @@ function setupEvents() {
     closePpicAccModal();
   });
 
-  // Password, Rename, Delete Modals
+  // Per-Department Password Unlock Modal (Accepts Target Department Password OR Admin Password)
   document.getElementById("closePasswordModal").addEventListener("click", closePasswordModal);
   document.getElementById("cancelPasswordModal").addEventListener("click", closePasswordModal);
   document.getElementById("passwordForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    if (document.getElementById("passwordInput").value === MENU_PASSWORD && pendingProtectedPage) {
-      const target = pendingProtectedPage;
-      unlockedPages[target] = true; updateLockIcons(); closePasswordModal(); openPageDirectly(target);
-    } else document.getElementById("passwordError").style.display = "block";
+    if (!pendingProtectedPage) return;
+    const entered = document.getElementById("passwordInput").value;
+    const target = pendingProtectedPage;
+    const dept = PAGE_DEPARTMENT_MAP[target] || "ADMIN";
+
+    if (entered === DEPT_PASSWORDS.ADMIN) {
+      Object.keys(DEPT_PASSWORDS).forEach((d) => { unlockedDepartments[d] = true; });
+      updateLockIcons();
+      closePasswordModal();
+      openPageDirectly(target);
+      showToast("success", "Admin Unlocked", "Seluruh menu departemen berhasil dibuka.");
+    } else if (DEPT_PASSWORDS[dept] && entered === DEPT_PASSWORDS[dept]) {
+      unlockedDepartments[dept] = true;
+      updateLockIcons();
+      closePasswordModal();
+      openPageDirectly(target);
+      showToast("success", `${DEPT_LABELS[dept]} Unlocked`, `Akses ${DEPT_LABELS[dept]} berhasil dibuka.`);
+    } else {
+      document.getElementById("passwordError").style.display = "block";
+    }
   });
 
+  // Rename & Delete Modals
   document.getElementById("closeRenameCatalogModal")?.addEventListener("click", closeRenameCatalogModal);
   document.getElementById("cancelRenameCatalogModal")?.addEventListener("click", closeRenameCatalogModal);
   document.getElementById("renameCatalogForm")?.addEventListener("submit", async (e) => {
@@ -4857,7 +4643,7 @@ function setupEvents() {
     el.addEventListener("input", updateSimCommercialOutputs); el.addEventListener("change", updateSimCommercialOutputs);
   });
 
-  // Production Cost Reference Events + Upload/Template
+  // Production Cost Reference Events
   document.querySelectorAll("#hppFohTabs .pill-tab").forEach((tab) => tab.addEventListener("click", () => switchFohTab(tab.dataset.fohTab)));
   document.getElementById("btnDlTplHpp")?.addEventListener("click", () => downloadJsonTemplate(RESIN_LIST.map((r) => ({ Resin_Key: r.key, Material_Name: r.name, Buy_Price_Rp_kg: r.price })), "Resin_Prices", "Template_Cost_Reference_Resin.xlsx"));
   document.getElementById("btnUploadHpp")?.addEventListener("click", () => document.getElementById("uploadHppExcel")?.click());
@@ -4909,7 +4695,7 @@ function setupEvents() {
     document.getElementById("newIndRole").value = ""; renderHppPage(); renderCostReportPage(); scheduleSaveConfigToFirebase(`Add Indirect ${role}`);
   });
 
-  // Formula Catalog Filters + Upload/Template
+  // Formula Catalog Events
   document.getElementById("dbCategoryFilter")?.addEventListener("change", renderDatabaseQc);
   document.getElementById("dbLayerFilter")?.addEventListener("change", renderDatabaseQc);
   document.getElementById("dbSearch")?.addEventListener("input", renderDatabaseQc);
@@ -4936,7 +4722,7 @@ function setupEvents() {
     e.target.value = "";
   });
 
-  // Daily Report Events + Upload/Template
+  // Daily Report Events
   document.getElementById("drSearch")?.addEventListener("input", renderDailyReport);
   document.getElementById("drShiftFilter")?.addEventListener("change", renderDailyReport);
   document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tab) => tab.addEventListener("click", () => { document.querySelectorAll("#drColumnTabs .pill-tab").forEach((t) => t.classList.remove("active")); tab.classList.add("active"); state.drColumnGroup = tab.dataset.group; renderDailyReport(); }));
@@ -5057,7 +4843,7 @@ function setupEvents() {
     btn.disabled = false; closeInvItemModal();
   });
 
-  // Maintenance Dept (BBK & Schedule PM) + Upload/Template
+  // Maintenance Dept (BBK & Schedule PM)
   document.getElementById("maintBbkSearch")?.addEventListener("input", renderMaintBbkPage);
   document.getElementById("maintBbkLineFilter")?.addEventListener("change", renderMaintBbkPage);
   document.getElementById("btnOpenAddBbk")?.addEventListener("click", () => openBbkModal(null));
