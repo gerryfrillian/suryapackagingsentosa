@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
-    <!-- FIREBASE AUTH LOGIN SCREEN -->
+  <!-- FIREBASE AUTH LOGIN OVERLAY -->
   <div class="auth-overlay" id="authOverlay">
     <div class="auth-card">
       <div class="auth-brand">
@@ -37,7 +37,7 @@
         <div id="authErrorMsg" class="auth-error" style="display:none;"></div>
         <button type="submit" class="btn-primary" id="authLoginBtn" style="width:100%;padding:11px;">🔒 Sign In to MES</button>
       </form>
-      <p class="auth-footer">Hubungi Admin / Manajemen untuk permintaan akun baru.</p>
+      <p class="auth-footer">Akses terbatas untuk tim internal PT. Surya Packaging Sentosa.</p>
     </div>
   </div>
 
@@ -106,10 +106,12 @@
               <button class="nav-item" data-page="page-database-qc">
                 <span class="nav-dot"></span>
                 <span data-i18n="nav_catalog">Formula Catalog</span>
+                <span class="nav-lock" id="lock-page-database-qc">🔒</span>
               </button>
               <button class="nav-item" data-page="page-daily-report">
                 <span class="nav-dot"></span>
                 <span data-i18n="nav_daily">Daily Report</span>
+                <span class="nav-lock" id="lock-page-daily-report">🔒</span>
               </button>
               <button class="nav-item" data-page="page-hpp">
                 <span class="nav-dot"></span>
@@ -119,6 +121,7 @@
               <button class="nav-item" data-page="page-kapasitas">
                 <span class="nav-dot"></span>
                 <span data-i18n="nav_kapasitas">Capacity &amp; Specs</span>
+                <span class="nav-lock" id="lock-page-kapasitas">🔒</span>
               </button>
             </div>
           </div>
@@ -134,22 +137,27 @@
             <button class="nav-item" data-page="page-ppic-planning">
               <span class="nav-dot"></span>
               <span data-i18n="nav_ppic_planning">Planning Production</span>
+              <span class="nav-lock" id="lock-page-ppic-planning">🔒</span>
             </button>
             <button class="nav-item" data-page="page-ppic-rm">
               <span class="nav-dot"></span>
               <span data-i18n="nav_ppic_rm">Raw Material Stock</span>
+              <span class="nav-lock" id="lock-page-ppic-rm">🔒</span>
             </button>
             <button class="nav-item" data-page="page-ppic-aux">
               <span class="nav-dot"></span>
               <span data-i18n="nav_ppic_aux">Bahan Pembantu</span>
+              <span class="nav-lock" id="lock-page-ppic-aux">🔒</span>
             </button>
             <button class="nav-item" data-page="page-ppic-fg">
               <span class="nav-dot"></span>
               <span data-i18n="nav_ppic_fg">Finish Good Stock</span>
+              <span class="nav-lock" id="lock-page-ppic-fg">🔒</span>
             </button>
             <button class="nav-item" data-page="page-ppic-tech">
               <span class="nav-dot"></span>
               <span data-i18n="nav_ppic_tech">Gudang Teknik</span>
+              <span class="nav-lock" id="lock-page-ppic-tech">🔒</span>
             </button>
           </div>
         </div>
@@ -164,10 +172,12 @@
             <button class="nav-item" data-page="page-maint-bbk">
               <span class="nav-dot"></span>
               <span data-i18n="nav_maint_bbk">BBK &amp; Monthly Expense</span>
+              <span class="nav-lock" id="lock-page-maint-bbk">🔒</span>
             </button>
             <button class="nav-item" data-page="page-maint-schedule">
               <span class="nav-dot"></span>
               <span data-i18n="nav_maint_sched">Downtime &amp; Schedule PM</span>
+              <span class="nav-lock" id="lock-page-maint-schedule">🔒</span>
             </button>
           </div>
         </div>
@@ -182,6 +192,7 @@
             <button class="nav-item" data-page="page-qc">
               <span class="nav-dot"></span>
               <span data-i18n="nav_qc_home">QC Overview</span>
+              <span class="nav-lock" id="lock-page-qc">🔒</span>
             </button>
           </div>
         </div>
@@ -215,13 +226,12 @@
         </div>
         <div class="topbar-right topbar-right-stack">
           <div class="topbar-controls-row">
-            <button type="button" class="btn-primary btn-sm" id="btnExportFullExcel" title="Download Complete Multi-Sheet Executive Presentation Excel (.xlsx)" data-i18n="btn_full_excel">📊 Full Excel Report</button>
-                        <div class="user-pill" id="authUserBadge" style="display:none;">
+            <div class="user-pill" id="authUserBadge" style="display:none;">
               <span id="authUserEmail">-</span>
               <span class="pill pill-burgundy" id="authUserRole">-</span>
               <button type="button" class="btn-danger-ghost btn-sm" id="btnAuthLogout">Logout</button>
             </div>
-
+            <button type="button" class="btn-primary btn-sm" id="btnExportFullExcel" title="Download Complete Multi-Sheet Executive Presentation Excel (.xlsx)" data-i18n="btn_full_excel">📊 Full Excel Report</button>
             <div class="live-pill">
               <span class="pulse"></span>
               <span>Formula Sync Active</span>
@@ -237,7 +247,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Wed, 23 Dec 2026 • 09:52:00 WIB</span>
+            <span id="liveDateTimeText">Wed, 23 Dec 2026 • 16:03:00 WIB</span>
           </div>
         </div>
       </header>
@@ -254,7 +264,7 @@
                 <button class="btn-primary" id="btnHomeUnlockDashboard" data-i18n="btn_open_dash">🔒 Open Dashboard</button>
                 <button class="btn-ghost btn-light-ghost" id="btnHomeOpenSimulasi" data-i18n="btn_open_sim">🔒 Formulation Simulation 3L&amp;5L</button>
                 <button class="btn-ghost btn-light-ghost" data-jump="page-daily-report" data-i18n="btn_input_dr">Input Daily Report</button>
-                <button class="btn-ghost btn-light-ghost" id="btnHomeExportFull" data-i18n="btn_full_excel">📊  Full Excel Report</button>
+                <button class="btn-ghost btn-light-ghost" id="btnHomeExportFull" data-i18n="btn_full_excel">📊 Full Excel Report</button>
               </div>
             </div>
             <div class="profile-stats">
@@ -923,7 +933,7 @@
           </div>
         </section>
 
-        <!-- FORMULA CATALOG (WITH HG / MG / EC + CUSTOM CATEGORIES & MARKET PRESETS + EXCEL) -->
+        <!-- FORMULA CATALOG -->
         <section class="page" id="page-database-qc">
           <div class="card">
             <div class="card-header">
@@ -969,7 +979,7 @@
           </div>
         </section>
 
-        <!-- DAILY REPORT (WITH EXCEL UPLOAD / DOWNLOAD + MODIFY & DELETE) -->
+        <!-- DAILY REPORT -->
         <section class="page" id="page-daily-report">
           <div class="card">
             <div class="card-header">
@@ -1019,7 +1029,7 @@
           <div class="card"><div class="card-header"><h3>D. Machine Specifications — XHD-65/90/65-1850</h3></div><div class="spec-cards-grid" id="capMachineSpecs"></div></div>
         </section>
 
-        <!-- PPIC DEPT — 1. PLANNING PRODUCTION (WITH DIRECT PPIC ACC BUTTON + EXCEL) -->
+        <!-- PPIC DEPT — 1. PLANNING PRODUCTION -->
         <section class="page" id="page-ppic-planning">
           <div class="kpi-grid cols-4">
             <div class="kpi-card dark">
@@ -1518,14 +1528,15 @@
     </div>
   </div>
 
-  <!-- PASSWORD MODAL -->
+  <!-- DEPARTMENT / MENU PASSWORD MODAL -->
   <div class="modal-backdrop" id="passwordModal">
-    <div class="modal" style="max-width:380px;">
+    <div class="modal" style="max-width:400px;">
       <div class="modal-header">
         <h3 id="passwordModalTitle">Locked Access</h3>
         <button class="icon-btn" id="closePasswordModal">&times;</button>
       </div>
       <form id="passwordForm" class="form-grid">
+        <p id="passwordModalHint" class="muted" style="margin-top:0;"></p>
         <div class="field">
           <label for="passwordInput" data-i18n="pwd_enter">Enter Password</label>
           <input type="password" id="passwordInput" autocomplete="off" required />
@@ -1568,7 +1579,7 @@
     </div>
   </div>
 
-  <!-- PPIC ACC RECONCILIATION MODAL (FROM PLANNING PRODUCTION) -->
+  <!-- PPIC ACC RECONCILIATION MODAL -->
   <div class="modal-backdrop" id="ppicAccModal">
     <div class="modal" style="max-width:500px;">
       <div class="modal-header">
@@ -1940,12 +1951,8 @@
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="app.js"></script>
-
   <script src="app.js"></script>
 </body>
 </html>
