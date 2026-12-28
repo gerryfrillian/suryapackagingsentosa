@@ -82,6 +82,11 @@
               <span data-i18n="nav_exec_conv">Conversion Cost Report</span>
               <span class="nav-lock" id="lock-page-exec-cost-report">🔒</span>
             </button>
+            <button class="nav-item" data-page="page-cost-report">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_cost_report">Production Cost Report</span>
+              <span class="nav-lock" id="lock-page-cost-report">🔒</span>
+            </button>
             <button class="nav-item" data-page="page-customer-margin">
               <span class="nav-dot"></span>
               <span data-i18n="nav_cust_margin">Customer Margin</span>
@@ -95,7 +100,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 3: PRODUCTION DEPT (NO SALES / MARGIN / PROFIT) -->
+        <!-- MAIN MENU 3: PRODUCTION DEPT (100% NON-FINANCIAL / TANPA RUPIAH) -->
         <div class="nav-group nav-dept" data-group="prod">
           <button type="button" class="nav-group-toggle" data-toggle-group="prod" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_prod_dept">Production Dept</span>
@@ -103,21 +108,21 @@
           </button>
           <div class="nav-group-body">
             <div class="nav-subgroup">
-              <div class="nav-label" data-i18n="sub_prod_kpi">Monitoring &amp; Production Cost</div>
+              <div class="nav-label" data-i18n="sub_prod_kpi">Monitoring &amp; Capacity</div>
               <button class="nav-item" data-page="page-dashboard">
                 <span class="nav-dot"></span>
                 <span data-i18n="nav_dashboard">Dashboard</span>
                 <span class="nav-lock" id="lock-page-dashboard">🔒</span>
               </button>
+              <button class="nav-item" data-page="page-target-kapasitas">
+                <span class="nav-dot"></span>
+                <span data-i18n="nav_target_kapasitas">Target Kapasitas</span>
+                <span class="nav-lock" id="lock-page-target-kapasitas">🔒</span>
+              </button>
               <button class="nav-item" data-page="page-simulasi">
                 <span class="nav-dot"></span>
                 <span data-i18n="nav_form_sim">Formulation Simulation 3L&amp;5L</span>
                 <span class="nav-lock" id="lock-page-simulasi">🔒</span>
-              </button>
-              <button class="nav-item" data-page="page-cost-report">
-                <span class="nav-dot"></span>
-                <span data-i18n="nav_cost_report">Production Cost Report</span>
-                <span class="nav-lock" id="lock-page-cost-report">🔒</span>
               </button>
             </div>
 
@@ -142,7 +147,22 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 4: PPIC DEPT -->
+        <!-- MAIN MENU 4: MARKETING DEPT (NEW) -->
+        <div class="nav-group" data-group="mkt">
+          <button type="button" class="nav-group-toggle" data-toggle-group="mkt" aria-expanded="true">
+            <span class="nav-main-label" data-i18n="menu_mkt_dept">Marketing Dept</span>
+            <span class="nav-chevron">▾</span>
+          </button>
+          <div class="nav-group-body">
+            <button class="nav-item" data-page="page-mkt-calc">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_mkt_calc">Calculator Marketing</span>
+              <span class="nav-lock" id="lock-page-mkt-calc">🔒</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MAIN MENU 5: PPIC DEPT -->
         <div class="nav-group" data-group="ppic">
           <button type="button" class="nav-group-toggle" data-toggle-group="ppic" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_ppic_dept">PPIC Dept</span>
@@ -177,7 +197,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 5: MAINTENANCE DEPT -->
+        <!-- MAIN MENU 6: MAINTENANCE DEPT -->
         <div class="nav-group" data-group="maint">
           <button type="button" class="nav-group-toggle" data-toggle-group="maint" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_maint_dept">Maintenance Dept</span>
@@ -197,7 +217,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 6: QC DEPT -->
+        <!-- MAIN MENU 7: QC DEPT -->
         <div class="nav-group" data-group="qc">
           <button type="button" class="nav-group-toggle" data-toggle-group="qc" aria-expanded="true">
             <span class="nav-main-label" data-i18n="menu_qc_dept">QC Dept</span>
@@ -221,7 +241,7 @@
               <strong class="context-ton-val" id="sidebarTonToday">0,00 Ton</strong>
             </div>
             <div class="context-ton-row">
-              <span class="context-ton-label" id="sidebarTonMtdLabel">MTD (1–23)</span>
+              <span class="context-ton-label" id="sidebarTonMtdLabel">MTD (1–28)</span>
               <strong class="context-ton-val highlight" id="sidebarTonMtd">0,00 Ton</strong>
             </div>
           </div>
@@ -236,7 +256,7 @@
           <button class="icon-btn mobile-only" id="openSidebar" aria-label="Open Menu">&#9776;</button>
           <div>
             <h1 class="page-title" id="topbarTitle">Welcome</h1>
-            <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Operations Summary (Non-Financial)</p>
+            <p class="page-subtitle" id="topbarSubtitle">PT Surya Packaging Sentosa — Manufacturing Executive System</p>
           </div>
         </div>
         <div class="topbar-right topbar-right-stack">
@@ -255,67 +275,41 @@
               <option value="en">EN</option>
               <option value="id">ID</option>
             </select>
-            <select id="globalLayerSwitch" class="select-compact" title="Active Layer for Dashboard &amp; Simulation">
+            <select id="globalLayerSwitch" class="select-compact" title="Active Layer for Simulation">
               <option value="3L">Active: 3 Layer (ABC)</option>
               <option value="5L">Active: 5 Layer (CABAC)</option>
             </select>
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Wed, 23 Dec 2026 • 19:11:00 WIB</span>
+            <span id="liveDateTimeText">Mon, 28 Dec 2026 • 19:20:00 WIB</span>
           </div>
         </div>
       </header>
 
       <main class="content">
         <!-- ================================================================
-             HOME (NON-FINANCIAL ONLY)
+             1. HOME — BANNER & GREETINGS ONLY (NO DATA / NO KPI)
         ================================================================ -->
         <section class="page active" id="page-home">
-          <div class="profile-hero">
+          <div class="profile-hero home-banner-only">
             <div>
-              <span class="badge-light" data-i18n="badge_portal">OPERATIONAL PORTAL</span>
-              <h2 data-i18n="hero_title">Welcome!-"Wrapping Your Trust"</h2>
-              <p class="tagline" data-i18n="hero_tagline">"Manufacturing Executive System"</p>
+              <span class="badge-light" data-i18n="badge_portal">OPERATIONAL PORTAL — PT. SURYA PACKAGING SENTOSA</span>
+              <h2 data-i18n="hero_title">Welcome! — "Wrapping Your Trust"</h2>
+              <p class="tagline" data-i18n="hero_tagline">"Manufacturing Executive System — Stretch Film Division"</p>
               <div class="welcome-actions">
-                <button class="btn-primary" id="btnHomeUnlockDashboard" data-i18n="btn_open_dash">🔒 Open Dashboard</button>
+                <button class="btn-primary" id="btnHomeUnlockDashboard" data-i18n="btn_open_dash">🔒 Open Production Dashboard</button>
                 <button class="btn-ghost btn-light-ghost" id="btnHomeOpenSimulasi" data-i18n="btn_open_sim">🔒 Formulation Simulation 3L&amp;5L</button>
+                <button class="btn-ghost btn-light-ghost" data-jump="page-mkt-calc" data-i18n="btn_open_mkt">🔒 Calculator Marketing</button>
                 <button class="btn-ghost btn-light-ghost" data-jump="page-daily-report" data-i18n="btn_input_dr">Input Daily Report</button>
                 <button class="btn-ghost btn-light-ghost" id="btnHomeExportFull" data-i18n="btn_full_excel">📊 Full Excel Report</button>
               </div>
-            </div>
-            <div class="profile-stats">
-              <div><strong id="homeOeeVal">0,0%</strong><span data-i18n="est_oee">Estimated OEE</span></div>
-            </div>
-          </div>
-
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card">
-              <div class="kpi-label" data-i18n="kpi_nett_period">Actual Nett (Period)</div>
-              <div class="kpi-value" id="homeKpiNett">0,00 Ton</div>
-              <div class="kpi-meta" id="homeKpiNettSub">0 Rolls</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label" data-i18n="kpi_eff">Production Efficiency</div>
-              <div class="kpi-value text-success" id="homeKpiEff">0,0%</div>
-              <div class="kpi-meta" id="homeKpiEffSub">Runtime: 0 min</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label" data-i18n="kpi_waste">Waste Rate</div>
-              <div class="kpi-value text-warning" id="homeKpiWaste">0,00%</div>
-              <div class="kpi-meta" id="homeKpiWasteSub">Waste: 0 kg</div>
-            </div>
-            <div class="kpi-card accent">
-              <div class="kpi-label" data-i18n="kpi_power">Power Intensity</div>
-              <div class="kpi-value" id="homeKpiEnergy">0,0 kWh/T</div>
-              <div class="kpi-meta" id="homeKpiDtSub">Downtime: 0 min</div>
             </div>
           </div>
         </section>
 
         <!-- ================================================================
              EXECUTIVE COSTING — 1. CONVERSION COST REPORT (ADMIN ONLY)
-             All Departments: Direct, All Indirect, FOH, Sales, Margin, Gross & Nett Profit
         ================================================================ -->
         <section class="page" id="page-exec-cost-report">
           <div class="card filter-bar">
@@ -393,7 +387,7 @@
             </div>
           </div>
 
-          <!-- EXEC TABLE 1: ALL-DEPT COST, SALES & PROFIT SUMMARY BY PERIOD -->
+          <!-- EXEC TABLE 1 -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -436,7 +430,7 @@
             </div>
           </div>
 
-          <!-- EXEC TABLE 2: BREAKDOWN BY PRODUCT, JOB ORDER & CUSTOMER MARGIN -->
+          <!-- EXEC TABLE 2 -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -481,7 +475,7 @@
             </div>
           </div>
 
-          <!-- EXEC TABLE 3: DETAILED ALL-DEPT CONVERSION COST & FOH -->
+          <!-- EXEC TABLE 3 -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -530,14 +524,213 @@
         </section>
 
         <!-- ================================================================
-             EXECUTIVE COSTING — 2. CUSTOMER MARGIN MASTER (ADMIN ONLY)
+             EXECUTIVE COSTING — 2. PRODUCTION COST REPORT (MOVED FROM PROD DEPT)
+        ================================================================ -->
+        <section class="page" id="page-cost-report">
+          <div class="card filter-bar">
+            <div class="filter-controls">
+              <div class="field">
+                <label for="crPeriodMode" data-i18n="cr_period_mode">Report Granularity</label>
+                <select id="crPeriodMode">
+                  <option value="daily" selected>Daily (Per Hari)</option>
+                  <option value="monthly">Monthly (Per Bulan)</option>
+                  <option value="yearly">Yearly (Per Tahun)</option>
+                </select>
+              </div>
+              <div class="field"><label for="crDateFrom" data-i18n="from_date">From Date</label><input type="date" id="crDateFrom" value="2026-12-01" /></div>
+              <div class="field"><label for="crDateTo" data-i18n="to_date">To Date</label><input type="date" id="crDateTo" value="2026-12-31" /></div>
+              <div class="field">
+                <label for="crLineFilter" data-i18n="line_filter">Line Filter</label>
+                <select id="crLineFilter">
+                  <option value="ALL" selected>ALL LINES</option>
+                  <option value="Line 1">Line 1</option>
+                  <option value="Line 2">Line 2</option>
+                  <option value="Line 3">Line 3</option>
+                  <option value="Line 4">Line 4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="crJobFilter" data-i18n="cr_job_filter">PPIC Job Order</label>
+                <select id="crJobFilter">
+                  <option value="ALL">All Job Orders / SPK</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-ghost" id="btnExportCostReport">Download Excel</button>
+            </div>
+          </div>
+
+          <div class="section-banner">
+            <span class="badge-burgundy">EXECUTIVE ONLY</span>
+            <h2>Production Cost &amp; HPP Report (Production Dept Cost Scope)</h2>
+            <span class="banner-meta">Direct Daily + Production Indirect</span>
+          </div>
+
+          <!-- 4 PRODUCTION COST KPI CARDS -->
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="cr_kpi_ton">Actual Output (DR)</div>
+              <div class="kpi-value" id="crKpiTon">0,00 Ton</div>
+              <div class="kpi-meta" id="crKpiTonSub">0 Rolls | 0 Logs</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="cr_kpi_resin">Actual Resin + Waste Cost</div>
+              <div class="kpi-value" id="crKpiResinCost">Rp 0</div>
+              <div class="kpi-meta" id="crKpiResinSub">Avg Rp 0 / kg</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label">Production Conv. Cost (Daily + Prod. Indirect)</div>
+              <div class="kpi-value" id="crKpiFohCost">Rp 0</div>
+              <div class="kpi-meta" id="crKpiFohSub">Daily: Rp 0 | Prod. Indirect: Rp 0</div>
+            </div>
+            <div class="kpi-card dark">
+              <div class="kpi-label" data-i18n="cr_kpi_hpp">Total Actual Production HPP</div>
+              <div class="kpi-value" id="crKpiTotalHpp">Rp 0</div>
+              <div class="kpi-meta" id="crKpiHppKg">Avg Prod. HPP: Rp 0 / kg</div>
+            </div>
+          </div>
+
+          <!-- PROD COST TABLE 1 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="cr_t1">1. Actual Production Cost &amp; HPP Summary by Period</h3>
+                <p class="muted" id="crPeriodSubtitle">Production Dept cost scope: Direct Labor (Daily Report), Power, BBK, Packaging &amp; Production Indirect Staff</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="crPeriodSearch" class="input-search" placeholder="Filter period (e.g. 2026-12)..." />
+                <select id="crPeriodSort" class="select-compact" title="Sort Period Table">
+                  <option value="date_asc">Sort: Period ↑</option>
+                  <option value="date_desc">Sort: Period ↓</option>
+                  <option value="ton_desc">Sort: Highest Tonnage</option>
+                  <option value="hpp_desc">Sort: Highest HPP</option>
+                </select>
+                <span class="pill pill-burgundy" id="crRefSyncBadge">Production Scope</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th class="num">Logs</th>
+                    <th class="num">Qty (Rolls)</th>
+                    <th class="num">Actual Nett (Ton)</th>
+                    <th class="num">Waste (kg)</th>
+                    <th class="num">Resin + Waste (Rp)</th>
+                    <th class="num">Prod. Conv. Cost (Rp)</th>
+                    <th class="num">Total Actual HPP (Rp)</th>
+                    <th class="num col-sim-highlight">Prod. HPP / kg</th>
+                  </tr>
+                </thead>
+                <tbody id="crPeriodBody"></tbody>
+                <tfoot id="crPeriodFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- PROD COST TABLE 2 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="cr_t2">2. Actual Production Cost Breakdown by Product &amp; PPIC Job Order</h3>
+                <p class="muted">Actual production tonnage &amp; HPP realization per Job Order / SPK</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="crJobSearch" class="input-search" placeholder="Search SPK / Customer / Product..." />
+                <select id="crJobCustomerFilter" class="select-compact"><option value="ALL">All Customers</option></select>
+                <select id="crJobProductFilter" class="select-compact"><option value="ALL">All Products</option></select>
+                <select id="crJobStatusFilter" class="select-compact">
+                  <option value="ALL">All Status</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="IN PROGRESS">In Progress</option>
+                  <option value="DELAYED">Delayed</option>
+                  <option value="PLANNED">Planned</option>
+                  <option value="NO JO">No JO</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Job Order / SPK</th>
+                    <th>Customer (PPIC)</th>
+                    <th>Product Type</th>
+                    <th class="num">Order (Rolls)</th>
+                    <th class="num">Actual DR (Rolls)</th>
+                    <th class="num">Actual Nett (Ton)</th>
+                    <th class="num">Prod. HPP / kg</th>
+                    <th class="num">Total Prod. HPP (Rp)</th>
+                    <th>PPIC Status</th>
+                  </tr>
+                </thead>
+                <tbody id="crJobBody"></tbody>
+                <tfoot id="crJobFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- PROD COST TABLE 3 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="cr_t3">3. Detailed Production Conversion Cost Breakdown (Daily + Production Indirect)</h3>
+                <p class="muted">Direct Ops (from Daily Report), Power, BBK Sparepart, Packaging &amp; Production-only Indirect Staff</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="crFohSearch" class="input-search" placeholder="Filter period..." />
+                <select id="crFohSort" class="select-compact" title="Sort Conv. Cost Table">
+                  <option value="date_asc">Sort: Period ↑</option>
+                  <option value="date_desc">Sort: Period ↓</option>
+                  <option value="foh_desc">Sort: Highest Conv. Cost</option>
+                  <option value="fohkg_desc">Sort: Highest Conv. / kg</option>
+                </select>
+                <span class="pill pill-info" id="crFohDetailMeta">Production Scope</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th class="num">Actual Nett (Ton)</th>
+                    <th class="num">Power [Daily] (kWh / Rp)</th>
+                    <th class="num">Direct Ops [Daily] (Rp)</th>
+                    <th class="num">BBK Sparepart [Daily] (Rp)</th>
+                    <th class="num">Packaging [Daily] (Rp)</th>
+                    <th class="num">Subtotal Daily (Rp / kg)</th>
+                    <th class="num">Prod. Indirect [Fixed] (Rp)</th>
+                    <th class="num">Total Prod. Conv. (Rp)</th>
+                    <th class="num col-sim-highlight">Conv. Cost / kg</th>
+                  </tr>
+                </thead>
+                <tbody id="crFohDetailBody"></tbody>
+                <tfoot id="crFohDetailFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card"><div class="card-header"><h3>Actual Resin vs Production Conversion Cost by Period</h3></div><div class="chart-box"><canvas id="chartCostReportPeriod"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3 data-i18n="cr_chart_2">Actual Tonnage (Ton) by Product Type</h3></div><div class="chart-box"><canvas id="chartCostReportProduct"></canvas></div></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             EXECUTIVE COSTING — 3. CUSTOMER MARGIN MASTER (MIN–MAX RANGE BY DIRECTOR)
         ================================================================ -->
         <section class="page" id="page-customer-margin">
           <div class="card filter-bar">
             <div class="filter-controls" style="align-items:flex-end;">
               <div class="field">
-                <label for="cmDefaultMargin">Default Fallback Margin (%)</label>
-                <input type="number" id="cmDefaultMargin" value="15" min="0" max="80" step="0.5" style="width:150px;" />
+                <label for="cmDefaultMinMargin">Default Margin Terendah / Floor (%)</label>
+                <input type="number" id="cmDefaultMinMargin" value="10" min="0" max="80" step="0.5" style="width:185px;" />
+              </div>
+              <div class="field">
+                <label for="cmDefaultMaxMargin">Default Margin Tertinggi / Target (%)</label>
+                <input type="number" id="cmDefaultMaxMargin" value="20" min="0" max="80" step="0.5" style="width:190px;" />
               </div>
               <div class="field">
                 <label for="cmNettDeduction">Nett Profit Deduction — Tax / Opex (%)</label>
@@ -545,6 +738,7 @@
               </div>
             </div>
             <div class="toolbar-actions">
+              <span class="pill pill-burgundy">Synced to Calculator Marketing</span>
               <span class="pill pill-success" id="cmCountBadge">0 Customer Rules Saved</span>
             </div>
           </div>
@@ -552,8 +746,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cm_title">Customer &amp; Product Margin Matrix</h3>
-                <p class="muted">Set specific Margin (%) per Customer &amp; Product (e.g. CVT - PT. Sun Paper Source 17%, PM - PT. Sun Paper Source 14%). Syncs with Executive Conversion Cost Report.</p>
+                <h3 data-i18n="cm_title">Customer &amp; Product Margin Range Matrix (Director Approval)</h3>
+                <p class="muted">Atur <strong>Margin Terendah (Floor %)</strong> &amp; <strong>Margin Tertinggi (Target %)</strong> per Customer/Produk. Otomatis menentukan <strong>Range Harga Jual</strong> di menu <strong>Marketing Dept → Calculator Marketing</strong>.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="cmSearch" class="input-search" placeholder="Search customer / product..." />
@@ -570,8 +764,9 @@
                   <tr>
                     <th>Customer Name</th>
                     <th>Product Scope</th>
-                    <th class="num">Target Margin (%)</th>
-                    <th>Notes / Agreement</th>
+                    <th class="num">Margin Terendah / Floor (%)</th>
+                    <th class="num">Margin Tertinggi / Target (%)</th>
+                    <th>Director Approval / Notes</th>
                     <th>Last Update</th>
                     <th>Action</th>
                   </tr>
@@ -583,14 +778,14 @@
         </section>
 
         <!-- ================================================================
-             EXECUTIVE COSTING — 3. ALL COST REFERENCE (ADMIN ONLY — NO HEADCOUNT)
+             EXECUTIVE COSTING — 4. ALL COST REFERENCE (ADMIN ONLY — NO HEADCOUNT)
         ================================================================ -->
         <section class="page" id="page-hpp">
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="hpp_a">A. Raw Material &amp; Additive Purchase Prices</h3>
-                <p class="muted">Master unit purchase price reference (Rp/kg) — synced to Formulation Simulation, Production Cost Report &amp; Executive Conversion Cost Report</p>
+                <p class="muted">Master unit purchase price reference (Rp/kg) — synced to Executive Costing &amp; Marketing Calculator</p>
               </div>
               <div class="toolbar-actions">
                 <input type="file" id="uploadHppExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
@@ -632,7 +827,7 @@
               <button type="button" class="pill-tab" data-foh-tab="packaging">4. Packaging [Daily]</button>
             </div>
 
-            <!-- PANEL 0: FOH SUMMARY (NO HEADCOUNT) -->
+            <!-- PANEL 0: FOH SUMMARY -->
             <div class="foh-panel active" id="hppFohPanelSummary">
               <div class="table-wrap">
                 <table class="data-table">
@@ -685,7 +880,7 @@
               </div>
             </div>
 
-            <!-- PANEL 2: DIRECT LABOR RATE ONLY (NO HEADCOUNT COLUMN) -->
+            <!-- PANEL 2: DIRECT LABOR RATE ONLY -->
             <div class="foh-panel" id="hppFohPanelDirect">
               <div class="subpanel-toolbar">
                 <div class="inline-params">
@@ -713,7 +908,7 @@
               </div>
             </div>
 
-            <!-- PANEL 3: INDIRECT COST ONLY (NO HEADCOUNT — FULL MONTHLY BUDGET PER POSITION/DEPT) -->
+            <!-- PANEL 3: INDIRECT COST ONLY -->
             <div class="foh-panel" id="hppFohPanelIndirect">
               <div class="subpanel-toolbar">
                 <div>
@@ -787,13 +982,14 @@
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 1. DASHBOARD (NO SALES / MARGIN / PROFIT)
+             PRODUCTION DEPT — 1. DASHBOARD (100% NON-FINANCIAL / ZERO RUPIAH)
+             Target, Aktual, Waste, Energy, Efisiensi, Man-Hour/kg & Evaluasi Shift/Operator
         ================================================================ -->
         <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
               <div class="field"><label for="dashDateFrom" data-i18n="from_date">From Date</label><input type="date" id="dashDateFrom" value="2026-12-15" /></div>
-              <div class="field"><label for="dashDateTo" data-i18n="to_date">To Date</label><input type="date" id="dashDateTo" value="2026-12-23" /></div>
+              <div class="field"><label for="dashDateTo" data-i18n="to_date">To Date</label><input type="date" id="dashDateTo" value="2026-12-28" /></div>
               <div class="field">
                 <label for="dashLineFilter" data-i18n="line_filter">Line Filter</label>
                 <select id="dashLineFilter">
@@ -806,6 +1002,7 @@
               </div>
             </div>
             <div class="toolbar-actions">
+              <button type="button" class="btn-burgundy-ghost" id="btnDashToday">Hari Ini</button>
               <button type="button" class="btn-ghost" id="btnExportDashboard">Download Excel</button>
               <div class="oee-chip">
                 <span class="oee-label" data-i18n="est_oee">Estimated OEE</span>
@@ -816,27 +1013,112 @@
 
           <div class="section-banner">
             <span class="badge-burgundy">PRODUCTION KPI</span>
-            <h2 data-i18n="zone_a_title">Production, Capacity &amp; HPP Cost Dashboard</h2>
-            <span class="banner-meta" id="dashFilterLabel">Line 1 (2026-12-15 to 2026-12-23)</span>
+            <h2 data-i18n="zone_a_title">Production Monitoring, Man-Hour/kg &amp; Shift / Operator Evaluation</h2>
+            <span class="banner-meta" id="dashFilterLabel">Line 1 (2026-12-15 to 2026-12-28)</span>
           </div>
 
-          <div class="kpi-grid cols-5">
-            <div class="kpi-card"><div class="kpi-label" data-i18n="kpi_nett_period">Actual Nett (Period)</div><div class="kpi-value" id="kpiNett">0,00 Ton</div><div class="kpi-meta" id="kpiNettSub">Todate: 0,00 Ton</div></div>
-            <div class="kpi-card"><div class="kpi-label" data-i18n="kpi_eff_rt">Efficiency &amp; Runtime</div><div class="kpi-value text-success" id="kpiEff">0,0%</div><div class="kpi-meta" id="kpiEffSub">Runtime: 0 min</div></div>
-            <div class="kpi-card"><div class="kpi-label" data-i18n="kpi_waste_pwr">Waste &amp; Power</div><div class="kpi-value text-warning" id="kpiWaste">0,00%</div><div class="kpi-meta" id="kpiWasteSub">Waste: 0 kg</div></div>
-            <div class="kpi-card accent"><div class="kpi-label" data-i18n="kpi_allin">Prod. HPP / kg (Live)</div><div class="kpi-value" id="kpiHpp">Rp 0</div><div class="kpi-meta" id="kpiHppSub">Resin Net</div></div>
-            <div class="kpi-card dark"><div class="kpi-label" data-i18n="kpi_est_val">Total Output Cost (HPP)</div><div class="kpi-value" id="kpiValue">Rp 0</div><div class="kpi-meta" id="kpiValueSub">Production Cost Value</div></div>
+          <!-- 6 BIG PRODUCTION KPI CARDS (ZERO RUPIAH) -->
+          <div class="kpi-grid cols-3">
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpi_target_prod">Target Produksi</div>
+              <div class="kpi-value" id="kpiTarget">0,00 Ton</div>
+              <div class="kpi-meta" id="kpiTargetSub">0 kg | Runtime: 0 min</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label" data-i18n="kpi_actual_prod">Aktual Tercapai</div>
+              <div class="kpi-value" id="kpiNett">0,00 Ton</div>
+              <div class="kpi-meta" id="kpiNettSub">0 Rolls | Todate: 0,00 Ton</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpi_waste_all">Waste (Resin &amp; Supporting)</div>
+              <div class="kpi-value text-warning" id="kpiWaste">0,00%</div>
+              <div class="kpi-meta" id="kpiWasteSub">Resin: 0 kg | Supporting: 0 pcs (0,00%)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpi_energy">Energy / Power</div>
+              <div class="kpi-value" id="kpiEnergy">0,0 kWh/T</div>
+              <div class="kpi-meta" id="kpiEnergySub">Total: 0 kWh | DT: 0 min</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpi_eff">Efisiensi Produksi</div>
+              <div class="kpi-value text-success" id="kpiEff">0,0%</div>
+              <div class="kpi-meta" id="kpiEffSub">Runtime: 0 min | OEE: 0,0%</div>
+            </div>
+            <div class="kpi-card dark">
+              <div class="kpi-label" data-i18n="kpi_manhour">Man-Hour / kg (Aktual)</div>
+              <div class="kpi-value" id="kpiManHour">0,0000 MH/kg</div>
+              <div class="kpi-meta" id="kpiManHourSub">Total: 0,0 Man-Hours | 0,0 kg/MH</div>
+            </div>
           </div>
 
+          <!-- TARGET KPI PRODUKSI BENCHMARK (MAN-HOUR/KG, EFISIENSI, WASTE RESIN, WASTE SUPPORTING) -->
           <div class="card">
-            <div class="card-header"><div><h3 data-i18n="dash_t1">1. Production Breakdown &amp; Estimated Cost Value by Product</h3></div></div>
+            <div class="card-header">
+              <div>
+                <h3>Target KPI Produksi vs Aktual</h3>
+                <p class="muted">Acuan target operasional departemen produksi (dapat disesuaikan, otomatis dibandingkan dengan hasil aktual)</p>
+              </div>
+              <span class="pill pill-burgundy">Operational KPI Only</span>
+            </div>
+            <div class="kpi-grid cols-4">
+              <div class="mini-metric highlight">
+                <span>Target Man-Hour / kg (Max)</span>
+                <div class="field-with-action" style="margin-top:6px;">
+                  <input type="number" id="dashTargetManHour" value="0.015" min="0.001" max="1" step="0.001" />
+                  <span class="pill pill-info" id="dashTargetManHourStatus">OK</span>
+                </div>
+                <small id="dashTargetManHourActual">Aktual: 0,0000 MH/kg</small>
+              </div>
+              <div class="mini-metric highlight">
+                <span>Target Efisiensi Produksi (Min %)</span>
+                <div class="field-with-action" style="margin-top:6px;">
+                  <input type="number" id="dashTargetEff" value="85" min="10" max="120" step="1" />
+                  <span class="pill pill-info" id="dashTargetEffStatus">OK</span>
+                </div>
+                <small id="dashTargetEffActual">Aktual: 0,0%</small>
+              </div>
+              <div class="mini-metric highlight">
+                <span>Target Waste Resin (Max %)</span>
+                <div class="field-with-action" style="margin-top:6px;">
+                  <input type="number" id="dashTargetWaste" value="2.5" min="0.1" max="20" step="0.1" />
+                  <span class="pill pill-info" id="dashTargetWasteStatus">OK</span>
+                </div>
+                <small id="dashTargetWasteActual">Aktual: 0,00%</small>
+              </div>
+              <div class="mini-metric highlight">
+                <span>Target Waste Supporting Material (Max %)</span>
+                <div class="field-with-action" style="margin-top:6px;">
+                  <input type="number" id="dashTargetWasteSup" value="1.0" min="0.1" max="20" step="0.1" />
+                  <span class="pill pill-info" id="dashTargetWasteSupStatus">OK</span>
+                </div>
+                <small id="dashTargetWasteSupActual">Aktual: 0 pcs (0,00%)</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABLE 1: BREAKDOWN PRODUKSI PER PRODUK (TANPA RUPIAH) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="dash_t1">1. Realisasi Produksi per Produk (Tonase, Efisiensi, Waste, Power &amp; Man-Hour/kg)</h3>
+                <p class="muted">Menampilkan produk apa yang diproduksi pada periode/hari terpilih tanpa data finansial</p>
+              </div>
+            </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th data-i18n="col_product">Stretch Film Product</th><th class="num" data-i18n="col_qty">Qty (Rolls)</th><th class="num" data-i18n="col_nett_ton">Nett (Ton)</th>
-                    <th class="num" data-i18n="col_runtime">Runtime (min)</th><th class="num" data-i18n="col_target_kg">Target (kg)</th><th class="num" data-i18n="col_nett_kg">Nett (kg)</th>
-                    <th class="num" data-i18n="col_eff">Eff (%)</th><th class="num" data-i18n="col_waste">Waste (%)</th><th class="num" data-i18n="col_cost_kg">HPP / kg</th><th class="num" data-i18n="col_est_val">Total HPP (Rp)</th>
+                    <th data-i18n="col_product">Stretch Film Product</th>
+                    <th class="num" data-i18n="col_qty">Qty (Rolls)</th>
+                    <th class="num" data-i18n="col_target_kg">Target (kg)</th>
+                    <th class="num" data-i18n="col_nett_kg">Aktual Nett (kg)</th>
+                    <th class="num" data-i18n="col_nett_ton">Nett (Ton)</th>
+                    <th class="num" data-i18n="col_runtime">Runtime (min)</th>
+                    <th class="num" data-i18n="col_eff">Eff (%)</th>
+                    <th class="num" data-i18n="col_waste">Waste Resin (%)</th>
+                    <th class="num">Waste Supporting (pcs)</th>
+                    <th class="num">Power (kWh)</th>
+                    <th class="num col-sim-highlight">Man-Hour / kg</th>
                   </tr>
                 </thead>
                 <tbody id="dashProductBody"></tbody>
@@ -845,31 +1127,109 @@
             </div>
           </div>
 
+          <!-- TABLE 2 & 3: MACHINE SUMMARY + DOWNTIME -->
           <div class="grid-2-asymmetric">
             <div class="card">
-              <div class="card-header"><h3 data-i18n="dash_t2">2. Summary by Machine</h3></div>
+              <div class="card-header"><h3 data-i18n="dash_t2">2. Ringkasan per Mesin</h3></div>
               <div class="table-wrap">
                 <table class="data-table">
-                  <thead><tr><th data-i18n="col_machine">Machine</th><th class="num" data-i18n="col_nett_ton">Nett (Ton)</th><th class="num" data-i18n="col_target_ton">Target (Ton)</th><th class="num" data-i18n="col_eff">Eff (%)</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th data-i18n="col_machine">Machine</th>
+                      <th class="num" data-i18n="col_nett_ton">Nett (Ton)</th>
+                      <th class="num" data-i18n="col_target_ton">Target (Ton)</th>
+                      <th class="num" data-i18n="col_eff">Eff (%)</th>
+                      <th class="num">Power (kWh)</th>
+                      <th class="num">MH / kg</th>
+                    </tr>
+                  </thead>
                   <tbody id="dashMachineBody"></tbody>
                 </table>
               </div>
             </div>
             <div class="card">
-              <div class="card-header"><h3 data-i18n="dash_t3">3. Lost Time, Downtime &amp; Shift Coordinator</h3></div>
-              <div class="split-tables">
-                <div class="table-wrap">
-                  <table class="data-table">
-                    <thead><tr><th data-i18n="col_dt_cat">DT/LT Category</th><th class="num">Min</th><th class="num">Todate</th><th class="num">% Time</th></tr></thead>
-                    <tbody id="dashDtBody"></tbody>
-                  </table>
-                </div>
-                <div class="table-wrap">
-                  <table class="data-table">
-                    <thead><tr><th data-i18n="col_coord">Shift Coordinator</th><th class="num">Actual (kg)</th></tr></thead>
-                    <tbody id="dashCoordBody"></tbody>
-                  </table>
-                </div>
+              <div class="card-header"><h3 data-i18n="dash_t3">3. Lost Time &amp; Downtime</h3></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="col_dt_cat">DT/LT Category</th>
+                      <th class="num">Min (Period)</th>
+                      <th class="num">Todate (Min)</th>
+                      <th class="num">% Scheduled Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashDtBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 4: EVALUASI SHIFT & OPERATOR (TERBANYAK VS TERSEDIKIT) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>4. Evaluasi Performa Shift &amp; Operator (Terbanyak vs Tersedikit)</h3>
+                <p class="muted">Peringkat hasil produksi, efisiensi, tingkat waste, dan Man-Hour/kg antar Shift dan Operator</p>
+              </div>
+            </div>
+
+            <div class="kpi-grid cols-4 mb-16">
+              <div class="mini-metric accent">
+                <span>🏆 Shift Hasil Terbanyak</span>
+                <strong class="text-success" id="evalTopShift">—</strong>
+                <small id="evalTopShiftSub">0 kg | Eff 0,0%</small>
+              </div>
+              <div class="mini-metric">
+                <span>⚠️ Shift Hasil Tersedikit</span>
+                <strong class="text-danger" id="evalLowShift">—</strong>
+                <small id="evalLowShiftSub">0 kg | Eff 0,0%</small>
+              </div>
+              <div class="mini-metric accent">
+                <span>🏆 Operator Hasil Terbanyak</span>
+                <strong class="text-success" id="evalTopOp">—</strong>
+                <small id="evalTopOpSub">0 kg | MH/kg: 0,0000</small>
+              </div>
+              <div class="mini-metric">
+                <span>⚠️ Operator Hasil Tersedikit</span>
+                <strong class="text-danger" id="evalLowOp">—</strong>
+                <small id="evalLowOpSub">0 kg | MH/kg: 0,0000</small>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Shift</th>
+                      <th>Koordinator</th>
+                      <th class="num">Logs</th>
+                      <th class="num">Nett (kg)</th>
+                      <th class="num">Eff (%)</th>
+                      <th class="num">Waste (%)</th>
+                      <th class="num col-sim-highlight">MH / kg</th>
+                      <th>Evaluasi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashShiftEvalBody"></tbody>
+                </table>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Operator</th>
+                      <th class="num">Shifts</th>
+                      <th class="num">Total Nett (kg)</th>
+                      <th class="num">Avg / Shift (kg)</th>
+                      <th class="num">Waste (%)</th>
+                      <th class="num col-sim-highlight">MH / kg</th>
+                      <th>Evaluasi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashOpEvalBody"></tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -878,10 +1238,160 @@
             <div class="card"><div class="card-header"><h3 data-i18n="chart_1">Target vs Actual Nett (kg) by Product</h3></div><div class="chart-box"><canvas id="chartTargetActual"></canvas></div></div>
             <div class="card"><div class="card-header"><h3 data-i18n="chart_2">Efficiency (%) by Product</h3></div><div class="chart-box"><canvas id="chartEfficiency"></canvas></div></div>
           </div>
+
+          <div class="grid-2">
+            <div class="card"><div class="card-header"><h3>Evaluasi Output (kg) per Shift</h3></div><div class="chart-box"><canvas id="chartShiftEval"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3>Evaluasi Output (kg) per Operator</h3></div><div class="chart-box"><canvas id="chartOpEval"></canvas></div></div>
+          </div>
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 2. FORMULATION SIMULATION 3L & 5L (COST ONLY, NO SALES/PROFIT)
+             PRODUCTION DEPT — 2. TARGET KAPASITAS (NEW SUB-MENU)
+             Per Mesin & Per Produk (Sinkron Formula Catalog — Default 150 mpm & 80%)
+        ================================================================ -->
+        <section class="page" id="page-target-kapasitas">
+          <div class="card filter-bar">
+            <div class="filter-controls">
+              <div class="field">
+                <label for="tkLineFilter">Machine Line</label>
+                <select id="tkLineFilter">
+                  <option value="ALL">ALL LINES</option>
+                  <option value="Line 1" selected>Line 1</option>
+                  <option value="Line 2">Line 2</option>
+                  <option value="Line 3">Line 3</option>
+                  <option value="Line 4">Line 4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tkSpeedInput">Line Speed Acuan (m/min)</label>
+                <input type="number" id="tkSpeedInput" class="input-speed-highlight" value="150" min="10" max="150" step="5" style="width:155px;" />
+              </div>
+              <div class="field">
+                <label for="tkTargetPctInput">Target Pencapaian (%)</label>
+                <input type="number" id="tkTargetPctInput" value="80" min="10" max="100" step="1" style="width:145px;" />
+              </div>
+              <div class="field">
+                <label for="tkDieWidthInput">Lebar Efektif (mm)</label>
+                <input type="number" id="tkDieWidthInput" value="1500" min="500" max="2500" step="50" style="width:140px;" />
+              </div>
+              <div class="field">
+                <label for="tkHoursDayInput">Jam Kerja / Hari</label>
+                <input type="number" id="tkHoursDayInput" value="22" min="1" max="24" step="1" style="width:125px;" />
+              </div>
+              <div class="field">
+                <label for="tkDaysMonthInput">Hari / Bulan</label>
+                <input type="number" id="tkDaysMonthInput" value="26" min="1" max="31" step="1" style="width:115px;" />
+              </div>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-ghost" id="btnExportTargetKapasitas">Download Excel</button>
+            </div>
+          </div>
+
+          <div class="section-banner">
+            <span class="badge-burgundy">TARGET KAPASITAS</span>
+            <h2>Simulasi Target Kapasitas per Mesin &amp; per Produk (Sinkron Formula Catalog)</h2>
+            <span class="banner-meta" id="tkParamBanner">Speed: 150 m/min | Target: 80%</span>
+          </div>
+
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card">
+              <div class="kpi-label">Kapasitas Teoritis (100%)</div>
+              <div class="kpi-value" id="tkKpiMaxCap">0,0 kg/h</div>
+              <div class="kpi-meta" id="tkKpiMaxCapSub">Speed 150 m/min</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label" id="tkKpiTargetLabel">Target Kapasitas (80%)</div>
+              <div class="kpi-value" id="tkKpiTargetCap">0,0 kg/h</div>
+              <div class="kpi-meta" id="tkKpiTargetCapSub">Rata-rata Produk Catalog</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Target per Shift (8 Jam)</div>
+              <div class="kpi-value" id="tkKpiShiftCap">0 kg</div>
+              <div class="kpi-meta" id="tkKpiDayCapSub">Target / Hari: 0,00 Ton</div>
+            </div>
+            <div class="kpi-card dark">
+              <div class="kpi-label">Target per Bulan</div>
+              <div class="kpi-value" id="tkKpiMonthCap">0,00 Ton</div>
+              <div class="kpi-meta" id="tkKpiMonthCapSub">26 Hari × 22 Jam</div>
+            </div>
+          </div>
+
+          <!-- TABLE 1: TARGET KAPASITAS PER MESIN -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>1. Target Kapasitas per Mesin (Line 1 – Line 4)</h3>
+                <p class="muted">Perbandingan kapasitas teoritis (100%) terhadap target pencapaian (misal 80%) sesuai speed dan lebar efektif masing-masing mesin</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Machine Line</th>
+                    <th>Status</th>
+                    <th>Machine Model</th>
+                    <th class="num">Eff. Width (mm)</th>
+                    <th class="num">Max Speed (mpm)</th>
+                    <th class="num">Active Speed (mpm)</th>
+                    <th class="num">100% Cap (kg/h)</th>
+                    <th class="num">Target (%)</th>
+                    <th class="num col-sim-highlight">Target / Jam (kg/h)</th>
+                    <th class="num">Target / Shift (8h, kg)</th>
+                    <th class="num">Target / Hari (Ton)</th>
+                    <th class="num">Target / Bulan (Ton)</th>
+                  </tr>
+                </thead>
+                <tbody id="tkMachineBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TABLE 2: TARGET KAPASITAS PER PRODUK (DARI FORMULA CATALOG) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>2. Target Kapasitas per Produk (Berdasarkan Formula Catalog)</h3>
+                <p class="muted">Otomatis menarik ketebalan (µm) &amp; densitas (g/cm³) seluruh produk dari Formula Catalog — ubah Speed atau % Target di atas untuk simulasi</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="tkCategoryFilter" class="select-compact">
+                  <option value="ALL">All Categories (HG / MG / EC)</option>
+                </select>
+                <select id="tkLayerFilter" class="select-compact">
+                  <option value="ALL">All Layers (3L &amp; 5L)</option>
+                  <option value="3L">3 Layer (ABC)</option>
+                  <option value="5L">5 Layer (CABAC)</option>
+                </select>
+                <input type="search" id="tkSearch" class="input-search" placeholder="Search product / blend..." />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Product / Formula Name</th>
+                    <th>Layer</th>
+                    <th class="num">Thickness <span style="text-transform:none;">(µm)</span></th>
+                    <th class="num">Density (g/cm³)</th>
+                    <th class="num">Speed (mpm)</th>
+                    <th class="num">Teoritis 100% (kg/h)</th>
+                    <th class="num col-sim-highlight" id="tkColTargetHr">Target 80% (kg/h)</th>
+                    <th class="num">Target / Shift (8h, kg)</th>
+                    <th class="num">Target / Hari (kg)</th>
+                    <th class="num">Target / Bulan (Ton)</th>
+                  </tr>
+                </thead>
+                <tbody id="tkProductBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PRODUCTION DEPT — 3. FORMULATION SIMULATION 3L & 5L (ZERO RUPIAH)
         ================================================================ -->
         <section class="page" id="page-simulasi">
           <div class="card filter-bar">
@@ -914,17 +1424,19 @@
             <div class="toolbar-actions">
               <button type="button" class="btn-ghost" id="btnExportSimulasi">Download Excel</button>
               <span class="pill pill-info" id="simSpeedLimitBadge">Max Line Speed: 150 m/min</span>
-              <span class="pill pill-success" id="simCostSourceBadge">Cost Synced: All Cost Reference</span>
+              <span class="pill pill-success">Technical Simulation Only</span>
             </div>
           </div>
 
+          <!-- PART A, B, C RENDERED BY JS (NO RUPIAH COLUMNS) -->
           <div id="formSimBuilderContainer"></div>
 
+          <!-- PART D: TECHNICAL OUTPUT & CAPACITY SIMULATION (NO RUPIAH) -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="sim_res_title">D. Production Cost Simulation Results (HPP Only)</h3>
-                <p class="muted" id="simResultSourceNote">Resin Net, Waste, Production Conversion Cost &amp; HPP based on Micron, Order/Batch (kg) &amp; Line Speed</p>
+                <h3 data-i18n="sim_res_title">D. Technical Output, Roll Weight &amp; Energy Simulation Results</h3>
+                <p class="muted" id="simResultSourceNote">Kapasitas output (kg/h &amp; Rolls/h), berat roll, estimasi durasi batch, waste &amp; kebutuhan daya (tanpa data Rupiah)</p>
               </div>
               <div class="kv-row" id="simSyncedSpecStrip" style="margin:0;">
                 <span>Synced Spec: 17 µm × 500 mm | Speed: 150 m/min | Batch: 1.000 kg</span>
@@ -934,6 +1446,7 @@
             <div class="live-metrics-grid sim-results-grid" id="simResultGrid"></div>
           </div>
 
+          <!-- PART E: QC TARGET SIMULATOR (NO RUPIAH) -->
           <div class="card">
             <div class="card-header"><div><h3 data-i18n="sim_qc_title">E. QC Target Simulator → Blend Recommendation</h3></div></div>
             <div class="qc-sim-bar">
@@ -946,230 +1459,43 @@
             <div class="qc-recommendation-strip">
               <div><span class="rec-label" data-i18n="rec_blend">Recommended Optimal Blend</span><div class="rec-title" id="qcRecName">-</div></div>
               <div class="rec-metrics">
-                <div><span class="rec-label" data-i18n="rec_resin">Est. Resin Net</span><strong id="qcRecResin">-</strong></div>
-                <div><span class="rec-label" data-i18n="rec_cost">Est. Prod. HPP</span><strong class="text-burgundy" id="qcRecHpp">-</strong></div>
+                <div><span class="rec-label">Blend Density</span><strong id="qcRecDensity">-</strong></div>
+                <div><span class="rec-label">Est. Opt. Stretch / Elong</span><strong class="text-burgundy" id="qcRecStretch">-</strong></div>
               </div>
             </div>
           </div>
 
+          <!-- PART F: TECHNICAL OUTPUT & MATERIAL PROJECTION (NO RUPIAH) -->
           <div class="card">
-            <div class="card-header"><div><h3 id="simFinTitle">F. Production Cost Projection (HPP Breakdown)</h3></div></div>
+            <div class="card-header"><div><h3 id="simTechProjTitle">F. Technical Output, Resin &amp; Energy Projection</h3></div></div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th data-i18n="fin_metric">Cost Component</th>
-                    <th class="num">Per kg</th>
+                    <th>Technical Parameter</th>
                     <th class="num">Per Roll</th>
+                    <th class="num">Per Batch</th>
                     <th class="num">Per Hour</th>
+                    <th class="num">Per Shift (8h)</th>
                     <th class="num">Per Day (22h)</th>
                     <th class="num">Per Month (572h)</th>
-                    <th data-i18n="fin_tag">Basis</th>
                   </tr>
                 </thead>
-                <tbody id="simFinBody"></tbody>
+                <tbody id="simTechProjBody"></tbody>
               </table>
             </div>
           </div>
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 3. PRODUCTION COST REPORT (PRODUCTION KPI ONLY)
-             NO Sales, NO Margin, NO Profit — Only Prod. Direct + Prod. Indirect + HPP
+             PRODUCTION DEPT — 4. FORMULA CATALOG (NO RUPIAH)
         ================================================================ -->
-        <section class="page" id="page-cost-report">
-          <div class="card filter-bar">
-            <div class="filter-controls">
-              <div class="field">
-                <label for="crPeriodMode" data-i18n="cr_period_mode">Report Granularity</label>
-                <select id="crPeriodMode">
-                  <option value="daily" selected>Daily (Per Hari)</option>
-                  <option value="monthly">Monthly (Per Bulan)</option>
-                  <option value="yearly">Yearly (Per Tahun)</option>
-                </select>
-              </div>
-              <div class="field"><label for="crDateFrom" data-i18n="from_date">From Date</label><input type="date" id="crDateFrom" value="2026-12-01" /></div>
-              <div class="field"><label for="crDateTo" data-i18n="to_date">To Date</label><input type="date" id="crDateTo" value="2026-12-31" /></div>
-              <div class="field">
-                <label for="crLineFilter" data-i18n="line_filter">Line Filter</label>
-                <select id="crLineFilter">
-                  <option value="ALL" selected>ALL LINES</option>
-                  <option value="Line 1">Line 1</option>
-                  <option value="Line 2">Line 2</option>
-                  <option value="Line 3">Line 3</option>
-                  <option value="Line 4">Line 4</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="crJobFilter" data-i18n="cr_job_filter">PPIC Job Order</label>
-                <select id="crJobFilter">
-                  <option value="ALL">All Job Orders / SPK</option>
-                </select>
-              </div>
-            </div>
-            <div class="toolbar-actions">
-              <button type="button" class="btn-ghost" id="btnExportCostReport">Download Excel</button>
-            </div>
-          </div>
-
-          <!-- 4 PRODUCTION KPI CARDS (NO PROFIT / NO SALES) -->
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card">
-              <div class="kpi-label" data-i18n="cr_kpi_ton">Actual Output (DR)</div>
-              <div class="kpi-value" id="crKpiTon">0,00 Ton</div>
-              <div class="kpi-meta" id="crKpiTonSub">0 Rolls | 0 Logs</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label" data-i18n="cr_kpi_resin">Actual Resin + Waste Cost</div>
-              <div class="kpi-value" id="crKpiResinCost">Rp 0</div>
-              <div class="kpi-meta" id="crKpiResinSub">Avg Rp 0 / kg</div>
-            </div>
-            <div class="kpi-card accent">
-              <div class="kpi-label">Production Conv. Cost (Daily + Prod. Indirect)</div>
-              <div class="kpi-value" id="crKpiFohCost">Rp 0</div>
-              <div class="kpi-meta" id="crKpiFohSub">Daily: Rp 0 | Prod. Indirect: Rp 0</div>
-            </div>
-            <div class="kpi-card dark">
-              <div class="kpi-label" data-i18n="cr_kpi_hpp">Total Actual Production HPP</div>
-              <div class="kpi-value" id="crKpiTotalHpp">Rp 0</div>
-              <div class="kpi-meta" id="crKpiHppKg">Avg Prod. HPP: Rp 0 / kg</div>
-            </div>
-          </div>
-
-          <!-- PROD TABLE 1: SUMMARY BY PERIOD (MAX HPP ONLY) -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 data-i18n="cr_t1">1. Actual Production Cost &amp; HPP Summary by Period</h3>
-                <p class="muted" id="crPeriodSubtitle">Production Dept KPI only: Direct Labor (Daily Report), Power, BBK, Packaging &amp; Production Indirect Staff (excluding Factory Head / Non-Prod)</p>
-              </div>
-              <div class="toolbar-actions">
-                <input type="search" id="crPeriodSearch" class="input-search" placeholder="Filter period (e.g. 2026-12)..." />
-                <select id="crPeriodSort" class="select-compact" title="Sort Period Table">
-                  <option value="date_asc">Sort: Period ↑</option>
-                  <option value="date_desc">Sort: Period ↓</option>
-                  <option value="ton_desc">Sort: Highest Tonnage</option>
-                  <option value="hpp_desc">Sort: Highest HPP</option>
-                </select>
-                <span class="pill pill-burgundy" id="crRefSyncBadge">Production Dept Scope</span>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Period</th>
-                    <th class="num">Logs</th>
-                    <th class="num">Qty (Rolls)</th>
-                    <th class="num">Actual Nett (Ton)</th>
-                    <th class="num">Waste (kg)</th>
-                    <th class="num">Resin + Waste (Rp)</th>
-                    <th class="num">Prod. Conv. Cost (Rp)</th>
-                    <th class="num">Total Actual HPP (Rp)</th>
-                    <th class="num col-sim-highlight">Prod. HPP / kg</th>
-                  </tr>
-                </thead>
-                <tbody id="crPeriodBody"></tbody>
-                <tfoot id="crPeriodFoot"></tfoot>
-              </table>
-            </div>
-          </div>
-
-          <!-- PROD TABLE 2: BREAKDOWN BY PRODUCT & JOB ORDER (NO MARGIN / NO SALES / NO PROFIT) -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 data-i18n="cr_t2">2. Actual Production Cost Breakdown by Product &amp; PPIC Job Order</h3>
-                <p class="muted">Actual production tonnage &amp; HPP realization per Job Order / SPK</p>
-              </div>
-              <div class="toolbar-actions">
-                <input type="search" id="crJobSearch" class="input-search" placeholder="Search SPK / Customer / Product..." />
-                <select id="crJobCustomerFilter" class="select-compact"><option value="ALL">All Customers</option></select>
-                <select id="crJobProductFilter" class="select-compact"><option value="ALL">All Products</option></select>
-                <select id="crJobStatusFilter" class="select-compact">
-                  <option value="ALL">All Status</option>
-                  <option value="COMPLETED">Completed</option>
-                  <option value="IN PROGRESS">In Progress</option>
-                  <option value="DELAYED">Delayed</option>
-                  <option value="PLANNED">Planned</option>
-                  <option value="NO JO">No JO</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Job Order / SPK</th>
-                    <th>Customer (PPIC)</th>
-                    <th>Product Type</th>
-                    <th class="num">Order (Rolls)</th>
-                    <th class="num">Actual DR (Rolls)</th>
-                    <th class="num">Actual Nett (Ton)</th>
-                    <th class="num">Prod. HPP / kg</th>
-                    <th class="num">Total Prod. HPP (Rp)</th>
-                    <th>PPIC Status</th>
-                  </tr>
-                </thead>
-                <tbody id="crJobBody"></tbody>
-                <tfoot id="crJobFoot"></tfoot>
-              </table>
-            </div>
-          </div>
-
-          <!-- PROD TABLE 3: DETAILED PRODUCTION CONVERSION COST (NO FACTORY HEAD / NO DEPR) -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 data-i18n="cr_t3">3. Detailed Production Conversion Cost Breakdown (Daily + Production Indirect)</h3>
-                <p class="muted">Direct Ops (from Daily Report), Power, BBK Sparepart, Packaging &amp; Production-only Indirect Staff</p>
-              </div>
-              <div class="toolbar-actions">
-                <input type="search" id="crFohSearch" class="input-search" placeholder="Filter period..." />
-                <select id="crFohSort" class="select-compact" title="Sort Conv. Cost Table">
-                  <option value="date_asc">Sort: Period ↑</option>
-                  <option value="date_desc">Sort: Period ↓</option>
-                  <option value="foh_desc">Sort: Highest Conv. Cost</option>
-                  <option value="fohkg_desc">Sort: Highest Conv. / kg</option>
-                </select>
-                <span class="pill pill-info" id="crFohDetailMeta">Production Dept Only</span>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Period</th>
-                    <th class="num">Actual Nett (Ton)</th>
-                    <th class="num">Power [Daily] (kWh / Rp)</th>
-                    <th class="num">Direct Ops [Daily] (Rp)</th>
-                    <th class="num">BBK Sparepart [Daily] (Rp)</th>
-                    <th class="num">Packaging [Daily] (Rp)</th>
-                    <th class="num">Subtotal Daily (Rp / kg)</th>
-                    <th class="num">Prod. Indirect [Fixed] (Rp)</th>
-                    <th class="num">Total Prod. Conv. (Rp)</th>
-                    <th class="num col-sim-highlight">Conv. Cost / kg</th>
-                  </tr>
-                </thead>
-                <tbody id="crFohDetailBody"></tbody>
-                <tfoot id="crFohDetailFoot"></tfoot>
-              </table>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card"><div class="card-header"><h3>Actual Resin vs Production Conversion Cost by Period</h3></div><div class="chart-box"><canvas id="chartCostReportPeriod"></canvas></div></div>
-            <div class="card"><div class="card-header"><h3 data-i18n="cr_chart_2">Actual Tonnage (Ton) by Product Type</h3></div><div class="chart-box"><canvas id="chartCostReportProduct"></canvas></div></div>
-          </div>
-        </section>
-
-        <!-- FORMULA CATALOG -->
         <section class="page" id="page-database-qc">
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="cat_title">Formula Catalog &amp; Market Reference (HG / MG / EC — 3L &amp; 5L)</h3>
-                <p class="muted" id="catalogSubtitle">Industry reference &amp; custom formulas grouped by Product Category (HG, MG, EC) — synced with Formulation Simulation &amp; Firestore</p>
+                <p class="muted" id="catalogSubtitle">Industry reference &amp; custom formulas grouped by Product Category (HG, MG, EC) — synced with Formulation Simulation, Target Kapasitas &amp; Marketing Calculator</p>
               </div>
               <div class="toolbar-actions">
                 <select id="dbCategoryFilter" class="select-compact" title="Filter by Product Category">
@@ -1209,7 +1535,9 @@
           </div>
         </section>
 
-        <!-- DAILY REPORT -->
+        <!-- ================================================================
+             PRODUCTION DEPT — 5. DAILY REPORT (NO RUPIAH)
+        ================================================================ -->
         <section class="page" id="page-daily-report">
           <div class="card">
             <div class="card-header">
@@ -1232,7 +1560,7 @@
             <div class="pill-tabs" id="drColumnTabs">
               <button class="pill-tab active" data-group="all">Main Summary</button>
               <button class="pill-tab" data-group="weight">Weight, Rolls &amp; Waste</button>
-              <button class="pill-tab" data-group="target">Runtime &amp; Target</button>
+              <button class="pill-tab" data-group="target">Runtime, Crew &amp; Man-Hour</button>
               <button class="pill-tab" data-group="dt">Lost Time &amp; Downtime</button>
               <button class="pill-tab" data-group="energy">Speed, Efficiency, Power &amp; Issues</button>
             </div>
@@ -1245,21 +1573,235 @@
           </div>
         </section>
 
-        <!-- CAPACITY & SPECS -->
+        <!-- ================================================================
+             PRODUCTION DEPT — 6. CAPACITY & SPECS (NO RUPIAH)
+        ================================================================ -->
         <section class="page" id="page-kapasitas">
           <div class="card">
             <div class="card-header">
               <h3>A. Machine Line Database &amp; Capacity</h3>
               <button type="button" class="btn-ghost" id="btnExportKapasitas">Download Excel</button>
             </div>
-            <div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Status</th><th>Machine Model</th><th>Layer Structure</th><th class="num">Effective Width (mm)</th><th class="num">Max Speed (mpm)</th><th class="num">Max Cap (kg/h)</th><th class="num">Active Output (kg/h)</th><th class="num">Power (kW)</th><th class="num">Hrs/Mo</th><th class="num">Daily Output (kg)</th><th class="num">Monthly Output (kg)</th></tr></thead><tbody id="capLineBody"></tbody></table></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Line</th>
+                    <th>Status</th>
+                    <th>Machine Model</th>
+                    <th>Layer Structure</th>
+                    <th class="num">Effective Width (mm)</th>
+                    <th class="num">Max Speed (mpm)</th>
+                    <th class="num">Max Cap (kg/h)</th>
+                    <th class="num">Active Output (kg/h)</th>
+                    <th class="num">Power (kW)</th>
+                    <th class="num">Hrs/Mo</th>
+                    <th class="num">Daily Output (kg)</th>
+                    <th class="num">Monthly Output (kg)</th>
+                  </tr>
+                </thead>
+                <tbody id="capLineBody"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="card"><div class="card-header"><h3>B. Capacity Projection &amp; Power Utilization</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Plant Scenario</th><th class="num">Lines</th><th class="num">Output (kg/h)</th><th class="num">Daily (Ton)</th><th class="num">Monthly (Ton)</th><th class="num">Resin/Mo (Ton)</th><th class="num">Power Load (kW)</th><th class="num">vs 1.730 kVA</th><th>Notes</th></tr></thead><tbody id="capExpansionBody"></tbody></table></div></div>
-          <div class="card"><div class="card-header"><h3>C. Conversion Cost, FOH &amp; Waste Parameters per Line</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th class="num">Waste</th><th class="num">Operators</th><th class="num">Indirect/Mo</th><th class="num">Maint</th><th class="num">Depreciation</th><th class="num">Overhead</th><th class="num">Packaging</th><th class="num">Power/Hr</th><th class="num">Total FOH/Mo</th><th class="num">Conv. / kg</th></tr></thead><tbody id="capFohBody"></tbody></table></div></div>
-          <div class="card"><div class="card-header"><h3>D. Machine Specifications — XHD-65/90/65-1850</h3></div><div class="spec-cards-grid" id="capMachineSpecs"></div></div>
+          <div class="card">
+            <div class="card-header"><h3>B. Capacity Projection &amp; Power Utilization</h3></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Plant Scenario</th>
+                    <th class="num">Lines</th>
+                    <th class="num">Output (kg/h)</th>
+                    <th class="num">Daily (Ton)</th>
+                    <th class="num">Monthly (Ton)</th>
+                    <th class="num">Resin/Mo (Ton)</th>
+                    <th class="num">Power Load (kW)</th>
+                    <th class="num">vs 1.730 kVA</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="capExpansionBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>C. Operational Standards, Manpower &amp; Energy Intensity per Line</h3></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Line</th>
+                    <th class="num">Target Waste (%)</th>
+                    <th class="num">Std Crew / Shift</th>
+                    <th class="num">Total Operators (3 Shift)</th>
+                    <th class="num">Active Output (kg/h)</th>
+                    <th class="num">Power Load (kW)</th>
+                    <th class="num">Energy Intensity (kWh/Ton)</th>
+                    <th class="num">Std Man-Hour / kg</th>
+                  </tr>
+                </thead>
+                <tbody id="capOpsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>D. Machine Specifications — XHD-65/90/65-1850</h3></div>
+            <div class="spec-cards-grid" id="capMachineSpecs"></div>
+          </div>
         </section>
 
-        <!-- PPIC DEPT — 1. PLANNING PRODUCTION -->
+        <!-- ================================================================
+             MARKETING DEPT — CALCULATOR MARKETING (NEW)
+             Basis: 70% Speed & Capacity, 5% Waste, Range Harga Jual dari Margin Direktur
+        ================================================================ -->
+        <section class="page" id="page-mkt-calc">
+          <div class="section-banner">
+            <span class="badge-burgundy">MARKETING DEPT</span>
+            <h2>Calculator Marketing — Simulasi Harga Jual &amp; Kapasitas Order</h2>
+            <span class="banner-meta">Auto Calculation (70% Speed/Cap • 5% Waste • Range Margin Direktur)</span>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>1. Input Spesifikasi Produk &amp; Jumlah Batch Order</h3>
+                <p class="muted">Marketing cukup memilih customer, spesifikasi produk (ketebalan, lebar, panjang/berat), dan jumlah order (batch kg) — range harga jual dan kapasitas/jam terhitung otomatis.</p>
+              </div>
+              <div class="toolbar-actions">
+                <span class="pill pill-info" id="mktCapRuleBadge">Basis Kapasitas: 70% Speed (105 m/min)</span>
+                <span class="pill pill-warning" id="mktWasteRuleBadge">Acuan Waste: 5,0%</span>
+                <span class="pill pill-burgundy" id="mktMarginRangeBadge">Margin Direktur: 10,0% – 20,0%</span>
+                <button type="button" class="btn-ghost" id="btnExportMktCalc">Download Excel</button>
+              </div>
+            </div>
+
+            <div class="form-grid cols-4">
+              <div class="field span-2">
+                <label for="mktCustomer">Customer (Acuan Range Margin Direktur)</label>
+                <select id="mktCustomer">
+                  <option value="DEFAULT">-- Default / General Customer --</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mktLayer">Struktur Layer</label>
+                <select id="mktLayer">
+                  <option value="3L">3 Layer (ABC)</option>
+                  <option value="5L">5 Layer (CABAC)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mktLine">Machine Line</label>
+                <select id="mktLine">
+                  <option value="Line 1">Line 1 (1500 mm)</option>
+                  <option value="Line 2">Line 2 (1500 mm)</option>
+                  <option value="Line 3">Line 3 (1500 mm)</option>
+                  <option value="Line 4">Line 4 (2000 mm)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="mktCategory">Kategori Produk</label>
+                <select id="mktCategory">
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label for="mktRecipe">Tipe Produk / Formula (Formula Catalog)</label>
+                <select id="mktRecipe"></select>
+              </div>
+              <div class="field">
+                <label for="mktBatchKg">Jumlah Batch / Order (kg)</label>
+                <input type="number" id="mktBatchKg" class="input-speed-highlight" value="1000" min="50" step="50" />
+              </div>
+
+              <div class="field">
+                <label for="mktThickness">Ketebalan / Thickness (µm)</label>
+                <input type="number" id="mktThickness" value="17" min="8" max="50" step="1" />
+              </div>
+              <div class="field">
+                <label for="mktRollWidth">Lebar Roll / Width (mm)</label>
+                <input type="number" id="mktRollWidth" value="500" min="50" max="2000" step="10" />
+              </div>
+              <div class="field">
+                <label for="mktRollCalcMode">Basis Berat Roll</label>
+                <select id="mktRollCalcMode">
+                  <option value="length">Panjang Roll (m)</option>
+                  <option value="gross">Berat Gross − Core (kg)</option>
+                </select>
+              </div>
+              <div class="field" id="mktLengthFieldWrap">
+                <label for="mktRollLength">Panjang Roll / Length (m)</label>
+                <input type="number" id="mktRollLength" value="300" min="50" max="5000" step="50" />
+              </div>
+              <div class="field" id="mktGrossFieldWrap" style="display:none;">
+                <label for="mktGrossRoll">Target Gross / Roll (kg)</label>
+                <input type="number" id="mktGrossRoll" value="2.5" min="0.2" step="0.1" />
+              </div>
+
+              <div class="field">
+                <label for="mktCoreWeight">Berat Core / Roll (kg)</label>
+                <input type="number" id="mktCoreWeight" value="0.5" min="0" step="0.05" />
+              </div>
+              <div class="field">
+                <label for="mktVatRate">PPN (%)</label>
+                <input type="number" id="mktVatRate" value="11" min="0" max="20" step="1" />
+              </div>
+              <div class="field span-2">
+                <label>Catatan Ketentuan Harga Terendah</label>
+                <div class="kv-row" style="margin:0;padding:8px 12px;">
+                  <span>Batas Harga Terendah (Floor)</span>
+                  <strong class="text-burgundy" id="mktFloorNotice">Di bawah harga terendah wajib konfirmasi Direktur</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MARKETING RESULTS CARDS -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>2. Estimasi Range Harga Jual &amp; Kapasitas Produksi (Basis 70% Speed, Waste 5%)</h3>
+                <p class="muted" id="mktResultSubtitle">Range harga jual otomatis mengikuti batas Margin Terendah &amp; Margin Tertinggi yang ditetapkan Direktur</p>
+              </div>
+              <div class="kv-row" id="mktSpecStrip" style="margin:0;">
+                <span>Spec: 17 µm × 500 mm × 300 m | Batch: 1.000 kg</span>
+                <strong id="mktDensityBadge">0,918 g/cm³</strong>
+              </div>
+            </div>
+            <div class="live-metrics-grid sim-results-grid" id="mktResultGrid"></div>
+          </div>
+
+          <!-- MARKETING SUMMARY TABLE -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>3. Ringkasan Penawaran Harga Jual &amp; Estimasi Kapasitas Order</h3>
+                <p class="muted">Perbandingan Harga Terendah (Floor Margin) vs Harga Target (Max Margin) — Exclude &amp; Include PPN</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ringkasan Penawaran / Kapasitas</th>
+                    <th class="num">Per kg</th>
+                    <th class="num">Per Roll</th>
+                    <th class="num">Per Batch Order</th>
+                    <th class="num">Per Jam (70%)</th>
+                    <th class="num">Per Hari (22h)</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="mktSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PPIC DEPT — 1. PLANNING PRODUCTION
+        ================================================================ -->
         <section class="page" id="page-ppic-planning">
           <div class="kpi-grid cols-4">
             <div class="kpi-card dark">
@@ -1579,7 +2121,7 @@
             <div class="card-header">
               <div>
                 <h3>1. Bon Barang Keluar (BBK) — Sparepart &amp; Wearpart</h3>
-                <p class="muted">Every BBK issued automatically syncs into Daily Cost &amp; Rp/kg in Production Cost Report &amp; Executive Conversion Cost Report</p>
+                <p class="muted">Every BBK issued automatically syncs into Daily Cost &amp; Rp/kg in Executive Costing Reports</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="maintBbkSearch" class="input-search" placeholder="Search BBK / part / line..." />
@@ -1758,6 +2300,10 @@
     </div>
   </div>
 
+  <!-- ========================================================================
+       MODALS
+  ======================================================================== -->
+
   <!-- DEPARTMENT / ADMIN PASSWORD MODAL -->
   <div class="modal-backdrop" id="passwordModal">
     <div class="modal" style="max-width:400px;">
@@ -1789,7 +2335,7 @@
       </div>
       <div class="form-grid">
         <p style="font-size:12.5px;color:var(--text-muted);">
-          Default categories: <strong>HG</strong> (Manual Hand Wrap), <strong>MG</strong> (Machine Wrap), <strong>EC</strong> (Economy). You can add custom categories anytime — synced with Formulation Simulation &amp; Formula Catalog.
+          Default categories: <strong>HG</strong> (Manual Hand Wrap), <strong>MG</strong> (Machine Wrap), <strong>EC</strong> (Economy). You can add custom categories anytime — synced with Formulation Simulation, Target Kapasitas, Marketing Calculator &amp; Formula Catalog.
         </p>
         <div class="create-product-bar" style="margin-bottom:4px;">
           <input type="text" id="newCatCode" placeholder="Code (e.g. SP)" maxlength="6" style="width:110px;text-transform:uppercase;" />
@@ -1859,7 +2405,7 @@
       </div>
       <form id="renameCatalogForm" class="form-grid">
         <p style="font-size:13px;color:var(--text-muted);" data-i18n="ren_cat_desc">
-          The updated product name &amp; category will sync automatically across Formula Catalog, Formulation Simulation 3L&amp;5L, Dashboard, and Firestore.
+          The updated product name &amp; category will sync automatically across Formula Catalog, Formulation Simulation 3L&amp;5L, Target Kapasitas, Marketing Calculator, and Firestore.
         </p>
         <div class="kv-row">
           <span id="renameCatalogTargetLayer">3 Layer (ABC)</span>
@@ -1890,7 +2436,7 @@
       </div>
       <div class="form-grid">
         <p style="font-size:13.5px;color:var(--text-main);" data-i18n="del_cat_desc">
-          Are you sure you want to permanently delete this formula from Firestore? It will also be removed from Formulation Simulation and Dashboard dropdowns.
+          Are you sure you want to permanently delete this formula from Firestore? It will also be removed from Formulation Simulation, Target Kapasitas, and Marketing Calculator.
         </p>
         <div class="kv-row">
           <span id="deleteCatalogTargetLayer">3 Layer (ABC)</span>
@@ -1913,7 +2459,7 @@
       </div>
       <div class="form-grid">
         <p style="font-size:13.5px;color:var(--text-main);" data-i18n="del_dr_desc">
-          Are you sure you want to permanently delete this Daily Report log from Firestore? Dashboard, Production Cost Report, and PPIC Job Orders will automatically re-sync.
+          Are you sure you want to permanently delete this Daily Report log from Firestore? Dashboard, Cost Reports, and PPIC Job Orders will automatically re-sync.
         </p>
         <div class="kv-row">
           <span id="deleteReportTargetSpk">-</span>
@@ -1927,11 +2473,11 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT CUSTOMER MARGIN MODAL -->
+  <!-- ADD / EDIT CUSTOMER MARGIN MODAL (MIN & MAX MARGIN RANGE) -->
   <div class="modal-backdrop" id="customerMarginModal">
-    <div class="modal" style="max-width:520px;">
+    <div class="modal" style="max-width:540px;">
       <div class="modal-header">
-        <h3 id="customerMarginModalTitle">Add Customer Margin Rule</h3>
+        <h3 id="customerMarginModalTitle">Add Customer Margin Rule (Range)</h3>
         <button class="icon-btn" id="closeCustomerMarginModal">&times;</button>
       </div>
       <form id="customerMarginForm" class="form-grid cols-2">
@@ -1947,22 +2493,26 @@
           </select>
         </div>
         <div class="field">
-          <label for="cmMarginInput">Target Margin (%)</label>
-          <input type="number" id="cmMarginInput" value="17" min="0" max="80" step="0.5" required />
+          <label for="cmMinMarginInput">Margin Terendah / Floor (%)</label>
+          <input type="number" id="cmMinMarginInput" value="12" min="0" max="80" step="0.5" required />
         </div>
         <div class="field">
-          <label for="cmNotesInput">Notes / Contract Ref</label>
-          <input type="text" id="cmNotesInput" placeholder="Q4 2026 Contract" />
+          <label for="cmMaxMarginInput">Margin Tertinggi / Target (%)</label>
+          <input type="number" id="cmMaxMarginInput" value="18" min="0" max="80" step="0.5" required />
+        </div>
+        <div class="field span-2">
+          <label for="cmNotesInput">Director Approval / Contract Notes</label>
+          <input type="text" id="cmNotesInput" placeholder="Approved by Director — Q4 2026 Contract" />
         </div>
         <div class="modal-actions span-2">
           <button type="button" class="btn-ghost" id="cancelCustomerMarginModal">Cancel</button>
-          <button type="submit" class="btn-primary" id="saveCustomerMarginBtn">Save Margin Rule</button>
+          <button type="submit" class="btn-primary" id="saveCustomerMarginBtn">Save Margin Range</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ADD / EDIT DAILY PRODUCTION LOG MODAL -->
+  <!-- ADD / EDIT DAILY PRODUCTION LOG MODAL (WITH WASTE SUPPORTING MATERIAL) -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
@@ -1981,7 +2531,7 @@
             <option value="">-- Manual Input (No PPIC Job Order) --</option>
           </select>
         </div>
-        <div class="field"><label>Date</label><input type="date" id="mrDate" value="2026-12-23" required /></div>
+        <div class="field"><label>Date</label><input type="date" id="mrDate" value="2026-12-28" required /></div>
         <div class="field"><label>Machine / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
         <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
 
@@ -2013,7 +2563,7 @@
           </div>
         </div>
 
-        <div class="field"><label>SPK No.</label><input type="text" id="mrSpk" value="SPK-1223-01" required /></div>
+        <div class="field"><label>SPK No.</label><input type="text" id="mrSpk" value="SPK-1228-01" required /></div>
         <div class="field span-2">
           <label>Product</label>
           <select id="mrProduct">
@@ -2027,14 +2577,15 @@
 
         <div class="field"><label>Gross / Roll (kg)</label><input type="number" id="mrGross" value="2.5" step="0.1" required /></div>
         <div class="field"><label>Core / Roll (kg)</label><input type="number" id="mrCore" value="0.5" step="0.05" required /></div>
-        <div class="field"><label>Waste (kg)</label><input type="number" id="mrWaste" value="25" step="0.5" required /></div>
+        <div class="field"><label>Waste Resin (kg)</label><input type="number" id="mrWaste" value="25" step="0.5" required /></div>
 
+        <div class="field"><label>Waste Supporting (Core/Karton pcs)</label><input type="number" id="mrWasteSupport" value="0" min="0" step="1" /></div>
         <div class="field"><label>Runtime (min)</label><input type="number" id="mrRuntime" value="450" max="480" required /></div>
         <div class="field"><label>Process LT (min)</label><input type="number" id="mrProcLt" value="15" /></div>
-        <div class="field"><label>Change Order LT (min)</label><input type="number" id="mrCoLt" value="10" /></div>
 
+        <div class="field"><label>Change Order LT (min)</label><input type="number" id="mrCoLt" value="10" /></div>
         <div class="field"><label>Maintenance DT (min)</label><input type="number" id="mrMaintDt" value="5" /></div>
-        <div class="field span-2"><label>Main Problems</label><input type="text" id="mrProblem" value="Normal operation" /></div>
+        <div class="field"><label>Main Problems</label><input type="text" id="mrProblem" value="Normal operation" /></div>
 
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelReportModal" data-i18n="cancel">Cancel</button>
@@ -2053,7 +2604,7 @@
       </div>
       <form id="jobOrderForm" class="form-grid cols-3">
         <input type="hidden" id="joEditId" value="" />
-        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1223-01" required /></div>
+        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1228-01" required /></div>
         <div class="field span-2"><label>Customer Name</label><input type="text" id="joCustomer" list="customerSuggestionsList" placeholder="CVT - PT. Sun Paper Source" required /></div>
         <datalist id="customerSuggestionsList"></datalist>
         <div class="field span-2">
@@ -2120,7 +2671,7 @@
           <select id="bbkPartPick"><option value="">-- Manual Input --</option></select>
         </div>
         <div class="field"><label>Date</label><input type="date" id="bbkDate" required /></div>
-        <div class="field"><label>BBK No.</label><input type="text" id="bbkNo" placeholder="BBK-1223-01" required /></div>
+        <div class="field"><label>BBK No.</label><input type="text" id="bbkNo" placeholder="BBK-1228-01" required /></div>
         <div class="field">
           <label>Line / Machine</label>
           <select id="bbkLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option><option>Utility / General</option></select>
