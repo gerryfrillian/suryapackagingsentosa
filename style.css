@@ -450,10 +450,10 @@ body {
 
 /* HOME ANIMATED CAST STRETCH FILM PRODUCTION LINE SCHEMATIC */
 .home-process-showcase {
-  border-radius: 22px;
+  border-radius: 14px;
   background: linear-gradient(155deg, #1f060e 0%, #360b18 52%, #4a1122 100%);
   border: 1px solid rgba(248, 180, 196, 0.22);
-  box-shadow: 0 16px 38px rgba(43, 9, 19, 0.2);
+  box-shadow: 0 10px 24px rgba(43, 9, 19, 0.16);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -565,10 +565,10 @@ body {
 }
 
 .home-marquee-bar {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.24);
+  border-top: none;
+  background: rgba(0, 0, 0, 0.18);
   overflow: hidden;
-  padding: 10px 0;
+  padding: 12px 0;
   white-space: nowrap;
 }
 
