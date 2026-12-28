@@ -1,8 +1,8 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — MANUFACTURING EXECUTIVE SYSTEM (MES)
    >>> BAGIAN 1 / 4 <<<
-   FIREBASE INIT, HELPERS, FULL BILINGUAL I18N (EN / ID), ACCESS CONTROL,
-   MASTER DEFAULTS (EDITABLE LINE 1–4) & DATA NORMALIZERS
+   FIREBASE INIT, TOAST NOTIFICATIONS, FULL BILINGUAL I18N (EN / ID),
+   ACCESS CONTROL, MASTER DEFAULTS (EDITABLE LINE 1–4) & DATA NORMALIZERS
 ============================================================================ */
 
 const firebaseConfig = {
@@ -57,7 +57,7 @@ if (typeof firebase !== "undefined") {
 }
 
 /* ============================================================================
-   CONSTANTS & TOAST NOTIFICATION UI
+   CONSTANTS & TOAST NOTIFICATION UI (FIRESTORE SAVE / DELETE / ERROR ALERTS)
 ============================================================================ */
 const FIREBASE_WRITE_TIMEOUT_MS = 15000;
 const MAX_LINE_SPEED_MPM = 150;
@@ -87,7 +87,7 @@ function ensureToastUI() {
       .sps-toast-wrap {
         position: fixed; right: 20px; bottom: 20px; z-index: 9999;
         display: flex; flex-direction: column; gap: 10px;
-        max-width: 360px; width: calc(100vw - 32px); pointer-events: none;
+        max-width: 370px; width: calc(100vw - 32px); pointer-events: none;
       }
       .sps-toast {
         pointer-events: auto; display: flex; align-items: flex-start; gap: 11px;
@@ -148,7 +148,7 @@ function showToast(type, title, message, durationMs = null) {
   toast.querySelector(".sps-toast-close").addEventListener("click", removeToast);
   container.appendChild(toast);
   while (container.children.length > 4) container.removeChild(container.firstElementChild);
-  setTimeout(removeToast, durationMs !== null ? durationMs : (type === "error" ? 7000 : 3800));
+  setTimeout(removeToast, durationMs !== null ? durationMs : (type === "error" ? 7500 : 4000));
 }
 
 function sanitizeForFirestore(val) {
@@ -169,7 +169,7 @@ function writeWithTimeout(promise, timeoutMs = FIREBASE_WRITE_TIMEOUT_MS) {
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true;
-        const err = new Error(state.lang === "id" ? "Timeout — server Firebase tidak merespons." : "Timeout — Firebase server did not respond.");
+        const err = new Error(state?.lang === "id" ? "Timeout — server Firebase tidak merespons." : "Timeout — Firebase server did not respond.");
         err.code = "timeout";
         reject(err);
       }
@@ -183,22 +183,22 @@ function writeWithTimeout(promise, timeoutMs = FIREBASE_WRITE_TIMEOUT_MS) {
 
 function getFirebaseErrorReason(err) {
   if (!err) return "Unknown error";
-  if (err.code === "permission-denied") return state.lang === "id" ? "Izin ditolak (cek Firestore Rules)" : "Permission denied (check Firestore Rules)";
-  if (err.code === "unavailable") return state.lang === "id" ? "Server Firebase offline" : "Firebase server unavailable";
+  if (err.code === "permission-denied") return state?.lang === "id" ? "Izin ditolak (cek Firestore Rules)" : "Permission denied (check Firestore Rules)";
+  if (err.code === "unavailable") return state?.lang === "id" ? "Server Firebase offline" : "Firebase server unavailable";
   return err.message || err.code || "Unknown error";
 }
 
 function notifySaveSuccess(label) {
-  showToast("success", state.lang === "id" ? "Tersimpan di Firebase" : "Saved to Firebase",
-    state.lang === "id" ? `${label} berhasil disimpan ke Firestore.` : `${label} successfully saved to Firestore.`);
+  showToast("success", state?.lang === "id" ? "Tersimpan di Firebase" : "Saved to Firebase",
+    state?.lang === "id" ? `${label} berhasil disimpan & disinkronkan ke Firestore.` : `${label} successfully saved & synced to Firestore.`);
 }
 function notifyDeleteSuccess(label) {
-  showToast("success", state.lang === "id" ? "Terhapus dari Firebase" : "Deleted from Firebase",
-    state.lang === "id" ? `${label} berhasil dihapus dari Firestore & disinkronkan.` : `${label} successfully deleted from Firestore & synced.`);
+  showToast("success", state?.lang === "id" ? "Terhapus dari Firebase" : "Deleted from Firebase",
+    state?.lang === "id" ? `${label} berhasil dihapus dari Firestore & disinkronkan.` : `${label} successfully deleted from Firestore & synced.`);
 }
 function notifySaveError(label, reason) {
-  showToast("error", state.lang === "id" ? "Gagal Sinkron Firebase" : "Firebase Sync Failed",
-    state.lang === "id" ? `${label} gagal diproses: ${reason}` : `${label} failed: ${reason}`);
+  showToast("error", state?.lang === "id" ? "Gagal Sinkron Firebase" : "Firebase Sync Failed",
+    state?.lang === "id" ? `${label} gagal diproses: ${reason}` : `${label} failed: ${reason}`);
 }
 
 function getLocalTodayStr(now = new Date()) {
@@ -214,7 +214,7 @@ function addDaysToDateStr(dateStr, days) {
 }
 
 /* ============================================================================
-   FULL BILINGUAL DICTIONARY (EN / ID) — 100% COVERAGE FOR ALL UI & PLACEHOLDERS
+   FULL BILINGUAL DICTIONARY (EN / ID) — COMPLETE UI & PLACEHOLDER COVERAGE
 ============================================================================ */
 const I18N = {
   en: {
@@ -1468,7 +1468,7 @@ function t(key, fallback = "") {
 
 const PAGE_META_I18N = {
   en: {
-    "page-home": ["","PT Surya Packaging Sentosa — Manufacturing Executive System"],
+    "page-home": ["", "PT Surya Packaging Sentosa — Manufacturing Executive System"],
     "page-exec-cost-report": ["Executive — Conversion Cost Report", "All-Department Costing (Waste Theory Basis), Sales, Gross & Nett Profit"],
     "page-cost-report": ["Executive — Production Cost Report", "Production Dept Cost Scope (Waste Theory Basis): Direct Daily + Prod. Indirect & HPP"],
     "page-elec-cost": ["Executive — Electricity Cost Machine", "kWh Real (Operator Meter) vs kWh Theory (All Cost Reference) → Rp/kg Comparison"],
@@ -1501,7 +1501,7 @@ const PAGE_META_I18N = {
     "page-qc": ["QC Dept", "Quality Control Department"]
   },
   id: {
-    "page-home": ["","PT Surya Packaging Sentosa — Manufacturing Executive System"],
+    "page-home": ["", "PT Surya Packaging Sentosa — Manufacturing Executive System"],
     "page-exec-cost-report": ["Executive — Laporan Conversion Cost", "Biaya Seluruh Departemen (Basis Waste Theory), Penjualan, Laba Kotor & Laba Bersih"],
     "page-cost-report": ["Executive — Laporan Biaya Produksi", "Lingkup Biaya Produksi (Basis Waste Theory): Direct Harian + Indirect Produksi & HPP"],
     "page-elec-cost": ["Executive — Biaya Listrik Mesin", "Perbandingan kWh Real (Meter Operator) vs kWh Teori (Referensi Biaya) → Rp/kg"],
@@ -1712,12 +1712,13 @@ function openPageDirectly(target) {
   else if (target === "page-ppic") target = "page-ppic-planning";
   else if (target === "page-kapasitas") target = "page-spec-machine";
 
-  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === target));
+  document.querySelectorAll(".nav-item[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === target));
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === target));
 
-  const [title, sub] = (PAGE_META_I18N[state.lang] || PAGE_META_I18N.en)[target] || ["Welcome", ""];
-  document.getElementById("topbarTitle").textContent = title;
-  document.getElementById("topbarSubtitle").textContent = sub;
+  const [title, sub] = (PAGE_META_I18N[state.lang] || PAGE_META_I18N.en)[target] || ["", ""];
+  const tEl = document.getElementById("topbarTitle"), sEl = document.getElementById("topbarSubtitle");
+  if (tEl) tEl.textContent = title;
+  if (sEl) sEl.textContent = sub;
   document.getElementById("sidebar").classList.remove("open");
 
   if (target === "page-exec-cost-report") renderExecCostReportPage();
@@ -2248,7 +2249,8 @@ function normalizeMaintSchedule(s) {
 /* ============================================================================
    >>> BAGIAN 2 / 4 <<<
    STATE, STOCK LEDGER (BBM / BBK / SJ FG), OPERATOR SMART SPK QUEUE & kWh DIFF,
-   FIRESTORE SYNC (12 COLLECTIONS) & CORE CALCULATION ENGINES
+   FIRESTORE SYNC (12 COLLECTIONS + FULL BATCH SAVE & TOAST NOTIFICATIONS)
+   & CORE CALCULATION ENGINES
 ============================================================================ */
 function getAllKnownProducts() {
   const set = new Set(PRODUCT_CATALOG);
@@ -2284,7 +2286,7 @@ function getWarehouseLedger(type) {
     else bbkMap[key] = (bbkMap[key] || 0) + (Number(tx.qty) || 0);
   });
 
-  // Also deduct Maintenance BBK from Technical Warehouse (Stock Gutek) when part code matches
+  // Maintenance BBK also deducts Technical Warehouse (Stock Gutek) when Part Code matches
   if (type === "tech") {
     (state.maintBbk || []).forEach((b) => {
       const key = String(b.code || "").trim().toUpperCase();
@@ -2350,7 +2352,6 @@ function getBbkTotalsForSpk(spk) {
     if (String(tx.spk || "").trim().toUpperCase() !== key) return;
     if (tx.warehouse === "rm") bonRmKg += Number(tx.qty) || 0;
     else if (tx.warehouse === "aux") {
-      // If unit is kg add directly; if pcs (e.g. core 0.5kg) approximate weight only for kg or count directly if kg
       const u = String(tx.unit || "").toLowerCase();
       if (u === "kg") bonAuxKg += Number(tx.qty) || 0;
       else if (tx.name.toLowerCase().includes("core")) bonAuxKg += (Number(tx.qty) || 0) * 0.5;
@@ -2501,7 +2502,7 @@ function applyLanguage() {
     wdEl.innerHTML = days.map((d) => `<div>${d}</div>`).join("");
   }
   const activePage = document.querySelector(".page.active")?.id || "page-home";
-  const [title, sub] = (PAGE_META_I18N[state.lang] || PAGE_META_I18N.en)[activePage] || ["Welcome", ""];
+  const [title, sub] = (PAGE_META_I18N[state.lang] || PAGE_META_I18N.en)[activePage] || ["", ""];
   const tEl = document.getElementById("topbarTitle"), sEl = document.getElementById("topbarSubtitle");
   if (tEl) tEl.textContent = title;
   if (sEl) sEl.textContent = sub;
@@ -2529,7 +2530,6 @@ function getPrioritizedJobOrdersForOperator(selDate, selLine, selShift, includeS
       }
       return { jo, info, isDone, isExactSlot, isCarryOver, rank };
     })
-    // Hide JOs already ACC'd by PPIC with zero remaining rolls (unless currently editing that SPK)
     .filter((x) => !x.isDone || (includeSpk && x.jo.spk === includeSpk))
     .sort((a, b) =>
       a.rank - b.rank ||
@@ -2648,7 +2648,6 @@ function syncProductSelectOptions() {
 
   populateOperatorJobOrderDropdown();
 
-  // Populate Waste Theory SPK Picker (DR Output + BBK RM & Aux)
   const wtSpkSel = document.getElementById("wtSpkSelect");
   if (wtSpkSel) {
     const prev = wtSpkSel.value || "";
@@ -2667,7 +2666,6 @@ function syncProductSelectOptions() {
     if (prev && drBySpk[prev]) wtSpkSel.value = prev;
   }
 
-  // Populate WH TX SPK Picker (for BBK RM / Supporting / Tech)
   const whTxSpk = document.getElementById("whTxSpk");
   if (whTxSpk) {
     const prev = whTxSpk.value || "";
@@ -2677,7 +2675,6 @@ function syncProductSelectOptions() {
     if (prev && joList.some((j) => j.spk === prev)) whTxSpk.value = prev;
   }
 
-  // Populate SJ FG SPK Picker (Shows FG Ledger items + JO Marketing / PPIC)
   const sjSpkPick = document.getElementById("sjSpkPick");
   if (sjSpkPick) {
     const prev = sjSpkPick.value || "";
@@ -2793,10 +2790,11 @@ async function renameCatalogEntryInFirebase(catalogId, rawNewName, newCategory =
   const label = `Update "${newName}" [${catCode}] (${item.layerKey})`;
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const ops = [writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(newId)).set(sanitizeForFirestore({ ...renamedEntry, updatedBy: SESSION_CLIENT_ID }), { merge: true })), saveConfigToFirebase(label, true)];
     if (oldId !== newId) ops.push(writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(oldId)).delete()));
-    await Promise.all(ops); notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    await Promise.all(ops); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 function openDeleteCatalogModal(catalogId) {
@@ -2816,12 +2814,12 @@ async function deleteCatalogEntryFromFirebase(catalogId) {
   if (!state.deletedCatalogIds.includes(catalogId)) state.deletedCatalogIds.push(catalogId);
   ensureValidActiveRecipes(); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await Promise.all([writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(catalogId)).delete()), saveConfigToFirebase(label, true)]); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await Promise.all([writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(catalogId)).delete()), saveConfigToFirebase(label, true)]); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 /* ============================================================================
-   FIRESTORE SYNC (12 COLLECTIONS: + wh_transactions & fg_surat_jalan)
+   FIRESTORE SYNC (12 COLLECTIONS — GUARANTEED SAVE + TOAST NOTIFICATIONS)
 ============================================================================ */
 function setSyncStatus(text) { const el = document.querySelector(".live-pill span:last-child"); if (el) el.textContent = text; }
 function getResinPricesPayload() { return Object.fromEntries(RESIN_LIST.map((r) => [r.key, Number(r.price) || 0])); }
@@ -2910,8 +2908,8 @@ async function saveConfigToFirebase(label = "", silentSuccess = false) {
 async function saveCatalogEntryToFirebase(entry) {
   const saveLabel = `Formula "${entry.name}" (${entry.layerKey})`;
   if (!db) { notifySaveSuccess(saveLabel + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(entry.id)).set(sanitizeForFirestore({ ...entry, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(saveLabel); return true; }
-  catch (err) { console.error(err); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("formula_catalog").doc(makeSafeDocId(entry.id)).set(sanitizeForFirestore({ ...entry, updatedBy: SESSION_CLIENT_ID }), { merge: true })); setSyncStatus("Firestore Synced"); notifySaveSuccess(saveLabel); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveCatalogToFirebase(entries) {
@@ -2921,13 +2919,14 @@ async function batchSaveCatalogToFirebase(entries) {
   state.catalog = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     for (let i = 0; i < entries.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       entries.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((e) => batch.set(db.collection("formula_catalog").doc(makeSafeDocId(e.id)), sanitizeForFirestore({ ...e, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveCustomerMarginToFirebase(cmObj, oldId = null) {
@@ -2938,18 +2937,19 @@ async function saveCustomerMarginToFirebase(cmObj, oldId = null) {
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const ops = [writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(oldId)).delete()));
-    await Promise.all(ops); notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    await Promise.all(ops); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteCustomerMarginFromFirebase(cmId) {
   const target = state.customerMargins.find((c) => c.id === cmId), label = target ? `Margin "${target.customer}"` : cmId;
   state.customerMargins = state.customerMargins.filter((c) => c.id !== cmId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(cmId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("customer_margins").doc(makeSafeDocId(cmId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveCustomerMarginsToFirebase(cmList) {
@@ -2958,13 +2958,14 @@ async function batchSaveCustomerMarginsToFirebase(cmList) {
   clean.forEach((c) => map.set(c.id, c)); state.customerMargins = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((cm) => batch.set(db.collection("customer_margins").doc(makeSafeDocId(cm.id)), sanitizeForFirestore({ ...cm, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 /* WAREHOUSE TRANSACTIONS (BBM / BBK FOR RM, SUPPORTING, TECH) CRUD */
@@ -2974,7 +2975,6 @@ async function saveWhTxToFirebase(txObj, oldId = null) {
   const idx = state.whTransactions.findIndex((x) => x.id === norm.id);
   if (idx >= 0) state.whTransactions[idx] = norm; else state.whTransactions.unshift(norm);
 
-  // Ensure SKU exists in inventory master so live balance is visible immediately
   const invId = `${norm.warehouse}__${norm.code}`;
   let newInvItem = null;
   if (!state.ppicInventory.some((it) => it.type === norm.warehouse && it.code.toUpperCase() === norm.code.toUpperCase())) {
@@ -2984,34 +2984,65 @@ async function saveWhTxToFirebase(txObj, oldId = null) {
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const ops = [writeWithTimeout(db.collection("wh_transactions").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("wh_transactions").doc(makeSafeDocId(oldId)).delete()));
     if (newInvItem) ops.push(writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(newInvItem.id)).set(sanitizeForFirestore({ ...newInvItem, updatedBy: SESSION_CLIENT_ID }), { merge: true })));
-    await Promise.all(ops); notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    await Promise.all(ops); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteWhTxFromFirebase(txId) {
   const label = `Transaction "${txId}"`;
   state.whTransactions = state.whTransactions.filter((x) => x.id !== txId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("wh_transactions").doc(makeSafeDocId(txId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("wh_transactions").doc(makeSafeDocId(txId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveWhTxToFirebase(txList, wh, dir, sourceTag = "Excel") {
-  const clean = txList.map((x) => normalizeWhTx(x, wh, dir)).filter((x) => x.code && x.qty > 0); if (!clean.length) return false;
-  const label = `${sourceTag} Upload ${dir} ${wh.toUpperCase()} (${clean.length} rows)`, map = new Map(state.whTransactions.map((x) => [x.id, x]));
-  clean.forEach((x) => map.set(x.id, x)); state.whTransactions = Array.from(map.values()); refreshAllCalculatedViews();
+  const clean = txList.map((x) => normalizeWhTx(x, wh, dir)).filter((x) => x.code && x.qty > 0);
+  if (!clean.length) return false;
+  const label = `${sourceTag} Upload ${dir} ${wh.toUpperCase()} (${clean.length} items)`;
+  const map = new Map(state.whTransactions.map((x) => [x.id, x]));
+  const newInvItems = [];
+
+  clean.forEach((x) => {
+    map.set(x.id, x);
+    const existsInv = state.ppicInventory.some((it) => it.type === wh && it.code.toUpperCase() === x.code.toUpperCase())
+      || newInvItems.some((it) => it.code.toUpperCase() === x.code.toUpperCase());
+    if (!existsInv) {
+      const invItem = normalizeInvItem({
+        id: `${wh}__${x.code}`, type: wh, code: x.code, name: x.name,
+        category: wh.toUpperCase(), supplier: x.supplier || "-",
+        qty: 0, unit: x.unit, minStock: 0, price: x.price
+      }, wh);
+      newInvItems.push(invItem);
+      state.ppicInventory.push(invItem);
+    }
+  });
+  state.whTransactions = Array.from(map.values());
+  refreshAllCalculatedViews();
+
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
-      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((x) => batch.set(db.collection("wh_transactions").doc(makeSafeDocId(x.id)), sanitizeForFirestore({ ...x, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((x) =>
+        batch.set(db.collection("wh_transactions").doc(makeSafeDocId(x.id)), sanitizeForFirestore({ ...x, updatedBy: SESSION_CLIENT_ID }), { merge: true })
+      );
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    for (let i = 0; i < newInvItems.length; i += FIRESTORE_BATCH_LIMIT) {
+      const batch = db.batch();
+      newInvItems.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((it) =>
+        batch.set(db.collection("ppic_inventory").doc(makeSafeDocId(it.id)), sanitizeForFirestore({ ...it, updatedBy: SESSION_CLIENT_ID }), { merge: true })
+      );
+      await writeWithTimeout(batch.commit());
+    }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 /* SURAT JALAN FINISH GOOD (SJ FG) CRUD */
@@ -3023,18 +3054,41 @@ async function saveFgSjToFirebase(sjObj, oldId = null) {
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const ops = [writeWithTimeout(db.collection("fg_surat_jalan").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("fg_surat_jalan").doc(makeSafeDocId(oldId)).delete()));
-    await Promise.all(ops); notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    await Promise.all(ops); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteFgSjFromFirebase(sjId) {
   const label = `SJ FG "${sjId}"`;
   state.fgSuratJalan = state.fgSuratJalan.filter((s) => s.id !== sjId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("fg_surat_jalan").doc(makeSafeDocId(sjId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("fg_surat_jalan").doc(makeSafeDocId(sjId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+}
+
+async function batchSaveFgSjToFirebase(sjList, sourceTag = "TXT") {
+  const clean = sjList.map((s) => normalizeFgSj(s)).filter((s) => s.sjNo && s.qtyRolls > 0);
+  if (!clean.length) return false;
+  const label = `${sourceTag} Upload SJ FG (${clean.length} items)`;
+  const map = new Map(state.fgSuratJalan.map((s) => [s.id, s]));
+  clean.forEach((s) => map.set(s.id, s));
+  state.fgSuratJalan = Array.from(map.values());
+  refreshAllCalculatedViews();
+  if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
+  try {
+    setSyncStatus("Saving...");
+    for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
+      const batch = db.batch();
+      clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((s) =>
+        batch.set(db.collection("fg_surat_jalan").doc(makeSafeDocId(s.id)), sanitizeForFirestore({ ...s, updatedBy: SESSION_CLIENT_ID }), { merge: true })
+      );
+      await writeWithTimeout(batch.commit());
+    }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 /* WASTE THEORY CRUD */
@@ -3046,33 +3100,35 @@ async function saveWasteTheoryToFirebase(wtObj, oldId = null) {
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const ops = [writeWithTimeout(db.collection("waste_theory").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("waste_theory").doc(makeSafeDocId(oldId)).delete()));
-    await Promise.all(ops); notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    await Promise.all(ops); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteWasteTheoryFromFirebase(wtId) {
   const label = `Waste Theory "${wtId}"`;
   state.wasteTheory = state.wasteTheory.filter((w) => w.id !== wtId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("waste_theory").doc(makeSafeDocId(wtId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("waste_theory").doc(makeSafeDocId(wtId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
-async function batchSaveWasteTheoryToFirebase(wtList) {
+async function batchSaveWasteTheoryToFirebase(wtList, sourceTag = "Excel") {
   const clean = wtList.map((w) => normalizeWasteTheory(w)).filter((w) => w.spk && w.spk !== "-"); if (!clean.length) return false;
-  const label = `Excel Upload Waste Theory (${clean.length} items)`, map = new Map(state.wasteTheory.map((w) => [w.id, w]));
+  const label = `${sourceTag} Upload Waste Theory (${clean.length} items)`, map = new Map(state.wasteTheory.map((w) => [w.id, w]));
   clean.forEach((w) => map.set(w.id, w)); state.wasteTheory = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((w) => batch.set(db.collection("waste_theory").doc(makeSafeDocId(w.id)), sanitizeForFirestore({ ...w, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 /* MARKETING JO + AUTO CHECK FG + AUTO QUEUE PPIC */
@@ -3112,26 +3168,27 @@ async function saveMktJoAndAutoQueuePpic(mjoObj, oldId = null) {
   const label = needProd > 0 ? `PO "${normMjo.spk}" (FG: ${fmtNum(usedFg)} → PPIC: ${fmtNum(needProd)} Roll)` : `PO "${normMjo.spk}" (Ready FG ${fmtNum(usedFg)} Roll)`;
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const ops = [writeWithTimeout(db.collection("mkt_job_orders").doc(makeSafeDocId(normMjo.id)).set(sanitizeForFirestore({ ...normMjo, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (oldId && oldId !== normMjo.id) ops.push(writeWithTimeout(db.collection("mkt_job_orders").doc(makeSafeDocId(oldId)).delete()));
     if (syncedPpicJo) ops.push(writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(syncedPpicJo.id)).set(sanitizeForFirestore({ ...syncedPpicJo, updatedBy: SESSION_CLIENT_ID }), { merge: true })));
-    await Promise.all(ops); notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    await Promise.all(ops); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteMktJoFromFirebase(mjoId) {
   const label = `JO Marketing "${mjoId}"`;
   state.mktJobOrders = state.mktJobOrders.filter((m) => m.id !== mjoId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("mkt_job_orders").doc(makeSafeDocId(mjoId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("mkt_job_orders").doc(makeSafeDocId(mjoId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveDailyReportToFirebase(newEntry) {
   const saveLabel = `Daily Report (${newEntry.spk || newEntry.date})`;
   if (!db) { notifySaveSuccess(saveLabel + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("daily_reports").add(sanitizeForFirestore({ ...normalizeDailyReport(newEntry), createdAt: Date.now(), updatedBy: SESSION_CLIENT_ID }))); notifySaveSuccess(saveLabel); return true; }
-  catch (err) { console.error(err); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("daily_reports").add(sanitizeForFirestore({ ...normalizeDailyReport(newEntry), createdAt: Date.now(), updatedBy: SESSION_CLIENT_ID }))); setSyncStatus("Firestore Synced"); notifySaveSuccess(saveLabel); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveDailyReportsToFirebase(drList) {
@@ -3139,14 +3196,15 @@ async function batchSaveDailyReportsToFirebase(drList) {
   const label = `Excel Upload (${clean.length} Daily Reports)`;
   if (!db) { state.dailyReports.push(...clean); refreshAllCalculatedViews(); notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const baseTime = Date.now();
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((r, idx) => batch.set(db.collection("daily_reports").doc(), sanitizeForFirestore({ ...r, createdAt: baseTime + i + idx, updatedBy: SESSION_CLIENT_ID })));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function updateDailyReportInFirebase(docId, localIdx, updatedEntry) {
@@ -3157,8 +3215,8 @@ async function updateDailyReportInFirebase(docId, localIdx, updatedEntry) {
   if (targetIdx >= 0 && targetIdx < state.dailyReports.length) state.dailyReports[targetIdx] = merged;
   refreshAllCalculatedViews();
   if (!db || !docId) { notifySaveSuccess(saveLabel + (db ? "" : " (Local)")); return true; }
-  try { const { _id, ...toSave } = merged; await writeWithTimeout(db.collection("daily_reports").doc(docId).set(sanitizeForFirestore({ ...toSave, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(saveLabel); return true; }
-  catch (err) { console.error(err); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); const { _id, ...toSave } = merged; await writeWithTimeout(db.collection("daily_reports").doc(docId).set(sanitizeForFirestore({ ...toSave, updatedBy: SESSION_CLIENT_ID }), { merge: true })); setSyncStatus("Firestore Synced"); notifySaveSuccess(saveLabel); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(saveLabel, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteDailyReportFromFirebase(docId, localIdx, labelHint = "") {
@@ -3167,11 +3225,11 @@ async function deleteDailyReportFromFirebase(docId, localIdx, labelHint = "") {
   else if (Number.isInteger(localIdx) && localIdx >= 0) state.dailyReports.splice(localIdx, 1);
   refreshAllCalculatedViews();
   if (!db || !docId) { notifyDeleteSuccess(label + (db ? "" : " (Local)")); return true; }
-  try { await writeWithTimeout(db.collection("daily_reports").doc(docId).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("daily_reports").doc(docId).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
-/* MANUAL PPIC ACC (ONLY IN FG STOCK — COMPLETED MATCHING LOGS AUTO-MOVE TO FG STOCK) */
+/* MANUAL PPIC ACC (ONLY IN FG STOCK — MATCHING ACC LOGS AUTO-MOVE TO FG STOCK) */
 async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
   const label = `Finish Good ACC (${drRow.spk})`, nowTs = Date.now(), netPerRoll = drRow.qty > 0 ? Math.max(0, drRow.gross - drRow.core) : 0, fgId = `fg__${drRow.spk}`;
   const idx = state.dailyReports.findIndex((r) => (r._id && r._id === reportDocId) || (!r._id && r === drRow));
@@ -3198,11 +3256,12 @@ async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
 
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const ops = [writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(updatedFg.id)).set(sanitizeForFirestore({ ...updatedFg, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (reportDocId) ops.push(writeWithTimeout(db.collection("daily_reports").doc(reportDocId).set(sanitizeForFirestore({ ppicAccStatus: "ACC", ppicAccQty: accQty, ppicAccAt: nowTs, updatedBy: SESSION_CLIENT_ID }), { merge: true })));
     if (updatedMjo) ops.push(writeWithTimeout(db.collection("mkt_job_orders").doc(makeSafeDocId(updatedMjo.id)).set(sanitizeForFirestore({ ...updatedMjo, updatedBy: SESSION_CLIENT_ID }), { merge: true })));
-    await Promise.all(ops); notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    await Promise.all(ops); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveJobOrderToFirebase(joObj) {
@@ -3211,31 +3270,32 @@ async function saveJobOrderToFirebase(joObj) {
   if (idx >= 0) state.ppicJobOrders[idx] = { ...state.ppicJobOrders[idx], ...norm }; else state.ppicJobOrders.unshift(norm);
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteJobOrderFromFirebase(jobId) {
   const label = `Job Order "${jobId}"`;
   state.ppicJobOrders = state.ppicJobOrders.filter((j) => j.id !== jobId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(jobId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("ppic_job_orders").doc(makeSafeDocId(jobId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
-async function batchSaveJobOrdersToFirebase(joList) {
+async function batchSaveJobOrdersToFirebase(joList, sourceTag = "Excel") {
   const clean = joList.map((j) => normalizeJobOrder(j)).filter((j) => j.spk); if (!clean.length) return false;
-  const label = `Excel Upload (${clean.length} Job Orders)`, map = new Map(state.ppicJobOrders.map((j) => [j.id, j]));
+  const label = `${sourceTag} Upload Planning (${clean.length} Job Orders)`, map = new Map(state.ppicJobOrders.map((j) => [j.id, j]));
   clean.forEach((j) => map.set(j.id, j)); state.ppicJobOrders = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((jo) => batch.set(db.collection("ppic_job_orders").doc(makeSafeDocId(jo.id)), sanitizeForFirestore({ ...jo, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveInvItemToFirebase(itemObj) {
@@ -3244,16 +3304,16 @@ async function saveInvItemToFirebase(itemObj) {
   if (idx >= 0) state.ppicInventory[idx] = norm; else state.ppicInventory.unshift(norm);
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteInvItemFromFirebase(itemId) {
   const target = state.ppicInventory.find((it) => it.id === itemId), label = target ? `${target.type.toUpperCase()} "${target.code}"` : itemId;
   state.ppicInventory = state.ppicInventory.filter((it) => it.id !== itemId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(itemId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("ppic_inventory").doc(makeSafeDocId(itemId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveInvItemsToFirebase(items, type, sourceTag = "Excel") {
@@ -3262,13 +3322,14 @@ async function batchSaveInvItemsToFirebase(items, type, sourceTag = "Excel") {
   clean.forEach((it) => map.set(it.id, it)); state.ppicInventory = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((it) => batch.set(db.collection("ppic_inventory").doc(makeSafeDocId(it.id)), sanitizeForFirestore({ ...it, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveMaintBbkToFirebase(bbkObj, oldId = null) {
@@ -3279,18 +3340,19 @@ async function saveMaintBbkToFirebase(bbkObj, oldId = null) {
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     const ops = [writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true }))];
     if (oldId && oldId !== norm.id) ops.push(writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(oldId)).delete()));
-    await Promise.all(ops); notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    await Promise.all(ops); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteMaintBbkFromFirebase(bbkId) {
   const label = `BBK "${bbkId}"`;
   state.maintBbk = state.maintBbk.filter((b) => b.id !== bbkId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(bbkId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("maint_bbk").doc(makeSafeDocId(bbkId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveMaintBbkToFirebase(bbkList) {
@@ -3299,13 +3361,14 @@ async function batchSaveMaintBbkToFirebase(bbkList) {
   clean.forEach((b) => map.set(b.id, b)); state.maintBbk = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((b) => batch.set(db.collection("maint_bbk").doc(makeSafeDocId(b.id)), sanitizeForFirestore({ ...b, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function saveMaintScheduleToFirebase(pmObj) {
@@ -3314,8 +3377,8 @@ async function saveMaintScheduleToFirebase(pmObj) {
   if (idx >= 0) state.maintSchedules[idx] = norm; else state.maintSchedules.unshift(norm);
   refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); notifySaveSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(norm.id)).set(sanitizeForFirestore({ ...norm, updatedBy: SESSION_CLIENT_ID }), { merge: true })); setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function batchSaveMaintSchedulesToFirebase(pmList) {
@@ -3324,21 +3387,22 @@ async function batchSaveMaintSchedulesToFirebase(pmList) {
   clean.forEach((s) => map.set(s.id, s)); state.maintSchedules = Array.from(map.values()); refreshAllCalculatedViews();
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
+    setSyncStatus("Saving...");
     for (let i = 0; i < clean.length; i += FIRESTORE_BATCH_LIMIT) {
       const batch = db.batch();
       clean.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((s) => batch.set(db.collection("maint_schedules").doc(makeSafeDocId(s.id)), sanitizeForFirestore({ ...s, updatedBy: SESSION_CLIENT_ID }), { merge: true }));
       await writeWithTimeout(batch.commit());
     }
-    notifySaveSuccess(label); return true;
-  } catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+    setSyncStatus("Firestore Synced"); notifySaveSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function deleteMaintScheduleFromFirebase(pmId) {
   const label = `PM Schedule "${pmId}"`;
   state.maintSchedules = state.maintSchedules.filter((s) => s.id !== pmId); refreshAllCalculatedViews();
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(pmId)).delete()); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try { setSyncStatus("Saving..."); await writeWithTimeout(db.collection("maint_schedules").doc(makeSafeDocId(pmId)).delete()); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
+  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function initFirebaseSync() {
@@ -3394,6 +3458,14 @@ async function initFirebaseSync() {
       seedIfEmpty(maintPmRef, DEFAULT_MAINT_SCHEDULES, normalizeMaintSchedule, true)
     ]);
 
+    showToast(
+      "success",
+      state.lang === "id" ? "Firestore Terhubung" : "Firestore Connected",
+      state.lang === "id"
+        ? "Seluruh 12 koleksi database aktif & otomatis tersinkron ke Firebase."
+        : "All 12 database collections are active & synced with Firebase."
+    );
+
     configRef.onSnapshot((doc) => {
       if (!doc.exists || hasPendingLocalConfig || activeConfigWrites > 0) return;
       const data = doc.data();
@@ -3443,7 +3515,7 @@ async function initFirebaseSync() {
       }
       ensureValidActiveRecipes(); syncStaticInputsFromState(); refreshAllCalculatedViews();
       isApplyingRemote = false; setSyncStatus("Firestore Synced");
-    }, (err) => console.error(err));
+    }, (err) => { console.error(err); notifySaveError("Firestore Config Listener", getFirebaseErrorReason(err)); });
 
     catalogRef.onSnapshot((snap) => {
       const map = new Map(buildDefaultCatalog().filter((c) => !state.deletedCatalogIds.includes(c.id)).map((c) => [c.id, c]));
@@ -3510,7 +3582,10 @@ async function initFirebaseSync() {
       state.maintSchedules = rows; refreshAllCalculatedViews();
     }, (err) => console.error(err));
   } catch (err) {
-    console.error(err); isApplyingRemote = false; setSyncStatus("Local Mode (Check Rules)");
+    console.error(err);
+    isApplyingRemote = false;
+    setSyncStatus("Local Mode (Check Rules)");
+    notifySaveError("Firestore Sync", getFirebaseErrorReason(err));
   }
 }
 
@@ -4093,7 +4168,6 @@ function renderExecProdTargetPage() {
     </tr>`;
   }).join("");
 
-  // Bind editable Machine Line Spec properties (Status, Model, Layer, Eff. Width, Max Speed, Max Cap)
   body.querySelectorAll("[data-line-prop]").forEach((el) => {
     const idx = parseInt(el.dataset.lineIdx, 10), prop = el.dataset.lineProp;
     const applyProp = () => {
@@ -4117,7 +4191,6 @@ function renderExecProdTargetPage() {
     });
   });
 
-  // Bind editable Target Speed & Target %
   body.querySelectorAll("[data-line-tk]").forEach((el) => {
     const ln = el.dataset.lineTk, field = el.dataset.field;
     const apply = () => {
@@ -4488,10 +4561,10 @@ function renderSpecMachinePage() {
   const dieW = Number(l.dieWidth) || (Number(l.width) + 350);
   const specs = [
     [isId ? "Identitas Mesin" : "Machine Identity", isId ? "Model Mesin" : "Machine Model", l.model, `${isId ? "Status Line" : "Line Status"}: ${l.status}`],
-    [isId ? "Struktur Film" : "Film Structure", isId ? "Konfigurasi Layer" : "Layer Configuration", l.layer, isId ? "Cast Co-Extrusion Stretch Film" : "Cast Co-Extrusion Stretch Film"],
+    [isId ? "Struktur Film" : "Film Structure", isId ? "Konfigurasi Layer" : "Layer Configuration", l.layer, "Cast Co-Extrusion Stretch Film"],
     [isId ? "Dimensi Web" : "Web Dimensions", isId ? "Lebar Efektif / Die Width" : "Effective Width / Die Width", `${fmtNum(l.width)} mm / ${fmtNum(dieW)} mm`, `${Math.floor(l.width / 500)} × 500 mm Roll Slitting`],
     [isId ? "Kecepatan & Kapasitas" : "Speed & Capacity", isId ? "Max Speed / Max Kapasitas" : "Max Speed / Max Capacity", `${fmtNum(l.maxSpeed)} m/min • ${fmtNum(l.maxCap)} kg/hr`, `${isId ? "Target Acuan" : "Target Ref"}: ${fmtNum(lt.speed)} m/min (${fmtNum(lt.targetPct)}%)`],
-    [isId ? "Unit Extruder" : "Extruder Unit", isId ? "Diameter Screw & L:D" : "Screw Diameter & L:D", l.screws || "Ø65 / Ø90 / Ø65 (30:1)", isId ? "Extruder A (Skin), B (Core), C (Cling)" : "Extruder A (Skin), B (Core), C (Cling)"],
+    [isId ? "Unit Extruder" : "Extruder Unit", isId ? "Diameter Screw & L:D" : "Screw Diameter & L:D", l.screws || "Ø65 / Ø90 / Ø65 (30:1)", "Extruder A (Skin), B (Core), C (Cling)"],
     [isId ? "Utilitas & Daya" : "Utilities & Power", isId ? "Beban Daya & Utilitas" : "Power Load & Utilities", `${fmtNum(l.kw)} kW (${fmtNum(l.hours)} hrs/mo)`, l.utility || "PLN 1.730 kVA • Chiller 3×10 HP"]
   ];
 
@@ -4839,7 +4912,7 @@ function renderMktJoPage() {
           <td><div class="action-group"><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-mjo="${escapeHtml(m.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-mjo="${escapeHtml(m.id)}">Del</button></div></td>
         </tr>`;
       }).join("");
-  body.querySelectorAll("[data-edit-mjo]").forEach((btn) => btn.addEventListener("click", () => { const t = state.mktJobOrders.find((m) => m.id === btn.dataset.editMjo); if (t) openMktJoModal(t); }));
+  body.querySelectorAll("[data-edit-mjo]").forEach((btn) => btn.addEventListener("click", () => { const target = state.mktJobOrders.find((m) => m.id === btn.dataset.editMjo); if (target) openMktJoModal(target); }));
   body.querySelectorAll("[data-del-mjo]").forEach((btn) => btn.addEventListener("click", async () => { if (confirm(`${isId ? "Hapus" : "Delete"} PO / JO Marketing "${btn.dataset.delMjo}"?`)) await deleteMktJoFromFirebase(btn.dataset.delMjo); }));
 }
 
@@ -5385,7 +5458,6 @@ function setCrewListValues(listId, placeholder, values) {
 }
 function collectCrewListValues(listId) { return Array.from(document.querySelectorAll(`#${listId} input[type='text']`)).map((i) => i.value.trim()).filter(Boolean); }
 
-/* AUTO-CALCULATE kWh REAL FROM (END kWh − PREVIOUS REPORT'S END kWh ON SAME LINE) */
 function refreshOperatorPrevKwh() {
   const line = document.getElementById("mrLine")?.value || "Line 1";
   const editId = document.getElementById("mrEditId")?.value || null;
@@ -5422,7 +5494,6 @@ function syncOperatorKwhCalc() {
   }
 }
 
-/* LOCKED READ-ONLY ORDER SPECS AUTO-FILLED FROM SELECTED PPIC SPK */
 function applyJobOrderSpecsToOperatorModal(spk) {
   const jo = state.ppicJobOrders.find((j) => j.spk === spk);
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
@@ -5839,14 +5910,14 @@ function closeWasteTheoryModal() { document.getElementById("wasteTheoryModal")?.
    >>> BAGIAN 4B / 4 (PENUTUP) <<<
    WAREHOUSE BBM / BBK (RM, SUPPORTING, TECH), SURAT JALAN (SJ FG),
    LIVE STOCK LEDGERS (RM, SUPPORTING, FG PENDING ACC AUTO-CLEAR, TECH),
-   TXT & EXCEL PARSERS, MAINTENANCE, EXCELJS EXPORTER, EVENTS & BOOTSTRAP
+   FULL .TXT UPLOAD PARSERS (ALL PPIC SUB-MENUS), MAINTENANCE,
+   EXCELJS EXPORTER, SUB-ACCORDION & ALL EVENTS, BOOTSTRAP
 ============================================================================ */
 
 /* ============================================================================
    WAREHOUSE TRANSACTIONS RENDERER & MODAL (BBM / BBK FOR RM, AUX, TECH)
 ============================================================================ */
 function renderWhTxPage(warehouse, direction) {
-  const dirLow = direction.toLowerCase();
   const prefix = `${warehouse}${direction === "BBM" ? "Bbm" : "Bbk"}`;
   const body = document.getElementById(`${prefix}Body`);
   if (!body) return;
@@ -5927,7 +5998,6 @@ function openWhTxModal(warehouse, direction, tx = null) {
   document.getElementById("whTxDirection").value = direction;
   document.getElementById("whTxDocLabel").textContent = isBbk ? t("th_bbk_no", "BBK No.") : t("th_doc_no", "BBM No.");
 
-  // Populate Stock Picker for this warehouse
   const pickSel = document.getElementById("whTxItemPick");
   if (pickSel) {
     const ledger = getWarehouseLedger(warehouse);
@@ -6090,7 +6160,6 @@ function renderPpicFgPage() {
   const isId = state.lang === "id";
 
   const drRows = (state.dailyReports || []).map((raw, idx) => ({ raw, r: normalizeDailyReport(raw), idx }));
-  // Only display rows that are PENDING or have a roll variance (already ACC'd & matching roll count moves directly to FG Stock)
   const pendingAccRows = drRows
     .filter(({ r }) => r.ppicAccStatus !== "ACC" || (Number(r.ppicAccQty) || 0) !== r.qty)
     .sort((a, b) => (b.r.date || "").localeCompare(a.r.date || ""));
@@ -6178,7 +6247,7 @@ function openInvItemModal(type, item = null) {
 function closeInvItemModal() { document.getElementById("invItemModal")?.classList.remove("open"); }
 
 /* ============================================================================
-   UPLOAD .TXT PARSERS (STOCK & BBM/BBK TRANSACTIONS)
+   FULL .TXT PARSERS & TEMPLATES (ALL PPIC SUB-MENUS)
 ============================================================================ */
 function parseSmartNumber(raw) {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
@@ -6207,20 +6276,29 @@ function readDelimitedTxtLines(file, onRows) {
 function readTxtInventoryFile(file, type, onParsed) {
   readDelimitedTxtLines(file, (rows) => {
     const firstCols = rows[0].map((c) => normalizeHeaderKey(c));
-    const hasHeader = firstCols.some((h) => ["code", "kode", "itemcode", "partcode", "name", "nama", "qty", "stock", "stok"].includes(h));
-    const defaultUnit = type === "rm" ? "kg" : "pcs";
+    const hasHeader = firstCols.some((h) => ["code", "kode", "spk", "itemcode", "partcode", "name", "nama", "qty", "stock", "stok"].includes(h));
+    const defaultUnit = type === "rm" ? "kg" : (type === "fg" ? "Rolls" : "pcs");
     const parsed = (hasHeader ? rows.slice(1) : rows).map((cols) => {
       if (cols.length < 2) return null;
       if (hasHeader) {
         const nr = {}; firstCols.forEach((h, i) => { nr[h] = cols[i] ?? ""; });
-        const code = String(pickRowField(nr, ["code", "itemcode", "partcode", "kode"], "")).trim(), name = String(pickRowField(nr, ["name", "itemname", "partname", "nama", "material"], code)).trim();
+        const code = String(pickRowField(nr, ["code", "spk", "itemcode", "partcode", "kode"], "")).trim();
+        const name = String(pickRowField(nr, ["name", "product", "itemname", "partname", "nama", "material"], code)).trim();
         if (!code && !name) return null;
-        return { type, code: code || name.slice(0, 12).toUpperCase(), name: name || code, category: String(pickRowField(nr, ["category", "grade", "kategori"], "-")), supplier: String(pickRowField(nr, ["supplier", "location", "rack", "lokasi"], "-")), qty: parseSmartNumber(pickRowField(nr, ["qty", "stock", "stok", "jumlah"], 0)), unit: String(pickRowField(nr, ["unit", "satuan"], defaultUnit)) || defaultUnit, minStock: parseSmartNumber(pickRowField(nr, ["minstock", "min", "safetystock"], 0)), price: parseSmartNumber(pickRowField(nr, ["pricerp", "price", "harga", "unitprice"], 0)) };
+        return {
+          type, code: code || name.slice(0, 12).toUpperCase(), name: name || code,
+          category: String(pickRowField(nr, ["category", "specs", "grade", "kategori"], "-")),
+          supplier: String(pickRowField(nr, ["supplier", "location", "rack", "lokasi"], "-")),
+          qty: parseSmartNumber(pickRowField(nr, ["qty", "rolls", "stock", "stok", "jumlah"], 0)),
+          unit: String(pickRowField(nr, ["unit", "satuan"], defaultUnit)) || defaultUnit,
+          minStock: parseSmartNumber(pickRowField(nr, ["minstock", "min", "safetystock"], 0)),
+          price: parseSmartNumber(pickRowField(nr, ["nettkg", "pricerp", "price", "harga", "unitprice"], 0))
+        };
       }
       const code = cols[0] || "", name = cols[1] || code; if (!code && !name) return null;
       return { type, code, name, category: cols[2] || "-", supplier: cols[3] || "-", qty: parseSmartNumber(cols[4] ?? 0), unit: cols[5] || defaultUnit, minStock: parseSmartNumber(cols[6] ?? 0), price: parseSmartNumber(cols[7] ?? 0) };
     }).filter(Boolean);
-    if (!parsed.length) { showToast("warning", "Invalid .TXT Format", "Use TAB, |, ; or , separator (see Template .TXT)."); return; }
+    if (!parsed.length) { showToast("warning", "Invalid .TXT Format", "Gunakan pemisah TAB, |, ; atau , (lihat Template .TXT)."); return; }
     onParsed(parsed);
   });
 }
@@ -6251,13 +6329,106 @@ function readTxtWhTxFile(file, warehouse, direction, onParsed) {
           notes: String(pickRowField(nr, ["notes", "catatan"], "")).trim()
         };
       }
-      // Positional: Date | DocNo | Code | Name | Supplier_or_SPK | Line_if_BBK | Qty | Unit | Price | Notes
       if (isBbk) {
         return { warehouse, direction, date: parseExcelDateValue(cols[0]), docNo: cols[1] || `${direction}-${idx + 1}`, spk: cols[2] || "", line: cols[3] || "Line 1", code: cols[4] || "", name: cols[5] || cols[4] || "", qty: parseSmartNumber(cols[6]), unit: cols[7] || defaultUnit, price: parseSmartNumber(cols[8]), notes: cols[9] || "" };
       }
       return { warehouse, direction, date: parseExcelDateValue(cols[0]), docNo: cols[1] || `${direction}-${idx + 1}`, code: cols[2] || "", name: cols[3] || cols[2] || "", supplier: cols[4] || "", qty: parseSmartNumber(cols[5]), unit: cols[6] || defaultUnit, price: parseSmartNumber(cols[7]), notes: cols[8] || "" };
     }).filter((x) => x && x.code && x.qty > 0);
-    if (!parsed.length) { showToast("warning", "Invalid .TXT Format", "Check Template .TXT for expected columns."); return; }
+    if (!parsed.length) { showToast("warning", "Invalid .TXT Format", "Cek Template .TXT untuk format kolom."); return; }
+    onParsed(parsed);
+  });
+}
+
+function readTxtPpicPlanningFile(file, onParsed) {
+  readDelimitedTxtLines(file, (rows) => {
+    const firstCols = rows[0].map((c) => normalizeHeaderKey(c));
+    const hasHeader = firstCols.some((h) => ["spk", "customer", "product", "line", "targetrolls", "scheduledate"].includes(h));
+    const parsed = (hasHeader ? rows.slice(1) : rows).map((cols) => {
+      if (cols.length < 3) return null;
+      if (hasHeader) {
+        const nr = {}; firstCols.forEach((h, i) => { nr[h] = cols[i] ?? ""; });
+        const spk = String(pickRowField(nr, ["spk", "spkno", "joborder"], "")).trim(); if (!spk) return null;
+        const product = String(pickRowField(nr, ["product", "produk"], PRODUCT_CATALOG[0])).trim();
+        const sDate = pickRowField(nr, ["scheduledate", "schedule"], "") ? parseExcelDateValue(pickRowField(nr, ["scheduledate", "schedule"], "")) : "";
+        return {
+          spk, customer: String(pickRowField(nr, ["customer", "pelanggan"], "-")).trim(), product,
+          line: String(pickRowField(nr, ["line"], "Line 1")),
+          micron: parseSmartNumber(pickRowField(nr, ["micron"], parseMicronFromProduct(product))) || 17,
+          width: parseSmartNumber(pickRowField(nr, ["widthmm", "width"], 500)) || 500,
+          length: parseSmartNumber(pickRowField(nr, ["lengthm", "length"], 300)) || 300,
+          qtyRolls: parseSmartNumber(pickRowField(nr, ["targetrolls", "orderrolls", "qtyrolls", "qty"], 0)) || 0,
+          grossRoll: parseSmartNumber(pickRowField(nr, ["grosskg", "gross"], 2.5)) || 2.5,
+          coreRoll: parseSmartNumber(pickRowField(nr, ["corekg", "core"], 0.5)) || 0.5,
+          scheduleDate: sDate, scheduleShift: parseInt(pickRowField(nr, ["scheduleshift", "shift"], 1), 10) || 1,
+          finishDate: pickRowField(nr, ["finishdate"], "") ? parseExcelDateValue(pickRowField(nr, ["finishdate"], "")) : sDate,
+          finishShift: parseInt(pickRowField(nr, ["finishshift"], 1), 10) || 1,
+          dueDate: pickRowField(nr, ["duedate", "deadline"], "") ? parseExcelDateValue(pickRowField(nr, ["duedate", "deadline"], "")) : "",
+          priorityOrder: parseInt(pickRowField(nr, ["priority", "prioritas"], 1), 10) || 1,
+          isScheduled: !!sDate, notes: String(pickRowField(nr, ["notes", "catatan"], "")).trim()
+        };
+      }
+      const spk = cols[0] || ""; if (!spk) return null;
+      const product = cols[2] || PRODUCT_CATALOG[0], sDate = cols[8] ? parseExcelDateValue(cols[8]) : "";
+      return { spk, customer: cols[1] || "-", product, line: cols[3] || "Line 1", micron: parseSmartNumber(cols[4]) || 17, width: parseSmartNumber(cols[5]) || 500, length: parseSmartNumber(cols[6]) || 300, qtyRolls: parseSmartNumber(cols[7]) || 0, scheduleDate: sDate, scheduleShift: parseInt(cols[9], 10) || 1, finishDate: cols[10] ? parseExcelDateValue(cols[10]) : sDate, finishShift: parseInt(cols[11], 10) || 1, dueDate: cols[12] ? parseExcelDateValue(cols[12]) : "", priorityOrder: 1, isScheduled: !!sDate, notes: cols[13] || "" };
+    }).filter(Boolean);
+    if (!parsed.length) { showToast("warning", "Invalid .TXT Format", "Cek Template .TXT Planning Production."); return; }
+    onParsed(parsed);
+  });
+}
+
+function readTxtWasteTheoryFile(file, onParsed) {
+  readDelimitedTxtLines(file, (rows) => {
+    const firstCols = rows[0].map((c) => normalizeHeaderKey(c));
+    const hasHeader = firstCols.some((h) => ["spk", "wipawalkg", "wipawal", "bonrmkg", "bonrm", "hasildrkg"].includes(h));
+    const parsed = (hasHeader ? rows.slice(1) : rows).map((cols) => {
+      if (cols.length < 4) return null;
+      if (hasHeader) {
+        const nr = {}; firstCols.forEach((h, i) => { nr[h] = cols[i] ?? ""; });
+        const spk = String(pickRowField(nr, ["spk", "spkno", "joborder"], "")).trim(); if (!spk) return null;
+        return {
+          id: `WT-${spk}`, date: parseExcelDateValue(pickRowField(nr, ["date", "tanggal"], getLocalTodayStr())), spk,
+          line: String(pickRowField(nr, ["line", "mesin"], "Line 1")),
+          product: String(pickRowField(nr, ["product", "produk"], PRODUCT_CATALOG[0])),
+          wipStartKg: parseSmartNumber(pickRowField(nr, ["wipawalkg", "wipawal", "wipstart"], 0)),
+          bonRmKg: parseSmartNumber(pickRowField(nr, ["bonrmkg", "bonrm", "bon"], 0)),
+          bonAuxKg: parseSmartNumber(pickRowField(nr, ["bonauxkg", "bonaux", "bonbahanpembantu"], 0)),
+          outputKg: parseSmartNumber(pickRowField(nr, ["hasildrkg", "hasilproduk", "outputkg", "hasil"], 0)),
+          wipEndKg: parseSmartNumber(pickRowField(nr, ["wipakhirkg", "wipakhir", "wipend"], 0)),
+          notes: String(pickRowField(nr, ["notes", "catatan"], "")).trim()
+        };
+      }
+      const spk = cols[1] || ""; if (!spk) return null;
+      return { id: `WT-${spk}`, date: parseExcelDateValue(cols[0]), spk, line: cols[2] || "Line 1", product: cols[3] || PRODUCT_CATALOG[0], wipStartKg: parseSmartNumber(cols[4]), bonRmKg: parseSmartNumber(cols[5]), bonAuxKg: parseSmartNumber(cols[6]), outputKg: parseSmartNumber(cols[7]), wipEndKg: parseSmartNumber(cols[8]), notes: cols[9] || "" };
+    }).filter(Boolean);
+    if (!parsed.length) { showToast("warning", "Invalid .TXT Format", "Cek Template .TXT Waste Theory."); return; }
+    onParsed(parsed);
+  });
+}
+
+function readTxtFgSjFile(file, onParsed) {
+  readDelimitedTxtLines(file, (rows) => {
+    const firstCols = rows[0].map((c) => normalizeHeaderKey(c));
+    const hasHeader = firstCols.some((h) => ["sjno", "sj", "spk", "customer", "qtyrolls", "qtysent"].includes(h));
+    const parsed = (hasHeader ? rows.slice(1) : rows).map((cols, idx) => {
+      if (cols.length < 4) return null;
+      if (hasHeader) {
+        const nr = {}; firstCols.forEach((h, i) => { nr[h] = cols[i] ?? ""; });
+        const sjNo = String(pickRowField(nr, ["sjno", "sj", "docno"], `SJ-${Date.now().toString().slice(-4)}-${idx + 1}`)).trim();
+        return {
+          id: sjNo, date: parseExcelDateValue(pickRowField(nr, ["date", "tanggal"], getLocalTodayStr())), sjNo,
+          spk: String(pickRowField(nr, ["spk", "po", "joborder"], "-")).trim(),
+          customer: String(pickRowField(nr, ["customer", "pelanggan"], "-")).trim(),
+          product: String(pickRowField(nr, ["product", "produk"], PRODUCT_CATALOG[0])).trim(),
+          qtyRolls: parseSmartNumber(pickRowField(nr, ["qtyrolls", "qtysent", "qty", "rolls"], 0)),
+          nettKg: parseSmartNumber(pickRowField(nr, ["nettkg", "nett", "kg"], 0)),
+          vehicle: String(pickRowField(nr, ["vehicle", "driver", "kendaraan"], "-")).trim(),
+          notes: String(pickRowField(nr, ["notes", "catatan"], "")).trim()
+        };
+      }
+      const sjNo = cols[1] || `SJ-${idx + 1}`;
+      return { id: sjNo, date: parseExcelDateValue(cols[0]), sjNo, spk: cols[2] || "-", customer: cols[3] || "-", product: cols[4] || PRODUCT_CATALOG[0], qtyRolls: parseSmartNumber(cols[5]), nettKg: parseSmartNumber(cols[6]), vehicle: cols[7] || "-", notes: cols[8] || "" };
+    }).filter((x) => x && x.qtyRolls > 0);
+    if (!parsed.length) { showToast("warning", "Invalid .TXT Format", "Cek Template .TXT SJ FG."); return; }
     onParsed(parsed);
   });
 }
@@ -6271,6 +6442,7 @@ function downloadTxtTemplate(type) {
   const templates = {
     rm: ["Code|Name|Category|Supplier|Qty|Unit|Min_Stock|Price_Rp", "RM-C4-01|LLDPE C4 (Butene)|Base Resin|PT Chandra Asri|18500|kg|5000|17500", "RM-C6-01|LLDPE C6 (Hexene)|High Toughness|Lotte Chemical|6200|kg|3000|18800"].join("\n"),
     aux: ["Code|Name|Category|Supplier|Qty|Unit|Min_Stock|Price_Rp", "AUX-CR-01|Paper Core 3\" (Hand Roll 0.5kg)|Paper Core|PT Core Indo|9200|pcs|3000|2200", "AUX-CL-01|Cling Masterbatch / PIB|Additive|PT Poly Additif|850|kg|500|24500"].join("\n"),
+    fg: ["Code|Name|Specs|Location|Qty|Unit|Min_Stock|Nett_kg", "SPK-1229-01|Hand Roll Stretch Film (17µm)|17µm / 500mm|Rack A-01|250|Rolls|100|500"].join("\n"),
     tech: ["Code|Name|Category|Machine_Rack|Qty|Unit|Min_Stock|Price_Rp", "SP-SCR-40|Screen Changer Mesh 40/80/40|Wearpart|Extruder A/B/C|35|pcs|20|85000", "SP-HTR-65|Ceramic Band Heater Ø65mm 220V|Sparepart|Rack T-04|2|pcs|4|420000"].join("\n")
   };
   triggerDownloadTextFile(templates[type] || templates.rm, `Template_PPIC_${type.toUpperCase()}_Stock.txt`);
@@ -6635,11 +6807,19 @@ function refreshAllCalculatedViews() {
 }
 
 function setupEvents() {
+  // Sidebar Main Group Accordion (starts minimized on first load)
   document.querySelectorAll(".nav-group-toggle").forEach((btn) => btn.addEventListener("click", () => {
     const group = btn.closest(".nav-group"); if (!group) return;
     btn.setAttribute("aria-expanded", String(!group.classList.toggle("collapsed")));
   }));
-  document.querySelectorAll(".nav-item").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.page)));
+
+  // Sidebar Sub-Menu Accordion Toggle (PPIC: Raw Material, Supporting, Finish Good, Tech Warehouse)
+  document.querySelectorAll(".nav-subtoggle").forEach((btn) => btn.addEventListener("click", () => {
+    const acc = btn.closest(".nav-subaccordion"); if (!acc) return;
+    btn.setAttribute("aria-expanded", String(!acc.classList.toggle("collapsed")));
+  }));
+
+  document.querySelectorAll(".nav-item[data-page]").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.page)));
   document.querySelectorAll("[data-jump]").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.jump)));
 
   // Full & Per-Menu Excel Exports
@@ -6712,7 +6892,7 @@ function setupEvents() {
   ["tkLineFilter", "tkCategoryFilter", "tkLayerFilter"].forEach((id) => document.getElementById(id)?.addEventListener("change", renderTargetKapasitasPage));
   document.getElementById("tkSearch")?.addEventListener("input", renderTargetKapasitasPage);
 
-  // Waste Theory Events (Auto-pulls DR Output + BBK RM + BBK Supporting for selected SPK)
+  // Waste Theory Events (+ .TXT & Excel Upload)
   ["wtPeriodMode", "wtDateFrom", "wtDateTo", "wtLineFilter", "wtProductFilter"].forEach((id) => {
     document.getElementById(id)?.addEventListener("change", () => { if (id === "wtDateFrom" || id === "wtDateTo") userTouchedWtDateFilter = true; renderWasteTheoryPage(); });
   });
@@ -6753,6 +6933,19 @@ function setupEvents() {
     }, editId);
     btn.disabled = false; closeWasteTheoryModal();
   });
+  document.getElementById("btnDlTxtWt")?.addEventListener("click", () => {
+    const today = getLocalTodayStr();
+    triggerDownloadTextFile([
+      "Date|SPK|Line|Product|WIP_Awal_kg|Bon_RM_kg|Bon_Aux_kg|Hasil_DR_kg|WIP_Akhir_kg|Notes",
+      `${today}|SPK-1229-01|Line 1|Hand Roll Stretch Film (17µm)|120|1250|30|1240|125|Bon gudang`
+    ].join("\n"), "Template_PPIC_Waste_Theory.txt");
+  });
+  document.getElementById("btnUploadWtTxt")?.addEventListener("click", () => document.getElementById("uploadWtTxt")?.click());
+  document.getElementById("uploadWtTxt")?.addEventListener("change", (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    readTxtWasteTheoryFile(f, async (parsed) => { if (parsed.length) await batchSaveWasteTheoryToFirebase(parsed, "TXT"); });
+    e.target.value = "";
+  });
   document.getElementById("btnDlTplWt")?.addEventListener("click", () => downloadJsonTemplate([{ Date: getLocalTodayStr(), SPK: "SPK-1228-01", Line: "Line 1", Product: "Hand Roll Stretch Film (17µm)", WIP_Awal_kg: 120, Bon_RM_kg: 1250, Bon_Aux_kg: 30, Hasil_DR_kg: 1240, WIP_Akhir_kg: 125, Notes: "Issued" }], "Waste_Theory", "Template_PPIC_Waste_Theory.xlsx"));
   document.getElementById("btnUploadWt")?.addEventListener("click", () => document.getElementById("uploadWtExcel")?.click());
   document.getElementById("uploadWtExcel")?.addEventListener("change", (e) => {
@@ -6772,7 +6965,7 @@ function setupEvents() {
           notes: String(pickRowField(nr, ["notes", "catatan"], "")).trim()
         };
       }).filter(Boolean);
-      if (parsed.length) await batchSaveWasteTheoryToFirebase(parsed);
+      if (parsed.length) await batchSaveWasteTheoryToFirebase(parsed, "Excel");
     });
     e.target.value = "";
   });
@@ -6856,11 +7049,24 @@ function setupEvents() {
     });
   });
 
-  // SJ FG (Surat Jalan) Events
+  // SJ FG (Surat Jalan) Events (+ .TXT Upload)
   document.getElementById("fgSjSearch")?.addEventListener("input", renderFgSjPage);
   document.getElementById("btnOpenAddFgSj")?.addEventListener("click", () => openFgSjModal(null));
   document.getElementById("closeFgSjModal")?.addEventListener("click", closeFgSjModal);
   document.getElementById("cancelFgSjModal")?.addEventListener("click", closeFgSjModal);
+  document.getElementById("btnDlTxtFgSj")?.addEventListener("click", () => {
+    const today = getLocalTodayStr();
+    triggerDownloadTextFile([
+      "Date|SJ_No|SPK|Customer|Product|Qty_Rolls|Nett_kg|Vehicle|Notes",
+      `${today}|SJ-1229-01|SPK-1215-01|PT Maju Logistik Nusantara|Hand Roll Stretch Film (17µm)|200|400|L 8912 UV / Budi|Kirim dock A`
+    ].join("\n"), "Template_PPIC_SJ_FG.txt");
+  });
+  document.getElementById("btnUploadFgSjTxt")?.addEventListener("click", () => document.getElementById("uploadFgSjTxt")?.click());
+  document.getElementById("uploadFgSjTxt")?.addEventListener("change", (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    readTxtFgSjFile(f, async (parsed) => { if (parsed.length) await batchSaveFgSjToFirebase(parsed, "TXT"); });
+    e.target.value = "";
+  });
   document.getElementById("sjSpkPick")?.addEventListener("change", (e) => {
     const spk = e.target.value; if (!spk) return;
     const fgItem = getFgLedger().find((f) => f.code === spk);
@@ -7239,7 +7445,7 @@ function setupEvents() {
     modal.classList.remove("open"); refreshAllCalculatedViews();
   });
 
-  // PPIC Planning Events
+  // PPIC Planning Events (+ .TXT & Excel Upload)
   document.getElementById("ppicRecapSearch")?.addEventListener("input", renderPpicPlanningPage);
   ["ppicRecapFilter", "ppicLineFilter", "ppicSchedRangeFilter", "ppicDateFrom", "ppicDateTo", "ppicPlanStatusFilter"].forEach((id) => document.getElementById(id)?.addEventListener("change", renderPpicPlanningPage));
   document.getElementById("btnPpicViewTable")?.addEventListener("click", () => { state.ppicSchedView = "table"; renderPpicPlanningPage(); });
@@ -7256,6 +7462,19 @@ function setupEvents() {
     document.getElementById("joMicron").value = m; document.getElementById("joLength").value = m >= 20 ? 1500 : 300;
     document.getElementById("joGrossRoll").value = m >= 20 ? 16.2 : 2.5; document.getElementById("joCoreRoll").value = m >= 20 ? 1.2 : 0.5;
   });
+  document.getElementById("btnDlTxtPpicPlan")?.addEventListener("click", () => {
+    const today = getLocalTodayStr();
+    triggerDownloadTextFile([
+      "SPK|Customer|Product|Line|Micron|Width_mm|Length_m|Target_Rolls|Schedule_Date|Schedule_Shift|Finish_Date|Finish_Shift|Due_Date|Notes",
+      `SPK-1229-01|CVT - PT. Sun Paper Source|Hand Roll Stretch Film (17µm)|Line 1|17|500|300|600|${today}|1|${today}|2|2026-12-31|Urgent`
+    ].join("\n"), "Template_PPIC_Planning.txt");
+  });
+  document.getElementById("btnUploadPpicPlanTxt")?.addEventListener("click", () => document.getElementById("uploadPpicPlanTxt")?.click());
+  document.getElementById("uploadPpicPlanTxt")?.addEventListener("change", (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    readTxtPpicPlanningFile(f, async (parsed) => { if (parsed.length) await batchSaveJobOrdersToFirebase(parsed, "TXT"); });
+    e.target.value = "";
+  });
   document.getElementById("btnDlTplPpicPlan")?.addEventListener("click", () => downloadJsonTemplate([{ SPK: "SPK-1229-01", Customer: "CVT - PT. Sun Paper Source", Product: "Hand Roll Stretch Film (17µm)", Line: "Line 1", Micron: 17, Width_mm: 500, Length_m: 300, Target_Rolls: 600, Gross_kg: 2.5, Core_kg: 0.5, Schedule_Date: "2026-12-29", Schedule_Shift: 1, Finish_Date: "2026-12-29", Finish_Shift: 2, Due_Date: "2026-12-30", Priority: 1, Notes: "Sample" }], "Planning_Production", "Template_PPIC_Planning.xlsx"));
   document.getElementById("btnUploadPpicPlan")?.addEventListener("click", () => document.getElementById("uploadPpicPlanExcel")?.click());
   document.getElementById("uploadPpicPlanExcel")?.addEventListener("change", (e) => {
@@ -7268,7 +7487,7 @@ function setupEvents() {
         const sDate = pickRowField(nr, ["scheduledate", "schedule"], "") ? parseExcelDateValue(pickRowField(nr, ["scheduledate", "schedule"], "")) : "";
         return { spk, customer: String(pickRowField(nr, ["customer", "pelanggan"], "-")).trim(), product, line: String(pickRowField(nr, ["line"], "Line 1")), micron: Number(pickRowField(nr, ["micron"], parseMicronFromProduct(product))) || 17, width: Number(pickRowField(nr, ["widthmm", "width"], 500)) || 500, length: Number(pickRowField(nr, ["lengthm", "length"], 300)) || 300, qtyRolls: Number(pickRowField(nr, ["targetrolls", "orderrolls", "qtyrolls", "qty"], 0)) || 0, grossRoll: Number(pickRowField(nr, ["grosskg", "gross"], 2.5)) || 2.5, coreRoll: Number(pickRowField(nr, ["corekg", "core"], 0.5)) || 0.5, scheduleDate: sDate, scheduleShift: parseInt(pickRowField(nr, ["scheduleshift", "shift"], 1), 10) || 1, finishDate: pickRowField(nr, ["finishdate"], "") ? parseExcelDateValue(pickRowField(nr, ["finishdate"], "")) : sDate, finishShift: parseInt(pickRowField(nr, ["finishshift"], 1), 10) || 1, dueDate: pickRowField(nr, ["duedate", "deadline"], "") ? parseExcelDateValue(pickRowField(nr, ["duedate", "deadline"], "")) : "", priorityOrder: parseInt(pickRowField(nr, ["priority", "prioritas"], 1), 10) || 1, isScheduled: !!sDate, notes: String(pickRowField(nr, ["notes"], "")).trim() };
       }).filter(Boolean);
-      if (parsed.length) await batchSaveJobOrdersToFirebase(parsed);
+      if (parsed.length) await batchSaveJobOrdersToFirebase(parsed, "Excel");
     });
     e.target.value = "";
   });
@@ -7292,7 +7511,7 @@ function setupEvents() {
     btn.disabled = false; closeJobOrderModal();
   });
 
-  // PPIC Stock Templates, Excel & .TXT Upload Events
+  // PPIC Stock Templates, Excel & .TXT Upload Events (RM, Supporting, FG, Tech)
   document.querySelectorAll("[data-dl-tpl]").forEach((btn) => btn.addEventListener("click", () => {
     const tp = btn.dataset.dlTpl, sample = { rm: [{ Code: "RM-C4-02", Name: "LLDPE C4", Category: "Base Resin", Supplier: "Supplier", Qty: 5000, Unit: "kg", Min_Stock: 2000, Price_Rp: 17600 }], aux: [{ Code: "AUX-CR-02", Name: "Paper Core 3in", Category: "Core", Supplier: "Supplier", Qty: 3000, Unit: "pcs", Min_Stock: 1000, Price_Rp: 5500 }], fg: [{ Code: "SPK-1229-01", Name: "Hand Roll 17um", Category: "17um", Supplier: "Rack A1", Qty: 250, Unit: "Rolls", Min_Stock: 100, Nett_kg: 500 }], tech: [{ Code: "SP-BRG-01", Name: "Bearing 6205", Category: "Sparepart", Supplier: "Rack T1", Qty: 10, Unit: "pcs", Min_Stock: 4, Price_Rp: 75000 }] };
     downloadJsonTemplate(sample[tp] || sample.rm, `Stock_${tp.toUpperCase()}`, `Template_PPIC_${tp.toUpperCase()}.xlsx`);
@@ -7301,7 +7520,7 @@ function setupEvents() {
   document.querySelectorAll("[data-trigger-upload]").forEach((btn) => btn.addEventListener("click", () => document.getElementById(btn.dataset.triggerUpload)?.click()));
   document.querySelectorAll("[data-add-inv]").forEach((btn) => btn.addEventListener("click", () => openInvItemModal(btn.dataset.addInv, null)));
 
-  [["uploadRmTxt", "rm"], ["uploadAuxTxt", "aux"], ["uploadTechTxt", "tech"]].forEach(([id, type]) => {
+  [["uploadRmTxt", "rm"], ["uploadAuxTxt", "aux"], ["uploadFgTxt", "fg"], ["uploadTechTxt", "tech"]].forEach(([id, type]) => {
     document.getElementById(id)?.addEventListener("change", (e) => {
       const f = e.target.files?.[0]; if (!f) return;
       readTxtInventoryFile(f, type, async (parsed) => { if (parsed.length) await batchSaveInvItemsToFirebase(parsed, type, "TXT"); });
