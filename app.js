@@ -1,9 +1,14 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — PRODUCTION & COST WEB SYSTEM
-   Integrated MES: Executive Costing (Admin Only: Conversion Cost Report,
-   Customer Margin, All Cost Reference — Pure Cost No Headcount),
-   Production Dept (KPI & HPP Only — No Sales/Margin/Profit),
-   PPIC Dept, Maintenance Dept (BBK/PM), QC Dept & Firestore Sync
+   Integrated MES:
+   - Home (Banner & Greetings Only — Non-Data)
+   - Executive Costing (Admin Only: Conversion Cost Report, Production Cost Report,
+     Customer Margin Min–Max Range, All Cost Reference — Pure Cost No Headcount)
+   - Production Dept (100% Zero Rupiah: Dashboard + Man-Hour/kg + Shift/Operator Eval,
+     Target Kapasitas per Machine & Formula Catalog, Formulation Simulation 3L&5L,
+     Formula Catalog, Daily Report, Capacity & Specs)
+   - Marketing Dept (Calculator Marketing: 70% Speed/Cap, 5% Waste, Director Margin Range)
+   - PPIC Dept, Maintenance Dept (BBK/PM), QC Dept & Firestore Sync
    >>> BAGIAN 1 / 2 <<<
 ============================================================================ */
 
@@ -38,6 +43,8 @@ let pendingRenameCatalogId = null;
 let pendingDeleteReport = null;
 let chartTargetActual = null;
 let chartEfficiency = null;
+let chartShiftEval = null;
+let chartOpEval = null;
 let chartCostReportPeriod = null;
 let chartCostReportProduct = null;
 let chartExecCostPeriod = null;
@@ -57,6 +64,8 @@ const FIREBASE_WRITE_TIMEOUT_MS = 15000;
 const MAX_LINE_SPEED_MPM = 150;
 const FIRESTORE_BATCH_LIMIT = 400;
 const WORK_DAYS_MONTH = 26;
+const MKT_CAPACITY_FACTOR = 0.70;
+const MKT_WASTE_RATE = 0.05;
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -207,17 +216,20 @@ const I18N = {
     nav_home: "Home",
     menu_exec_costing: "Executive Costing",
     nav_exec_conv: "Conversion Cost Report",
+    nav_cost_report: "Production Cost Report",
     nav_cust_margin: "Customer Margin",
     nav_all_cost_ref: "All Cost Reference",
     menu_prod_dept: "Production Dept",
-    sub_prod_kpi: "Monitoring & Production Cost",
+    sub_prod_kpi: "Monitoring & Capacity",
     nav_dashboard: "Dashboard",
+    nav_target_kapasitas: "Target Kapasitas",
     nav_form_sim: "Formulation Simulation 3L&5L",
-    nav_cost_report: "Production Cost Report",
     sub_ops_specs: "Catalog, Operations & Specs",
     nav_catalog: "Formula Catalog",
     nav_daily: "Daily Report",
     nav_kapasitas: "Capacity & Specs",
+    menu_mkt_dept: "Marketing Dept",
+    nav_mkt_calc: "Calculator Marketing",
     menu_ppic_dept: "PPIC Dept",
     nav_ppic_planning: "Planning Production",
     nav_ppic_rm: "Raw Material Stock",
@@ -230,54 +242,46 @@ const I18N = {
     menu_qc_dept: "QC Dept",
     nav_qc_home: "QC Overview",
     btn_full_excel: "📊 Full Excel Report",
-    badge_portal: "OPERATIONAL PORTAL",
-    hero_title: 'Welcome!-"Wrapping Your Trust"',
-    hero_tagline: '"Manufacturing Executive System"',
-    btn_open_dash: "🔒 Open Dashboard",
+    badge_portal: "OPERATIONAL PORTAL — PT. SURYA PACKAGING SENTOSA",
+    hero_title: 'Welcome! — "Wrapping Your Trust"',
+    hero_tagline: '"Manufacturing Executive System — Stretch Film Division"',
+    btn_open_dash: "🔒 Open Production Dashboard",
     btn_open_sim: "🔒 Formulation Simulation 3L&5L",
+    btn_open_mkt: "🔒 Calculator Marketing",
     btn_input_dr: "Input Daily Report",
     est_oee: "Estimated OEE",
-    kpi_nett_period: "Actual Nett (Period)",
+    kpi_target_prod: "Target Production",
+    kpi_actual_prod: "Actual Achieved",
+    kpi_waste_all: "Waste (Resin & Supporting)",
+    kpi_energy: "Energy / Power",
     kpi_eff: "Production Efficiency",
-    kpi_waste: "Waste Rate",
-    kpi_power: "Power Intensity",
-    kpi_eff_rt: "Efficiency & Runtime",
-    kpi_waste_pwr: "Waste & Power",
-    kpi_allin: "Prod. HPP / kg (Live)",
-    kpi_est_val: "Total Output Cost (HPP)",
+    kpi_manhour: "Man-Hour / kg (Actual)",
     from_date: "From Date",
     to_date: "To Date",
     line_filter: "Line Filter",
-    zone_a_title: "Production, Capacity & HPP Cost Dashboard",
-    dash_t1: "1. Production Breakdown & Estimated Cost Value by Product",
+    zone_a_title: "Production Monitoring, Man-Hour/kg & Shift / Operator Evaluation",
+    dash_t1: "1. Production Realization by Product (Tonnage, Efficiency, Waste, Power & Man-Hour/kg)",
     dash_t2: "2. Summary by Machine",
-    dash_t3: "3. Lost Time, Downtime & Shift Coordinator",
+    dash_t3: "3. Lost Time & Downtime",
     col_product: "Stretch Film Product",
     col_qty: "Qty (Rolls)",
     col_nett_ton: "Nett (Ton)",
     col_runtime: "Runtime (min)",
     col_target_kg: "Target (kg)",
-    col_nett_kg: "Nett (kg)",
+    col_nett_kg: "Actual Nett (kg)",
     col_eff: "Eff (%)",
-    col_waste: "Waste (%)",
-    col_cost_kg: "HPP / kg",
-    col_est_val: "Total HPP (Rp)",
+    col_waste: "Waste Resin (%)",
     col_machine: "Machine",
     col_target_ton: "Target (Ton)",
     col_dt_cat: "DT/LT Category",
-    col_coord: "Shift Coordinator",
     chart_1: "Target vs Actual Nett (kg) by Product",
     chart_2: "Efficiency (%) by Product",
     sim_layer_select: "Layer Structure Mode",
     sim_line: "Machine Line",
     sim_line_spec_lbl: "Active Line Spec",
-    sim_res_title: "D. Production Cost Simulation Results (HPP Only)",
+    sim_res_title: "D. Technical Output, Roll Weight & Energy Simulation Results",
     sim_qc_title: "E. QC Target Simulator → Blend Recommendation",
     rec_blend: "Recommended Optimal Blend",
-    rec_resin: "Est. Resin Net",
-    rec_cost: "Est. Prod. HPP",
-    fin_metric: "Cost Component",
-    fin_tag: "Basis",
     cr_period_mode: "Report Granularity",
     cr_job_filter: "PPIC Job Order",
     btn_manage_margin: "Set Customer Margin",
@@ -291,7 +295,7 @@ const I18N = {
     cr_t3: "3. Detailed Production Conversion Cost Breakdown (Daily + Production Indirect)",
     cr_chart_1: "Actual HPP vs Est. Profit by Period",
     cr_chart_2: "Actual Tonnage (Ton) by Product Type",
-    cm_title: "Customer & Product Margin Matrix",
+    cm_title: "Customer & Product Margin Range Matrix (Director Approval)",
     hpp_a: "A. Raw Material & Additive Purchase Prices",
     hpp_b: "B. All Conversion & Factory Overhead (FOH) Price Reference",
     hpp_b_sub: "Pure price/cost reference without headcount — separated into DAILY (Variable) & FIXED MONTHLY (Production Indirect vs Factory All-Lines)",
@@ -313,7 +317,7 @@ const I18N = {
     cancel: "Cancel",
     unlock: "Unlock",
     ren_cat_title: "Edit Product / Formula Name",
-    ren_cat_desc: "The updated product name & category will sync automatically across Formula Catalog, Formulation Simulation 3L&5L, Dashboard, and Firestore.",
+    ren_cat_desc: "The updated product name & category will sync automatically across Formula Catalog, Formulation Simulation, Target Kapasitas, Marketing Calculator, and Firestore.",
     ren_cat_label: "New Product / Blend Name",
     save_name: "Save Changes",
     del_cat_title: "Delete Formula from Firebase",
@@ -329,17 +333,20 @@ const I18N = {
     nav_home: "Beranda",
     menu_exec_costing: "Executive Costing",
     nav_exec_conv: "Conversion Cost Report",
+    nav_cost_report: "Production Cost Report",
     nav_cust_margin: "Customer Margin",
     nav_all_cost_ref: "All Cost Reference",
     menu_prod_dept: "Dept Produksi",
-    sub_prod_kpi: "Monitoring & Biaya Produksi",
+    sub_prod_kpi: "Monitoring & Kapasitas",
     nav_dashboard: "Dasbor",
+    nav_target_kapasitas: "Target Kapasitas",
     nav_form_sim: "Formulation Simulation 3L&5L",
-    nav_cost_report: "Production Cost Report",
     sub_ops_specs: "Katalog, Operasional & Spek",
     nav_catalog: "Katalog Formula",
     nav_daily: "Laporan Harian",
     nav_kapasitas: "Kapasitas & Spesifikasi",
+    menu_mkt_dept: "Dept Marketing",
+    nav_mkt_calc: "Calculator Marketing",
     menu_ppic_dept: "Dept PPIC",
     nav_ppic_planning: "Planning Production",
     nav_ppic_rm: "Raw Material Stock",
@@ -352,54 +359,46 @@ const I18N = {
     menu_qc_dept: "Dept QC",
     nav_qc_home: "Ringkasan QC",
     btn_full_excel: "📊 Full Excel Report",
-    badge_portal: "PORTAL OPERASIONAL",
-    hero_title: 'Selamat Datang!-"Wrapping Your Trust"',
-    hero_tagline: '"Manufacturing Executive System"',
-    btn_open_dash: "🔒 Buka Dasbor",
+    badge_portal: "PORTAL OPERASIONAL — PT. SURYA PACKAGING SENTOSA",
+    hero_title: 'Selamat Datang! — "Wrapping Your Trust"',
+    hero_tagline: '"Manufacturing Executive System — Divisi Stretch Film"',
+    btn_open_dash: "🔒 Buka Dasbor Produksi",
     btn_open_sim: "🔒 Formulation Simulation 3L&5L",
+    btn_open_mkt: "🔒 Calculator Marketing",
     btn_input_dr: "Input Laporan Harian",
     est_oee: "Estimasi OEE",
-    kpi_nett_period: "Netto Aktual (Periode)",
+    kpi_target_prod: "Target Produksi",
+    kpi_actual_prod: "Aktual Tercapai",
+    kpi_waste_all: "Waste (Resin & Supporting)",
+    kpi_energy: "Energi / Daya",
     kpi_eff: "Efisiensi Produksi",
-    kpi_waste: "Tingkat Waste",
-    kpi_power: "Intensitas Daya",
-    kpi_eff_rt: "Efisiensi & Waktu Jalan",
-    kpi_waste_pwr: "Waste & Daya",
-    kpi_allin: "HPP Produksi / kg (Live)",
-    kpi_est_val: "Total Biaya Output (HPP)",
+    kpi_manhour: "Man-Hour / kg (Aktual)",
     from_date: "Dari Tanggal",
     to_date: "Sampai Tanggal",
     line_filter: "Filter Line",
-    zone_a_title: "Dasbor Produksi, Kapasitas & Biaya HPP",
-    dash_t1: "1. Rincian Produksi & Estimasi Nilai HPP per Produk",
+    zone_a_title: "Monitoring Produksi, Man-Hour/kg & Evaluasi Shift / Operator",
+    dash_t1: "1. Realisasi Produksi per Produk (Tonase, Efisiensi, Waste, Power & Man-Hour/kg)",
     dash_t2: "2. Ringkasan per Mesin",
-    dash_t3: "3. Lost Time, Downtime & Koordinator Shift",
+    dash_t3: "3. Lost Time & Downtime",
     col_product: "Produk Stretch Film",
     col_qty: "Qty (Roll)",
     col_nett_ton: "Netto (Ton)",
     col_runtime: "Runtime (mnt)",
     col_target_kg: "Target (kg)",
-    col_nett_kg: "Netto (kg)",
+    col_nett_kg: "Aktual Netto (kg)",
     col_eff: "Efisiensi (%)",
-    col_waste: "Waste (%)",
-    col_cost_kg: "HPP / kg",
-    col_est_val: "Total HPP (Rp)",
+    col_waste: "Waste Resin (%)",
     col_machine: "Mesin",
     col_target_ton: "Target (Ton)",
     col_dt_cat: "Kategori DT/LT",
-    col_coord: "Koordinator Shift",
     chart_1: "Target vs Netto Aktual (kg) per Produk",
     chart_2: "Efisiensi (%) per Produk",
     sim_layer_select: "Mode Struktur Layer",
     sim_line: "Line Mesin",
     sim_line_spec_lbl: "Spesifikasi Line Aktif",
-    sim_res_title: "D. Hasil Simulasi Biaya Produksi (Khusus HPP)",
+    sim_res_title: "D. Hasil Simulasi Output Teknis, Berat Roll & Energi",
     sim_qc_title: "E. Simulator Target QC → Rekomendasi Blend",
     rec_blend: "Rekomendasi Blend Optimal",
-    rec_resin: "Est. Resin Bersih",
-    rec_cost: "Est. HPP Produksi",
-    fin_metric: "Komponen Biaya",
-    fin_tag: "Basis",
     cr_period_mode: "Mode Periode",
     cr_job_filter: "Job Order PPIC",
     btn_manage_margin: "Atur Customer Margin",
@@ -413,7 +412,7 @@ const I18N = {
     cr_t3: "3. Rincian Detail Conversion Cost Produksi (Daily + Indirect Produksi)",
     cr_chart_1: "HPP Aktual vs Est. Laba per Periode",
     cr_chart_2: "Tonase Aktual (Ton) per Tipe Produk",
-    cm_title: "Matriks Margin per Customer & Produk",
+    cm_title: "Matriks Range Margin per Customer & Produk (Konfirmasi Direktur)",
     hpp_a: "A. Harga Pembelian Bahan Baku & Aditif",
     hpp_b: "B. Referensi Seluruh Harga Konversi & Factory Overhead (FOH)",
     hpp_b_sub: "Referensi harga murni tanpa jumlah orang — dipisah antara DAILY (Variabel) & FIXED BULANAN (Indirect Produksi vs Factory All-Lines)",
@@ -435,7 +434,7 @@ const I18N = {
     cancel: "Batal",
     unlock: "Buka Kunci",
     ren_cat_title: "Edit Nama Produk / Formula",
-    ren_cat_desc: "Nama & jenis produk baru akan otomatis tersinkron ke Katalog Formula, Formulation Simulation 3L&5L, Dasbor, dan Firestore.",
+    ren_cat_desc: "Nama & jenis produk baru akan otomatis tersinkron ke Katalog Formula, Formulation Simulation, Target Kapasitas, Calculator Marketing, dan Firestore.",
     ren_cat_label: "Nama Produk / Blend Baru",
     save_name: "Simpan Perubahan",
     del_cat_title: "Hapus Formula dari Firebase",
@@ -450,42 +449,46 @@ const I18N = {
 
 const PAGE_META_I18N = {
   en: {
-    "page-home": ["Welcome", "PT Surya Packaging Sentosa — Operations Summary (Non-Financial)"],
+    "page-home": ["Welcome", "PT Surya Packaging Sentosa — Manufacturing Executive System"],
     "page-exec-cost-report": ["Executive — Conversion Cost Report", "All-Department Costing, Sales, Gross & Nett Profit (Admin Only)"],
-    "page-customer-margin": ["Executive — Customer Margin Master", "Set Target Margin (%) per Customer & Product (Admin Only)"],
+    "page-cost-report": ["Executive — Production Cost Report", "Production Dept Cost Scope: Direct Daily + Prod. Indirect & HPP (Admin Only)"],
+    "page-customer-margin": ["Executive — Customer Margin Master", "Set Floor (Min %) & Target (Max %) Margin Range per Customer (Admin Only)"],
     "page-hpp": ["Executive — All Cost Reference", "Master Resin, Daily Variable & Fixed All-Dept Price Reference (Admin Only)"],
-    "page-dashboard": ["Production KPI Dashboard", "Production Monitoring, Efficiency, OEE & Production HPP"],
-    "page-simulasi": ["Formulation Simulation 3L & 5L", "Product Category (HG / MG / EC), 3L/5L Formulation & Production HPP"],
-    "page-cost-report": ["Production Cost Report", "Production Dept KPI Only: Direct Daily + Prod. Indirect & Total HPP"],
+    "page-dashboard": ["Production KPI Dashboard", "Non-Financial Monitoring: Target, Actual, Waste, Energy, Efficiency, Man-Hour/kg & Shift/Operator Eval"],
+    "page-target-kapasitas": ["Target Kapasitas", "Capacity Target Simulation per Machine & Formula Catalog Product (Speed & % Target)"],
+    "page-simulasi": ["Formulation Simulation 3L & 5L", "Technical 3L/5L Formulation, QC Prediction & Output Projection (Non-Financial)"],
     "page-database-qc": ["Formula Catalog", "Market Reference & Custom Formulas (HG / MG / EC — 3L ABC & 5L CABAC + QC)"],
-    "page-daily-report": ["Daily Production & Capacity Report", "Shift Head Report: Dynamic Crew (Coord + Ops + Helpers), Auto Power, Modify & Delete"],
-    "page-kapasitas": ["Capacity & Specifications", "L1–L4 Line Database, 1.730 kVA Projection & XHD-65/90/65-1850 Specs"],
+    "page-daily-report": ["Daily Production & Capacity Report", "Shift Head Report: Dynamic Crew, Waste Supporting, Man-Hour/kg & Auto Power"],
+    "page-kapasitas": ["Capacity & Specifications", "L1–L4 Line Database, 1.730 kVA Projection & XHD-65/90/65-1850 Technical Specs"],
+    "page-mkt-calc": ["Marketing — Calculator Marketing", "Auto Selling Price Range (Director Margin Floor–Target) & Capacity (70% Speed, 5% Waste)"],
     "page-ppic-planning": ["PPIC — Planning Production", "Job Order Schedule, Direct Warehouse PPIC ACC & OTD Service Level KPI"],
     "page-ppic-rm": ["PPIC — Raw Material Stock", "Resin & Polymer Inventory — Excel Upload/Download & Firestore Sync"],
     "page-ppic-aux": ["PPIC — Bahan Pembantu", "Core, Additives, Cartons & Packaging Materials Stock"],
     "page-ppic-fg": ["PPIC — Finish Good Stock", "Manual PPIC ACC Handover from Daily Report & FG Warehouse Stock"],
     "page-ppic-tech": ["PPIC — Gudang Teknik", "Spareparts, Wearparts & Maintenance Consumables Inventory"],
-    "page-maint-bbk": ["Maintenance — BBK & Monthly Expense", "Bon Barang Keluar (Sparepart/Wearpart) Synced to Daily Rp/kg Cost & Monthly Report"],
+    "page-maint-bbk": ["Maintenance — BBK & Monthly Expense", "Bon Barang Keluar (Sparepart/Wearpart) Synced to Daily Cost & Monthly Report"],
     "page-maint-schedule": ["Maintenance — Downtime & Schedule PM", "Preventive Maintenance Schedule & Machine Downtime History"],
     "page-qc": ["QC Dept", "Quality Control Department"]
   },
   id: {
-    "page-home": ["Selamat Datang", "PT Surya Packaging Sentosa — Ringkasan Operasional (Non-Finansial)"],
+    "page-home": ["Selamat Datang", "PT Surya Packaging Sentosa — Manufacturing Executive System"],
     "page-exec-cost-report": ["Executive — Conversion Cost Report", "Biaya Seluruh Departemen, Sales, Gross & Nett Profit (Khusus Admin)"],
-    "page-customer-margin": ["Executive — Master Customer Margin", "Pengaturan Margin (%) per Customer & Produk (Khusus Admin)"],
+    "page-cost-report": ["Executive — Production Cost Report", "Scope Biaya Produksi: Direct Harian + Indirect Produksi & HPP (Khusus Admin)"],
+    "page-customer-margin": ["Executive — Master Customer Margin", "Atur Range Margin Terendah (Floor %) & Tertinggi (Target %) per Customer (Khusus Admin)"],
     "page-hpp": ["Executive — All Cost Reference", "Referensi Harga Murni Resin, Daily & Fixed All-Dept (Khusus Admin)"],
-    "page-dashboard": ["Dasbor KPI Produksi", "Monitoring Produksi, Efisiensi, OEE & HPP Produksi"],
-    "page-simulasi": ["Formulation Simulation 3L & 5L", "Jenis Produk (HG / MG / EC), Formulasi 3L/5L & Simulasi HPP Produksi"],
-    "page-cost-report": ["Production Cost Report", "KPI Khusus Dept Produksi: Direct Harian + Indirect Produksi & Total HPP"],
+    "page-dashboard": ["Dasbor KPI Produksi", "Monitoring Non-Finansial: Target, Aktual, Waste, Energi, Efisiensi, Man-Hour/kg & Evaluasi Shift/Operator"],
+    "page-target-kapasitas": ["Target Kapasitas", "Simulasi Target Kapasitas per Mesin & per Produk Katalog Formula (Speed & % Target)"],
+    "page-simulasi": ["Formulation Simulation 3L & 5L", "Simulasi Teknis Formulasi 3L/5L, Prediksi QC & Proyeksi Output (Non-Finansial)"],
     "page-database-qc": ["Katalog Formula", "Referensi Pasaran & Formula Kustom (HG / MG / EC — 3L ABC & 5L CABAC + QC)"],
-    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Laporan Kepala Shift: Kru Dinamis (Koord + Operator + Helper), Daya Otomatis"],
-    "page-kapasitas": ["Kapasitas & Spesifikasi", "Database Line L1–L4, Proyeksi 1.730 kVA & Spesifikasi XHD-65/90/65-1850"],
+    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Laporan Kepala Shift: Kru Dinamis, Waste Supporting, Man-Hour/kg & Daya Otomatis"],
+    "page-kapasitas": ["Kapasitas & Spesifikasi", "Database Line L1–L4, Proyeksi 1.730 kVA & Spesifikasi Teknis XHD-65/90/65-1850"],
+    "page-mkt-calc": ["Marketing — Calculator Marketing", "Estimasi Range Harga Jual (Margin Direktur) & Kapasitas Order (Speed 70%, Waste 5%)"],
     "page-ppic-planning": ["PPIC — Planning Production", "Jadwal Job Order, ACC Penerimaan Gudang PPIC & KPI Service Level"],
     "page-ppic-rm": ["PPIC — Raw Material Stock", "Stok Resin & Polimer — Upload/Download Excel & Sinkron Firestore"],
     "page-ppic-aux": ["PPIC — Bahan Pembantu", "Stok Core, Aditif, Karton & Material Pendukung"],
     "page-ppic-fg": ["PPIC — Finish Good Stock", "ACC Manual Hasil Produksi DR ke Job Order & Stok Barang Jadi"],
     "page-ppic-tech": ["PPIC — Gudang Teknik", "Stok Sparepart, Wearpart & Kebutuhan Maintenance"],
-    "page-maint-bbk": ["Maintenance — BBK & Pengeluaran Bulanan", "Bon Barang Keluar (Sparepart/Wearpart) Sinkron ke Biaya Harian Rp/kg & Rekap Bulanan"],
+    "page-maint-bbk": ["Maintenance — BBK & Pengeluaran Bulanan", "Bon Barang Keluar (Sparepart/Wearpart) Sinkron ke Biaya Harian & Rekap Bulanan"],
     "page-maint-schedule": ["Maintenance — Downtime & Jadwal PM", "Jadwal Preventive Maintenance & Riwayat Downtime Mesin"],
     "page-qc": ["Dept QC", "Departemen Kontrol Kualitas"]
   }
@@ -498,6 +501,9 @@ const USER_ROLE_MAP = {
   "gerryfrillian@sps.com": "ADMIN",
   "gerryfrillian@spscorporate.com": "ADMIN",
   "prod.spsfilm@sps.com": "PRODUCTION",
+  "mkt.spsfilm@sps.com": "MARKETING",
+  "mkt.spsfilm@spscorporate.com": "MARKETING",
+  "marketing.spsfilm@sps.com": "MARKETING",
   "ppic.spsfilm@sps.com": "PPIC",
   "qc.spsfilm@sps.com": "QC",
   "maint.spsfilm@spscorporate.com": "MAINTENANCE",
@@ -507,6 +513,7 @@ const USER_ROLE_MAP = {
 const DEPT_PASSWORDS = {
   ADMIN: "Admspsfilm",
   PRODUCTION: "Prod-spsfilm",
+  MARKETING: "Mkt-spsfilm",
   PPIC: "Ppic-spsfilm",
   QC: "Qc-spsfilm",
   MAINTENANCE: "Maint-spsfilm"
@@ -515,6 +522,7 @@ const DEPT_PASSWORDS = {
 const DEPT_LABELS = {
   ADMIN: "Executive Costing (Admin Only)",
   PRODUCTION: "Production Dept",
+  MARKETING: "Marketing Dept",
   PPIC: "PPIC Dept",
   QC: "QC Dept",
   MAINTENANCE: "Maintenance Dept"
@@ -522,14 +530,16 @@ const DEPT_LABELS = {
 
 const PAGE_DEPARTMENT_MAP = {
   "page-exec-cost-report": "ADMIN",
+  "page-cost-report": "ADMIN",
   "page-customer-margin": "ADMIN",
   "page-hpp": "ADMIN",
   "page-dashboard": "PRODUCTION",
+  "page-target-kapasitas": "PRODUCTION",
   "page-simulasi": "PRODUCTION",
-  "page-cost-report": "PRODUCTION",
   "page-database-qc": "PRODUCTION",
   "page-daily-report": "PRODUCTION",
   "page-kapasitas": "PRODUCTION",
+  "page-mkt-calc": "MARKETING",
   "page-ppic-planning": "PPIC",
   "page-ppic-rm": "PPIC",
   "page-ppic-aux": "PPIC",
@@ -572,7 +582,6 @@ function applyRolePermissions(role) {
     unlockedDepartments[role] = true;
   }
 
-  // Tampilkan semua menu; Executive Costing tetap terkunci 🔒 (hanya bisa dibuka Admin)
   document.querySelectorAll(".nav-item").forEach((btn) => { btn.style.display = ""; });
   const fullBtn = document.getElementById("btnExportFullExcel");
   if (fullBtn) fullBtn.style.display = (role === "ADMIN" || unlockedDepartments.ADMIN) ? "" : "none";
@@ -661,13 +670,16 @@ function openPageDirectly(target) {
   document.getElementById("sidebar").classList.remove("open");
 
   if (target === "page-exec-cost-report") renderExecCostReportPage();
+  if (target === "page-cost-report") renderCostReportPage();
   if (target === "page-customer-margin") renderCustomerMarginPage();
   if (target === "page-hpp") renderHppPage();
   if (target === "page-dashboard") renderDashboard();
+  if (target === "page-target-kapasitas") renderTargetKapasitasPage();
   if (target === "page-simulasi") renderFormulationSimulationPage();
-  if (target === "page-cost-report") renderCostReportPage();
   if (target === "page-database-qc") renderDatabaseQc();
   if (target === "page-daily-report") renderDailyReport();
+  if (target === "page-kapasitas") renderKapasitasPage();
+  if (target === "page-mkt-calc") renderMarketingCalcPage();
   if (target === "page-ppic-planning") renderPpicPlanningPage();
   if (target === "page-ppic-rm") renderPpicInventoryPage("rm");
   if (target === "page-ppic-aux") renderPpicInventoryPage("aux");
@@ -749,10 +761,10 @@ const MARKET_FORMULA_PRESETS = [
 const RECIPE_PRESETS = Object.fromEntries(MARKET_FORMULA_PRESETS.map((p) => [p.name, p.matrix]));
 
 const LINES_DB = [
-  { name: "Line 1", status: "ACTIVE", model: "XHD-65/90/65-1850", layer: "CBA / CABAC", width: 1500, maxSpeed: 150, maxCap: 350, activeOut: 250, kw: 145, hours: 572, waste: 0.02, operators: 12, indirect: 31000000, maint: 12500000, depr: 45000000, overhead: 8500000, pack: 4200 },
-  { name: "Line 2", status: "PLANNED", model: "XHD-65/90/65-1850 (Plan)", layer: "CBA / CABAC", width: 1500, maxSpeed: 150, maxCap: 350, activeOut: 340, kw: 145, hours: 572, waste: 0.018, operators: 12, indirect: 31000000, maint: 11000000, depr: 48000000, overhead: 8500000, pack: 4200 },
-  { name: "Line 3", status: "PLANNED", model: "CABAC 5-Layer (Plan)", layer: "CABAC (5-Layer)", width: 1500, maxSpeed: 150, maxCap: 350, activeOut: 340, kw: 145, hours: 572, waste: 0.015, operators: 9, indirect: 25000000, maint: 9500000, depr: 52000000, overhead: 7500000, pack: 4000 },
-  { name: "Line 4", status: "PLANNED", model: "CABAC 2000mm (Plan)", layer: "CABAC (5-Layer)", width: 2000, maxSpeed: 150, maxCap: 450, activeOut: 430, kw: 180, hours: 572, waste: 0.012, operators: 9, indirect: 28000000, maint: 14000000, depr: 65000000, overhead: 9500000, pack: 3900 }
+  { name: "Line 1", status: "ACTIVE", model: "XHD-65/90/65-1850", layer: "CBA / CABAC", width: 1500, maxSpeed: 150, maxCap: 350, activeOut: 250, kw: 145, hours: 572, waste: 0.02, operators: 12, crewPerShift: 3, indirect: 31000000, maint: 12500000, depr: 45000000, overhead: 8500000, pack: 4200 },
+  { name: "Line 2", status: "PLANNED", model: "XHD-65/90/65-1850 (Plan)", layer: "CBA / CABAC", width: 1500, maxSpeed: 150, maxCap: 350, activeOut: 340, kw: 145, hours: 572, waste: 0.018, operators: 12, crewPerShift: 3, indirect: 31000000, maint: 11000000, depr: 48000000, overhead: 8500000, pack: 4200 },
+  { name: "Line 3", status: "PLANNED", model: "CABAC 5-Layer (Plan)", layer: "CABAC (5-Layer)", width: 1500, maxSpeed: 150, maxCap: 350, activeOut: 340, kw: 145, hours: 572, waste: 0.015, operators: 9, crewPerShift: 3, indirect: 25000000, maint: 9500000, depr: 52000000, overhead: 7500000, pack: 4000 },
+  { name: "Line 4", status: "PLANNED", model: "CABAC 2000mm (Plan)", layer: "CABAC (5-Layer)", width: 2000, maxSpeed: 150, maxCap: 450, activeOut: 430, kw: 180, hours: 572, waste: 0.012, operators: 9, crewPerShift: 3, indirect: 28000000, maint: 14000000, depr: 65000000, overhead: 9500000, pack: 3900 }
 ];
 
 const PRODUCT_CATALOG = [
@@ -791,12 +803,13 @@ const DEFAULT_INDIRECT_ROLES = [
   { id: "ind_admin", role: "Admin & GA", scope: "FACTORY", tier: "HL1", customSalary: 2847000 }
 ];
 
+/* CUSTOMER MARGIN RANGE (DIRECTOR APPROVAL: MIN FLOOR % — MAX TARGET %) */
 const DEFAULT_CUSTOMER_MARGINS = [
-  { id: "CVT - PT. Sun Paper Source|ALL", customer: "CVT - PT. Sun Paper Source", product: "ALL", marginPct: 17, notes: "Internal Converting Contract", updatedAt: 1 },
-  { id: "PM - PT. Sun Paper Source|ALL", customer: "PM - PT. Sun Paper Source", product: "ALL", marginPct: 14, notes: "Paper Mill Internal Rate", updatedAt: 2 },
-  { id: "PT Maju Logistik Nusantara|Hand Roll Stretch Film (17µm)", customer: "PT Maju Logistik Nusantara", product: "Hand Roll Stretch Film (17µm)", marginPct: 18, notes: "Regular pallet wrap", updatedAt: 3 },
-  { id: "CV Karya Kemasan Jaya|Machine Roll Stretch Film (23µm)", customer: "CV Karya Kemasan Jaya", product: "Machine Roll Stretch Film (23µm)", marginPct: 16, notes: "Heavy duty machine roll", updatedAt: 4 },
-  { id: "PT Indo Ekspor Sejahtera|Down-Gauge Film (12µm)", customer: "PT Indo Ekspor Sejahtera", product: "Down-Gauge Film (12µm)", marginPct: 20, notes: "Export down-gauge margin", updatedAt: 5 }
+  { id: "CVT - PT. Sun Paper Source|ALL", customer: "CVT - PT. Sun Paper Source", product: "ALL", minMarginPct: 12, maxMarginPct: 17, marginPct: 17, notes: "Approved by Director — Internal Converting", updatedAt: 1 },
+  { id: "PM - PT. Sun Paper Source|ALL", customer: "PM - PT. Sun Paper Source", product: "ALL", minMarginPct: 10, maxMarginPct: 15, marginPct: 14, notes: "Approved by Director — Paper Mill Rate", updatedAt: 2 },
+  { id: "PT Maju Logistik Nusantara|Hand Roll Stretch Film (17µm)", customer: "PT Maju Logistik Nusantara", product: "Hand Roll Stretch Film (17µm)", minMarginPct: 14, maxMarginPct: 20, marginPct: 18, notes: "Regular pallet wrap range", updatedAt: 3 },
+  { id: "CV Karya Kemasan Jaya|Machine Roll Stretch Film (23µm)", customer: "CV Karya Kemasan Jaya", product: "Machine Roll Stretch Film (23µm)", minMarginPct: 12, maxMarginPct: 18, marginPct: 16, notes: "Heavy duty machine roll range", updatedAt: 4 },
+  { id: "PT Indo Ekspor Sejahtera|Down-Gauge Film (12µm)", customer: "PT Indo Ekspor Sejahtera", product: "Down-Gauge Film (12µm)", minMarginPct: 15, maxMarginPct: 22, marginPct: 20, notes: "Export down-gauge margin range", updatedAt: 5 }
 ];
 
 const DEFAULT_JOB_ORDERS = [
@@ -928,7 +941,6 @@ function inferIndirectScope(item) {
   return (r.includes("produksi") || r.includes("production")) && !r.includes("millhead") ? "PROD" : "FACTORY";
 }
 
-/* PURE COST — NO HEADCOUNT MULTIPLICATION */
 function getIndirectRoleMonthlyCost(item) {
   const t = String(item?.tier || "CUSTOM").toUpperCase();
   if (t === "OS" || t === "HL1" || t === "HL2") return getTierDailyRate(t) * WORK_DAYS_MONTH;
@@ -947,11 +959,47 @@ function getTotalIndirectMonthly(scopeFilter = "ALL") {
   return { totalMonth };
 }
 
+/* CUSTOMER MARGIN RANGE (MIN FLOOR % & MAX TARGET %) */
 function normalizeCustomerMargin(cm) {
   const customer = String(cm?.customer || "").trim();
   const product = String(cm?.product || "ALL").trim() || "ALL";
   const id = String(cm?.id || `${customer}|${product}`);
-  return { _id: cm?._id || id, id, customer, product, marginPct: Math.min(80, Math.max(0, Number(cm?.marginPct) || 0)), notes: String(cm?.notes || "").trim(), updatedAt: Number(cm?.updatedAt) || Date.now() };
+  const legacyM = Number(cm?.marginPct);
+  let minM = cm?.minMarginPct !== undefined && cm?.minMarginPct !== null && cm?.minMarginPct !== ""
+    ? Number(cm.minMarginPct)
+    : (Number.isFinite(legacyM) ? Math.max(0, legacyM - 3) : 10);
+  let maxM = cm?.maxMarginPct !== undefined && cm?.maxMarginPct !== null && cm?.maxMarginPct !== ""
+    ? Number(cm.maxMarginPct)
+    : (Number.isFinite(legacyM) ? legacyM : 20);
+  minM = Math.min(80, Math.max(0, Number.isFinite(minM) ? minM : 10));
+  maxM = Math.min(80, Math.max(minM, Number.isFinite(maxM) ? maxM : minM));
+  const midM = Number.isFinite(legacyM) && legacyM >= minM && legacyM <= maxM ? legacyM : maxM;
+  return {
+    _id: cm?._id || id,
+    id,
+    customer,
+    product,
+    minMarginPct: minM,
+    maxMarginPct: maxM,
+    marginPct: midM,
+    notes: String(cm?.notes || "").trim(),
+    updatedAt: Number(cm?.updatedAt) || Date.now()
+  };
+}
+
+function resolveMarginRange(customer, product) {
+  const cKey = String(customer || "").trim().toLowerCase();
+  const pKey = String(product || "").trim().toLowerCase();
+  const rules = state.customerMargins || [];
+  if (cKey && cKey !== "default") {
+    const exact = rules.find((r) => r.customer.toLowerCase() === cKey && r.product.toLowerCase() === pKey);
+    if (exact) return { minMarginPct: exact.minMarginPct, maxMarginPct: exact.maxMarginPct, source: `${exact.customer} (${exact.product})` };
+    const custAll = rules.find((r) => r.customer.toLowerCase() === cKey && r.product.toUpperCase() === "ALL");
+    if (custAll) return { minMarginPct: custAll.minMarginPct, maxMarginPct: custAll.maxMarginPct, source: `${custAll.customer} (All Products)` };
+  }
+  const defMin = Number.isFinite(Number(state.hpp?.defaultMinMarginPct)) ? Number(state.hpp.defaultMinMarginPct) : 10;
+  const defMax = Number.isFinite(Number(state.hpp?.defaultMaxMarginPct)) ? Math.max(defMin, Number(state.hpp.defaultMaxMarginPct)) : Math.max(defMin, 20);
+  return { minMarginPct: defMin, maxMarginPct: defMax, source: "Default Director Margin Range" };
 }
 
 function resolveMarginPct(customer, product, jobOrderMarginOverride = null) {
@@ -959,15 +1007,8 @@ function resolveMarginPct(customer, product, jobOrderMarginOverride = null) {
     const ov = Number(jobOrderMarginOverride);
     if (Number.isFinite(ov) && ov >= 0) return Math.min(80, ov);
   }
-  const cKey = String(customer || "").trim().toLowerCase(), pKey = String(product || "").trim().toLowerCase();
-  const rules = state.customerMargins || [];
-  if (cKey) {
-    const exact = rules.find((r) => r.customer.toLowerCase() === cKey && r.product.toLowerCase() === pKey);
-    if (exact) return exact.marginPct;
-    const custAll = rules.find((r) => r.customer.toLowerCase() === cKey && r.product.toUpperCase() === "ALL");
-    if (custAll) return custAll.marginPct;
-  }
-  return Number.isFinite(Number(state.hpp?.defaultMarginPct)) ? Number(state.hpp.defaultMarginPct) : 15;
+  const range = resolveMarginRange(customer, product);
+  return range.maxMarginPct;
 }
 
 function parseCrewArray(arrField, stringField) {
@@ -995,7 +1036,10 @@ function normalizeDailyReport(r) {
     coord: String(r?.coord || "-").trim(), operators, helpers,
     op: operators.length ? operators.join(", ") : "-", helper: helpers.length ? helpers.join(", ") : "-", directOps,
     spk: String(r?.spk || "-").trim(), product, thickness, speed, ampere,
-    gross: Number(r?.gross) || 0, core: Number(r?.core) || 0, qty, waste: Number(r?.waste) || 0, runtime: Number(r?.runtime) || 0,
+    gross: Number(r?.gross) || 0, core: Number(r?.core) || 0, qty,
+    waste: Number(r?.waste) || 0,
+    wasteSupport: Math.max(0, Number(r?.wasteSupport) || 0),
+    runtime: Number(r?.runtime) || 0,
     procLt: Number(r?.procLt) || 0, coLt: Number(r?.coLt) || 0, maintDt: Number(r?.maintDt) || 0,
     ordDt: Number(r?.ordDt) || 0, mpDt: Number(r?.mpDt) || 0, extDt: Number(r?.extDt) || 0,
     coeff: Number(r?.coeff) || 0.41, problem: String(r?.problem || "-"),
@@ -1068,6 +1112,12 @@ const state = {
   ppicInventory: DEFAULT_INVENTORY.map((it) => normalizeInvItem(it)),
   maintBbk: DEFAULT_MAINT_BBK.map((b) => normalizeMaintBbk(b)),
   maintSchedules: DEFAULT_MAINT_SCHEDULES.map((s) => normalizeMaintSchedule(s)),
+  prodTargets: {
+    manHourKg: 0.015,
+    effPct: 85,
+    wastePct: 2.5,
+    wasteSupPct: 1.0
+  },
   form3L: {
     category: "HG", recipe: "HG-01. Standard Hand Wrap (17–20 µm)", lineSpeed: 150, output: 210.7,
     dieWidth: 1500, batchKg: 1000, thickness: 17, rollWidth: 500, rollLength: 1500, rollCalcMode: "length",
@@ -1090,24 +1140,24 @@ const state = {
     indirectRoles: JSON.parse(JSON.stringify(DEFAULT_INDIRECT_ROLES)),
     deprMonth: 65000000, overheadMonth: 5000000, includePackaging: true,
     packagingByProduct: JSON.parse(JSON.stringify(DEFAULT_PACKAGING_BY_PRODUCT)),
-    defaultMarginPct: 15, nettDeductionPct: 0
+    defaultMinMarginPct: 10, defaultMaxMarginPct: 20, defaultMarginPct: 15, nettDeductionPct: 0
   },
   dailyReports: [
-    { date: "2026-12-15", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1215-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 620, waste: 32, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Startup & roll tension adjustment", ppicAccStatus: "ACC", ppicAccQty: 620 },
-    { date: "2026-12-15", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1215-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 118, waste: 38, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal, gauge change to 23µm", ppicAccStatus: "ACC", ppicAccQty: 118 },
-    { date: "2026-12-15", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1215-03", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 650, waste: 30, runtime: 470, procLt: 10, coLt: 0, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Smooth operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1216-01", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 690, waste: 48, runtime: 420, procLt: 20, coLt: 20, maintDt: 20, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.45, problem: "Die lip cleaning & screen change", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1216-02", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 122, waste: 29, runtime: 460, procLt: 10, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Stable operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-16", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1216-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 610, waste: 52, runtime: 435, procLt: 25, coLt: 20, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Edge trim tear at high speed", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1217-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 660, waste: 30, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal operation", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1217-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 125, waste: 34, runtime: 460, procLt: 5, coLt: 0, maintDt: 15, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Chill roll temp check", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-17", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1217-03", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 1180, waste: 40, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Baby roll rewinder mandrel swap", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01A", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 420, waste: 14, runtime: 180, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Batch 1: Hand Roll 17µm (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01B", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 410, waste: 22, runtime: 160, procLt: 10, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Batch 2: Change order to 12µm (160 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01C", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 510, waste: 16, runtime: 110, procLt: 0, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Batch 3: Rush Baby Roll (110 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1218-02A", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 82, waste: 20, runtime: 280, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 1: Machine Roll 23µm (280 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1218-02B", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 56, waste: 15, runtime: 180, procLt: 0, coLt: 5, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 2: Super Pre-Stretch (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
-    { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT", "BAGAS PRATAMA"], spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 740, waste: 36, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm", ppicAccStatus: "PENDING", ppicAccQty: null }
+    { date: "2026-12-15", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1215-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 620, waste: 32, wasteSupport: 4, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Startup & roll tension adjustment", ppicAccStatus: "ACC", ppicAccQty: 620 },
+    { date: "2026-12-15", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1215-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 118, waste: 38, wasteSupport: 1, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal, gauge change to 23µm", ppicAccStatus: "ACC", ppicAccQty: 118 },
+    { date: "2026-12-15", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1215-03", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 650, waste: 30, wasteSupport: 3, runtime: 470, procLt: 10, coLt: 0, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Smooth operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1216-01", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 690, waste: 48, wasteSupport: 6, runtime: 420, procLt: 20, coLt: 20, maintDt: 20, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.45, problem: "Die lip cleaning & screen change", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1216-02", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 122, waste: 29, wasteSupport: 1, runtime: 460, procLt: 10, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Stable operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-16", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1216-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 610, waste: 52, wasteSupport: 7, runtime: 435, procLt: 25, coLt: 20, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Edge trim tear at high speed", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1217-01", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 660, waste: 30, wasteSupport: 3, runtime: 465, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Normal operation", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1217-02", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 125, waste: 34, wasteSupport: 1, runtime: 460, procLt: 5, coLt: 0, maintDt: 15, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Chill roll temp check", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-17", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT"], spk: "SPK-1217-03", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 1180, waste: 40, wasteSupport: 8, runtime: 450, procLt: 15, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Baby roll rewinder mandrel swap", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01A", product: "Hand Roll Stretch Film (17µm)", thickness: 17, speed: 150, ampere: 250, gross: 2.5, core: 0.5, qty: 420, waste: 14, wasteSupport: 2, runtime: 180, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.40, problem: "Batch 1: Hand Roll 17µm (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01B", product: "Down-Gauge Film (12µm)", thickness: 12, speed: 150, ampere: 210, gross: 2.1, core: 0.5, qty: 410, waste: 22, wasteSupport: 3, runtime: 160, procLt: 10, coLt: 15, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.43, problem: "Batch 2: Change order to 12µm (160 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 1, coord: "BUDI SANTOSO", operators: ["ANDI PRATAMA", "DEDI SETIAWAN"], helpers: ["RIKI SAPUTRA"], spk: "SPK-1218-01C", product: "Baby Roll Stretch Film (15µm)", thickness: 15, speed: 150, ampere: 230, gross: 1.2, core: 0.25, qty: 510, waste: 16, wasteSupport: 4, runtime: 110, procLt: 0, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.42, problem: "Batch 3: Rush Baby Roll (110 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1218-02A", product: "Machine Roll Stretch Film (23µm)", thickness: 23, speed: 150, ampere: 295, gross: 16.2, core: 1.2, qty: 82, waste: 20, wasteSupport: 1, runtime: 280, procLt: 5, coLt: 10, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 1: Machine Roll 23µm (280 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 2, coord: "HENDRI WIJAYA", operators: ["DONI KURNIAWAN"], helpers: ["FAJAR RAMADHAN"], spk: "SPK-1218-02B", product: "Super Pre-Stretch Film (20µm)", thickness: 20, speed: 150, ampere: 272, gross: 15.8, core: 1.2, qty: 56, waste: 15, wasteSupport: 0, runtime: 180, procLt: 0, coLt: 5, maintDt: 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Batch 2: Super Pre-Stretch (180 min)", ppicAccStatus: "PENDING", ppicAccQty: null },
+    { date: "2026-12-18", line: "Line 1", shift: 3, coord: "RAYA KUSUMA", operators: ["EKO SUSANTO"], helpers: ["WAHYU HIDAYAT", "BAGAS PRATAMA"], spk: "SPK-1218-03", product: "Economy / Filler Film (18µm)", thickness: 18, speed: 150, ampere: 258, gross: 2.6, core: 0.5, qty: 740, waste: 36, wasteSupport: 5, runtime: 455, procLt: 10, coLt: 10, maintDt: 5, ordDt: 0, mpDt: 0, extDt: 0, coeff: 0.41, problem: "Full shift Economy Filler 18µm", ppicAccStatus: "PENDING", ppicAccQty: null }
   ]
 };
 
@@ -1171,22 +1221,43 @@ function syncProductSelectOptions() {
     cmProdSel.value = (prev === "ALL" || products.includes(prev)) ? prev : "ALL";
   }
 
-  const dbCatSel = document.getElementById("dbCategoryFilter");
-  if (dbCatSel) {
-    const prevCat = dbCatSel.value || "ALL", cats = state.productCategories || DEFAULT_PRODUCT_CATEGORIES;
-    dbCatSel.innerHTML = '<option value="ALL">All Categories (HG / MG / EC)</option>' + cats.map((c) => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.label)}</option>`).join("");
-    dbCatSel.value = (prevCat === "ALL" || cats.some((c) => c.code === prevCat)) ? prevCat : "ALL";
-  }
+  const cats = state.productCategories || DEFAULT_PRODUCT_CATEGORIES;
+  ["dbCategoryFilter", "tkCategoryFilter", "mktCategory"].forEach((id) => {
+    const sel = document.getElementById(id); if (!sel) return;
+    const prevCat = sel.value || "ALL";
+    sel.innerHTML = '<option value="ALL">All Categories (HG / MG / EC)</option>' + cats.map((c) => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.label)}</option>`).join("");
+    sel.value = (prevCat === "ALL" || cats.some((c) => c.code === prevCat)) ? prevCat : "ALL";
+  });
 
   const renCatSel = document.getElementById("renameCatalogCategory");
   if (renCatSel) {
-    const prev = renCatSel.value, cats = state.productCategories || DEFAULT_PRODUCT_CATEGORIES;
+    const prev = renCatSel.value;
     renCatSel.innerHTML = cats.map((c) => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.label)}</option>`).join("");
     if (prev && cats.some((c) => c.code === prev)) renCatSel.value = prev;
   }
 
+  const customers = getAllKnownCustomers();
   const custList = document.getElementById("customerSuggestionsList");
-  if (custList) custList.innerHTML = getAllKnownCustomers().map((c) => `<option value="${escapeHtml(c)}"></option>`).join("");
+  if (custList) custList.innerHTML = customers.map((c) => `<option value="${escapeHtml(c)}"></option>`).join("");
+
+  const mktCustSel = document.getElementById("mktCustomer");
+  if (mktCustSel) {
+    const prev = mktCustSel.value || "DEFAULT";
+    mktCustSel.innerHTML = '<option value="DEFAULT">-- Default / General Customer --</option>' + customers.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    mktCustSel.value = (prev === "DEFAULT" || customers.includes(prev)) ? prev : "DEFAULT";
+  }
+
+  const mktRecipeSel = document.getElementById("mktRecipe");
+  if (mktRecipeSel) {
+    const mktLayer = document.getElementById("mktLayer")?.value || "3L";
+    const mktCat = document.getElementById("mktCategory")?.value || "ALL";
+    const prev = mktRecipeSel.value;
+    const recList = getRecipesForLayer(mktLayer, mktCat);
+    mktRecipeSel.innerHTML = recList.length
+      ? recList.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("")
+      : `<option value="">-- No Formula Available --</option>`;
+    if (prev && recList.includes(prev)) mktRecipeSel.value = prev;
+  }
 
   const mrJo = document.getElementById("mrJobOrder");
   if (mrJo) {
@@ -1347,7 +1418,13 @@ function syncStaticInputsFromState() {
   setVal("hppPowerVoltage", state.hpp.voltage); setVal("hppPowerPf", state.hpp.powerFactor);
   setVal("rateOs", state.hpp.laborRates.os); setVal("rateHl1", state.hpp.laborRates.hl1);
   setVal("rateHl2", state.hpp.laborRates.hl2); setVal("rateCustomDefault", state.hpp.laborRates.custom ?? 150000);
-  setVal("cmDefaultMargin", state.hpp.defaultMarginPct ?? 15); setVal("cmNettDeduction", state.hpp.nettDeductionPct ?? 0);
+  setVal("cmDefaultMinMargin", state.hpp.defaultMinMarginPct ?? 10);
+  setVal("cmDefaultMaxMargin", state.hpp.defaultMaxMarginPct ?? 20);
+  setVal("cmNettDeduction", state.hpp.nettDeductionPct ?? 0);
+  setVal("dashTargetManHour", state.prodTargets.manHourKg);
+  setVal("dashTargetEff", state.prodTargets.effPct);
+  setVal("dashTargetWaste", state.prodTargets.wastePct);
+  setVal("dashTargetWasteSup", state.prodTargets.wasteSupPct);
   const incPack = document.getElementById("hppIncludePackaging");
   if (incPack) incPack.checked = !!state.hpp.includePackaging;
 }
@@ -1394,7 +1471,7 @@ async function saveConfigToFirebase(label = "", silentSuccess = false) {
     setSyncStatus("Saving...");
     await writeWithTimeout(db.collection("config").doc("app_settings").set(sanitizeForFirestore({
       activeLayerKey: state.activeLayerKey, lang: state.lang, deletedCatalogIds: state.deletedCatalogIds,
-      productCategories: state.productCategories, resinPrices: getResinPricesPayload(),
+      productCategories: state.productCategories, prodTargets: state.prodTargets, resinPrices: getResinPricesPayload(),
       form3L: state.form3L, form5L: state.form5L, hpp: state.hpp, updatedAt: writeTs, updatedBy: SESSION_CLIENT_ID
     }), { merge: true }));
     setSyncStatus("Firestore Synced");
@@ -1433,7 +1510,7 @@ async function batchSaveCatalogToFirebase(entries) {
 }
 
 async function saveCustomerMarginToFirebase(cmObj, oldId = null) {
-  const norm = normalizeCustomerMargin(cmObj), label = `Customer Margin "${norm.customer}" (${norm.marginPct}%)`;
+  const norm = normalizeCustomerMargin(cmObj), label = `Customer Margin "${norm.customer}" (${norm.minMarginPct}% – ${norm.maxMarginPct}%)`;
   if (oldId && oldId !== norm.id) state.customerMargins = state.customerMargins.filter((c) => c.id !== oldId);
   const idx = state.customerMargins.findIndex((c) => c.id === norm.id);
   if (idx >= 0) state.customerMargins[idx] = norm; else state.customerMargins.unshift(norm);
@@ -1715,7 +1792,7 @@ async function initFirebaseSync() {
       const ts = Date.now(); lastLocalConfigWriteAt = ts;
       await writeWithTimeout(configRef.set(sanitizeForFirestore({
         activeLayerKey: state.activeLayerKey, lang: state.lang, deletedCatalogIds: state.deletedCatalogIds,
-        productCategories: state.productCategories, resinPrices: getResinPricesPayload(),
+        productCategories: state.productCategories, prodTargets: state.prodTargets, resinPrices: getResinPricesPayload(),
         form3L: state.form3L, form5L: state.form5L, hpp: state.hpp, updatedAt: ts, updatedBy: SESSION_CLIENT_ID
       })));
     }
@@ -1756,6 +1833,7 @@ async function initFirebaseSync() {
         data.productCategories.forEach((c) => { if (c?.code) merged.set(c.code.toUpperCase(), { code: c.code.toUpperCase(), label: c.label || c.code, isDefault: !!c.isDefault }); });
         state.productCategories = Array.from(merged.values());
       }
+      if (data.prodTargets) Object.assign(state.prodTargets, data.prodTargets);
       if (data.resinPrices) applyResinPricesFromCloud(data.resinPrices);
       if (data.form3L) {
         const keepCustom3L = state.modifyUnlocked["3L"] ? cloneMatrix(state.form3L.custom) : null;
@@ -1767,6 +1845,8 @@ async function initFirebaseSync() {
       }
       if (data.hpp) {
         Object.assign(state.hpp, data.hpp);
+        if (state.hpp.defaultMinMarginPct === undefined) state.hpp.defaultMinMarginPct = Math.max(0, (Number(state.hpp.defaultMarginPct) || 15) - 5);
+        if (state.hpp.defaultMaxMarginPct === undefined) state.hpp.defaultMaxMarginPct = Math.max(state.hpp.defaultMinMarginPct, Number(state.hpp.defaultMarginPct) || 20);
         state.hpp.micronAmperes = { ...DEFAULT_MICRON_AMPERE, ...(data.hpp.micronAmperes || {}) };
         const migratedSpeedMap = { ...DEFAULT_MICRON_SPEED_AMPERE };
         Object.entries(state.hpp.micronAmperes).forEach(([m, a]) => { if (Number(a) > 0) migratedSpeedMap[`${Math.round(Number(m))}@${MAX_LINE_SPEED_MPM}`] = Number(a); });
@@ -1828,7 +1908,7 @@ async function initFirebaseSync() {
 }
 
 /* ============================================================================
-   CORE CALCULATION ENGINE (UNCHANGED FORMULAS + PROD VS ALL-DEPT SCOPE)
+   CORE CALCULATION ENGINE (FORMULATION, COSTING, MAN-HOUR/KG & MARKETING)
 ============================================================================ */
 function calcKwFromAmpere(ampere, voltage = state.hpp.voltage, pf = state.hpp.powerFactor) {
   return (1.7320508 * (Number(voltage) || 380) * (Number(ampere) || 0) * (Number(pf) || 0.85)) / 1000;
@@ -1842,6 +1922,12 @@ function calcDirectShiftCostForLog(r) {
     people: coordCnt + opCnt + helperCnt,
     cost: coordCnt * getDirectRoleRate("coord") + opCnt * getDirectRoleRate("operator") + helperCnt * getDirectRoleRate("helper")
   };
+}
+
+function calcLogManHours(r) {
+  const totalMin = (Number(r.runtime) || 0) + (Number(r.procLt) || 0) + (Number(r.coLt) || 0) + (Number(r.maintDt) || 0) + (Number(r.ordDt) || 0) + (Number(r.mpDt) || 0) + (Number(r.extDt) || 0);
+  const hrs = (totalMin > 0 ? totalMin : (Number(r.runtime) || 0)) / 60;
+  return (Number(r.directOps) || 0) * hrs;
 }
 
 function calcFormulation(layerKey, formObj, recipeOverride = null) {
@@ -1923,8 +2009,6 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
   const activeCalc = simCalc || calcFormulation(state.activeLayerKey, activeForm);
   const simBatchKg = Math.max(1, Number(activeForm.batchKg) || 1000);
   const simLineSpeed = Math.min(MAX_LINE_SPEED_MPM, Math.max(10, Number(activeForm.lineSpeed) || 150));
-  const simDieWidth = Math.max(100, Number(activeForm.dieWidth) || 1500);
-  const simDensity = activeCalc.density || 0.918;
   const activeMicronSpeedKey = makeMicronSpeedKey(activeForm.thickness, simLineSpeed);
 
   const allKeys = new Set([...Object.keys(state.hpp.micronSpeedAmperes || {}), ...Object.keys(micronSpeedAgg), activeMicronSpeedKey]);
@@ -1994,7 +2078,7 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   const outAct = opts.outputOverride > 0 ? opts.outputOverride : drBaseOutHr;
   const wasteAct = opts.wasteOverride !== undefined && opts.wasteOverride !== null ? opts.wasteOverride : drCtx.drWastePct;
   const simBatchKg = Math.max(1, Number(activeFormObj.batchKg) || 1000);
-  const simCapKgHr = f.output > 0 ? f.output : drBaseOutHr;
+  const simCapKgHr = opts.outputOverride > 0 ? opts.outputOverride : (f.output > 0 ? f.output : drBaseOutHr);
   const simBatchHours = simCapKgHr > 0 ? simBatchKg / simCapKgHr : 0;
   const simBatchShifts = Math.max(1, Math.ceil(simBatchHours / 8));
 
@@ -2028,7 +2112,6 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
     } else packSimKg = drCtx.avgPackPerKg;
   }
 
-  // Indirect: Production-only vs All-Department
   const indProdMo = drCtx.indProdMonth, indProdHr = drCtx.indirectProdHour, indProdKg = outAct > 0 ? indProdHr / outAct : 0;
   const indProdSimKg = simBatchKg > 0 ? (indProdHr * simBatchHours) / simBatchKg : 0;
 
@@ -2061,10 +2144,8 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   const totalDailyMo = dailyRows.reduce((s, r) => s + r.mo, 0);
   const totalFixedMo = fixedRows.reduce((s, r) => s + r.mo, 0);
 
-  // Production-only Conversion Cost (Daily + Production Indirect only)
   const prodConvKg = powerKg + dirKg + bbkKg + packKg + indProdKg;
   const prodConvSimKg = simPowerKg + dirSimKg + bbkKg + packSimKg + indProdSimKg;
-
   const wasteKg = wasteAct < 0.99 ? f.resinNet * (wasteAct / (1 - wasteAct)) : 0;
 
   return {
@@ -2094,10 +2175,11 @@ function getAllCatalogCalculations() {
     });
 }
 
+/* PRODUCTION METRICS (100% NON-FINANCIAL + MAN-HOUR/KG + SHIFT & OPERATOR EVALUATION) */
 function computeProductionMetrics(from, to, lineFilter) {
   const allRows = state.dailyReports;
   const filtered = allRows.filter((r) => (!from || r.date >= from) && (!to || r.date <= to) && (lineFilter === "ALL" || r.line === lineFilter));
-  let totQty = 0, totNett = 0, totTarget = 0, totRun = 0, totWaste = 0, totKwh = 0;
+  let totQty = 0, totNett = 0, totTarget = 0, totRun = 0, totWaste = 0, totWasteSupport = 0, totKwh = 0, totManHours = 0;
   let ltProc = 0, ltCo = 0, dtMaint = 0, dtOther = 0;
   let allLtProc = 0, allLtCo = 0, allDtMaint = 0, allDtOther = 0, allNett = 0;
 
@@ -2106,27 +2188,106 @@ function computeProductionMetrics(from, to, lineFilter) {
     allLtProc += Number(r.procLt) || 0; allLtCo += Number(r.coLt) || 0; allDtMaint += Number(r.maintDt) || 0; allDtOther += (Number(r.ordDt) || 0) + (Number(r.mpDt) || 0) + (Number(r.extDt) || 0);
   });
 
-  const prodMap = Object.fromEntries(PRODUCT_CATALOG.map((p) => [p, { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0 }]));
-  const coordMap = { "BUDI SANTOSO": 0, "HENDRI WIJAYA": 0, "RAYA KUSUMA": 0 };
-  const lineMap = { "Line 1": { nett: 0, target: 0 }, "Line 2": { nett: 0, target: 0 }, "Line 3": { nett: 0, target: 0 }, "Line 4": { nett: 0, target: 0 } };
+  const prodMap = {};
+  const lineMap = {
+    "Line 1": { nett: 0, target: 0, kwh: 0, manHours: 0 },
+    "Line 2": { nett: 0, target: 0, kwh: 0, manHours: 0 },
+    "Line 3": { nett: 0, target: 0, kwh: 0, manHours: 0 },
+    "Line 4": { nett: 0, target: 0, kwh: 0, manHours: 0 }
+  };
+  const shiftMap = {
+    1: { shift: 1, coords: new Set(), logs: 0, nett: 0, target: 0, waste: 0, runtime: 0, manHours: 0 },
+    2: { shift: 2, coords: new Set(), logs: 0, nett: 0, target: 0, waste: 0, runtime: 0, manHours: 0 },
+    3: { shift: 3, coords: new Set(), logs: 0, nett: 0, target: 0, waste: 0, runtime: 0, manHours: 0 }
+  };
+  const opMap = {};
 
   filtered.forEach((raw) => {
     const r = normalizeDailyReport(raw);
-    const nett = (r.gross - r.core) * r.qty, runtime = r.runtime, target = 2000 * (runtime / 480);
+    const nett = Math.max(0, (r.gross - r.core) * r.qty);
+    const runtime = r.runtime;
+    const target = 2000 * (runtime / 480);
     const kw = calcKwFromAmpere(r.ampere, state.hpp.voltage, state.hpp.powerFactor);
     const kwh = runtime > 0 ? kw * (runtime / 60) : nett * r.coeff;
-    totQty += r.qty; totNett += nett; totTarget += target; totRun += runtime; totWaste += r.waste; totKwh += kwh;
+    const mh = calcLogManHours(r);
+
+    totQty += r.qty; totNett += nett; totTarget += target; totRun += runtime;
+    totWaste += r.waste; totWasteSupport += r.wasteSupport; totKwh += kwh; totManHours += mh;
     ltProc += r.procLt; ltCo += r.coLt; dtMaint += r.maintDt; dtOther += r.ordDt + r.mpDt + r.extDt;
-    if (r.product) { if (!prodMap[r.product]) prodMap[r.product] = { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0 }; prodMap[r.product].qty += r.qty; prodMap[r.product].nett += nett; prodMap[r.product].runtime += runtime; prodMap[r.product].target += target; prodMap[r.product].waste += r.waste; }
-    if (r.coord) coordMap[r.coord] = (coordMap[r.coord] || 0) + nett;
-    if (r.line) { if (!lineMap[r.line]) lineMap[r.line] = { nett: 0, target: 0 }; lineMap[r.line].nett += nett; lineMap[r.line].target += target; }
+
+    if (r.product) {
+      if (!prodMap[r.product]) prodMap[r.product] = { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0, wasteSupport: 0, kwh: 0, manHours: 0 };
+      const pm = prodMap[r.product];
+      pm.qty += r.qty; pm.nett += nett; pm.runtime += runtime; pm.target += target;
+      pm.waste += r.waste; pm.wasteSupport += r.wasteSupport; pm.kwh += kwh; pm.manHours += mh;
+    }
+
+    if (r.line) {
+      if (!lineMap[r.line]) lineMap[r.line] = { nett: 0, target: 0, kwh: 0, manHours: 0 };
+      lineMap[r.line].nett += nett; lineMap[r.line].target += target; lineMap[r.line].kwh += kwh; lineMap[r.line].manHours += mh;
+    }
+
+    const sObj = shiftMap[r.shift] || (shiftMap[r.shift] = { shift: r.shift, coords: new Set(), logs: 0, nett: 0, target: 0, waste: 0, runtime: 0, manHours: 0 });
+    if (r.coord && r.coord !== "-") sObj.coords.add(r.coord);
+    sObj.logs += 1; sObj.nett += nett; sObj.target += target; sObj.waste += r.waste; sObj.runtime += runtime; sObj.manHours += mh;
+
+    const ops = Array.isArray(r.operators) && r.operators.length ? r.operators : ["-"];
+    const shareDiv = ops.length;
+    const shiftKey = `${r.date}|${r.line}|S${r.shift}`;
+    ops.forEach((opName) => {
+      if (!opName || opName === "-") return;
+      if (!opMap[opName]) opMap[opName] = { name: opName, shiftKeys: new Set(), nett: 0, target: 0, waste: 0, manHours: 0 };
+      opMap[opName].shiftKeys.add(shiftKey);
+      opMap[opName].nett += nett / shareDiv;
+      opMap[opName].target += target / shareDiv;
+      opMap[opName].waste += r.waste / shareDiv;
+      opMap[opName].manHours += mh / shareDiv;
+    });
   });
 
-  const totalDt = dtMaint + dtOther, totalScheduled = totRun + ltProc + ltCo + totalDt;
-  const eff = totTarget > 0 ? totNett / totTarget : 0, wastePct = totNett > 0 ? totWaste / totNett : 0;
+  const totalDt = dtMaint + dtOther;
+  const totalScheduled = totRun + ltProc + ltCo + totalDt;
+  const eff = totTarget > 0 ? totNett / totTarget : 0;
+  const wastePct = totNett > 0 ? totWaste / totNett : 0;
+  const wasteSupPct = totQty > 0 ? totWasteSupport / totQty : 0;
   const oee = (totalScheduled > 0 ? totRun / totalScheduled : 0) * eff * Math.max(0, 1 - wastePct);
   const kwhPerTon = totNett > 0 ? totKwh / (totNett / 1000) : 0;
-  return { totQty, totNett, allNett, totTarget, totRun, totWaste, totKwh, totalDt, totalScheduled, eff, wastePct, oee, kwhPerTon, ltProc, ltCo, dtMaint, dtOther, allLtProc, allLtCo, allDtMaint, allDtOther, prodMap, coordMap, lineMap };
+  const manHourPerKg = totNett > 0 ? totManHours / totNett : 0;
+  const kgPerManHour = totManHours > 0 ? totNett / totManHours : 0;
+
+  const shiftRows = Object.values(shiftMap)
+    .map((s) => ({
+      shift: s.shift,
+      label: `Shift ${s.shift}`,
+      coord: Array.from(s.coords).join(", ") || "—",
+      logs: s.logs,
+      nett: s.nett,
+      target: s.target,
+      eff: s.target > 0 ? s.nett / s.target : 0,
+      wastePct: s.nett > 0 ? s.waste / s.nett : 0,
+      manHourPerKg: s.nett > 0 ? s.manHours / s.nett : 0
+    }))
+    .filter((s) => s.logs > 0);
+
+  const opRows = Object.values(opMap)
+    .map((o) => ({
+      name: o.name,
+      shifts: o.shiftKeys.size,
+      nett: o.nett,
+      avgPerShift: o.shiftKeys.size > 0 ? o.nett / o.shiftKeys.size : 0,
+      eff: o.target > 0 ? o.nett / o.target : 0,
+      wastePct: o.nett > 0 ? o.waste / o.nett : 0,
+      manHourPerKg: o.nett > 0 ? o.manHours / o.nett : 0
+    }))
+    .sort((a, b) => b.nett - a.nett);
+
+  return {
+    totQty, totNett, allNett, totTarget, totRun, totWaste, totWasteSupport, wasteSupPct,
+    totKwh, totManHours, manHourPerKg, kgPerManHour,
+    totalDt, totalScheduled, eff, wastePct, oee, kwhPerTon,
+    ltProc, ltCo, dtMaint, dtOther, allLtProc, allLtCo, allDtMaint, allDtOther,
+    prodMap, lineMap, shiftRows, opRows
+  };
 }
 
 function computeJobOrderStatus(jo) {
@@ -2160,9 +2321,88 @@ function computeJobOrderStatus(jo) {
 
   return { drProdRolls, ppicAccRolls, hasAccLog, effectiveFulfilledRolls, shortageRolls, lastProdDate, status, otd, logsCount: matchedLogs.length };
 }
+
+/* MARKETING CALCULATOR ENGINE (70% SPEED & CAPACITY, 5% WASTE, DIRECTOR MARGIN RANGE) */
+function computeMarketingCalc() {
+  const customer = document.getElementById("mktCustomer")?.value || "DEFAULT";
+  const layerKey = document.getElementById("mktLayer")?.value || "3L";
+  const lineName = document.getElementById("mktLine")?.value || "Line 1";
+  const lineObj = LINES_DB.find((l) => l.name === lineName) || LINES_DB[0];
+  const recipe = document.getElementById("mktRecipe")?.value || getRecipesForLayer(layerKey)[0] || "";
+  const batchKg = Math.max(50, parseFloat(document.getElementById("mktBatchKg")?.value) || 1000);
+  const thickness = Math.max(8, parseFloat(document.getElementById("mktThickness")?.value) || 17);
+  const rollWidth = Math.max(50, parseFloat(document.getElementById("mktRollWidth")?.value) || 500);
+  const rollCalcMode = document.getElementById("mktRollCalcMode")?.value || "length";
+  const rollLength = Math.max(50, parseFloat(document.getElementById("mktRollLength")?.value) || 300);
+  const grossRollIn = Math.max(0.2, parseFloat(document.getElementById("mktGrossRoll")?.value) || 2.5);
+  const coreWeight = Math.max(0, parseFloat(document.getElementById("mktCoreWeight")?.value) || 0.5);
+  const vatRate = Math.max(0, parseFloat(document.getElementById("mktVatRate")?.value) || 11);
+
+  const baseForm = layerKey === "3L" ? state.form3L : state.form5L;
+  const catalogItem = getCatalogItem(layerKey, recipe);
+  const speed70 = Math.round(lineObj.maxSpeed * MKT_CAPACITY_FACTOR);
+
+  const tempForm = {
+    ...baseForm,
+    recipe: recipe || baseForm.recipe,
+    shares: Array.isArray(catalogItem?.shares) && catalogItem.shares.length === 3 ? [...catalogItem.shares] : [...baseForm.shares],
+    custom: cloneMatrix(catalogItem?.matrix || getCompositionMatrix(layerKey, baseForm, recipe)),
+    lineSpeed: speed70,
+    dieWidth: lineObj.width,
+    batchKg,
+    thickness,
+    rollWidth,
+    rollLength,
+    rollCalcMode,
+    grossRoll: grossRollIn,
+    coreWeight
+  };
+
+  const wasUnlocked = state.modifyUnlocked[layerKey];
+  state.modifyUnlocked[layerKey] = false;
+  const f = calcFormulation(layerKey, tempForm, tempForm.recipe);
+  const netRollByLength = (thickness * rollWidth * rollLength * f.density) / 1000000;
+  const netRoll = rollCalcMode === "gross" ? Math.max(0.01, grossRollIn - coreWeight) : Math.max(0.01, netRollByLength);
+  const grossRoll = netRoll + coreWeight;
+
+  // Capacity at 70% speed (capped at 70% of machine maxCap as safety ceiling)
+  const capKgHr70 = Math.min(f.output, lineObj.maxCap * MKT_CAPACITY_FACTOR);
+  const rollsPerHr70 = netRoll > 0 ? capKgHr70 / netRoll : 0;
+  const estBatchRolls = netRoll > 0 ? Math.ceil(batchKg / netRoll) : 0;
+  const estBatchHours = capKgHr70 > 0 ? batchKg / capKgHr70 : 0;
+
+  const hppCalc = calcFohAndHpp(layerKey, tempForm, {
+    recipeOverride: tempForm.recipe,
+    outputOverride: capKgHr70,
+    wasteOverride: MKT_WASTE_RATE,
+    productNameForPackaging: tempForm.recipe,
+    netRollOverride: netRoll
+  });
+  state.modifyUnlocked[layerKey] = wasUnlocked;
+
+  const baseHppKg = hppCalc.simHppAllIn;
+  const marginRange = resolveMarginRange(customer, tempForm.recipe);
+  const minFrac = Math.min(0.90, Math.max(0, marginRange.minMarginPct / 100));
+  const maxFrac = Math.min(0.90, Math.max(minFrac, marginRange.maxMarginPct / 100));
+
+  const sellMinExclKg = minFrac < 0.99 ? baseHppKg / (1 - minFrac) : baseHppKg;
+  const sellMaxExclKg = maxFrac < 0.99 ? baseHppKg / (1 - maxFrac) : baseHppKg;
+  const sellMinInclKg = sellMinExclKg * (1 + vatRate / 100);
+  const sellMaxInclKg = sellMaxExclKg * (1 + vatRate / 100);
+
+  return {
+    customer, layerKey, lineName, lineObj, recipe: tempForm.recipe,
+    batchKg, thickness, rollWidth, rollCalcMode, rollLength, coreWeight, vatRate,
+    density: f.density, speed70, capKgHr70, rollsPerHr70,
+    netRoll, grossRoll, estBatchRolls, estBatchHours,
+    marginRange, sellMinExclKg, sellMaxExclKg, sellMinInclKg, sellMaxInclKg
+  };
+}
 /* ============================================================================
-   >>> BAGIAN 2 / 2 <<<
-   RENDERERS — SIDEBAR, HOME & DASHBOARD (PRODUCTION KPI ONLY — NO SALES/PROFIT)
+   >>> BAGIAN 2 / 3 <<<
+   RENDERERS — SIDEBAR, DASHBOARD (100% NON-FINANCIAL + MAN-HOUR/KG + EVAL),
+   TARGET KAPASITAS, FORMULATION SIMULATION (NON-FINANCIAL),
+   CALCULATOR MARKETING & EXECUTIVE COST REPORTS
 ============================================================================ */
 function renderSidebarTonnage() {
   const now = new Date();
@@ -2189,92 +2429,410 @@ function renderSidebarTonnage() {
   if (valMtd) valMtd.textContent = `${fmtNum(mtdNettKg / 1000, 2)} Ton`;
 }
 
-function renderHomeMetrics() {
-  const from = document.getElementById("dashDateFrom")?.value || "";
-  const to = document.getElementById("dashDateTo")?.value || "";
-  const lineFilter = document.getElementById("dashLineFilter")?.value || "Line 1";
-  const m = computeProductionMetrics(from, to, lineFilter);
-  const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-  setText("homeOeeVal", fmtPct(m.oee));
-  setText("homeKpiNett", `${fmtNum(m.totNett / 1000, 2)} Ton`);
-  setText("homeKpiNettSub", `${fmtNum(m.totQty)} Rolls`);
-  setText("homeKpiEff", fmtPct(m.eff));
-  setText("homeKpiEffSub", `Runtime: ${fmtNum(m.totRun)} min`);
-  setText("homeKpiWaste", fmtPct(m.wastePct, 2));
-  setText("homeKpiWasteSub", `Waste: ${fmtNum(m.totWaste)} kg`);
-  setText("homeKpiEnergy", `${fmtNum(m.kwhPerTon, 1)} kWh/T`);
-  setText("homeKpiDtSub", `Downtime: ${fmtNum(m.totalDt)} min`);
-}
-
+/* ============================================================================
+   PRODUCTION DEPT — 1. DASHBOARD (ZERO RUPIAH)
+============================================================================ */
 function renderDashboard() {
+  if (!document.getElementById("page-dashboard")) return;
   const from = document.getElementById("dashDateFrom")?.value || "";
   const to = document.getElementById("dashDateTo")?.value || "";
   const lineFilter = document.getElementById("dashLineFilter")?.value || "Line 1";
-  const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L;
   const m = computeProductionMetrics(from, to, lineFilter);
 
-  const actualOutputHr = m.totRun > 0 ? (m.totNett / (m.totRun / 60)) : calcFormulation(state.activeLayerKey, activeForm).output;
-  const actualKwLoad = m.totRun > 0 ? (m.totKwh / (m.totRun / 60)) : null;
-  const actualWastePct = m.totNett > 0 ? Math.min(0.5, m.totWaste / m.totNett) : null;
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const setBadge = (id, ok, okLabel, badLabel) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = `pill ${ok ? "pill-success" : "pill-danger"}`;
+    el.textContent = ok ? okLabel : badLabel;
+  };
 
-  const hppCalc = calcFohAndHpp(state.activeLayerKey, activeForm, {
-    outputOverride: actualOutputHr, wasteOverride: actualWastePct, kwOverride: actualKwLoad
-  });
-  const liveProdHpp = hppCalc.prodHppAllIn;
-  const estValHpp = m.totNett * liveProdHpp;
+  setText("dashFilterLabel", `${lineFilter === "ALL" ? "ALL LINES" : lineFilter} (${from || "All"} to ${to || "All"})`);
+  setText("dashOee", fmtPct(m.oee));
 
-  document.getElementById("dashFilterLabel").textContent = `${lineFilter === "ALL" ? "ALL LINES" : lineFilter} (${from} to ${to})`;
-  document.getElementById("dashOee").textContent = fmtPct(m.oee);
-  document.getElementById("kpiNett").textContent = `${fmtNum(m.totNett / 1000, 2)} Ton`;
-  document.getElementById("kpiNettSub").textContent = `Todate: ${fmtNum(m.allNett / 1000, 2)} Ton (${fmtNum(m.totQty)} Rolls)`;
-  document.getElementById("kpiEff").textContent = fmtPct(m.eff);
-  document.getElementById("kpiEffSub").textContent = `Runtime: ${fmtNum(m.totRun)} min | DT: ${fmtNum(m.totalDt)} min`;
-  document.getElementById("kpiWaste").textContent = fmtPct(m.wastePct, 2);
-  document.getElementById("kpiWasteSub").textContent = `Waste: ${fmtNum(m.totWaste)} kg | ${fmtNum(m.kwhPerTon, 1)} kWh/T`;
-  document.getElementById("kpiHpp").textContent = fmtRp(liveProdHpp);
-  document.getElementById("kpiHppSub").textContent = `Resin Net: ${fmtRp(hppCalc.form.resinNet)}/kg | Prod. Conv: ${fmtRp(hppCalc.prodConvKg)}/kg`;
-  document.getElementById("kpiValue").textContent = fmtRp(estValHpp);
-  document.getElementById("kpiValueSub").textContent = `Production HPP Value (${fmtNum(m.totNett / 1000, 2)} Ton)`;
+  // 6 Main KPI Cards (Non-Financial Only)
+  setText("kpiTarget", `${fmtNum(m.totTarget / 1000, 2)} Ton`);
+  setText("kpiTargetSub", `${fmtNum(m.totTarget)} kg | Runtime: ${fmtNum(m.totRun)} min`);
+  setText("kpiNett", `${fmtNum(m.totNett / 1000, 2)} Ton`);
+  setText("kpiNettSub", `${fmtNum(m.totQty)} Rolls | Todate: ${fmtNum(m.allNett / 1000, 2)} Ton`);
+  setText("kpiWaste", fmtPct(m.wastePct, 2));
+  setText("kpiWasteSub", `Resin: ${fmtNum(m.totWaste, 1)} kg | Supporting: ${fmtNum(m.totWasteSupport)} pcs (${fmtPct(m.wasteSupPct, 2)})`);
+  setText("kpiEnergy", `${fmtNum(m.kwhPerTon, 1)} kWh/T`);
+  setText("kpiEnergySub", `Total: ${fmtNum(m.totKwh, 0)} kWh | DT: ${fmtNum(m.totalDt)} min`);
+  setText("kpiEff", fmtPct(m.eff));
+  setText("kpiEffSub", `Runtime: ${fmtNum(m.totRun)} min | OEE: ${fmtPct(m.oee)}`);
+  setText("kpiManHour", `${fmtNum(m.manHourPerKg, 4)} MH/kg`);
+  setText("kpiManHourSub", `Total: ${fmtNum(m.totManHours, 1)} Man-Hours | ${fmtNum(m.kgPerManHour, 1)} kg/MH`);
 
-  const productKeys = Object.keys(m.prodMap);
-  document.getElementById("dashProductBody").innerHTML = productKeys.map((name) => {
-    const d = m.prodMap[name];
-    const pEff = d.target > 0 ? d.nett / d.target : 0, pWaste = d.nett > 0 ? d.waste / d.nett : 0;
-    const effClass = pEff >= 0.9 ? "pill-success" : pEff >= 0.75 ? "pill-warning" : "pill-danger";
-    return `<tr><td><strong>${escapeHtml(name)}</strong></td><td class="num">${fmtNum(d.qty)}</td><td class="num">${fmtNum(d.nett / 1000, 2)}</td><td class="num">${fmtNum(d.runtime)}</td><td class="num">${fmtNum(d.target)}</td><td class="num"><strong>${fmtNum(d.nett)}</strong></td><td class="num"><span class="pill ${effClass}">${fmtPct(pEff)}</span></td><td class="num">${fmtPct(pWaste, 2)}</td><td class="num">${fmtRp(liveProdHpp)}</td><td class="num"><strong>${fmtRp(d.nett * liveProdHpp)}</strong></td></tr>`;
-  }).join("");
+  // Target KPI Produksi Benchmarks vs Aktual
+  const tMh = Math.max(0.0001, parseFloat(document.getElementById("dashTargetManHour")?.value) || state.prodTargets.manHourKg || 0.015);
+  const tEff = Math.max(1, parseFloat(document.getElementById("dashTargetEff")?.value) || state.prodTargets.effPct || 85);
+  const tWaste = Math.max(0.01, parseFloat(document.getElementById("dashTargetWaste")?.value) || state.prodTargets.wastePct || 2.5);
+  const tWasteSup = Math.max(0.01, parseFloat(document.getElementById("dashTargetWasteSup")?.value) || state.prodTargets.wasteSupPct || 1.0);
 
-  document.getElementById("dashProductFoot").innerHTML = `<tr><td>TOTAL ${lineFilter === "ALL" ? "ALL LINES" : escapeHtml(lineFilter.toUpperCase())}</td><td class="num">${fmtNum(m.totQty)}</td><td class="num">${fmtNum(m.totNett / 1000, 2)}</td><td class="num">${fmtNum(m.totRun)}</td><td class="num">${fmtNum(m.totTarget)}</td><td class="num">${fmtNum(m.totNett)}</td><td class="num">${fmtPct(m.eff)}</td><td class="num">${fmtPct(m.wastePct, 2)}</td><td class="num">${fmtRp(liveProdHpp)}</td><td class="num">${fmtRp(estValHpp)}</td></tr>`;
-  document.getElementById("dashMachineBody").innerHTML = Object.entries(m.lineMap).map(([ln, v]) => `<tr><td><strong>${escapeHtml(ln)}</strong></td><td class="num">${fmtNum(v.nett / 1000, 2)}</td><td class="num">${fmtNum(v.target / 1000, 2)}</td><td class="num">${fmtPct(v.target > 0 ? v.nett / v.target : 0)}</td></tr>`).join("");
-  document.getElementById("dashDtBody").innerHTML = [["Process (LT)", m.ltProc, m.allLtProc], ["Change Order (LT)", m.ltCo, m.allLtCo], ["Maintenance (DT)", m.dtMaint, m.allDtMaint], ["Order/MP/Ext (DT)", m.dtOther, m.allDtOther]].map(([lbl, mn, td]) => `<tr><td>${lbl}</td><td class="num">${fmtNum(mn)}</td><td class="num">${fmtNum(td)}</td><td class="num">${fmtPct(m.totalScheduled > 0 ? mn / m.totalScheduled : 0)}</td></tr>`).join("");
-  document.getElementById("dashCoordBody").innerHTML = Object.entries(m.coordMap).map(([c, v]) => `<tr><td>${escapeHtml(c)}</td><td class="num"><strong>${fmtNum(v)}</strong></td></tr>`).join("") + `<tr style="background:var(--burgundy-100);font-weight:800"><td>TOTAL</td><td class="num">${fmtNum(m.totNett)}</td></tr>`;
+  const hasData = m.totNett > 0;
+  setText("dashTargetManHourActual", `Aktual: ${fmtNum(m.manHourPerKg, 4)} MH/kg (${fmtNum(m.kgPerManHour, 1)} kg/MH)`);
+  setBadge("dashTargetManHourStatus", !hasData || m.manHourPerKg <= tMh, hasData ? "ON TARGET" : "NO DATA", "OVER");
 
-  renderDashboardCharts(m.prodMap);
+  setText("dashTargetEffActual", `Aktual: ${fmtPct(m.eff)}`);
+  setBadge("dashTargetEffStatus", !hasData || (m.eff * 100) >= tEff, hasData ? "ON TARGET" : "NO DATA", "BELOW");
+
+  setText("dashTargetWasteActual", `Aktual: ${fmtPct(m.wastePct, 2)} (${fmtNum(m.totWaste, 1)} kg)`);
+  setBadge("dashTargetWasteStatus", !hasData || (m.wastePct * 100) <= tWaste, hasData ? "ON TARGET" : "NO DATA", "HIGH");
+
+  setText("dashTargetWasteSupActual", `Aktual: ${fmtNum(m.totWasteSupport)} pcs (${fmtPct(m.wasteSupPct, 2)})`);
+  setBadge("dashTargetWasteSupStatus", !hasData || (m.wasteSupPct * 100) <= tWasteSup, hasData ? "ON TARGET" : "NO DATA", "HIGH");
+
+  // Table 1: Breakdown Produksi per Produk (Zero Rupiah — 11 cols)
+  const productKeys = Object.keys(m.prodMap).sort((a, b) => m.prodMap[b].nett - m.prodMap[a].nett);
+  const prodBody = document.getElementById("dashProductBody");
+  if (prodBody) {
+    prodBody.innerHTML = !productKeys.length
+      ? `<tr><td colspan="11" class="table-empty">Belum ada data produksi pada periode/line ini.</td></tr>`
+      : productKeys.map((name) => {
+          const d = m.prodMap[name];
+          const pEff = d.target > 0 ? d.nett / d.target : 0;
+          const pWaste = d.nett > 0 ? d.waste / d.nett : 0;
+          const pMhKg = d.nett > 0 ? d.manHours / d.nett : 0;
+          const effClass = pEff >= (tEff / 100) ? "pill-success" : pEff >= 0.75 ? "pill-warning" : "pill-danger";
+          return `<tr>
+            <td><strong>${escapeHtml(name)}</strong></td>
+            <td class="num">${fmtNum(d.qty)}</td>
+            <td class="num">${fmtNum(d.target)}</td>
+            <td class="num"><strong>${fmtNum(d.nett)}</strong></td>
+            <td class="num">${fmtNum(d.nett / 1000, 2)}</td>
+            <td class="num">${fmtNum(d.runtime)}</td>
+            <td class="num"><span class="pill ${effClass}">${fmtPct(pEff)}</span></td>
+            <td class="num">${fmtPct(pWaste, 2)}</td>
+            <td class="num">${fmtNum(d.wasteSupport)}</td>
+            <td class="num">${fmtNum(d.kwh, 1)}</td>
+            <td class="num col-sim-highlight">${fmtNum(pMhKg, 4)}</td>
+          </tr>`;
+        }).join("");
+  }
+  const prodFoot = document.getElementById("dashProductFoot");
+  if (prodFoot) {
+    prodFoot.innerHTML = `<tr>
+      <td>TOTAL ${lineFilter === "ALL" ? "ALL LINES" : escapeHtml(lineFilter.toUpperCase())}</td>
+      <td class="num">${fmtNum(m.totQty)}</td>
+      <td class="num">${fmtNum(m.totTarget)}</td>
+      <td class="num">${fmtNum(m.totNett)}</td>
+      <td class="num">${fmtNum(m.totNett / 1000, 2)}</td>
+      <td class="num">${fmtNum(m.totRun)}</td>
+      <td class="num">${fmtPct(m.eff)}</td>
+      <td class="num">${fmtPct(m.wastePct, 2)}</td>
+      <td class="num">${fmtNum(m.totWasteSupport)}</td>
+      <td class="num">${fmtNum(m.totKwh, 1)}</td>
+      <td class="num col-sim-highlight">${fmtNum(m.manHourPerKg, 4)}</td>
+    </tr>`;
+  }
+
+  // Table 2: Summary by Machine (6 cols)
+  const machBody = document.getElementById("dashMachineBody");
+  if (machBody) {
+    machBody.innerHTML = Object.entries(m.lineMap).map(([ln, v]) => {
+      const lEff = v.target > 0 ? v.nett / v.target : 0;
+      const lMh = v.nett > 0 ? v.manHours / v.nett : 0;
+      return `<tr>
+        <td><strong>${escapeHtml(ln)}</strong></td>
+        <td class="num">${fmtNum(v.nett / 1000, 2)}</td>
+        <td class="num">${fmtNum(v.target / 1000, 2)}</td>
+        <td class="num">${fmtPct(lEff)}</td>
+        <td class="num">${fmtNum(v.kwh, 0)}</td>
+        <td class="num"><strong>${fmtNum(lMh, 4)}</strong></td>
+      </tr>`;
+    }).join("");
+  }
+
+  // Table 3: Lost Time & Downtime (4 cols)
+  const dtBody = document.getElementById("dashDtBody");
+  if (dtBody) {
+    dtBody.innerHTML = [
+      ["Process (LT)", m.ltProc, m.allLtProc],
+      ["Change Order (LT)", m.ltCo, m.allLtCo],
+      ["Maintenance (DT)", m.dtMaint, m.allDtMaint],
+      ["Order / MP / Ext (DT)", m.dtOther, m.allDtOther]
+    ].map(([lbl, mn, td]) => `<tr>
+      <td>${lbl}</td>
+      <td class="num">${fmtNum(mn)}</td>
+      <td class="num">${fmtNum(td)}</td>
+      <td class="num">${fmtPct(m.totalScheduled > 0 ? mn / m.totalScheduled : 0)}</td>
+    </tr>`).join("");
+  }
+
+  // Section 4: Evaluasi Shift & Operator (Terbanyak vs Tersedikit)
+  const shiftsSorted = [...m.shiftRows].sort((a, b) => b.nett - a.nett);
+  const topShift = shiftsSorted[0] || null;
+  const lowShift = shiftsSorted.length > 1 ? shiftsSorted[shiftsSorted.length - 1] : null;
+  setText("evalTopShift", topShift ? topShift.label : "—");
+  setText("evalTopShiftSub", topShift ? `${fmtNum(topShift.nett)} kg | Eff ${fmtPct(topShift.eff)} | MH/kg ${fmtNum(topShift.manHourPerKg, 4)}` : "No data");
+  setText("evalLowShift", lowShift ? lowShift.label : (topShift ? topShift.label : "—"));
+  setText("evalLowShiftSub", lowShift ? `${fmtNum(lowShift.nett)} kg | Eff ${fmtPct(lowShift.eff)} | MH/kg ${fmtNum(lowShift.manHourPerKg, 4)}` : (topShift ? "Hanya 1 shift aktif" : "No data"));
+
+  const opsSorted = [...m.opRows].sort((a, b) => b.nett - a.nett);
+  const topOp = opsSorted[0] || null;
+  const lowOp = opsSorted.length > 1 ? opsSorted[opsSorted.length - 1] : null;
+  setText("evalTopOp", topOp ? topOp.name : "—");
+  setText("evalTopOpSub", topOp ? `${fmtNum(topOp.nett)} kg | MH/kg ${fmtNum(topOp.manHourPerKg, 4)}` : "No data");
+  setText("evalLowOp", lowOp ? lowOp.name : (topOp ? topOp.name : "—"));
+  setText("evalLowOpSub", lowOp ? `${fmtNum(lowOp.nett)} kg | MH/kg ${fmtNum(lowOp.manHourPerKg, 4)}` : (topOp ? "Hanya 1 operator aktif" : "No data"));
+
+  const shiftEvalBody = document.getElementById("dashShiftEvalBody");
+  if (shiftEvalBody) {
+    shiftEvalBody.innerHTML = !shiftsSorted.length
+      ? `<tr><td colspan="8" class="table-empty">Belum ada data shift pada periode ini.</td></tr>`
+      : shiftsSorted.map((s, idx) => {
+          const isTop = idx === 0;
+          const isLow = shiftsSorted.length > 1 && idx === shiftsSorted.length - 1;
+          const badge = isTop
+            ? `<span class="pill pill-success">TERBANYAK</span>`
+            : isLow
+              ? `<span class="pill pill-danger">TERSEDIKIT</span>`
+              : `<span class="pill pill-neutral">NORMAL</span>`;
+          return `<tr>
+            <td><strong>${escapeHtml(s.label)}</strong></td>
+            <td class="wrap-col">${escapeHtml(s.coord)}</td>
+            <td class="num">${fmtNum(s.logs)}</td>
+            <td class="num"><strong>${fmtNum(s.nett)}</strong></td>
+            <td class="num">${fmtPct(s.eff)}</td>
+            <td class="num">${fmtPct(s.wastePct, 2)}</td>
+            <td class="num col-sim-highlight">${fmtNum(s.manHourPerKg, 4)}</td>
+            <td>${badge}</td>
+          </tr>`;
+        }).join("");
+  }
+
+  const opEvalBody = document.getElementById("dashOpEvalBody");
+  if (opEvalBody) {
+    opEvalBody.innerHTML = !opsSorted.length
+      ? `<tr><td colspan="7" class="table-empty">Belum ada data operator pada periode ini.</td></tr>`
+      : opsSorted.map((o, idx) => {
+          const isTop = idx === 0;
+          const isLow = opsSorted.length > 1 && idx === opsSorted.length - 1;
+          const badge = isTop
+            ? `<span class="pill pill-success">TERBANYAK</span>`
+            : isLow
+              ? `<span class="pill pill-danger">TERSEDIKIT</span>`
+              : `<span class="pill pill-neutral">NORMAL</span>`;
+          return `<tr>
+            <td><strong>${escapeHtml(o.name)}</strong></td>
+            <td class="num">${fmtNum(o.shifts)}</td>
+            <td class="num"><strong>${fmtNum(o.nett)}</strong></td>
+            <td class="num">${fmtNum(o.avgPerShift)}</td>
+            <td class="num">${fmtPct(o.wastePct, 2)}</td>
+            <td class="num col-sim-highlight">${fmtNum(o.manHourPerKg, 4)}</td>
+            <td>${badge}</td>
+          </tr>`;
+        }).join("");
+  }
+
+  renderDashboardCharts(m);
 }
 
-function renderDashboardCharts(prodMap) {
-  const c1 = document.getElementById("chartTargetActual"), c2 = document.getElementById("chartEfficiency");
-  if (!c1 || !c2 || typeof Chart === "undefined") return;
-  const productKeys = Object.keys(prodMap), shortLabels = productKeys.map((p) => p.length > 22 ? p.slice(0, 20) + "…" : p);
-  const targets = productKeys.map((p) => Math.round(prodMap[p].target)), actuals = productKeys.map((p) => Math.round(prodMap[p].nett));
-  const effs = productKeys.map((p) => prodMap[p].target > 0 ? +((prodMap[p].nett / prodMap[p].target) * 100).toFixed(1) : 0);
+function renderDashboardCharts(m) {
+  if (typeof Chart === "undefined") return;
+  const productKeys = Object.keys(m.prodMap);
+  const shortLabels = productKeys.map((p) => (p.length > 22 ? p.slice(0, 20) + "…" : p));
+  const targets = productKeys.map((p) => Math.round(m.prodMap[p].target));
+  const actuals = productKeys.map((p) => Math.round(m.prodMap[p].nett));
+  const effs = productKeys.map((p) => (m.prodMap[p].target > 0 ? +((m.prodMap[p].nett / m.prodMap[p].target) * 100).toFixed(1) : 0));
 
-  if (chartTargetActual) chartTargetActual.destroy();
-  chartTargetActual = new Chart(c1, {
-    type: "bar",
-    data: { labels: shortLabels, datasets: [{ label: "Target (kg)", data: targets, backgroundColor: "#d9b4be", borderRadius: 6 }, { label: "Actual Nett (kg)", data: actuals, backgroundColor: "#7a1c35", borderRadius: 6 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
-  });
-  if (chartEfficiency) chartEfficiency.destroy();
-  chartEfficiency = new Chart(c2, {
-    type: "bar",
-    data: { labels: shortLabels, datasets: [{ label: "Efficiency (%)", data: effs, backgroundColor: effs.map((v) => (v >= 90 ? "#0f766e" : v >= 75 ? "#932643" : "#b45309")), borderRadius: 6 }] },
-    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, max: 120 }, y: { grid: { display: false } } } }
-  });
+  const c1 = document.getElementById("chartTargetActual");
+  if (c1) {
+    if (chartTargetActual) chartTargetActual.destroy();
+    chartTargetActual = new Chart(c1, {
+      type: "bar",
+      data: {
+        labels: shortLabels,
+        datasets: [
+          { label: "Target (kg)", data: targets, backgroundColor: "#d9b4be", borderRadius: 6 },
+          { label: "Actual Nett (kg)", data: actuals, backgroundColor: "#7a1c35", borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
+    });
+  }
+
+  const c2 = document.getElementById("chartEfficiency");
+  if (c2) {
+    if (chartEfficiency) chartEfficiency.destroy();
+    chartEfficiency = new Chart(c2, {
+      type: "bar",
+      data: {
+        labels: shortLabels,
+        datasets: [{
+          label: "Efficiency (%)",
+          data: effs,
+          backgroundColor: effs.map((v) => (v >= 90 ? "#0f766e" : v >= 75 ? "#932643" : "#b45309")),
+          borderRadius: 6
+        }]
+      },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, max: 120 }, y: { grid: { display: false } } } }
+    });
+  }
+
+  const c3 = document.getElementById("chartShiftEval");
+  if (c3) {
+    const sSorted = [...m.shiftRows].sort((a, b) => a.shift - b.shift);
+    const maxS = sSorted.reduce((mx, s) => Math.max(mx, s.nett), 0);
+    const minS = sSorted.reduce((mn, s) => Math.min(mn, s.nett), sSorted.length ? sSorted[0].nett : 0);
+    if (chartShiftEval) chartShiftEval.destroy();
+    chartShiftEval = new Chart(c3, {
+      type: "bar",
+      data: {
+        labels: sSorted.map((s) => s.label),
+        datasets: [{
+          label: "Actual Nett (kg)",
+          data: sSorted.map((s) => Math.round(s.nett)),
+          backgroundColor: sSorted.map((s) => (s.nett === maxS ? "#0f766e" : (sSorted.length > 1 && s.nett === minS) ? "#b91c1c" : "#7a1c35")),
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
+    });
+  }
+
+  const c4 = document.getElementById("chartOpEval");
+  if (c4) {
+    const oSorted = [...m.opRows].sort((a, b) => b.nett - a.nett);
+    if (chartOpEval) chartOpEval.destroy();
+    chartOpEval = new Chart(c4, {
+      type: "bar",
+      data: {
+        labels: oSorted.map((o) => o.name),
+        datasets: [{
+          label: "Actual Nett (kg)",
+          data: oSorted.map((o) => Math.round(o.nett)),
+          backgroundColor: oSorted.map((_, i) => (i === 0 ? "#0f766e" : (oSorted.length > 1 && i === oSorted.length - 1) ? "#b91c1c" : "#932643")),
+          borderRadius: 6
+        }]
+      },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false } } } }
+    });
+  }
 }
 
 /* ============================================================================
-   FORMULATION SIMULATION 3L & 5L (PRODUCTION COST ONLY — NO SALES/MARGIN/PROFIT)
+   PRODUCTION DEPT — 2. TARGET KAPASITAS (PER MESIN & PER PRODUK CATALOG)
+============================================================================ */
+function computeTargetKapasitasData() {
+  const lineFilter = document.getElementById("tkLineFilter")?.value || "Line 1";
+  const speed = Math.min(MAX_LINE_SPEED_MPM, Math.max(10, parseFloat(document.getElementById("tkSpeedInput")?.value) || 150));
+  const targetPct = Math.min(100, Math.max(10, parseFloat(document.getElementById("tkTargetPctInput")?.value) || 80));
+  const targetFactor = targetPct / 100;
+  const effWidth = Math.max(500, parseFloat(document.getElementById("tkDieWidthInput")?.value) || 1500);
+  const hoursDay = Math.min(24, Math.max(1, parseFloat(document.getElementById("tkHoursDayInput")?.value) || 22));
+  const daysMonth = Math.min(31, Math.max(1, parseFloat(document.getElementById("tkDaysMonthInput")?.value) || 26));
+  const catFilter = document.getElementById("tkCategoryFilter")?.value || "ALL";
+  const layerFilter = document.getElementById("tkLayerFilter")?.value || "ALL";
+  const q = (document.getElementById("tkSearch")?.value || "").trim().toLowerCase();
+
+  const machineRows = LINES_DB
+    .filter((l) => lineFilter === "ALL" || l.name === lineFilter)
+    .map((l) => {
+      const actSpeed = Math.min(l.maxSpeed, speed);
+      const cap100 = l.maxCap * (actSpeed / l.maxSpeed);
+      const targetHr = cap100 * targetFactor;
+      const targetShift = targetHr * 8;
+      const targetDayTon = (targetHr * hoursDay) / 1000;
+      const targetMonthTon = targetDayTon * daysMonth;
+      return { ...l, actSpeed, cap100, targetPct, targetHr, targetShift, targetDayTon, targetMonthTon };
+    });
+
+  const productRows = getAllCatalogCalculations()
+    .filter((d) => (catFilter === "ALL" || d.category === catFilter) && (layerFilter === "ALL" || d.layerKey === layerFilter) && (!q || d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)))
+    .map((d) => {
+      const thickness = Number(d.thickness || d.calc?.form?.thickness || 17);
+      const density = Number(d.calc?.density || 0.918);
+      const cap100 = (speed * 60 * thickness * effWidth * density) / 1000000;
+      const targetHr = cap100 * targetFactor;
+      const targetShift = targetHr * 8;
+      const targetDay = targetHr * hoursDay;
+      const targetMonthTon = (targetDay * daysMonth) / 1000;
+      return {
+        id: d.id,
+        category: d.category,
+        name: d.name,
+        layerKey: d.layerKey,
+        layerLabel: d.layerLabel,
+        thickness,
+        density,
+        speed,
+        cap100,
+        targetHr,
+        targetShift,
+        targetDay,
+        targetMonthTon
+      };
+    });
+
+  return { lineFilter, speed, targetPct, effWidth, hoursDay, daysMonth, machineRows, productRows };
+}
+
+function renderTargetKapasitasPage() {
+  if (!document.getElementById("page-target-kapasitas")) return;
+  const d = computeTargetKapasitasData();
+
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setText("tkParamBanner", `Speed: ${fmtNum(d.speed)} m/min | Target: ${fmtNum(d.targetPct)}% | Width: ${fmtNum(d.effWidth)} mm`);
+  setText("tkKpiTargetLabel", `Target Kapasitas (${fmtNum(d.targetPct)}%)`);
+  setText("tkColTargetHr", `Target ${fmtNum(d.targetPct)}% (kg/h)`);
+
+  const avgCap100 = d.productRows.length ? d.productRows.reduce((s, r) => s + r.cap100, 0) / d.productRows.length : 0;
+  const avgTargetHr = d.productRows.length ? d.productRows.reduce((s, r) => s + r.targetHr, 0) / d.productRows.length : 0;
+  const avgShift = avgTargetHr * 8;
+  const avgDayTon = (avgTargetHr * d.hoursDay) / 1000;
+  const avgMonthTon = avgDayTon * d.daysMonth;
+
+  setText("tkKpiMaxCap", `${fmtNum(avgCap100, 1)} kg/h`);
+  setText("tkKpiMaxCapSub", `Avg ${d.productRows.length} produk @ ${fmtNum(d.speed)} mpm`);
+  setText("tkKpiTargetCap", `${fmtNum(avgTargetHr, 1)} kg/h`);
+  setText("tkKpiTargetCapSub", `Width ${fmtNum(d.effWidth)} mm (${d.lineFilter})`);
+  setText("tkKpiShiftCap", `${fmtNum(avgShift)} kg`);
+  setText("tkKpiDayCapSub", `Target / Hari (${d.hoursDay}h): ${fmtNum(avgDayTon, 2)} Ton`);
+  setText("tkKpiMonthCap", `${fmtNum(avgMonthTon, 2)} Ton`);
+  setText("tkKpiMonthCapSub", `${d.daysMonth} Hari × ${d.hoursDay} Jam`);
+
+  const mBody = document.getElementById("tkMachineBody");
+  if (mBody) {
+    mBody.innerHTML = d.machineRows.map((l) => `<tr>
+      <td><strong>${escapeHtml(l.name)}</strong></td>
+      <td><span class="pill ${l.status === "ACTIVE" ? "pill-success" : "pill-info"}">${escapeHtml(l.status)}</span></td>
+      <td>${escapeHtml(l.model)}</td>
+      <td class="num">${fmtNum(l.width)}</td>
+      <td class="num">${fmtNum(l.maxSpeed)}</td>
+      <td class="num"><strong>${fmtNum(l.actSpeed)}</strong></td>
+      <td class="num">${fmtNum(l.cap100, 1)}</td>
+      <td class="num"><span class="pill pill-burgundy">${fmtNum(l.targetPct)}%</span></td>
+      <td class="num col-sim-highlight"><strong>${fmtNum(l.targetHr, 1)}</strong></td>
+      <td class="num">${fmtNum(l.targetShift)}</td>
+      <td class="num">${fmtNum(l.targetDayTon, 2)}</td>
+      <td class="num"><strong>${fmtNum(l.targetMonthTon, 2)}</strong></td>
+    </tr>`).join("");
+  }
+
+  const pBody = document.getElementById("tkProductBody");
+  if (pBody) {
+    pBody.innerHTML = !d.productRows.length
+      ? `<tr><td colspan="11" class="table-empty">Tidak ada produk Formula Catalog yang cocok dengan filter.</td></tr>`
+      : d.productRows.map((r) => `<tr>
+          <td><span class="pill ${getCategoryPillClass(r.category)}">${escapeHtml(r.category)}</span></td>
+          <td><strong>${escapeHtml(r.name)}</strong></td>
+          <td><span class="pill ${r.layerKey === "3L" ? "pill-burgundy" : "pill-info"}">${escapeHtml(r.layerKey)}</span></td>
+          <td class="num">${fmtNum(r.thickness)}</td>
+          <td class="num">${fmtNum(r.density, 3)}</td>
+          <td class="num">${fmtNum(r.speed)}</td>
+          <td class="num">${fmtNum(r.cap100, 1)}</td>
+          <td class="num col-sim-highlight"><strong>${fmtNum(r.targetHr, 1)}</strong></td>
+          <td class="num">${fmtNum(r.targetShift)}</td>
+          <td class="num">${fmtNum(r.targetDay)}</td>
+          <td class="num"><strong>${fmtNum(r.targetMonthTon, 2)}</strong></td>
+        </tr>`).join("");
+  }
+}
+
+/* ============================================================================
+   PRODUCTION DEPT — 3. FORMULATION SIMULATION 3L & 5L (100% ZERO RUPIAH)
 ============================================================================ */
 function buildFormulasiQcRowsHtml(f, formObj) {
   const qcRows = [
@@ -2288,7 +2846,7 @@ function buildFormulasiQcRowsHtml(f, formObj) {
   return qcRows.map(([n, v, u, ref, st, extra]) => `<tr><td><strong>${n}</strong></td><td class="num"><strong>${v}</strong></td><td>${u}</td><td>${ref}</td><td><span class="pill ${st === "PASS" || st === "IDEAL" ? "pill-success" : "pill-warning"}">${st}</span></td><td>${extra}</td></tr>`).join("");
 }
 
-function updateSimCommercialOutputs() {
+function updateSimTechnicalOutputs() {
   const layerKey = state.activeLayerKey;
   const formObj = layerKey === "3L" ? state.form3L : state.form5L;
   const lineName = document.getElementById("simLine")?.value || "Line 1";
@@ -2297,66 +2855,97 @@ function updateSimCommercialOutputs() {
   const length = Number(formObj.rollLength) || 1500;
   const rollMode = formObj.rollCalcMode || "length";
   const f = calcFormulation(layerKey, formObj);
+  const drCtx = computeDailyReportCostContext(formObj, f);
   const netRollByLength = (formObj.thickness * formObj.rollWidth * length * f.density) / 1000000;
   const netRoll = rollMode === "gross" ? f.netRoll : Math.max(0.01, netRollByLength);
   const grossRoll = netRoll + formObj.coreWeight;
 
-  const hppCalc = calcFohAndHpp(layerKey, formObj, {
-    outputOverride: f.output, productNameForPackaging: formObj.recipe, netRollOverride: netRoll
-  });
-
-  const resinNet = f.resinNet;
-  const wasteRate = hppCalc.wasteAct;
-  const prodConvKg = hppCalc.prodConvSimKg;
-  const prodHppKg = hppCalc.prodSimHppAllIn;
   const capKgHr = f.output;
   const rollsPerHr = netRoll > 0 ? capKgHr / netRoll : 0;
-  const hoursMo = state.hpp.hoursMonth || 572;
+  const batchKg = Math.max(1, Number(formObj.batchKg) || 1000);
+  const batchRolls = netRoll > 0 ? Math.ceil(batchKg / netRoll) : 0;
+  const batchHours = capKgHr > 0 ? batchKg / capKgHr : 0;
+  const batchShifts = batchHours / 8;
+  const wasteRate = drCtx.drWastePct;
+  const resinWithWasteFactor = wasteRate < 0.99 ? 1 / (1 - wasteRate) : 1;
+  const resinPerBatchKg = batchKg * resinWithWasteFactor;
+  const wastePerBatchKg = Math.max(0, resinPerBatchKg - batchKg);
+
+  const mAmp = getAmpereForMicronSpeed(formObj.thickness, f.lineSpeed);
+  const simPowerKw = calcKwFromAmpere(mAmp, state.hpp.voltage, state.hpp.powerFactor);
+  const kwhPerTon = capKgHr > 0 ? (simPowerKw / (capKgHr / 1000)) : 0;
+  const kwhPerBatch = simPowerKw * batchHours;
+  const hoursMo = Number(state.hpp.hoursMonth) || 572;
 
   const specEl = document.getElementById("simActiveLineSpec");
   if (specEl) specEl.textContent = `${lineObj.status} — ${lineObj.model} (Max ${lineObj.maxSpeed} mpm)`;
   const stripEl = document.getElementById("simSyncedSpecStrip");
-  if (stripEl) stripEl.innerHTML = `<span>Synced Spec: [${escapeHtml(formObj.category || "HG")}] ${formObj.thickness} µm × ${formObj.rollWidth} mm | Speed: ${fmtNum(f.lineSpeed, 1)} m/min | Batch: ${fmtNum(hppCalc.simBatchKg)} kg</span><strong id="simSyncedDensity">${fmtNum(f.density, 3)} g/cm³</strong>`;
+  if (stripEl) stripEl.innerHTML = `<span>Synced Spec: [${escapeHtml(formObj.category || "HG")}] ${formObj.thickness} µm × ${formObj.rollWidth} mm | Speed: ${fmtNum(f.lineSpeed, 1)} m/min | Batch: ${fmtNum(batchKg)} kg</span><strong id="simSyncedDensity">${fmtNum(f.density, 3)} g/cm³</strong>`;
 
   const simCards = [
-    { label: "Speed-Driven Capacity", value: `${fmtNum(capKgHr, 1)} kg/h`, sub: `Daily (22h): ${fmtNum(capKgHr * 22)} kg | Speed: ${fmtNum(f.lineSpeed, 1)} mpm`, cls: "" },
-    { label: "Output / Hour (Rolls)", value: `${fmtNum(rollsPerHr, 1)} Rolls`, sub: `Daily (22h): ${fmtNum(rollsPerHr * 22)} Rolls`, cls: "" },
+    { label: "Speed-Driven Capacity", value: `${fmtNum(capKgHr, 1)} kg/h`, sub: `Shift (8h): ${fmtNum(capKgHr * 8)} kg | Daily (22h): ${fmtNum(capKgHr * 22)} kg`, cls: "sim-featured" },
+    { label: "Output / Hour (Rolls)", value: `${fmtNum(rollsPerHr, 1)} Rolls/h`, sub: `Daily (22h): ${fmtNum(rollsPerHr * 22)} Rolls`, cls: "sim-featured" },
     { label: "Net Weight / Roll", value: `${fmtNum(netRoll, 2)} kg`, sub: rollMode === "gross" ? `Basis: Gross (${fmtNum(formObj.grossRoll, 2)} kg) − Core (${fmtNum(formObj.coreWeight, 2)} kg)` : `Basis: ${fmtNum(length)} m × ${formObj.rollWidth} mm × ${formObj.thickness} µm`, cls: "" },
     { label: "Gross Weight (+Core)", value: `${fmtNum(grossRoll, 2)} kg`, sub: `Core Weight: ${fmtNum(formObj.coreWeight, 2)} kg`, cls: "" },
-    { label: "Waste (DR Synced)", value: fmtPct(wasteRate, 2), sub: `Waste Cost: ${fmtRp(hppCalc.wasteKg)} / kg`, cls: "" },
-    { label: `Power Load (${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 0)} mpm)`, value: `${fmtNum(hppCalc.simPowerKw, 1)} kW (${fmtRp(hppCalc.simPowerKg)}/kg)`, sub: `Ampere: ${fmtNum(hppCalc.simPowerAmp)} A`, cls: "" },
-    { label: "Production HPP / Roll", value: fmtRp(prodHppKg * netRoll), sub: `Net ${fmtNum(netRoll, 2)} kg / Roll`, cls: "sim-featured" },
-    { label: "Production HPP / kg", value: fmtRp(prodHppKg), sub: `Resin Net: ${fmtRp(resinNet)}/kg | Prod. Conv: ${fmtRp(prodConvKg)}/kg`, cls: "sim-featured" },
-    { label: "Prod. Conv. Cost / kg", value: fmtRp(prodConvKg), sub: `Order/Batch: ${fmtNum(hppCalc.simBatchKg)} kg (${fmtNum(hppCalc.simBatchHours, 1)} hr)`, cls: "" },
-    { label: "Total Batch Cost (HPP)", value: fmtRp(prodHppKg * hppCalc.simBatchKg), sub: `For ${fmtNum(hppCalc.simBatchKg)} kg Order`, cls: "" }
+    { label: "Estimasi Durasi Batch", value: `${fmtNum(batchHours, 1)} Jam`, sub: `≈ ${fmtNum(batchShifts, 2)} Shift (8 jam) | ~${fmtNum(batchRolls)} Rolls`, cls: "" },
+    { label: "Kebutuhan Resin (Incl. Waste)", value: `${fmtNum(resinPerBatchKg, 1)} kg`, sub: `DR Waste Ref: ${fmtPct(wasteRate, 2)} (~${fmtNum(wastePerBatchKg, 1)} kg/batch)`, cls: "" },
+    { label: `Power Load (${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 0)} mpm)`, value: `${fmtNum(simPowerKw, 1)} kW (${fmtNum(mAmp)} A)`, sub: `Est. Energi Batch: ${fmtNum(kwhPerBatch, 0)} kWh`, cls: "" },
+    { label: "Energy Intensity (Est.)", value: `${fmtNum(kwhPerTon, 1)} kWh/Ton`, sub: `Film Grammage: ${fmtNum(f.gsm, 2)} g/m² | Density: ${fmtNum(f.density, 3)} g/cm³`, cls: "" }
   ];
 
   const gridEl = document.getElementById("simResultGrid");
   if (gridEl) gridEl.innerHTML = simCards.map((c) => `<div class="mini-metric ${c.cls}"><span>${c.label}</span><strong>${c.value}</strong>${c.sub ? `<small>${c.sub}</small>` : ""}</div>`).join("");
 
-  const tElong = parseFloat(document.getElementById("qcTargetElong")?.value) || 0, tTens = parseFloat(document.getElementById("qcTargetTensile")?.value) || 0;
-  const tDart = parseFloat(document.getElementById("qcTargetDart")?.value) || 0, tPunc = parseFloat(document.getElementById("qcTargetPuncture")?.value) || 0, tCling = parseFloat(document.getElementById("qcTargetCling")?.value) || 0;
-  const candidates = getAllCatalogCalculations().filter((d) => d.layerKey === layerKey && d.calc.qc.elongation >= tElong && d.calc.qc.tensile >= tTens && d.calc.qc.dart >= tDart && d.calc.qc.puncture >= tPunc && d.calc.qc.peelCling >= tCling).sort((a, b) => a.calc.resinNet - b.calc.resinNet);
+  // Part E: QC Recommendation (Non-Financial)
+  const tElong = parseFloat(document.getElementById("qcTargetElong")?.value) || 0;
+  const tTens = parseFloat(document.getElementById("qcTargetTensile")?.value) || 0;
+  const tDart = parseFloat(document.getElementById("qcTargetDart")?.value) || 0;
+  const tPunc = parseFloat(document.getElementById("qcTargetPuncture")?.value) || 0;
+  const tCling = parseFloat(document.getElementById("qcTargetCling")?.value) || 0;
+  const candidates = getAllCatalogCalculations()
+    .filter((d) => d.layerKey === layerKey && d.calc.qc.elongation >= tElong && d.calc.qc.tensile >= tTens && d.calc.qc.dart >= tDart && d.calc.qc.puncture >= tPunc && d.calc.qc.peelCling >= tCling)
+    .sort((a, b) => a.calc.wMap.mlldpe - b.calc.wMap.mlldpe || a.calc.density - b.calc.density);
   const rec = candidates[0] || null;
-
+  const recNameEl = document.getElementById("qcRecName");
+  const recDenEl = document.getElementById("qcRecDensity");
+  const recStrEl = document.getElementById("qcRecStretch");
   if (rec) {
-    const recHpp = rec.calc.resinNet + (wasteRate < 0.99 ? rec.calc.resinNet * (wasteRate / (1 - wasteRate)) : 0) + prodConvKg;
-    document.getElementById("qcRecName").textContent = `[${rec.category}] ${rec.name}`;
-    document.getElementById("qcRecResin").textContent = `${fmtRp(rec.calc.resinNet)} / kg`;
-    document.getElementById("qcRecHpp").textContent = `${fmtRp(recHpp)} / kg`;
+    if (recNameEl) recNameEl.textContent = `[${rec.category}] ${rec.name}`;
+    if (recDenEl) recDenEl.textContent = `${fmtNum(rec.calc.density, 3)} g/cm³`;
+    if (recStrEl) recStrEl.textContent = `${rec.calc.qc.optStretch}% / ${rec.calc.qc.elongation}%`;
   } else {
-    document.getElementById("qcRecName").textContent = "Custom mLLDPE Required (Above catalog)";
-    document.getElementById("qcRecResin").textContent = "—";
-    document.getElementById("qcRecHpp").textContent = "—";
+    if (recNameEl) recNameEl.textContent = "Custom mLLDPE Required (Above catalog)";
+    if (recDenEl) recDenEl.textContent = "—";
+    if (recStrEl) recStrEl.textContent = "—";
   }
 
-  document.getElementById("simFinTitle").textContent = `F. Production Cost Projection — ${lineName} (${layerKey}, ${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 1)} m/min → ${fmtNum(capKgHr, 1)} kg/h)`;
-  document.getElementById("simFinBody").innerHTML = [
-    ["Resin Net Cost", resinNet, "Raw Material", ""],
-    ["Waste Cost", hppCalc.wasteKg, `DR Waste ${fmtPct(wasteRate, 2)}`, ""],
-    ["Production Conversion Cost", prodConvKg, "Daily + Prod. Indirect", ""],
-    ["Total Production HPP", prodHppKg, "Production HPP", "text-burgundy"]
-  ].map(([label, perKg, tag, cls]) => `<tr><td><strong>${label}</strong></td><td class="num ${cls}"><strong>${fmtRp(perKg)}</strong></td><td class="num ${cls}">${fmtRp(perKg * netRoll)}</td><td class="num ${cls}">${fmtRp(perKg * capKgHr)}</td><td class="num ${cls}">${fmtRp(perKg * capKgHr * 22)}</td><td class="num ${cls}"><strong>${fmtRp(perKg * capKgHr * hoursMo)}</strong></td><td><span class="pill pill-burgundy">${tag}</span></td></tr>`).join("");
+  // Part F: Technical Output & Material Projection (Zero Rupiah)
+  const titleEl = document.getElementById("simTechProjTitle");
+  if (titleEl) titleEl.textContent = `F. Technical Output, Resin & Energy Projection — ${lineName} (${layerKey}, ${formObj.thickness} µm @ ${fmtNum(f.lineSpeed, 1)} m/min)`;
+
+  const projBody = document.getElementById("simTechProjBody");
+  if (projBody) {
+    const resinHr = capKgHr * resinWithWasteFactor;
+    const wasteHr = Math.max(0, resinHr - capKgHr);
+    const rows = [
+      ["Film Output Nett (kg)", fmtNum(netRoll, 2), fmtNum(batchKg, 1), fmtNum(capKgHr, 1), fmtNum(capKgHr * 8, 0), fmtNum(capKgHr * 22, 0), fmtNum(capKgHr * hoursMo, 0)],
+      ["Output Qty (Rolls)", "1", fmtNum(batchRolls), fmtNum(rollsPerHr, 1), fmtNum(rollsPerHr * 8, 0), fmtNum(rollsPerHr * 22, 0), fmtNum(rollsPerHr * hoursMo, 0)],
+      ["Resin Requirement (kg, incl. waste)", fmtNum(netRoll * resinWithWasteFactor, 2), fmtNum(resinPerBatchKg, 1), fmtNum(resinHr, 1), fmtNum(resinHr * 8, 0), fmtNum(resinHr * 22, 0), fmtNum(resinHr * hoursMo, 0)],
+      ["Est. Waste Resin (kg)", fmtNum(netRoll * (resinWithWasteFactor - 1), 2), fmtNum(wastePerBatchKg, 1), fmtNum(wasteHr, 1), fmtNum(wasteHr * 8, 1), fmtNum(wasteHr * 22, 0), fmtNum(wasteHr * hoursMo, 0)],
+      ["Core / Paper Tube (pcs)", "1", fmtNum(batchRolls), fmtNum(rollsPerHr, 1), fmtNum(rollsPerHr * 8, 0), fmtNum(rollsPerHr * 22, 0), fmtNum(rollsPerHr * hoursMo, 0)],
+      ["Energy Usage (kWh)", fmtNum(rollsPerHr > 0 ? simPowerKw / rollsPerHr : 0, 2), fmtNum(kwhPerBatch, 1), fmtNum(simPowerKw, 1), fmtNum(simPowerKw * 8, 0), fmtNum(simPowerKw * 22, 0), fmtNum(simPowerKw * hoursMo, 0)],
+      ["Production Time (Hours)", fmtNum(rollsPerHr > 0 ? 1 / rollsPerHr : 0, 3), fmtNum(batchHours, 1), "1,0", "8,0", "22,0", fmtNum(hoursMo, 0)]
+    ];
+    projBody.innerHTML = rows.map((r) => `<tr>
+      <td><strong>${r[0]}</strong></td>
+      <td class="num">${r[1]}</td>
+      <td class="num"><strong>${r[2]}</strong></td>
+      <td class="num">${r[3]}</td>
+      <td class="num">${r[4]}</td>
+      <td class="num">${r[5]}</td>
+      <td class="num col-sim-highlight"><strong>${r[6]}</strong></td>
+    </tr>`).join("");
+  }
 }
 
 function updateFormSimLiveNumbers(layerKey) {
@@ -2381,18 +2970,28 @@ function updateFormSimLiveNumbers(layerKey) {
   const compPill = document.getElementById(`formCompPill_${layerKey}`);
   if (compPill) { compPill.className = `pill ${f.validComp ? "pill-success" : "pill-danger"}`; compPill.textContent = f.validComp ? "VALID COMPOSITION (100%)" : "CHECK ≠ 100%"; }
   f.items.forEach((it) => {
-    const wEl = document.getElementById(`formMatWeighted_${layerKey}_${it.key}`), bEl = document.getElementById(`formMatBatch_${layerKey}_${it.key}`), cEl = document.getElementById(`formMatCost_${layerKey}_${it.key}`);
+    const wEl = document.getElementById(`formMatWeighted_${layerKey}_${it.key}`);
+    const bEl = document.getElementById(`formMatBatch_${layerKey}_${it.key}`);
+    const hEl = document.getElementById(`formMatHr_${layerKey}_${it.key}`);
     if (wEl) wEl.innerHTML = `<strong>${fmtPct(it.weighted)}</strong>`;
     if (bEl) bEl.textContent = fmtNum(it.batchKg, 1);
-    if (cEl) cEl.innerHTML = `<strong>${fmtRp(it.costPerKg)}</strong>`;
+    if (hEl) hEl.textContent = fmtNum(it.weighted * f.output, 1);
   });
   setTxt(`formSumA_${layerKey}`, fmtPct(f.sumA)); setTxt(`formSumB_${layerKey}`, fmtPct(f.sumB)); setTxt(`formSumC_${layerKey}`, fmtPct(f.sumC));
-  setTxt(`formSumW_${layerKey}`, fmtPct(f.items.reduce((s, i) => s + i.weighted, 0))); setTxt(`formSumBatch_${layerKey}`, fmtNum(formObj.batchKg, 1)); setTxt(`formSumCost_${layerKey}`, fmtRp(f.resinNet));
+  setTxt(`formSumW_${layerKey}`, fmtPct(f.items.reduce((s, i) => s + i.weighted, 0)));
+  setTxt(`formSumBatch_${layerKey}`, fmtNum(formObj.batchKg, 1));
+  setTxt(`formSumHr_${layerKey}`, fmtNum(f.output, 1));
   setTxt(`formDensityPill_${layerKey}`, `Density: ${fmtNum(f.density, 3)} g/cm³`);
   const qcBody = document.getElementById(`formQcBody_${layerKey}`);
   if (qcBody) qcBody.innerHTML = buildFormulasiQcRowsHtml(f, formObj);
 
-  updateSimCommercialOutputs(); renderDashboard(); renderCostReportPage(); renderExecCostReportPage(); renderDatabaseQc();
+  updateSimTechnicalOutputs();
+  renderDashboard();
+  renderTargetKapasitasPage();
+  renderMarketingCalcPage();
+  renderCostReportPage();
+  renderExecCostReportPage();
+  renderDatabaseQc();
 }
 
 function renderFormulationSimulationPage() {
@@ -2498,11 +3097,11 @@ function renderFormulationSimulationPage() {
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Resin / Additive Type</th><th class="num">Price (Cost Ref.)</th><th class="num">Layer A %</th><th class="num">Layer B %</th><th class="num">Layer C %</th><th class="num">Weighted Batch</th><th class="num">Requirement (kg)</th><th class="num">Cost / kg (Rp)</th></tr></thead>
+            <thead><tr><th>Resin / Additive Type</th><th class="num">Layer A %</th><th class="num">Layer B %</th><th class="num">Layer C %</th><th class="num">Weighted Batch</th><th class="num">Requirement / Batch (kg)</th><th class="num">Rate (kg/h)</th></tr></thead>
             <tbody>
-              ${f.items.map((it) => `<tr><td><strong>${escapeHtml(it.name)}</strong></td><td class="num">${fmtRp(it.price)}</td><td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:0" value="${(it.a * 100).toFixed(1)}" step="0.5" /></td><td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:1" value="${(it.b * 100).toFixed(1)}" step="0.5" /></td><td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:2" value="${(it.c * 100).toFixed(1)}" step="0.5" /></td><td class="num" id="formMatWeighted_${layerKey}_${it.key}"><strong>${fmtPct(it.weighted)}</strong></td><td class="num" id="formMatBatch_${layerKey}_${it.key}">${fmtNum(it.batchKg, 1)}</td><td class="num" id="formMatCost_${layerKey}_${it.key}"><strong>${fmtRp(it.costPerKg)}</strong></td></tr>`).join("")}
+              ${f.items.map((it) => `<tr><td><strong>${escapeHtml(it.name)}</strong></td><td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:0" value="${(it.a * 100).toFixed(1)}" step="0.5" /></td><td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:1" value="${(it.b * 100).toFixed(1)}" step="0.5" /></td><td class="num"><input type="number" class="input-table ${isEditing ? "" : "locked-cell"}" ${isEditing ? "" : "disabled"} data-f="${layerKey}" data-mat="${it.key}:2" value="${(it.c * 100).toFixed(1)}" step="0.5" /></td><td class="num" id="formMatWeighted_${layerKey}_${it.key}"><strong>${fmtPct(it.weighted)}</strong></td><td class="num" id="formMatBatch_${layerKey}_${it.key}">${fmtNum(it.batchKg, 1)}</td><td class="num" id="formMatHr_${layerKey}_${it.key}">${fmtNum(it.weighted * f.output, 1)}</td></tr>`).join("")}
             </tbody>
-            <tfoot><tr><td>TOTAL COMPOSITION</td><td class="num">—</td><td class="num" id="formSumA_${layerKey}">${fmtPct(sumA)}</td><td class="num" id="formSumB_${layerKey}">${fmtPct(sumB)}</td><td class="num" id="formSumC_${layerKey}">${fmtPct(sumC)}</td><td class="num" id="formSumW_${layerKey}">${fmtPct(f.items.reduce((s, i) => s + i.weighted, 0))}</td><td class="num" id="formSumBatch_${layerKey}">${fmtNum(formObj.batchKg, 1)}</td><td class="num" id="formSumCost_${layerKey}">${fmtRp(f.resinNet)}</td></tr></tfoot>
+            <tfoot><tr><td>TOTAL COMPOSITION</td><td class="num" id="formSumA_${layerKey}">${fmtPct(sumA)}</td><td class="num" id="formSumB_${layerKey}">${fmtPct(sumB)}</td><td class="num" id="formSumC_${layerKey}">${fmtPct(sumC)}</td><td class="num" id="formSumW_${layerKey}">${fmtPct(f.items.reduce((s, i) => s + i.weighted, 0))}</td><td class="num" id="formSumBatch_${layerKey}">${fmtNum(formObj.batchKg, 1)}</td><td class="num" id="formSumHr_${layerKey}">${fmtNum(f.output, 1)}</td></tr></tfoot>
           </table>
         </div>
       </div>
@@ -2572,7 +3171,7 @@ function renderFormulationSimulationPage() {
     const syncMat = () => { formObj.custom[key][colIdx] = (parseFloat(el.value) || 0) / 100; updateFormSimLiveNumbers(layerKey); };
     el.addEventListener("input", syncMat); el.addEventListener("change", syncMat);
   });
-  updateSimCommercialOutputs();
+  updateSimTechnicalOutputs();
 }
 
 function openCategoryModal() { renderCategoryList(); document.getElementById("categoryModal")?.classList.add("open"); }
@@ -2587,7 +3186,116 @@ function renderCategoryList() {
 }
 
 /* ============================================================================
-   SHARED COST REPORT ENGINE — EXEC (ALL DEPTS + PROFIT) VS PROD (KPI ONLY)
+   MARKETING DEPT — CALCULATOR MARKETING
+   Basis: 70% Speed & Capacity, 5% Waste, Range Harga Jual (Margin Direktur)
+============================================================================ */
+function renderMarketingCalcPage() {
+  if (!document.getElementById("page-mkt-calc")) return;
+
+  const rollMode = document.getElementById("mktRollCalcMode")?.value || "length";
+  const lenWrap = document.getElementById("mktLengthFieldWrap");
+  const grossWrap = document.getElementById("mktGrossFieldWrap");
+  if (lenWrap) lenWrap.style.display = rollMode === "gross" ? "none" : "";
+  if (grossWrap) grossWrap.style.display = rollMode === "gross" ? "" : "none";
+
+  const c = computeMarketingCalc();
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+  setText("mktCapRuleBadge", `Basis Kapasitas: 70% Speed (${c.speed70} m/min)`);
+  setText("mktWasteRuleBadge", `Acuan Waste: ${fmtPct(MKT_WASTE_RATE, 1)}`);
+  setText("mktMarginRangeBadge", `Margin Direktur: ${fmtNum(c.marginRange.minMarginPct, 1)}% – ${fmtNum(c.marginRange.maxMarginPct, 1)}%`);
+  setText("mktFloorNotice", `Min ${fmtRp(c.sellMinExclKg)}/kg (${fmtNum(c.marginRange.minMarginPct, 1)}%) — di bawah ini wajib konfirmasi Direktur`);
+  setText("mktDensityBadge", `${fmtNum(c.density, 3)} g/cm³`);
+
+  const specDesc = c.rollCalcMode === "gross"
+    ? `${c.thickness} µm × ${c.rollWidth} mm | Gross ${fmtNum(c.grossRoll, 2)} kg`
+    : `${c.thickness} µm × ${c.rollWidth} mm × ${fmtNum(c.rollLength)} m`;
+  const stripEl = document.getElementById("mktSpecStrip");
+  if (stripEl) stripEl.innerHTML = `<span>Spec: ${specDesc} | Batch: ${fmtNum(c.batchKg)} kg | ${escapeHtml(c.lineName)}</span><strong id="mktDensityBadge">${fmtNum(c.density, 3)} g/cm³</strong>`;
+
+  const subEl = document.getElementById("mktResultSubtitle");
+  if (subEl) subEl.textContent = `Acuan margin: ${c.marginRange.source} (${fmtNum(c.marginRange.minMarginPct, 1)}% – ${fmtNum(c.marginRange.maxMarginPct, 1)}%) | Kecepatan: ${c.speed70} m/min (70%) | Waste: 5,0%`;
+
+  const cards = [
+    {
+      label: "Range Harga Jual / kg (Excl. PPN)",
+      value: `${fmtRp(c.sellMinExclKg)} – ${fmtRp(c.sellMaxExclKg)}`,
+      sub: `Incl. PPN ${fmtNum(c.vatRate, 0)}%: ${fmtRp(c.sellMinInclKg)} – ${fmtRp(c.sellMaxInclKg)} / kg`,
+      cls: "sim-featured"
+    },
+    {
+      label: "Range Harga Jual / Roll (Excl. PPN)",
+      value: `${fmtRp(c.sellMinExclKg * c.netRoll)} – ${fmtRp(c.sellMaxExclKg * c.netRoll)}`,
+      sub: `Incl. PPN ${fmtNum(c.vatRate, 0)}%: ${fmtRp(c.sellMinInclKg * c.netRoll)} – ${fmtRp(c.sellMaxInclKg * c.netRoll)} / Roll`,
+      cls: "sim-featured"
+    },
+    {
+      label: `Total Nilai Order ${fmtNum(c.batchKg)} kg (Excl. PPN)`,
+      value: `${fmtRp(c.sellMinExclKg * c.batchKg)} – ${fmtRp(c.sellMaxExclKg * c.batchKg)}`,
+      sub: `≈ ${fmtNum(c.estBatchRolls)} Rolls (@ ${fmtNum(c.netRoll, 2)} kg nett)`,
+      cls: ""
+    },
+    {
+      label: `Total Nilai Order (Incl. PPN ${fmtNum(c.vatRate, 0)}%)`,
+      value: `${fmtRp(c.sellMinInclKg * c.batchKg)} – ${fmtRp(c.sellMaxInclKg * c.batchKg)}`,
+      sub: `Batas bawah (${fmtNum(c.marginRange.minMarginPct, 1)}%) s/d target (${fmtNum(c.marginRange.maxMarginPct, 1)}%)`,
+      cls: ""
+    },
+    {
+      label: "Kapasitas Produksi / Jam (70%)",
+      value: `${fmtNum(c.capKgHr70, 1)} kg/h`,
+      sub: `Speed: ${c.speed70} m/min | ~${fmtNum(c.rollsPerHr70, 1)} Rolls/h`,
+      cls: ""
+    },
+    {
+      label: "Estimasi Durasi Produksi Batch",
+      value: `${fmtNum(c.estBatchHours, 1)} Jam`,
+      sub: `≈ ${fmtNum(c.estBatchHours / 8, 2)} Shift (8h) | Harian (22h): ${fmtNum(c.capKgHr70 * 22)} kg`,
+      cls: ""
+    },
+    {
+      label: "Berat Netto / Roll",
+      value: `${fmtNum(c.netRoll, 2)} kg`,
+      sub: `Gross (+Core): ${fmtNum(c.grossRoll, 2)} kg | Core: ${fmtNum(c.coreWeight, 2)} kg`,
+      cls: ""
+    },
+    {
+      label: "Batas Margin Direktur",
+      value: `${fmtNum(c.marginRange.minMarginPct, 1)}% – ${fmtNum(c.marginRange.maxMarginPct, 1)}%`,
+      sub: "Di bawah batas terendah wajib persetujuan Direktur",
+      cls: ""
+    }
+  ];
+
+  const gridEl = document.getElementById("mktResultGrid");
+  if (gridEl) gridEl.innerHTML = cards.map((card) => `<div class="mini-metric ${card.cls}"><span>${card.label}</span><strong>${card.value}</strong><small>${card.sub}</small></div>`).join("");
+
+  const sumBody = document.getElementById("mktSummaryBody");
+  if (sumBody) {
+    const rows = [
+      ["Harga Terendah / Floor (Excl. PPN)", fmtRp(c.sellMinExclKg), fmtRp(c.sellMinExclKg * c.netRoll), fmtRp(c.sellMinExclKg * c.batchKg), fmtRp(c.sellMinExclKg * c.capKgHr70), fmtRp(c.sellMinExclKg * c.capKgHr70 * 22), `Floor Margin ${fmtNum(c.marginRange.minMarginPct, 1)}% (Konfirmasi Direktur bila < ini)`, "text-warning"],
+      ["Harga Target / Tertinggi (Excl. PPN)", fmtRp(c.sellMaxExclKg), fmtRp(c.sellMaxExclKg * c.netRoll), fmtRp(c.sellMaxExclKg * c.batchKg), fmtRp(c.sellMaxExclKg * c.capKgHr70), fmtRp(c.sellMaxExclKg * c.capKgHr70 * 22), `Target Margin ${fmtNum(c.marginRange.maxMarginPct, 1)}%`, "text-success"],
+      [`Harga Terendah / Floor (Incl. PPN ${fmtNum(c.vatRate, 0)}%)`, fmtRp(c.sellMinInclKg), fmtRp(c.sellMinInclKg * c.netRoll), fmtRp(c.sellMinInclKg * c.batchKg), fmtRp(c.sellMinInclKg * c.capKgHr70), fmtRp(c.sellMinInclKg * c.capKgHr70 * 22), "Batas Bawah Final + PPN", ""],
+      [`Harga Target / Tertinggi (Incl. PPN ${fmtNum(c.vatRate, 0)}%)`, fmtRp(c.sellMaxInclKg), fmtRp(c.sellMaxInclKg * c.netRoll), fmtRp(c.sellMaxInclKg * c.batchKg), fmtRp(c.sellMaxInclKg * c.capKgHr70), fmtRp(c.sellMaxInclKg * c.capKgHr70 * 22), "Harga Penawaran Rekomendasi + PPN", "text-burgundy"],
+      ["Kapasitas Output Netto (70% Speed)", "1,00 kg", `${fmtNum(c.netRoll, 2)} kg`, `${fmtNum(c.batchKg)} kg`, `${fmtNum(c.capKgHr70, 1)} kg`, `${fmtNum(c.capKgHr70 * 22)} kg`, `${c.speed70} m/min (70% max speed)`, ""],
+      ["Estimasi Output Rolls (70% Speed)", "—", "1 Roll", `${fmtNum(c.estBatchRolls)} Rolls`, `${fmtNum(c.rollsPerHr70, 1)} Rolls`, `${fmtNum(c.rollsPerHr70 * 22)} Rolls`, `Estimasi batch: ${fmtNum(c.estBatchHours, 1)} jam`, ""]
+    ];
+    sumBody.innerHTML = rows.map(([label, pKg, pRoll, pBatch, pHr, pDay, note, cls]) => `<tr>
+      <td><strong>${label}</strong></td>
+      <td class="num ${cls}"><strong>${pKg}</strong></td>
+      <td class="num ${cls}">${pRoll}</td>
+      <td class="num ${cls}"><strong>${pBatch}</strong></td>
+      <td class="num ${cls}">${pHr}</td>
+      <td class="num ${cls}">${pDay}</td>
+      <td class="wrap-col">${note}</td>
+    </tr>`).join("");
+  }
+}
+
+/* ============================================================================
+   EXECUTIVE COSTING — SHARED ENGINE (ADMIN ONLY)
+   1. Conversion Cost Report (All Depts + Sales + Profit)
+   2. Production Cost Report (Production Scope Only — Moved to Exec Costing)
 ============================================================================ */
 function computeCostReportData(scope = "EXEC") {
   const isExec = scope === "EXEC";
@@ -2737,7 +3445,6 @@ function syncSubFiltersFor(prefix, jobRows) {
   }
 }
 
-/* --- 1. EXECUTIVE CONVERSION COST REPORT (ADMIN ONLY — FULL FINANCIALS) --- */
 function renderExecCostReportPage() {
   if (!document.getElementById("page-exec-cost-report")) return;
   const d = computeCostReportData("EXEC");
@@ -2800,7 +3507,6 @@ function renderExecCostReportPage() {
   }
 }
 
-/* --- 2. PRODUCTION COST REPORT (PRODUCTION KPI ONLY — NO SALES/MARGIN/PROFIT) --- */
 function renderCostReportPage() {
   if (!document.getElementById("page-cost-report")) return;
   const d = computeCostReportData("PROD");
@@ -2855,9 +3561,11 @@ function renderCostReportPage() {
     chartCostReportProduct = new Chart(c2, { type: "bar", data: { labels: prodLabels, datasets: [{ label: "Actual Tonnage (Ton)", data: prodLabels.map((k) => +d.prodTonMap[k].toFixed(2)), backgroundColor: "#932643", borderRadius: 6 }] }, options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false } } } } });
   }
 }
-
 /* ============================================================================
-   CUSTOMER MARGIN & ALL COST REFERENCE (NO HEADCOUNT)
+   >>> BAGIAN 3 / 3 <<<
+   CUSTOMER MARGIN (MIN–MAX RANGE), ALL COST REFERENCE, FORMULA CATALOG,
+   DAILY REPORT (+ WASTE SUPPORTING & MAN-HOUR/KG), CAPACITY & SPECS (NO RUPIAH),
+   PPIC, MAINTENANCE, EXCELJS EXPORTER, EVENTS & BOOTSTRAP
 ============================================================================ */
 function renderCustomerMarginPage() {
   const body = document.getElementById("cmTableBody"); if (!body) return;
@@ -2865,24 +3573,45 @@ function renderCustomerMarginPage() {
   const badge = document.getElementById("cmCountBadge"); if (badge) badge.textContent = `${all.length} Customer Rules Saved`;
   const visible = all.filter((c) => !q || c.customer.toLowerCase().includes(q) || c.product.toLowerCase().includes(q) || (c.notes || "").toLowerCase().includes(q));
   body.innerHTML = !visible.length
-    ? `<tr><td colspan="6" class="table-empty">No customer margin rules found.</td></tr>`
-    : visible.map((c) => `<tr><td><strong>${escapeHtml(c.customer)}</strong></td><td><span class="pill ${c.product === "ALL" ? "pill-info" : "pill-burgundy"}">${escapeHtml(c.product === "ALL" ? "ALL PRODUCTS" : c.product)}</span></td><td class="num"><strong class="text-burgundy">${fmtNum(c.marginPct, 1)}%</strong></td><td class="wrap-col">${escapeHtml(c.notes || "—")}</td><td>${c.updatedAt ? new Date(c.updatedAt).toLocaleDateString("id-ID") : "—"}</td><td><div class="action-group"><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-cm="${escapeHtml(c.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-cm="${escapeHtml(c.id)}">Del</button></div></td></tr>`).join("");
-  body.querySelectorAll("[data-edit-cm]").forEach((btn) => btn.addEventListener("click", () => { const t = state.customerMargins.find((c) => c.id === btn.dataset.editCm); if (t) openCustomerMarginModal(t); }));
-  body.querySelectorAll("[data-del-cm]").forEach((btn) => btn.addEventListener("click", async () => { if (confirm("Hapus aturan Customer Margin ini?")) await deleteCustomerMarginFromFirebase(btn.dataset.delCm); }));
+    ? `<tr><td colspan="7" class="table-empty">No customer margin rules found.</td></tr>`
+    : visible.map((c) => {
+        const cm = normalizeCustomerMargin(c);
+        return `<tr>
+          <td><strong>${escapeHtml(cm.customer)}</strong></td>
+          <td><span class="pill ${cm.product === "ALL" ? "pill-info" : "pill-burgundy"}">${escapeHtml(cm.product === "ALL" ? "ALL PRODUCTS" : cm.product)}</span></td>
+          <td class="num"><span class="pill pill-warning"><strong>${fmtNum(cm.minMarginPct, 1)}%</strong></span></td>
+          <td class="num"><span class="pill pill-success"><strong>${fmtNum(cm.maxMarginPct, 1)}%</strong></span></td>
+          <td class="wrap-col">${escapeHtml(cm.notes || "—")}</td>
+          <td>${cm.updatedAt ? new Date(cm.updatedAt).toLocaleDateString("id-ID") : "—"}</td>
+          <td><div class="action-group"><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-cm="${escapeHtml(cm.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-cm="${escapeHtml(cm.id)}">Del</button></div></td>
+        </tr>`;
+      }).join("");
+  body.querySelectorAll("[data-edit-cm]").forEach((btn) => btn.addEventListener("click", () => {
+    const t = state.customerMargins.find((c) => c.id === btn.dataset.editCm);
+    if (t) openCustomerMarginModal(t);
+  }));
+  body.querySelectorAll("[data-del-cm]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (confirm("Hapus aturan Customer Margin ini?")) await deleteCustomerMarginFromFirebase(btn.dataset.delCm);
+  }));
 }
 
 function openCustomerMarginModal(cm = null) {
   syncProductSelectOptions();
-  document.getElementById("customerMarginModalTitle").textContent = cm ? "Edit Customer Margin Rule" : "Add Customer Margin Rule";
-  document.getElementById("cmEditId").value = cm ? cm.id : "";
-  document.getElementById("cmCustomerInput").value = cm ? cm.customer : "";
-  document.getElementById("cmProductSelect").value = cm ? cm.product : "ALL";
-  document.getElementById("cmMarginInput").value = cm ? cm.marginPct : (state.hpp.defaultMarginPct ?? 15);
-  document.getElementById("cmNotesInput").value = cm ? (cm.notes || "") : "";
+  const norm = cm ? normalizeCustomerMargin(cm) : null;
+  document.getElementById("customerMarginModalTitle").textContent = norm ? "Edit Customer Margin Range" : "Add Customer Margin Rule (Range)";
+  document.getElementById("cmEditId").value = norm ? norm.id : "";
+  document.getElementById("cmCustomerInput").value = norm ? norm.customer : "";
+  document.getElementById("cmProductSelect").value = norm ? norm.product : "ALL";
+  document.getElementById("cmMinMarginInput").value = norm ? norm.minMarginPct : (state.hpp.defaultMinMarginPct ?? 10);
+  document.getElementById("cmMaxMarginInput").value = norm ? norm.maxMarginPct : (state.hpp.defaultMaxMarginPct ?? 20);
+  document.getElementById("cmNotesInput").value = norm ? (norm.notes || "") : "";
   document.getElementById("customerMarginModal").classList.add("open");
 }
 function closeCustomerMarginModal() { document.getElementById("customerMarginModal")?.classList.remove("open"); }
 
+/* ============================================================================
+   EXECUTIVE COSTING — ALL COST REFERENCE (ADMIN ONLY — NO HEADCOUNT)
+============================================================================ */
 function renderHppSubModules(calc) {
   const drCtx = calc.drCtx;
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -2967,7 +3696,12 @@ function updateHppLiveNumbers(skipSubModuleRebuild = false) {
   const fohFoot = document.getElementById("hppFohFoot");
   if (fohFoot) fohFoot.innerHTML = `<tr><td>TOTAL ALL COST REFERENCE (DAILY + FIXED)</td><td>—</td><td class="num">${fmtRp(calc.totalMo)}</td><td class="num">${fmtRp(calc.totalHr)}</td><td>Daily: ${fmtRp(calc.totalDailyMo)} | Fixed: ${fmtRp(calc.totalFixedMo)}</td></tr>`;
   if (!skipSubModuleRebuild) renderHppSubModules(calc);
-  updateSimCommercialOutputs(); renderDashboard(); renderCostReportPage(); renderExecCostReportPage(); renderKapasitasPage();
+  updateSimTechnicalOutputs();
+  renderMarketingCalcPage();
+  renderDashboard();
+  renderCostReportPage();
+  renderExecCostReportPage();
+  renderKapasitasPage();
 }
 
 function renderHppPage() {
@@ -3012,7 +3746,8 @@ function switchFohTab(tabKey) {
 }
 
 /* ============================================================================
-   FORMULA CATALOG, DAILY REPORT, CAPACITY, PPIC & MAINTENANCE RENDERERS
+   FORMULA CATALOG, DAILY REPORT (+ WASTE SUPPORTING & MAN-HOUR/KG),
+   CAPACITY & SPECS (ZERO RUPIAH), PPIC & MAINTENANCE RENDERERS
 ============================================================================ */
 function renderDatabaseQc() {
   const catFilter = document.getElementById("dbCategoryFilter")?.value || "ALL", layerFilter = document.getElementById("dbLayerFilter")?.value || "ALL", q = (document.getElementById("dbSearch")?.value || "").toLowerCase();
@@ -3068,12 +3803,15 @@ function openDailyReportModal(origIdx = null) {
     document.getElementById("mrCoord").value = r.coord; setCrewListValues("mrOperatorList", "Nama Operator...", r.operators); setCrewListValues("mrHelperList", "Nama Helper...", r.helpers);
     document.getElementById("mrSpk").value = r.spk; document.getElementById("mrProduct").value = r.product; document.getElementById("mrThickness").value = r.thickness; document.getElementById("mrSpeed").value = r.speed;
     document.getElementById("mrAmpere").value = r.ampere; document.getElementById("mrCoeff").value = r.coeff || 0.41; document.getElementById("mrGross").value = r.gross; document.getElementById("mrCore").value = r.core;
-    document.getElementById("mrQty").value = r.qty; document.getElementById("mrWaste").value = r.waste; document.getElementById("mrRuntime").value = r.runtime;
+    document.getElementById("mrQty").value = r.qty; document.getElementById("mrWaste").value = r.waste;
+    const wsEl = document.getElementById("mrWasteSupport"); if (wsEl) wsEl.value = r.wasteSupport || 0;
+    document.getElementById("mrRuntime").value = r.runtime;
     document.getElementById("mrProcLt").value = r.procLt; document.getElementById("mrCoLt").value = r.coLt; document.getElementById("mrMaintDt").value = r.maintDt; document.getElementById("mrProblem").value = r.problem;
   } else {
     document.getElementById("mrJobOrder").value = ""; document.getElementById("mrDate").value = getLocalTodayStr(); document.getElementById("mrLine").value = "Line 1"; document.getElementById("mrShift").value = "1";
     setCrewListValues("mrOperatorList", "Nama Operator...", ["ANDI PRATAMA"]); setCrewListValues("mrHelperList", "Nama Helper...", ["RIKI SAPUTRA"]);
     document.getElementById("mrSpk").value = `SPK-${getLocalTodayStr().replace(/-/g, "").slice(4)}-01`; document.getElementById("mrSpeed").value = MAX_LINE_SPEED_MPM;
+    const wsEl = document.getElementById("mrWasteSupport"); if (wsEl) wsEl.value = 0;
     const m = parseMicronFromProduct(document.getElementById("mrProduct")?.value || ""); document.getElementById("mrThickness").value = m; document.getElementById("mrAmpere").value = getAmpereForMicronSpeed(m, MAX_LINE_SPEED_MPM);
   }
   syncDirectOpsAutoCount(); modal.classList.add("open");
@@ -3091,11 +3829,12 @@ function renderDailyReport() {
   const shiftFilter = document.getElementById("drShiftFilter")?.value || "ALL", q = (document.getElementById("drSearch")?.value || "").trim().toLowerCase(), group = state.drColumnGroup;
   let grossTodate = 0, nettTodate = 0;
   const enriched = state.dailyReports.map((raw, origIdx) => {
-    const r = normalizeDailyReport(raw), totGross = r.gross * r.qty, totNett = (r.gross - r.core) * r.qty;
+    const r = normalizeDailyReport(raw), totGross = r.gross * r.qty, totNett = Math.max(0, (r.gross - r.core) * r.qty);
     grossTodate += totGross; nettTodate += totNett;
     const wastePct = totNett > 0 ? r.waste / totNett : 0, targetKg = 2000 * (r.runtime / 480), totalDt = r.maintDt + r.ordDt + r.mpDt + r.extDt, totalLt = r.procLt + r.coLt;
     const kw = calcKwFromAmpere(r.ampere, state.hpp.voltage, state.hpp.powerFactor), kwh = r.runtime > 0 ? kw * (r.runtime / 60) : totNett * r.coeff;
-    return { ...r, origIdx, totGross, grossTodate, totNett, nettTodate, wastePct, targetDay: 2000, targetKg, availPct: r.runtime / 480, totalDt, totalLt, ltPct: totalLt / 480, dtPct: totalDt / 480, speedKgHr: r.runtime > 0 ? totNett / (r.runtime / 60) : 0, eff: targetKg > 0 ? totNett / targetKg : 0, kw, kwh };
+    const manHours = calcLogManHours(r), manHourPerKg = totNett > 0 ? manHours / totNett : 0;
+    return { ...r, origIdx, totGross, grossTodate, totNett, nettTodate, wastePct, targetDay: 2000, targetKg, availPct: r.runtime / 480, totalDt, totalLt, ltPct: totalLt / 480, dtPct: totalDt / 480, speedKgHr: r.runtime > 0 ? totNett / (r.runtime / 60) : 0, eff: targetKg > 0 ? totNett / targetKg : 0, kw, kwh, manHours, manHourPerKg };
   }).filter((r) => (shiftFilter === "ALL" || String(r.shift) === shiftFilter) && (!q || r.date.toLowerCase().includes(q) || r.spk.toLowerCase().includes(q) || r.product.toLowerCase().includes(q) || r.coord.toLowerCase().includes(q) || r.op.toLowerCase().includes(q) || r.line.toLowerCase().includes(q)));
 
   const head = document.getElementById("drHead"), body = document.getElementById("drBody"); if (!head || !body) return;
@@ -3103,14 +3842,14 @@ function renderDailyReport() {
   if (!enriched.length) { head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>SPK</th><th>Product</th><th>Action</th></tr>`; body.innerHTML = `<tr><td colspan="6" class="table-empty">No Daily Report logs found.</td></tr>`; return; }
 
   if (group === "all") {
-    head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Speed (mpm)</th><th class="num">Direct Crew</th><th class="num">Qty Rolls</th><th class="num">Total Nett (kg)</th><th class="num">Waste (%)</th><th class="num">Runtime</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th><th>Action</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.line)}</td><td>Shift ${r.shift}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num" title="Coord: ${escapeHtml(r.coord)} | Ops: ${escapeHtml(r.op)} | Helpers: ${escapeHtml(r.helper)}"><strong>${r.directOps} org</strong></td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
+    head.innerHTML = `<tr><th>Date</th><th>Line</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th>Product</th><th class="num"><span style="text-transform:none;">µm</span></th><th class="num">Speed (mpm)</th><th class="num">Direct Crew</th><th class="num">Qty Rolls</th><th class="num">Total Nett (kg)</th><th class="num">Waste (%)</th><th class="num">MH / kg</th><th class="num">Runtime</th><th class="num">Eff (%)</th><th class="num">Power (kWh)</th><th>Main Problems</th><th>Action</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.line)}</td><td>Shift ${r.shift}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.thickness}</td><td class="num">${fmtNum(r.speed)}</td><td class="num" title="Coord: ${escapeHtml(r.coord)} | Ops: ${escapeHtml(r.op)} | Helpers: ${escapeHtml(r.helper)}"><strong>${r.directOps} org</strong></td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num col-sim-highlight">${fmtNum(r.manHourPerKg, 4)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num">${fmtNum(r.kwh, 1)}</td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   } else if (group === "weight") {
-    head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num">Gross/Roll</th><th class="num">Core/Roll</th><th class="num">Qty</th><th class="num">Gross (kg)</th><th class="num">Gross Todate</th><th class="num">Nett (kg)</th><th class="num">Nett Todate</th><th class="num">Waste (kg)</th><th class="num">Waste (%)</th><th>Action</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.gross, 2)}</td><td class="num">${fmtNum(r.core, 2)}</td><td class="num">${fmtNum(r.qty)}</td><td class="num">${fmtNum(r.totGross, 1)}</td><td class="num">${fmtNum(r.grossTodate, 1)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtNum(r.nettTodate, 1)}</td><td class="num">${fmtNum(r.waste, 1)}</td><td class="num">${fmtPct(r.wastePct, 2)}</td>${actionCell(r.origIdx)}</tr>`).join("");
+    head.innerHTML = `<tr><th>Date</th><th>SPK</th><th>Product</th><th class="num">Gross/Roll</th><th class="num">Core/Roll</th><th class="num">Qty</th><th class="num">Gross (kg)</th><th class="num">Nett (kg)</th><th class="num">Nett Todate</th><th class="num">Waste Resin (kg)</th><th class="num">Waste (%)</th><th class="num">Waste Supporting (pcs)</th><th>Action</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.gross, 2)}</td><td class="num">${fmtNum(r.core, 2)}</td><td class="num">${fmtNum(r.qty)}</td><td class="num">${fmtNum(r.totGross, 1)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtNum(r.nettTodate, 1)}</td><td class="num">${fmtNum(r.waste, 1)}</td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${fmtNum(r.wasteSupport)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   } else if (group === "target") {
-    head.innerHTML = `<tr><th>Date</th><th>Shift</th><th>Operators / Helpers</th><th>SPK</th><th>Product</th><th class="num">Runtime</th><th class="num">Target/Shift</th><th class="num">Prop. Target</th><th class="num">Avail (%)</th><th class="num">Actual Nett</th><th>Action</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>S${r.shift}</td><td class="wrap-col"><strong>Op:</strong> ${escapeHtml(r.op)}<br/><strong>Hlp:</strong> ${escapeHtml(r.helper)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.runtime}</td><td class="num">${fmtNum(r.targetDay)}</td><td class="num">${fmtNum(r.targetKg, 1)}</td><td class="num">${fmtPct(r.availPct)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td>${actionCell(r.origIdx)}</tr>`).join("");
+    head.innerHTML = `<tr><th>Date</th><th>Shift</th><th>Operators / Helpers</th><th>SPK</th><th>Product</th><th class="num">Crew</th><th class="num">Runtime</th><th class="num">Man-Hours</th><th class="num">Prop. Target</th><th class="num">Actual Nett</th><th class="num col-sim-highlight">MH / kg</th><th>Action</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>S${r.shift}</td><td class="wrap-col"><strong>Op:</strong> ${escapeHtml(r.op)}<br/><strong>Hlp:</strong> ${escapeHtml(r.helper)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.directOps}</td><td class="num">${r.runtime}</td><td class="num">${fmtNum(r.manHours, 1)}</td><td class="num">${fmtNum(r.targetKg, 1)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num col-sim-highlight"><strong>${fmtNum(r.manHourPerKg, 4)}</strong></td>${actionCell(r.origIdx)}</tr>`).join("");
   } else if (group === "dt") {
     head.innerHTML = `<tr><th>Date</th><th>Shift</th><th>Coordinator</th><th>SPK</th><th class="num">Proc LT</th><th class="num">CO LT</th><th class="num">LT (%)</th><th class="num">Maint DT</th><th class="num">Ord DT</th><th class="num">MP DT</th><th class="num">Ext DT</th><th class="num">Total DT</th><th class="num">DT (%)</th><th>Action</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>S${r.shift}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td class="num">${r.procLt}</td><td class="num">${r.coLt}</td><td class="num">${fmtPct(r.ltPct)}</td><td class="num">${r.maintDt}</td><td class="num">${r.ordDt}</td><td class="num">${r.mpDt}</td><td class="num">${r.extDt}</td><td class="num"><strong>${r.totalDt}</strong></td><td class="num">${fmtPct(r.dtPct)}</td>${actionCell(r.origIdx)}</tr>`).join("");
@@ -3123,11 +3862,54 @@ function renderDailyReport() {
 }
 
 function renderKapasitasPage() {
-  const pln = state.hpp.plnRate, activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L, activeCalc = calcFormulation(state.activeLayerKey, activeForm);
-  document.getElementById("capLineBody").innerHTML = LINES_DB.map((l) => { const isAct = l.status === "ACTIVE", effOut = isAct ? activeCalc.output : l.activeOut; return `<tr><td><strong>${l.name}</strong></td><td><span class="pill ${isAct ? "pill-success" : "pill-info"}">${l.status}</span></td><td>${l.model}</td><td>${l.layer}</td><td class="num">${fmtNum(l.width)}</td><td class="num"><strong>${fmtNum(l.maxSpeed)}</strong></td><td class="num">${fmtNum(l.maxCap)}</td><td class="num"><strong>${fmtNum(effOut, 1)}</strong></td><td class="num">${fmtNum(l.kw)}</td><td class="num">${fmtNum(l.hours)}</td><td class="num">${fmtNum(isAct ? effOut * 22 : 0)}</td><td class="num"><strong>${fmtNum(isAct ? effOut * l.hours : 0)}</strong></td></tr>`; }).join("");
-  document.getElementById("capExpansionBody").innerHTML = [["Current (Line 1)", 1, 250, 5.5, 143.0, 145.9, 145, 0.099, "Initial active condition"], ["Expansion Phase 1 (L1+L2)", 2, 590, 13.0, 337.5, 344.0, 290, 0.197, "Dedicated L1 & L2"], ["Expansion Phase 2 (L1–L3)", 3, 930, 20.5, 532.0, 541.4, 435, 0.296, "Full 3 shifts"], ["Full Expansion (L1–L4)", 4, 1360, 29.9, 777.9, 790.4, 615, 0.418, "Verify 1.730 kVA transformer"]].map((s) => `<tr><td><strong>${s[0]}</strong></td><td class="num">${s[1]}</td><td class="num">${fmtNum(s[2])}</td><td class="num">${fmtNum(s[3], 1)}</td><td class="num"><strong>${fmtNum(s[4], 1)}</strong></td><td class="num">${fmtNum(s[5], 1)}</td><td class="num">${fmtNum(s[6])} kW</td><td class="num"><span class="pill pill-burgundy">${fmtPct(s[7])}</span></td><td class="wrap-col">${s[8]}</td></tr>`).join("");
-  document.getElementById("capFohBody").innerHTML = LINES_DB.map((l) => { const elecHr = l.kw * pln, totalFohMo = elecHr * l.hours + l.operators * 4800000 + l.indirect + l.maint + l.depr + l.overhead; return `<tr><td><strong>${l.name}</strong></td><td class="num">${fmtPct(l.waste)}</td><td class="num">${l.operators}</td><td class="num">${fmtRp(l.indirect)}</td><td class="num">${fmtRp(l.maint)}</td><td class="num">${fmtRp(l.depr)}</td><td class="num">${fmtRp(l.overhead)}</td><td class="num">${fmtRp(l.pack)}</td><td class="num">${fmtRp(elecHr)}</td><td class="num">${fmtRp(totalFohMo)}</td><td class="num"><strong>${fmtRp((totalFohMo / l.hours) / l.activeOut)}</strong></td></tr>`; }).join("");
-  document.getElementById("capMachineSpecs").innerHTML = [["General", "Machine Model", "XHD-65/90/65-1850", "Max Speed 150 mpm / Max 350 kg/hr"], ["General", "Effective Width", "1.500 mm (3 × 500 mm)", "Die Width 1.850 mm"], ["Extruder A", "Screw / L:D", "Ø 65 mm / 30:1", "Max 78 kg/hr"], ["Extruder B", "Screw / L:D", "Ø 90 mm / 30:1", "Max 194 kg/hr"], ["Extruder C", "Screw / L:D", "Ø 65 mm / 30:1", "Max 78 kg/hr"], ["Utilities", "PLN Transformer", "1.730 kVA (20 kV)", "Chiller 3×10 HP"]].map(([cat, title, val, note]) => `<div class="spec-card"><div class="spec-cat">${cat}</div><h4>${title}</h4><div class="spec-val">${val}</div><div class="spec-note">${note}</div></div>`).join("");
+  const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L, activeCalc = calcFormulation(state.activeLayerKey, activeForm);
+  const lineBody = document.getElementById("capLineBody");
+  if (lineBody) {
+    lineBody.innerHTML = LINES_DB.map((l) => {
+      const isAct = l.status === "ACTIVE", effOut = isAct ? activeCalc.output : l.activeOut;
+      return `<tr><td><strong>${l.name}</strong></td><td><span class="pill ${isAct ? "pill-success" : "pill-info"}">${l.status}</span></td><td>${l.model}</td><td>${l.layer}</td><td class="num">${fmtNum(l.width)}</td><td class="num"><strong>${fmtNum(l.maxSpeed)}</strong></td><td class="num">${fmtNum(l.maxCap)}</td><td class="num"><strong>${fmtNum(effOut, 1)}</strong></td><td class="num">${fmtNum(l.kw)}</td><td class="num">${fmtNum(l.hours)}</td><td class="num">${fmtNum(isAct ? effOut * 22 : 0)}</td><td class="num"><strong>${fmtNum(isAct ? effOut * l.hours : 0)}</strong></td></tr>`;
+    }).join("");
+  }
+  const expBody = document.getElementById("capExpansionBody");
+  if (expBody) {
+    expBody.innerHTML = [
+      ["Current (Line 1)", 1, 250, 5.5, 143.0, 145.9, 145, 0.099, "Initial active condition"],
+      ["Expansion Phase 1 (L1+L2)", 2, 590, 13.0, 337.5, 344.0, 290, 0.197, "Dedicated L1 & L2"],
+      ["Expansion Phase 2 (L1–L3)", 3, 930, 20.5, 532.0, 541.4, 435, 0.296, "Full 3 shifts"],
+      ["Full Expansion (L1–L4)", 4, 1360, 29.9, 777.9, 790.4, 615, 0.418, "Verify 1.730 kVA transformer"]
+    ].map((s) => `<tr><td><strong>${s[0]}</strong></td><td class="num">${s[1]}</td><td class="num">${fmtNum(s[2])}</td><td class="num">${fmtNum(s[3], 1)}</td><td class="num"><strong>${fmtNum(s[4], 1)}</strong></td><td class="num">${fmtNum(s[5], 1)}</td><td class="num">${fmtNum(s[6])} kW</td><td class="num"><span class="pill pill-burgundy">${fmtPct(s[7])}</span></td><td class="wrap-col">${s[8]}</td></tr>`).join("");
+  }
+  // Section C: Operational Standards (Zero Rupiah — replaces capFohBody)
+  const opsBody = document.getElementById("capOpsBody");
+  if (opsBody) {
+    opsBody.innerHTML = LINES_DB.map((l) => {
+      const effOut = l.status === "ACTIVE" ? activeCalc.output : l.activeOut;
+      const crew = l.crewPerShift || 3;
+      const kwhTon = effOut > 0 ? l.kw / (effOut / 1000) : 0;
+      const stdMhKg = effOut > 0 ? crew / effOut : 0;
+      return `<tr>
+        <td><strong>${l.name}</strong></td>
+        <td class="num">${fmtPct(l.waste)}</td>
+        <td class="num">${crew} org</td>
+        <td class="num">${l.operators} org</td>
+        <td class="num"><strong>${fmtNum(effOut, 1)}</strong></td>
+        <td class="num">${fmtNum(l.kw)} kW</td>
+        <td class="num">${fmtNum(kwhTon, 1)} kWh/T</td>
+        <td class="num col-sim-highlight"><strong>${fmtNum(stdMhKg, 4)} MH/kg</strong></td>
+      </tr>`;
+    }).join("");
+  }
+  const specGrid = document.getElementById("capMachineSpecs");
+  if (specGrid) {
+    specGrid.innerHTML = [
+      ["General", "Machine Model", "XHD-65/90/65-1850", "Max Speed 150 mpm / Max 350 kg/hr"],
+      ["General", "Effective Width", "1.500 mm (3 × 500 mm)", "Die Width 1.850 mm"],
+      ["Extruder A", "Screw / L:D", "Ø 65 mm / 30:1", "Max 78 kg/hr"],
+      ["Extruder B", "Screw / L:D", "Ø 90 mm / 30:1", "Max 194 kg/hr"],
+      ["Extruder C", "Screw / L:D", "Ø 65 mm / 30:1", "Max 78 kg/hr"],
+      ["Utilities", "PLN Transformer", "1.730 kVA (20 kV)", "Chiller 3×10 HP"]
+    ].map(([cat, title, val, note]) => `<div class="spec-card"><div class="spec-cat">${cat}</div><h4>${title}</h4><div class="spec-val">${val}</div><div class="spec-note">${note}</div></div>`).join("");
+  }
 }
 
 function renderPpicPlanningPage() {
@@ -3187,7 +3969,7 @@ function openJobOrderModal(jo = null) {
   document.getElementById("joCustomer").value = jo ? jo.customer : ""; document.getElementById("joProduct").value = jo ? jo.product : (getAllKnownProducts()[0] || PRODUCT_CATALOG[0]);
   document.getElementById("joLine").value = jo ? jo.line : "Line 1"; document.getElementById("joMicron").value = jo ? jo.micron : parseMicronFromProduct(document.getElementById("joProduct").value);
   document.getElementById("joWidth").value = jo ? jo.width : 500; document.getElementById("joLength").value = jo ? jo.length : 300; document.getElementById("joQtyRolls").value = jo ? jo.qtyRolls : 600;
-  document.getElementById("joMarginPct").value = jo ? resolveMarginPct(jo.customer, jo.product, jo.marginPct) : (state.hpp.defaultMarginPct ?? 15);
+  document.getElementById("joMarginPct").value = jo ? resolveMarginPct(jo.customer, jo.product, jo.marginPct) : (state.hpp.defaultMaxMarginPct ?? 20);
   const today = getLocalTodayStr(); document.getElementById("joScheduleDate").value = jo ? jo.scheduleDate : today; document.getElementById("joDueDate").value = jo ? jo.dueDate : today;
   document.getElementById("joNotes").value = jo ? (jo.notes || "") : ""; document.getElementById("jobOrderModal").classList.add("open");
 }
@@ -3375,7 +4157,7 @@ function addStyledSheet(wb, sheetName, title, subtitle, headers, rows, opts = {}
       const c = row.getCell(cIdx + 1); c.value = val; c.font = { name: "Calibri", size: 10, bold: isTotal, color: { argb: isTotal ? "FF450D1D" : "FF1F171A" } };
       if (isTotal) { c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF9EAEE" } }; c.border = { top: { style: "medium", color: { argb: "FF7A1C35" } }, bottom: { style: "double", color: { argb: "FF450D1D" } } }; }
       else { if (rIdx % 2 === 1) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDF6F8" } }; c.border = { bottom: { style: "thin", color: { argb: "FFE9DDE1" } } }; }
-      if (typeof val === "number") { c.alignment = { vertical: "middle", horizontal: "right" }; c.numFmt = opts.rpCols?.includes(cIdx) ? '"Rp "#,##0' : opts.pctCols?.includes(cIdx) ? "0.0%" : opts.decCols?.includes(cIdx) ? "#,##0.00" : "#,##0"; }
+      if (typeof val === "number") { c.alignment = { vertical: "middle", horizontal: "right" }; c.numFmt = opts.rpCols?.includes(cIdx) ? '"Rp "#,##0' : opts.pctCols?.includes(cIdx) ? "0.0%" : opts.dec4Cols?.includes(cIdx) ? "0.0000" : opts.decCols?.includes(cIdx) ? "#,##0.00" : "#,##0"; }
       else c.alignment = { vertical: "middle", horizontal: "left" };
     });
     row.height = 20;
@@ -3394,12 +4176,37 @@ async function downloadExcelJsWorkbook(wb, filename) {
   showToast("success", "Excel Ready", `${filename} berhasil diunduh.`);
 }
 
+/* DASHBOARD EXCEL (ZERO RUPIAH — MAN-HOUR/KG + WASTE SUPPORTING) */
 function appendDashboardSheet(wb) {
   const from = document.getElementById("dashDateFrom")?.value || "", to = document.getElementById("dashDateTo")?.value || "", line = document.getElementById("dashLineFilter")?.value || "Line 1";
-  const m = computeProductionMetrics(from, to, line), activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L, liveHpp = calcFohAndHpp(state.activeLayerKey, activeForm).prodHppAllIn;
-  const rows = Object.entries(m.prodMap).map(([name, d]) => [name, d.qty, +(d.nett / 1000).toFixed(2), d.runtime, Math.round(d.target), Math.round(d.nett), d.target > 0 ? d.nett / d.target : 0, d.nett > 0 ? d.waste / d.nett : 0, Math.round(liveHpp), Math.round(d.nett * liveHpp)]);
-  rows.push(["TOTAL", m.totQty, +(m.totNett / 1000).toFixed(2), m.totRun, Math.round(m.totTarget), Math.round(m.totNett), m.eff, m.wastePct, Math.round(liveHpp), Math.round(m.totNett * liveHpp)]);
-  addStyledSheet(wb, "1_Production_Dashboard", "PRODUCTION KPI DASHBOARD", `Filter: ${line} (${from} to ${to}) | OEE: ${fmtPct(m.oee)}`, ["Product", "Qty (Rolls)", "Nett (Ton)", "Runtime (min)", "Target (kg)", "Nett (kg)", "Efficiency", "Waste %", "Prod. HPP / kg", "Total HPP (Rp)"], rows, { numCols: [1, 2, 3, 4, 5, 6, 7, 8, 9], decCols: [2], pctCols: [6, 7], rpCols: [8, 9], totalRowIndex: rows.length - 1 });
+  const m = computeProductionMetrics(from, to, line);
+  const rows = Object.entries(m.prodMap).map(([name, d]) => [
+    name, d.qty, Math.round(d.target), Math.round(d.nett), +(d.nett / 1000).toFixed(2),
+    d.runtime, d.target > 0 ? d.nett / d.target : 0, d.nett > 0 ? d.waste / d.nett : 0,
+    d.wasteSupport, +d.kwh.toFixed(1), d.nett > 0 ? +(d.manHours / d.nett).toFixed(4) : 0
+  ]);
+  rows.push([
+    "TOTAL", m.totQty, Math.round(m.totTarget), Math.round(m.totNett), +(m.totNett / 1000).toFixed(2),
+    m.totRun, m.eff, m.wastePct, m.totWasteSupport, +m.totKwh.toFixed(1), +m.manHourPerKg.toFixed(4)
+  ]);
+  addStyledSheet(wb, "1_Production_Dashboard", "PRODUCTION KPI DASHBOARD (NON-FINANCIAL)", `Filter: ${line} (${from} to ${to}) | OEE: ${fmtPct(m.oee)} | MH/kg: ${fmtNum(m.manHourPerKg, 4)}`, ["Product", "Qty (Rolls)", "Target (kg)", "Actual Nett (kg)", "Nett (Ton)", "Runtime (min)", "Efficiency", "Waste Resin %", "Waste Supporting (pcs)", "Power (kWh)", "Man-Hour / kg"], rows, { numCols: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], decCols: [4, 9], pctCols: [6, 7], dec4Cols: [10], totalRowIndex: rows.length - 1 });
+}
+
+function appendTargetKapasitasSheet(wb) {
+  const d = computeTargetKapasitasData();
+  const rows = d.productRows.map((r) => [r.category, r.name, r.layerKey, r.thickness, +r.density.toFixed(3), r.speed, +r.cap100.toFixed(1), +r.targetHr.toFixed(1), Math.round(r.targetShift), Math.round(r.targetDay), +r.targetMonthTon.toFixed(2)]);
+  addStyledSheet(wb, "Target_Kapasitas", "TARGET KAPASITAS PER PRODUK", `Speed: ${d.speed} m/min | Target: ${d.targetPct}% | Eff. Width: ${d.effWidth} mm`, ["Category", "Product / Formula", "Layer", "Micron", "Density", "Speed (mpm)", "100% Cap (kg/h)", `Target ${d.targetPct}% (kg/h)`, "Target / Shift (kg)", "Target / Day (kg)", "Target / Month (Ton)"], rows, { numCols: [3, 4, 5, 6, 7, 8, 9, 10], decCols: [4, 6, 7, 10] });
+}
+
+function appendMarketingCalcSheet(wb) {
+  const c = computeMarketingCalc();
+  const rows = [
+    ["Harga Terendah / Floor (Excl. PPN)", Math.round(c.sellMinExclKg), Math.round(c.sellMinExclKg * c.netRoll), Math.round(c.sellMinExclKg * c.batchKg), `Margin Floor ${c.marginRange.minMarginPct}%`],
+    ["Harga Target / Tertinggi (Excl. PPN)", Math.round(c.sellMaxExclKg), Math.round(c.sellMaxExclKg * c.netRoll), Math.round(c.sellMaxExclKg * c.batchKg), `Margin Target ${c.marginRange.maxMarginPct}%`],
+    [`Harga Terendah / Floor (Incl. PPN ${c.vatRate}%)`, Math.round(c.sellMinInclKg), Math.round(c.sellMinInclKg * c.netRoll), Math.round(c.sellMinInclKg * c.batchKg), "Batas Bawah + PPN"],
+    [`Harga Target / Tertinggi (Incl. PPN ${c.vatRate}%)`, Math.round(c.sellMaxInclKg), Math.round(c.sellMaxInclKg * c.netRoll), Math.round(c.sellMaxInclKg * c.batchKg), "Penawaran Rekomendasi + PPN"]
+  ];
+  addStyledSheet(wb, "Calculator_Marketing", "CALCULATOR MARKETING QUOTATION", `Customer: ${c.customer} | ${c.recipe} | ${c.thickness}µm × ${c.rollWidth}mm | Batch: ${c.batchKg} kg | Cap 70%: ${fmtNum(c.capKgHr70, 1)} kg/h (${c.speed70} mpm) | Waste: 5%`, ["Komponen Harga Jual", "Per kg (Rp)", "Per Roll (Rp)", `Per Batch ${c.batchKg} kg (Rp)`, "Keterangan"], rows, { numCols: [1, 2, 3], rpCols: [1, 2, 3] });
 }
 
 function appendExecCostReportSheets(wb) {
@@ -3413,7 +4220,7 @@ function appendProdCostReportSheets(wb) {
   const d = computeCostReportData("PROD");
   const r1 = d.periodRows.map((p) => [p.key, p.logs, p.rolls, +(p.nettKg / 1000).toFixed(2), +p.wasteKg.toFixed(1), Math.round(p.resinWaste), Math.round(p.fohDaily), Math.round(p.indCost), Math.round(p.hpp), Math.round(p.nettKg > 0 ? p.hpp / p.nettKg : 0)]);
   r1.push(["TOTAL ACTUAL", d.totLogs, d.totRolls, +(d.totNettKg / 1000).toFixed(2), +d.totWasteKg.toFixed(1), Math.round(d.totResinWaste), Math.round(d.totFohDaily), Math.round(d.totFohFixed), Math.round(d.totHpp), Math.round(d.totNettKg > 0 ? d.totHpp / d.totNettKg : 0)]);
-  addStyledSheet(wb, "3_Prod_Cost_Report", "PRODUCTION COST REPORT (KPI ONLY)", `Production Dept Scope | ${d.from || "All"} to ${d.to || "All"}`, ["Period", "Logs", "Rolls", "Nett (Ton)", "Waste (kg)", "Resin+Waste (Rp)", "Daily Conv. (Rp)", "Prod. Indirect (Rp)", "Total Prod. HPP (Rp)", "Prod. HPP / kg"], r1, { numCols: [1, 2, 3, 4, 5, 6, 7, 8, 9], decCols: [3, 4], rpCols: [5, 6, 7, 8, 9], totalRowIndex: r1.length - 1 });
+  addStyledSheet(wb, "3_Prod_Cost_Report", "PRODUCTION COST REPORT (EXEC SCOPE)", `Production Cost Scope | ${d.from || "All"} to ${d.to || "All"}`, ["Period", "Logs", "Rolls", "Nett (Ton)", "Waste (kg)", "Resin+Waste (Rp)", "Daily Conv. (Rp)", "Prod. Indirect (Rp)", "Total Prod. HPP (Rp)", "Prod. HPP / kg"], r1, { numCols: [1, 2, 3, 4, 5, 6, 7, 8, 9], decCols: [3, 4], rpCols: [5, 6, 7, 8, 9], totalRowIndex: r1.length - 1 });
 }
 
 function appendCatalogSheet(wb) {
@@ -3422,8 +4229,13 @@ function appendCatalogSheet(wb) {
 }
 
 function appendDailyReportSheet(wb) {
-  const rows = state.dailyReports.map((raw) => { const r = normalizeDailyReport(raw); return [r.date, r.line, `Shift ${r.shift}`, r.coord, r.op, r.helper, r.directOps, r.spk, r.product, r.thickness, r.speed, r.qty, Math.round((r.gross - r.core) * r.qty), r.waste, r.runtime, r.maintDt, r.problem]; });
-  addStyledSheet(wb, "5_Daily_Report", "DAILY PRODUCTION REPORT", "Shift Production Logs", ["Date", "Line", "Shift", "Coordinator", "Operators", "Helpers", "Direct Crew", "SPK", "Product", "Micron", "Speed (mpm)", "Qty Rolls", "Nett (kg)", "Waste (kg)", "Runtime (min)", "Maint DT (min)", "Main Problems"], rows, { numCols: [6, 9, 10, 11, 12, 13, 14, 15] });
+  const rows = state.dailyReports.map((raw) => {
+    const r = normalizeDailyReport(raw);
+    const nett = Math.max(0, (r.gross - r.core) * r.qty);
+    const mhKg = nett > 0 ? +(calcLogManHours(r) / nett).toFixed(4) : 0;
+    return [r.date, r.line, `Shift ${r.shift}`, r.coord, r.op, r.helper, r.directOps, r.spk, r.product, r.thickness, r.speed, r.qty, Math.round(nett), r.waste, r.wasteSupport, mhKg, r.runtime, r.maintDt, r.problem];
+  });
+  addStyledSheet(wb, "5_Daily_Report", "DAILY PRODUCTION REPORT", "Shift Production Logs (+ Waste Supporting & Man-Hour/kg)", ["Date", "Line", "Shift", "Coordinator", "Operators", "Helpers", "Direct Crew", "SPK", "Product", "Micron", "Speed (mpm)", "Qty Rolls", "Nett (kg)", "Waste Resin (kg)", "Waste Supporting (pcs)", "Man-Hour / kg", "Runtime (min)", "Maint DT (min)", "Main Problems"], rows, { numCols: [6, 9, 10, 11, 12, 13, 14, 15, 16, 17], dec4Cols: [15] });
 }
 
 function appendCostRefSheet(wb) {
@@ -3433,7 +4245,7 @@ function appendCostRefSheet(wb) {
 }
 
 function appendCustomerMarginSheet(wb) {
-  addStyledSheet(wb, "7_Customer_Margin", "CUSTOMER & PRODUCT MARGIN MATRIX", `Default Fallback: ${state.hpp.defaultMarginPct ?? 15}%`, ["Customer Name", "Product Scope", "Target Margin %", "Notes"], state.customerMargins.map((c) => [c.customer, c.product, c.marginPct / 100, c.notes || "-"]), { numCols: [2], pctCols: [2] });
+  addStyledSheet(wb, "7_Customer_Margin", "CUSTOMER & PRODUCT MARGIN RANGE MATRIX", `Default Director Range: ${state.hpp.defaultMinMarginPct ?? 10}% – ${state.hpp.defaultMaxMarginPct ?? 20}%`, ["Customer Name", "Product Scope", "Margin Floor (Min %)", "Margin Target (Max %)", "Director Notes"], state.customerMargins.map((c) => { const cm = normalizeCustomerMargin(c); return [cm.customer, cm.product, cm.minMarginPct / 100, cm.maxMarginPct / 100, cm.notes || "-"]; }), { numCols: [2, 3], pctCols: [2, 3] });
 }
 
 function appendPpicPlanningSheet(wb) {
@@ -3453,12 +4265,14 @@ function appendMaintSheets(wb) {
 async function exportSingleMenuExcel(menuKey) {
   if (typeof ExcelJS === "undefined") { showToast("warning", "ExcelJS Missing", "Library ExcelJS belum termuat."); return; }
   const wb = new ExcelJS.Workbook(), today = getLocalTodayStr();
-  if (menuKey === "dashboard") { appendDashboardSheet(wb); await downloadExcelJsWorkbook(wb, `SPS_Dashboard_${today}.xlsx`); }
+  if (menuKey === "dashboard") { appendDashboardSheet(wb); await downloadExcelJsWorkbook(wb, `SPS_Production_Dashboard_${today}.xlsx`); }
+  else if (menuKey === "target-kapasitas") { appendTargetKapasitasSheet(wb); await downloadExcelJsWorkbook(wb, `SPS_Target_Kapasitas_${today}.xlsx`); }
+  else if (menuKey === "mkt-calc") { appendMarketingCalcSheet(wb); await downloadExcelJsWorkbook(wb, `SPS_Calculator_Marketing_${today}.xlsx`); }
   else if (menuKey === "exec-cost") { appendExecCostReportSheets(wb); await downloadExcelJsWorkbook(wb, `SPS_Executive_Conversion_Cost_${today}.xlsx`); }
   else if (menuKey === "cost-report") { appendProdCostReportSheets(wb); await downloadExcelJsWorkbook(wb, `SPS_Production_Cost_Report_${today}.xlsx`); }
   else if (menuKey === "simulasi") {
     const lk = state.activeLayerKey, formObj = lk === "3L" ? state.form3L : state.form5L, f = calcFormulation(lk, formObj);
-    addStyledSheet(wb, "Formulation_Sim", `FORMULATION SIMULATION (${lk})`, `[${formObj.category || "HG"}] ${formObj.recipe}`, ["Resin / Additive", "Price (Rp/kg)", "Layer A %", "Layer B %", "Layer C %", "Weighted %", "Batch (kg)", "Cost / kg (Rp)"], f.items.map((it) => [it.name, it.price, it.a, it.b, it.c, it.weighted, +it.batchKg.toFixed(1), Math.round(it.costPerKg)]), { numCols: [1, 2, 3, 4, 5, 6, 7], rpCols: [1, 7], pctCols: [2, 3, 4, 5], decCols: [6] });
+    addStyledSheet(wb, "Formulation_Sim", `FORMULATION SIMULATION (${lk} — TECHNICAL)`, `[${formObj.category || "HG"}] ${formObj.recipe}`, ["Resin / Additive", "Layer A %", "Layer B %", "Layer C %", "Weighted %", "Batch Req (kg)", "Rate (kg/h)"], f.items.map((it) => [it.name, it.a, it.b, it.c, it.weighted, +it.batchKg.toFixed(1), +(it.weighted * f.output).toFixed(1)]), { numCols: [1, 2, 3, 4, 5, 6], pctCols: [1, 2, 3, 4], decCols: [5, 6] });
     await downloadExcelJsWorkbook(wb, `SPS_Formulation_${lk}_${today}.xlsx`);
   }
   else if (menuKey === "customer-margin") { appendCustomerMarginSheet(wb); await downloadExcelJsWorkbook(wb, `SPS_Customer_Margin_${today}.xlsx`); }
@@ -3480,7 +4294,8 @@ async function exportInvExcel(type) {
 async function exportFullExecutiveExcel() {
   if (typeof ExcelJS === "undefined") return;
   const wb = new ExcelJS.Workbook(); wb.creator = "PT Surya Packaging Sentosa — MES"; wb.created = new Date();
-  appendDashboardSheet(wb); appendExecCostReportSheets(wb); appendProdCostReportSheets(wb); appendCatalogSheet(wb);
+  appendDashboardSheet(wb); appendTargetKapasitasSheet(wb); appendMarketingCalcSheet(wb);
+  appendExecCostReportSheets(wb); appendProdCostReportSheets(wb); appendCatalogSheet(wb);
   appendDailyReportSheet(wb); appendCostRefSheet(wb); appendCustomerMarginSheet(wb); appendPpicPlanningSheet(wb);
   appendInventorySheet(wb, "rm", "9A_Stock_RM", "PPIC — RAW MATERIAL STOCK");
   appendInventorySheet(wb, "aux", "9B_Stock_Aux", "PPIC — BAHAN PEMBANTU STOCK");
@@ -3522,8 +4337,9 @@ function downloadJsonTemplate(rows, sheetName, filename) {
 ============================================================================ */
 function refreshAllCalculatedViews() {
   ensureValidActiveRecipes(); syncProductSelectOptions(); applyLanguage();
-  renderSidebarTonnage(); renderHomeMetrics(); renderDashboard();
-  renderFormulationSimulationPage(); renderExecCostReportPage(); renderCostReportPage();
+  renderSidebarTonnage(); renderDashboard(); renderTargetKapasitasPage();
+  renderFormulationSimulationPage(); renderMarketingCalcPage();
+  renderExecCostReportPage(); renderCostReportPage();
   renderCustomerMarginPage(); renderHppPage(); renderDatabaseQc(); renderDailyReport(); renderKapasitasPage();
   renderPpicPlanningPage(); renderPpicInventoryPage("rm"); renderPpicInventoryPage("aux"); renderPpicFgPage(); renderPpicInventoryPage("tech");
   renderMaintBbkPage(); renderMaintSchedulePage(); updateLockIcons();
@@ -3544,6 +4360,8 @@ function setupEvents() {
   document.getElementById("btnHomeExportFull")?.addEventListener("click", exportFullExecutiveExcel);
   document.getElementById("btnExportExecCostReport")?.addEventListener("click", () => exportSingleMenuExcel("exec-cost"));
   document.getElementById("btnExportDashboard")?.addEventListener("click", () => exportSingleMenuExcel("dashboard"));
+  document.getElementById("btnExportTargetKapasitas")?.addEventListener("click", () => exportSingleMenuExcel("target-kapasitas"));
+  document.getElementById("btnExportMktCalc")?.addEventListener("click", () => exportSingleMenuExcel("mkt-calc"));
   document.getElementById("btnExportSimulasi")?.addEventListener("click", () => exportSingleMenuExcel("simulasi"));
   document.getElementById("btnExportCostReport")?.addEventListener("click", () => exportSingleMenuExcel("cost-report"));
   document.getElementById("btnExportCm")?.addEventListener("click", () => exportSingleMenuExcel("customer-margin"));
@@ -3630,8 +4448,70 @@ function setupEvents() {
   document.getElementById("simLayerToggle3L")?.addEventListener("click", () => setActiveLayer("3L"));
   document.getElementById("simLayerToggle5L")?.addEventListener("click", () => setActiveLayer("5L"));
 
-  // Dashboard, Production Cost Report & Executive Cost Report Filters
-  ["dashDateFrom", "dashDateTo", "dashLineFilter"].forEach((id) => document.getElementById(id)?.addEventListener("change", () => { if (id !== "dashLineFilter") userTouchedDashDateFilter = true; renderHomeMetrics(); renderDashboard(); }));
+  // Production Dashboard Filters, "Hari Ini" & KPI Target Benchmarks
+  ["dashDateFrom", "dashDateTo", "dashLineFilter"].forEach((id) => document.getElementById(id)?.addEventListener("change", () => {
+    if (id !== "dashLineFilter") userTouchedDashDateFilter = true;
+    renderDashboard();
+  }));
+  document.getElementById("btnDashToday")?.addEventListener("click", () => {
+    const today = getLocalTodayStr();
+    const f = document.getElementById("dashDateFrom"), t = document.getElementById("dashDateTo");
+    if (f) f.value = today;
+    if (t) t.value = today;
+    userTouchedDashDateFilter = true;
+    renderDashboard();
+  });
+  const bindProdTarget = (id, key, label) => {
+    const el = document.getElementById(id); if (!el) return;
+    el.addEventListener("input", () => { state.prodTargets[key] = parseFloat(el.value) || 0; renderDashboard(); });
+    el.addEventListener("change", () => { state.prodTargets[key] = parseFloat(el.value) || 0; renderDashboard(); scheduleSaveConfigToFirebase(label); });
+  };
+  bindProdTarget("dashTargetManHour", "manHourKg", "Target Man-Hour/kg");
+  bindProdTarget("dashTargetEff", "effPct", "Target Efficiency %");
+  bindProdTarget("dashTargetWaste", "wastePct", "Target Waste Resin %");
+  bindProdTarget("dashTargetWasteSup", "wasteSupPct", "Target Waste Supporting %");
+
+  // Target Kapasitas Events
+  document.getElementById("tkLineFilter")?.addEventListener("change", (e) => {
+    const lineObj = LINES_DB.find((l) => l.name === e.target.value);
+    const wEl = document.getElementById("tkDieWidthInput");
+    if (lineObj && wEl) wEl.value = lineObj.width;
+    renderTargetKapasitasPage();
+  });
+  ["tkSpeedInput", "tkTargetPctInput", "tkDieWidthInput", "tkHoursDayInput", "tkDaysMonthInput", "tkSearch"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", renderTargetKapasitasPage);
+  });
+  ["tkCategoryFilter", "tkLayerFilter"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("change", renderTargetKapasitasPage);
+  });
+
+  // Calculator Marketing Events
+  const syncMktRecipeAndThickness = () => {
+    syncProductSelectOptions();
+    const lk = document.getElementById("mktLayer")?.value || "3L";
+    const rec = document.getElementById("mktRecipe")?.value || "";
+    const item = getCatalogItem(lk, rec);
+    const thEl = document.getElementById("mktThickness");
+    if (item?.thickness && thEl) thEl.value = item.thickness;
+    renderMarketingCalcPage();
+  };
+  document.getElementById("mktLayer")?.addEventListener("change", syncMktRecipeAndThickness);
+  document.getElementById("mktCategory")?.addEventListener("change", syncMktRecipeAndThickness);
+  document.getElementById("mktRecipe")?.addEventListener("change", () => {
+    const lk = document.getElementById("mktLayer")?.value || "3L";
+    const item = getCatalogItem(lk, document.getElementById("mktRecipe")?.value || "");
+    const thEl = document.getElementById("mktThickness");
+    if (item?.thickness && thEl) thEl.value = item.thickness;
+    renderMarketingCalcPage();
+  });
+  ["mktCustomer", "mktLine", "mktRollCalcMode"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("change", renderMarketingCalcPage);
+  });
+  ["mktBatchKg", "mktThickness", "mktRollWidth", "mktRollLength", "mktGrossRoll", "mktCoreWeight", "mktVatRate"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", renderMarketingCalcPage);
+  });
+
+  // Executive Cost Report & Production Cost Report Filters
   ["crPeriodMode", "crDateFrom", "crDateTo", "crLineFilter", "crJobFilter"].forEach((id) => document.getElementById(id)?.addEventListener("change", () => { if (id === "crDateFrom" || id === "crDateTo") userTouchedCrDateFilter = true; renderCostReportPage(); }));
   ["crPeriodSearch", "crJobSearch", "crFohSearch"].forEach((id) => document.getElementById(id)?.addEventListener("input", renderCostReportPage));
   ["crPeriodSort", "crJobCustomerFilter", "crJobProductFilter", "crJobStatusFilter", "crFohSort"].forEach((id) => document.getElementById(id)?.addEventListener("change", renderCostReportPage));
@@ -3640,35 +4520,55 @@ function setupEvents() {
   ["execCrPeriodSearch", "execCrJobSearch", "execCrFohSearch"].forEach((id) => document.getElementById(id)?.addEventListener("input", renderExecCostReportPage));
   ["execCrPeriodSort", "execCrJobCustomerFilter", "execCrJobProductFilter", "execCrJobStatusFilter", "execCrFohSort"].forEach((id) => document.getElementById(id)?.addEventListener("change", renderExecCostReportPage));
 
-  // Customer Margin Events
+  // Customer Margin Range Events (Min–Max Director Approval)
   document.getElementById("cmSearch")?.addEventListener("input", renderCustomerMarginPage);
   document.getElementById("btnOpenAddCustomerMargin")?.addEventListener("click", () => openCustomerMarginModal(null));
   document.getElementById("closeCustomerMarginModal")?.addEventListener("click", closeCustomerMarginModal);
   document.getElementById("cancelCustomerMarginModal")?.addEventListener("click", closeCustomerMarginModal);
-  document.getElementById("btnDlTplCm")?.addEventListener("click", () => downloadJsonTemplate([{ Customer: "CVT - PT. Sun Paper Source", Product: "ALL", Margin_Pct: 17, Notes: "Contract" }], "Customer_Margins", "Template_Customer_Margin.xlsx"));
+  document.getElementById("btnDlTplCm")?.addEventListener("click", () => downloadJsonTemplate([{ Customer: "CVT - PT. Sun Paper Source", Product: "ALL", Min_Margin_Pct: 12, Max_Margin_Pct: 17, Notes: "Approved by Director" }], "Customer_Margins", "Template_Customer_Margin_Range.xlsx"));
   document.getElementById("btnUploadCm")?.addEventListener("click", () => document.getElementById("uploadCmExcel")?.click());
   document.getElementById("uploadCmExcel")?.addEventListener("change", (e) => {
     const f = e.target.files?.[0]; if (!f) return;
     readExcelFileToJson(f, async (rows) => {
-      const parsed = rows.map((row) => { const nr = {}; Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; }); const customer = String(pickRowField(nr, ["customer", "customername", "pelanggan"], "")).trim(); return customer ? { customer, product: String(pickRowField(nr, ["product", "produk"], "ALL")).trim() || "ALL", marginPct: Number(pickRowField(nr, ["marginpct", "margin"], 15)) || 0, notes: String(pickRowField(nr, ["notes", "keterangan"], "")).trim() } : null; }).filter(Boolean);
+      const parsed = rows.map((row) => {
+        const nr = {}; Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; });
+        const customer = String(pickRowField(nr, ["customer", "customername", "pelanggan"], "")).trim();
+        if (!customer) return null;
+        const maxVal = Number(pickRowField(nr, ["maxmarginpct", "margintertinggi", "marginmax", "marginpct", "margin"], 18)) || 0;
+        const minVal = Number(pickRowField(nr, ["minmarginpct", "marginterendah", "marginmin", "floor"], Math.max(0, maxVal - 4))) || 0;
+        return { customer, product: String(pickRowField(nr, ["product", "produk"], "ALL")).trim() || "ALL", minMarginPct: Math.min(minVal, maxVal), maxMarginPct: Math.max(minVal, maxVal), marginPct: Math.max(minVal, maxVal), notes: String(pickRowField(nr, ["notes", "keterangan"], "")).trim() };
+      }).filter(Boolean);
       if (parsed.length) await batchSaveCustomerMarginsToFirebase(parsed);
     });
     e.target.value = "";
   });
-  document.getElementById("cmDefaultMargin")?.addEventListener("change", (e) => { state.hpp.defaultMarginPct = Math.min(80, Math.max(0, parseFloat(e.target.value) || 0)); refreshAllCalculatedViews(); scheduleSaveConfigToFirebase("Default Margin"); });
+  document.getElementById("cmDefaultMinMargin")?.addEventListener("change", (e) => {
+    const v = Math.min(80, Math.max(0, parseFloat(e.target.value) || 0));
+    state.hpp.defaultMinMarginPct = v;
+    if ((state.hpp.defaultMaxMarginPct ?? 20) < v) state.hpp.defaultMaxMarginPct = v;
+    syncStaticInputsFromState(); refreshAllCalculatedViews(); scheduleSaveConfigToFirebase("Default Min Margin");
+  });
+  document.getElementById("cmDefaultMaxMargin")?.addEventListener("change", (e) => {
+    const v = Math.min(80, Math.max(state.hpp.defaultMinMarginPct ?? 0, parseFloat(e.target.value) || 0));
+    state.hpp.defaultMaxMarginPct = v; state.hpp.defaultMarginPct = v;
+    syncStaticInputsFromState(); refreshAllCalculatedViews(); scheduleSaveConfigToFirebase("Default Max Margin");
+  });
   document.getElementById("cmNettDeduction")?.addEventListener("change", (e) => { state.hpp.nettDeductionPct = Math.min(50, Math.max(0, parseFloat(e.target.value) || 0)); renderExecCostReportPage(); scheduleSaveConfigToFirebase("Nett Deduction"); });
   document.getElementById("customerMarginForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const customer = document.getElementById("cmCustomerInput").value.trim(); if (!customer) return;
+    let minM = parseFloat(document.getElementById("cmMinMarginInput").value) || 0;
+    let maxM = parseFloat(document.getElementById("cmMaxMarginInput").value) || 0;
+    if (maxM < minM) { const tmp = minM; minM = maxM; maxM = tmp; }
     const btn = document.getElementById("saveCustomerMarginBtn"); btn.disabled = true;
-    await saveCustomerMarginToFirebase({ customer, product: document.getElementById("cmProductSelect").value || "ALL", marginPct: parseFloat(document.getElementById("cmMarginInput").value) || 0, notes: document.getElementById("cmNotesInput").value.trim() }, document.getElementById("cmEditId").value || null);
+    await saveCustomerMarginToFirebase({ customer, product: document.getElementById("cmProductSelect").value || "ALL", minMarginPct: minM, maxMarginPct: maxM, marginPct: maxM, notes: document.getElementById("cmNotesInput").value.trim() }, document.getElementById("cmEditId").value || null);
     btn.disabled = false; closeCustomerMarginModal();
   });
 
-  // Simulation Line & QC Target Inputs
+  // Simulation Line & QC Target Inputs (Technical Only)
   ["simLine", "qcTargetElong", "qcTargetTensile", "qcTargetDart", "qcTargetPuncture", "qcTargetCling"].forEach((id) => {
     const el = document.getElementById(id); if (!el) return;
-    el.addEventListener("input", updateSimCommercialOutputs); el.addEventListener("change", updateSimCommercialOutputs);
+    el.addEventListener("input", updateSimTechnicalOutputs); el.addEventListener("change", updateSimTechnicalOutputs);
   });
 
   // All Cost Reference Events
@@ -3693,7 +4593,7 @@ function setupEvents() {
   const bindHppParam = (id, setter, label) => {
     const el = document.getElementById(id); if (!el) return;
     el.addEventListener("input", () => { setter(el.value); updateHppLiveNumbers(false); });
-    el.addEventListener("change", () => { setter(el.value); renderHppPage(); renderCostReportPage(); renderExecCostReportPage(); scheduleSaveConfigToFirebase(label); });
+    el.addEventListener("change", () => { setter(el.value); renderHppPage(); renderMarketingCalcPage(); renderCostReportPage(); renderExecCostReportPage(); scheduleSaveConfigToFirebase(label); });
   };
   bindHppParam("hppHoursMonth", (v) => { state.hpp.hoursMonth = parseFloat(v) || 572; }, "Hours/Month");
   bindHppParam("hppPlnRate", (v) => { state.hpp.plnRate = parseFloat(v) || 1160; }, "PLN Rate");
@@ -3703,14 +4603,14 @@ function setupEvents() {
   bindHppParam("rateHl1", (v) => { state.hpp.laborRates.hl1 = parseFloat(v) || 109500; }, "HL1 Rate");
   bindHppParam("rateHl2", (v) => { state.hpp.laborRates.hl2 = parseFloat(v) || 131250; }, "HL2 Rate");
   bindHppParam("rateCustomDefault", (v) => { state.hpp.laborRates.custom = parseFloat(v) || 150000; }, "Custom Rate");
-  document.getElementById("hppIncludePackaging")?.addEventListener("change", (e) => { state.hpp.includePackaging = e.target.checked; renderHppPage(); renderCostReportPage(); renderExecCostReportPage(); scheduleSaveConfigToFirebase("Packaging Toggle"); });
+  document.getElementById("hppIncludePackaging")?.addEventListener("change", (e) => { state.hpp.includePackaging = e.target.checked; renderHppPage(); renderMarketingCalcPage(); renderCostReportPage(); renderExecCostReportPage(); scheduleSaveConfigToFirebase("Packaging Toggle"); });
   document.getElementById("btnAddMicronPower")?.addEventListener("click", () => {
     const m = Math.round(parseFloat(document.getElementById("newPowerMicron").value) || 0), s = Math.round(parseFloat(document.getElementById("newPowerSpeed").value) || 0), a = parseFloat(document.getElementById("newPowerAmpere").value) || 0;
     if (m < 8 || s < 10 || s > MAX_LINE_SPEED_MPM || a < 10) { showToast("warning", "Input Tidak Valid", "Cek Mikron, Speed (10-150), dan Ampere."); return; }
     state.hpp.micronSpeedAmperes[makeMicronSpeedKey(m, s)] = a;
     if (s === MAX_LINE_SPEED_MPM) state.hpp.micronAmperes[String(m)] = a;
     document.getElementById("newPowerMicron").value = ""; document.getElementById("newPowerSpeed").value = ""; document.getElementById("newPowerAmpere").value = "";
-    renderHppPage(); scheduleSaveConfigToFirebase(`Ampere ${m}µm @ ${s} mpm`);
+    renderHppPage(); renderMarketingCalcPage(); scheduleSaveConfigToFirebase(`Ampere ${m}µm @ ${s} mpm`);
   });
   document.getElementById("newIndTier")?.addEventListener("change", (e) => {
     const salEl = document.getElementById("newIndSalary"); if (!salEl) return;
@@ -3719,7 +4619,7 @@ function setupEvents() {
   document.getElementById("btnAddIndirectRole")?.addEventListener("click", () => {
     const role = (document.getElementById("newIndRole").value || "").trim(); if (!role) return;
     state.hpp.indirectRoles.push({ id: `ind_${Date.now()}`, role, scope: document.getElementById("newIndScope")?.value || "FACTORY", tier: document.getElementById("newIndTier").value || "CUSTOM", customSalary: Math.max(0, parseFloat(document.getElementById("newIndSalary").value) || 0) });
-    document.getElementById("newIndRole").value = ""; renderHppPage(); renderCostReportPage(); renderExecCostReportPage(); scheduleSaveConfigToFirebase(`Add Indirect ${role}`);
+    document.getElementById("newIndRole").value = ""; renderHppPage(); renderMarketingCalcPage(); renderCostReportPage(); renderExecCostReportPage(); scheduleSaveConfigToFirebase(`Add Indirect ${role}`);
   });
 
   // Formula Catalog, Daily Report, PPIC & Maintenance Events
@@ -3746,7 +4646,7 @@ function setupEvents() {
   document.getElementById("drSearch")?.addEventListener("input", renderDailyReport);
   document.getElementById("drShiftFilter")?.addEventListener("change", renderDailyReport);
   document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tab) => tab.addEventListener("click", () => { document.querySelectorAll("#drColumnTabs .pill-tab").forEach((t) => t.classList.remove("active")); tab.classList.add("active"); state.drColumnGroup = tab.dataset.group; renderDailyReport(); }));
-  document.getElementById("btnDlTplDr")?.addEventListener("click", () => downloadJsonTemplate([{ Date: getLocalTodayStr(), Line: "Line 1", Shift: 1, Coordinator: "BUDI SANTOSO", Operators: "ANDI PRATAMA", Helpers: "RIKI SAPUTRA", SPK: "SPK-1223-01", Product: "Hand Roll Stretch Film (17µm)", Thickness: 17, Speed: 150, Gross_kg: 2.5, Core_kg: 0.5, Qty_Rolls: 600, Waste_kg: 25, Runtime_min: 450, Maint_DT: 0, Problem: "Normal" }], "Daily_Report", "Template_Daily_Report.xlsx"));
+  document.getElementById("btnDlTplDr")?.addEventListener("click", () => downloadJsonTemplate([{ Date: getLocalTodayStr(), Line: "Line 1", Shift: 1, Coordinator: "BUDI SANTOSO", Operators: "ANDI PRATAMA", Helpers: "RIKI SAPUTRA", SPK: "SPK-1228-01", Product: "Hand Roll Stretch Film (17µm)", Thickness: 17, Speed: 150, Gross_kg: 2.5, Core_kg: 0.5, Qty_Rolls: 600, Waste_kg: 25, Waste_Support_pcs: 2, Runtime_min: 450, Maint_DT: 0, Problem: "Normal" }], "Daily_Report", "Template_Daily_Report.xlsx"));
   document.getElementById("btnUploadDr")?.addEventListener("click", () => document.getElementById("uploadDrExcel")?.click());
   document.getElementById("uploadDrExcel")?.addEventListener("change", (e) => {
     const f = e.target.files?.[0]; if (!f) return;
@@ -3754,7 +4654,7 @@ function setupEvents() {
       const list = rows.map((row) => {
         const nr = {}; Object.keys(row).forEach((k) => { nr[normalizeHeaderKey(k)] = row[k]; });
         const spk = String(pickRowField(nr, ["spk", "spkno", "joborder"], "")).trim(); if (!spk) return null;
-        return { date: parseExcelDateValue(pickRowField(nr, ["date", "tanggal"], getLocalTodayStr())), line: String(pickRowField(nr, ["line", "mesin"], "Line 1")), shift: parseInt(pickRowField(nr, ["shift"], 1), 10) || 1, coord: String(pickRowField(nr, ["coordinator", "coord"], "BUDI SANTOSO")), op: String(pickRowField(nr, ["operators", "op"], "ANDI PRATAMA")), helper: String(pickRowField(nr, ["helpers", "helper"], "RIKI SAPUTRA")), spk, product: String(pickRowField(nr, ["product", "produk"], PRODUCT_CATALOG[0])), thickness: Number(pickRowField(nr, ["thickness", "micron"], 17)) || 17, speed: Math.min(150, Number(pickRowField(nr, ["speed"], 150)) || 150), gross: Number(pickRowField(nr, ["grosskg", "gross"], 2.5)) || 2.5, core: Number(pickRowField(nr, ["corekg", "core"], 0.5)) || 0.5, qty: parseInt(pickRowField(nr, ["qtyrolls", "qty"], 0), 10) || 0, waste: Number(pickRowField(nr, ["wastekg", "waste"], 0)) || 0, runtime: parseInt(pickRowField(nr, ["runtimemin", "runtime"], 450), 10) || 0, maintDt: parseInt(pickRowField(nr, ["maintdt"], 0), 10) || 0, problem: String(pickRowField(nr, ["problem", "mainproblems"], "-")) };
+        return { date: parseExcelDateValue(pickRowField(nr, ["date", "tanggal"], getLocalTodayStr())), line: String(pickRowField(nr, ["line", "mesin"], "Line 1")), shift: parseInt(pickRowField(nr, ["shift"], 1), 10) || 1, coord: String(pickRowField(nr, ["coordinator", "coord"], "BUDI SANTOSO")), op: String(pickRowField(nr, ["operators", "op"], "ANDI PRATAMA")), helper: String(pickRowField(nr, ["helpers", "helper"], "RIKI SAPUTRA")), spk, product: String(pickRowField(nr, ["product", "produk"], PRODUCT_CATALOG[0])), thickness: Number(pickRowField(nr, ["thickness", "micron"], 17)) || 17, speed: Math.min(150, Number(pickRowField(nr, ["speed"], 150)) || 150), gross: Number(pickRowField(nr, ["grosskg", "gross"], 2.5)) || 2.5, core: Number(pickRowField(nr, ["corekg", "core"], 0.5)) || 0.5, qty: parseInt(pickRowField(nr, ["qtyrolls", "qty"], 0), 10) || 0, waste: Number(pickRowField(nr, ["wastekg", "wasteresin", "waste"], 0)) || 0, wasteSupport: Number(pickRowField(nr, ["wastesupportpcs", "wastesupporting", "wastesupport"], 0)) || 0, runtime: parseInt(pickRowField(nr, ["runtimemin", "runtime"], 450), 10) || 0, maintDt: parseInt(pickRowField(nr, ["maintdt"], 0), 10) || 0, problem: String(pickRowField(nr, ["problem", "mainproblems"], "-")) };
       }).filter(Boolean);
       if (list.length) await batchSaveDailyReportsToFirebase(list);
     });
@@ -3783,7 +4683,7 @@ function setupEvents() {
     const submitBtn = document.getElementById("saveReportBtn"); if (submitBtn) submitBtn.disabled = true;
     syncReportAmpereDefault();
     const editId = document.getElementById("mrEditId").value || null, editIdxStr = document.getElementById("mrEditIdx").value, isEdit = editIdxStr !== "";
-    const payloadReport = normalizeDailyReport({ date: document.getElementById("mrDate").value, line: document.getElementById("mrLine").value, shift: parseInt(document.getElementById("mrShift").value, 10), coord: document.getElementById("mrCoord").value, operators: collectCrewListValues("mrOperatorList"), helpers: collectCrewListValues("mrHelperList"), spk: document.getElementById("mrSpk").value, product: document.getElementById("mrProduct").value, thickness: parseFloat(document.getElementById("mrThickness").value) || 17, speed: Math.min(150, parseFloat(document.getElementById("mrSpeed").value) || 150), ampere: parseFloat(document.getElementById("mrAmpere").value) || 250, gross: parseFloat(document.getElementById("mrGross").value) || 0, core: parseFloat(document.getElementById("mrCore").value) || 0, qty: parseInt(document.getElementById("mrQty").value, 10) || 0, waste: parseFloat(document.getElementById("mrWaste").value) || 0, runtime: parseInt(document.getElementById("mrRuntime").value, 10) || 0, procLt: parseInt(document.getElementById("mrProcLt").value, 10) || 0, coLt: parseInt(document.getElementById("mrCoLt").value, 10) || 0, maintDt: parseInt(document.getElementById("mrMaintDt").value, 10) || 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: parseFloat(document.getElementById("mrCoeff").value) || 0.41, problem: document.getElementById("mrProblem").value || "-" });
+    const payloadReport = normalizeDailyReport({ date: document.getElementById("mrDate").value, line: document.getElementById("mrLine").value, shift: parseInt(document.getElementById("mrShift").value, 10), coord: document.getElementById("mrCoord").value, operators: collectCrewListValues("mrOperatorList"), helpers: collectCrewListValues("mrHelperList"), spk: document.getElementById("mrSpk").value, product: document.getElementById("mrProduct").value, thickness: parseFloat(document.getElementById("mrThickness").value) || 17, speed: Math.min(150, parseFloat(document.getElementById("mrSpeed").value) || 150), ampere: parseFloat(document.getElementById("mrAmpere").value) || 250, gross: parseFloat(document.getElementById("mrGross").value) || 0, core: parseFloat(document.getElementById("mrCore").value) || 0, qty: parseInt(document.getElementById("mrQty").value, 10) || 0, waste: parseFloat(document.getElementById("mrWaste").value) || 0, wasteSupport: parseInt(document.getElementById("mrWasteSupport")?.value, 10) || 0, runtime: parseInt(document.getElementById("mrRuntime").value, 10) || 0, procLt: parseInt(document.getElementById("mrProcLt").value, 10) || 0, coLt: parseInt(document.getElementById("mrCoLt").value, 10) || 0, maintDt: parseInt(document.getElementById("mrMaintDt").value, 10) || 0, ordDt: 0, mpDt: 0, extDt: 0, coeff: parseFloat(document.getElementById("mrCoeff").value) || 0.41, problem: document.getElementById("mrProblem").value || "-" });
     const saved = isEdit ? await updateDailyReportInFirebase(editId, parseInt(editIdxStr, 10), payloadReport) : await saveDailyReportToFirebase(payloadReport);
     if (submitBtn) submitBtn.disabled = false;
     if (!saved) return;
@@ -3798,7 +4698,7 @@ function setupEvents() {
   const syncJoMarginAuto = () => { const m = document.getElementById("joMarginPct"); if (m) m.value = resolveMarginPct(document.getElementById("joCustomer")?.value || "", document.getElementById("joProduct")?.value || ""); };
   document.getElementById("joCustomer")?.addEventListener("change", syncJoMarginAuto);
   document.getElementById("joProduct")?.addEventListener("change", (e) => { document.getElementById("joMicron").value = parseMicronFromProduct(e.target.value); syncJoMarginAuto(); });
-  document.getElementById("btnDlTplPpicPlan")?.addEventListener("click", () => downloadJsonTemplate([{ SPK: "SPK-1225-01", Customer: "CVT - PT. Sun Paper Source", Product: "Hand Roll Stretch Film (17µm)", Line: "Line 1", Micron: 17, Width_mm: 500, Length_m: 300, Order_Rolls: 600, Margin_Pct: 17, Schedule_Date: "2026-12-25", Due_Date: "2026-12-27", Notes: "Sample" }], "Planning_Production", "Template_PPIC_Planning.xlsx"));
+  document.getElementById("btnDlTplPpicPlan")?.addEventListener("click", () => downloadJsonTemplate([{ SPK: "SPK-1228-01", Customer: "CVT - PT. Sun Paper Source", Product: "Hand Roll Stretch Film (17µm)", Line: "Line 1", Micron: 17, Width_mm: 500, Length_m: 300, Order_Rolls: 600, Margin_Pct: 17, Schedule_Date: "2026-12-28", Due_Date: "2026-12-30", Notes: "Sample" }], "Planning_Production", "Template_PPIC_Planning.xlsx"));
   document.getElementById("btnUploadPpicPlan")?.addEventListener("click", () => document.getElementById("uploadPpicPlanExcel")?.click());
   document.getElementById("uploadPpicPlanExcel")?.addEventListener("change", (e) => {
     const f = e.target.files?.[0]; if (!f) return;
@@ -3822,7 +4722,7 @@ function setupEvents() {
   });
 
   document.querySelectorAll("[data-dl-tpl]").forEach((btn) => btn.addEventListener("click", () => {
-    const t = btn.dataset.dlTpl, sample = { rm: [{ Code: "RM-C4-02", Name: "LLDPE C4", Category: "Base Resin", Supplier: "Supplier", Qty: 5000, Unit: "kg", Min_Stock: 2000, Price_Rp: 17600 }], aux: [{ Code: "AUX-CR-02", Name: "Paper Core 3in", Category: "Core", Supplier: "Supplier", Qty: 3000, Unit: "pcs", Min_Stock: 1000, Price_Rp: 5500 }], fg: [{ Code: "SPK-1225-01", Name: "Hand Roll 17um", Category: "17um", Supplier: "Rack A1", Qty: 250, Unit: "Rolls", Min_Stock: 100, Nett_kg: 500 }], tech: [{ Code: "SP-BRG-01", Name: "Bearing 6205", Category: "Sparepart", Supplier: "Rack T1", Qty: 10, Unit: "pcs", Min_Stock: 4, Price_Rp: 75000 }] };
+    const t = btn.dataset.dlTpl, sample = { rm: [{ Code: "RM-C4-02", Name: "LLDPE C4", Category: "Base Resin", Supplier: "Supplier", Qty: 5000, Unit: "kg", Min_Stock: 2000, Price_Rp: 17600 }], aux: [{ Code: "AUX-CR-02", Name: "Paper Core 3in", Category: "Core", Supplier: "Supplier", Qty: 3000, Unit: "pcs", Min_Stock: 1000, Price_Rp: 5500 }], fg: [{ Code: "SPK-1228-01", Name: "Hand Roll 17um", Category: "17um", Supplier: "Rack A1", Qty: 250, Unit: "Rolls", Min_Stock: 100, Nett_kg: 500 }], tech: [{ Code: "SP-BRG-01", Name: "Bearing 6205", Category: "Sparepart", Supplier: "Rack T1", Qty: 10, Unit: "pcs", Min_Stock: 4, Price_Rp: 75000 }] };
     downloadJsonTemplate(sample[t] || sample.rm, `Stock_${t.toUpperCase()}`, `Template_PPIC_${t.toUpperCase()}.xlsx`);
   }));
   document.querySelectorAll("[data-trigger-upload]").forEach((btn) => btn.addEventListener("click", () => document.getElementById(btn.dataset.triggerUpload)?.click()));
@@ -3861,7 +4761,7 @@ function setupEvents() {
   document.getElementById("btnOpenAddBbk")?.addEventListener("click", () => openBbkModal(null));
   document.getElementById("closeBbkModal")?.addEventListener("click", closeBbkModal);
   document.getElementById("cancelBbkModal")?.addEventListener("click", closeBbkModal);
-  document.getElementById("btnDlTplBbk")?.addEventListener("click", () => downloadJsonTemplate([{ Date: getLocalTodayStr(), BBK_No: "BBK-1223-01", Line: "Line 1", Part_Code: "SP-SCR-40", Part_Name: "Screen Mesh 40/80/40", Category: "Wearpart", Qty: 2, Unit: "pcs", Unit_Price_Rp: 85000, Notes: "Rutin" }], "Maintenance_BBK", "Template_Maintenance_BBK.xlsx"));
+  document.getElementById("btnDlTplBbk")?.addEventListener("click", () => downloadJsonTemplate([{ Date: getLocalTodayStr(), BBK_No: "BBK-1228-01", Line: "Line 1", Part_Code: "SP-SCR-40", Part_Name: "Screen Mesh 40/80/40", Category: "Wearpart", Qty: 2, Unit: "pcs", Unit_Price_Rp: 85000, Notes: "Rutin" }], "Maintenance_BBK", "Template_Maintenance_BBK.xlsx"));
   document.getElementById("btnUploadBbk")?.addEventListener("click", () => document.getElementById("uploadMaintBbkExcel")?.click());
   document.getElementById("uploadMaintBbkExcel")?.addEventListener("change", (e) => {
     const f = e.target.files?.[0]; if (!f) return;
