@@ -1468,7 +1468,7 @@ function t(key, fallback = "") {
 
 const PAGE_META_I18N = {
   en: {
-    "page-home": ["Welcome", "PT Surya Packaging Sentosa — Manufacturing Executive System"],
+    "page-home": ["PT Surya Packaging Sentosa — Manufacturing Executive System"],
     "page-exec-cost-report": ["Executive — Conversion Cost Report", "All-Department Costing (Waste Theory Basis), Sales, Gross & Nett Profit"],
     "page-cost-report": ["Executive — Production Cost Report", "Production Dept Cost Scope (Waste Theory Basis): Direct Daily + Prod. Indirect & HPP"],
     "page-elec-cost": ["Executive — Electricity Cost Machine", "kWh Real (Operator Meter) vs kWh Theory (All Cost Reference) → Rp/kg Comparison"],
@@ -1501,7 +1501,7 @@ const PAGE_META_I18N = {
     "page-qc": ["QC Dept", "Quality Control Department"]
   },
   id: {
-    "page-home": ["Selamat Datang", "PT Surya Packaging Sentosa — Manufacturing Executive System"],
+    "page-home": ["PT Surya Packaging Sentosa — Manufacturing Executive System"],
     "page-exec-cost-report": ["Executive — Laporan Conversion Cost", "Biaya Seluruh Departemen (Basis Waste Theory), Penjualan, Laba Kotor & Laba Bersih"],
     "page-cost-report": ["Executive — Laporan Biaya Produksi", "Lingkup Biaya Produksi (Basis Waste Theory): Direct Harian + Indirect Produksi & HPP"],
     "page-elec-cost": ["Executive — Biaya Listrik Mesin", "Perbandingan kWh Real (Meter Operator) vs kWh Teori (Referensi Biaya) → Rp/kg"],
