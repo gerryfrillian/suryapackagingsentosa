@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
 <body>
   <!-- FIREBASE AUTH LOGIN OVERLAY -->
@@ -177,7 +178,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 5: PPIC DEPT (SAME BULLET FOR SUB-MENUS, DISTINCT BULLET FOR SUB-SUB MENUS) -->
+        <!-- MAIN MENU 5: PPIC DEPT (UNIFORM ROUND BULLET FOR SUB-MENUS, DIAMOND BULLET FOR SUB-SUB MENUS) -->
         <div class="nav-group collapsed" data-group="ppic">
           <button type="button" class="nav-group-toggle" data-toggle-group="ppic" aria-expanded="false">
             <span class="nav-main-label" data-i18n="menu_ppic_dept">PPIC Dept</span>
@@ -381,7 +382,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Tue, 29 Dec 2026 • 01:43:00 WIB</span>
+            <span id="liveDateTimeText">Tue, 29 Dec 2026 • 12:52:00 WIB</span>
           </div>
         </div>
       </header>
@@ -1960,12 +1961,14 @@
         </section>
         <!-- ================================================================
              MARKETING DEPT — 1. JO MARKETING
+             (Basis Gross/Panjang, Alokasi FG per PO, Est. Siap Kirim,
+              Status to PPIC, Status Barang Auto-Update)
         ================================================================ -->
         <section class="page" id="page-mkt-jo">
           <div class="section-banner">
             <span class="badge-burgundy" data-i18n="menu_mkt_dept">MARKETING DEPT</span>
-            <h2 data-i18n="mjo_heading">JO Marketing — Purchase Order (PO) Entry &amp; Finish Good Stock Check</h2>
-            <span class="banner-meta" data-i18n="mjo_meta">Insufficient / Zero Ready Stock → Auto-Queued to PPIC Planning</span>
+            <h2 data-i18n="mjo_heading">JO Marketing — Purchase Order (PO) Entry &amp; Finish Good Allocation</h2>
+            <span class="banner-meta" data-i18n="mjo_meta">Allocate FG Stock per PO → Auto-Sync Status &amp; Ready-to-Ship Date from PPIC</span>
           </div>
 
           <div class="kpi-grid cols-4">
@@ -1975,12 +1978,12 @@
               <div class="kpi-meta" id="mjoKpiTotalRolls">0 Rolls Ordered</div>
             </div>
             <div class="kpi-card accent">
-              <div class="kpi-label" data-i18n="mjo_kpi_ready">Fulfilled by FG Ready Stock</div>
+              <div class="kpi-label" data-i18n="mjo_kpi_ready">Ready Kirim / PO Selesai</div>
               <div class="kpi-value text-success" id="mjoKpiReady">0</div>
-              <div class="kpi-meta" id="mjoKpiReadyRolls">0 Rolls Ready in FG Warehouse</div>
+              <div class="kpi-meta" id="mjoKpiReadyRolls">0 Rolls Allocated from FG</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="mjo_kpi_ppic">Auto-Sent to PPIC Queue</div>
+              <div class="kpi-label" data-i18n="mjo_kpi_ppic">Sent to PPIC (Partial &amp; Full)</div>
               <div class="kpi-value text-warning" id="mjoKpiToPpic">0</div>
               <div class="kpi-meta" id="mjoKpiNeedProdRolls">0 Rolls Need Production</div>
             </div>
@@ -1995,16 +1998,15 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="mjo_table_title">Customer Purchase Order / JO List (Marketing Admin)</h3>
-                <p class="muted" data-i18n="mjo_table_sub">Every PO is automatically checked against Finish Good Stock. Shortages or zero stock are auto-sent to PPIC → Planning Production.</p>
+                <p class="muted" data-i18n="mjo_table_sub">Allocate FG Ready Stock per PO so stock is not double-counted across POs. Status Barang &amp; Est. Siap Kirim update automatically from PPIC Planning, FG ACC, and SJ FG.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="mjoSearch" class="input-search" data-i18n-placeholder="ph_search_po" placeholder="Search PO / SPK / Customer..." />
                 <select id="mjoStatusFilter" class="select-compact">
-                  <option value="ALL" data-i18n="opt_all_status">All Status</option>
-                  <option value="READY STOCK">Ready Stock (FG)</option>
+                  <option value="ALL" data-i18n="opt_all_status">All Status to PPIC</option>
                   <option value="PARTIAL — SENT TO PPIC">Partial — Sent to PPIC</option>
-                  <option value="SENT TO PPIC">Sent to PPIC (No Stock)</option>
-                  <option value="COMPLETED">Completed</option>
+                  <option value="FULL — SENT TO PPIC">Full — Sent to PPIC</option>
+                  <option value="READY STOCK">Ready Stock (No PPIC)</option>
                 </select>
                 <input type="file" id="uploadMjoExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
                 <button type="button" class="btn-ghost" id="btnDlTplMjo" data-i18n="btn_template">Template</button>
@@ -2022,13 +2024,15 @@
                     <th data-i18n="th_customer">Customer</th>
                     <th data-i18n="th_cat">Type</th>
                     <th data-i18n="th_prod_formula">Product / Formula</th>
-                    <th data-i18n="th_full_spec">Full Spec (µm × mm × m)</th>
+                    <th data-i18n="th_full_spec">Order Basis &amp; Spec</th>
                     <th class="num">Gross / Core</th>
                     <th class="num" data-i18n="th_order_rolls">Order (Rolls)</th>
-                    <th class="num">Ready FG (Rolls)</th>
+                    <th class="num" data-i18n="th_alloc_fg">Alokasi FG (Rolls)</th>
                     <th class="num col-sim-highlight" data-i18n="th_need_prod">Need Prod (Rolls)</th>
-                    <th data-i18n="th_due_date">Delivery Due Date</th>
-                    <th data-i18n="th_status">Status</th>
+                    <th data-i18n="th_due_date">Due Date Kirim</th>
+                    <th data-i18n="th_est_ship">Est. Siap Kirim (PPIC)</th>
+                    <th data-i18n="th_status_ppic">Status to PPIC</th>
+                    <th data-i18n="th_status_barang">Status Barang</th>
                     <th data-i18n="th_notes">PO Notes</th>
                     <th data-i18n="th_action">Action</th>
                   </tr>
@@ -2181,7 +2185,8 @@
         </section>
 
         <!-- ================================================================
-             PPIC DEPT — 1. PLANNING PRODUCTION (WITH .TXT & EXCEL UPLOAD)
+             PPIC DEPT — 1. PLANNING PRODUCTION
+             (Point A Recap + Est. Durasi Kapasitas | Point B Table & Shift 1-3 Calendar)
         ================================================================ -->
         <section class="page" id="page-ppic-planning">
           <div class="kpi-grid cols-4">
@@ -2212,7 +2217,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="ppic_a_title">A. Full PO Recap from JO Marketing (Scheduling Queue)</h3>
-                <p class="muted" data-i18n="ppic_a_sub">Displays all POs from JO Marketing with concise material readiness status (e.g. Ready, Check Resin C4). Click Schedule to place in Point B.</p>
+                <p class="muted" data-i18n="ppic_a_sub">Displays all POs from JO Marketing with auto-estimated duration (synced to Capacity Target) &amp; material readiness. Specs from Marketing are locked.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="ppicRecapSearch" class="input-search" data-i18n-placeholder="ph_search_po" placeholder="Search PO / SPK / Customer..." />
@@ -2232,9 +2237,10 @@
                     <th data-i18n="th_po_date">PO Date</th>
                     <th data-i18n="th_po_spk">PO / SPK No.</th>
                     <th data-i18n="th_customer">Customer</th>
-                    <th data-i18n="th_prod_spec">Product &amp; Spec (µm × mm × m)</th>
-                    <th class="num">Order / FG Ready</th>
+                    <th data-i18n="th_prod_spec">Product &amp; Spec</th>
+                    <th class="num">Order / Alokasi FG</th>
                     <th class="num col-sim-highlight" data-i18n="th_target_prod">Target Prod (Rolls)</th>
+                    <th data-i18n="th_est_dur">Est. Durasi (Min)</th>
                     <th data-i18n="th_due_date">Delivery Due Date</th>
                     <th data-i18n="th_mat_status">Material Status</th>
                     <th data-i18n="th_sched_status">Schedule Status</th>
@@ -2246,17 +2252,17 @@
             </div>
           </div>
 
-          <!-- POINT B: HASIL PENJADWALAN PRODUKSI PER LINE (TABEL & KALENDER) -->
+          <!-- POINT B: HASIL PENJADWALAN PRODUKSI PER LINE (TABEL & KALENDER SHIFT 1-3) -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="ppic_b_title">B. Production Schedule Results by Line (Table &amp; Calendar)</h3>
-                <p class="muted" data-i18n="ppic_b_sub">Orders scheduled by PPIC staff — filter by machine line and schedule date/period.</p>
+                <h3 data-i18n="ppic_b_title">B. Production Schedule Results by Line (Table &amp; Shift 1–3 Calendar)</h3>
+                <p class="muted" data-i18n="ppic_b_sub">Orders scheduled by PPIC staff — Calendar displays Shift 1, Shift 2, and Shift 3 slots per day with a distinct highlight on the Final Est. Finish Shift.</p>
               </div>
               <div class="toolbar-actions">
                 <div class="layer-toggle-group" id="ppicSchedViewToggle">
                   <button type="button" class="layer-toggle-btn active" id="btnPpicViewTable" data-view="table" data-i18n="btn_view_table">📋 Schedule Table</button>
-                  <button type="button" class="layer-toggle-btn" id="btnPpicViewCal" data-view="calendar" data-i18n="btn_view_cal">🗓️ Calendar</button>
+                  <button type="button" class="layer-toggle-btn" id="btnPpicViewCal" data-view="calendar" data-i18n="btn_view_cal">🗓️ Calendar (S1–S3)</button>
                 </div>
                 <select id="ppicLineFilter" class="select-compact">
                   <option value="ALL" data-i18n="opt_all_lines">All Lines</option>
@@ -2298,7 +2304,8 @@
                   <tr>
                     <th data-i18n="th_line">Line</th>
                     <th data-i18n="th_start_sched">Start Schedule (Date &amp; Shift)</th>
-                    <th data-i18n="th_est_finish">Est. Finish</th>
+                    <th data-i18n="th_est_finish">Est. Finish (Date &amp; Shift)</th>
+                    <th data-i18n="th_plan_shifts">Durasi (Shift / Jam)</th>
                     <th data-i18n="th_due_date">Due Date</th>
                     <th>SPK</th>
                     <th data-i18n="th_customer">Customer</th>
@@ -2328,6 +2335,7 @@
                   <span class="cal-leg-item"><i class="dot-l2"></i>Line 2</span>
                   <span class="cal-leg-item"><i class="dot-l3"></i>Line 3</span>
                   <span class="cal-leg-item"><i class="dot-l4"></i>Line 4</span>
+                  <span class="cal-leg-item"><i class="dot-finish"></i>Est. Finish Shift</span>
                   <span class="cal-leg-item"><i class="dot-done"></i>Completed</span>
                 </div>
               </div>
@@ -2503,7 +2511,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="rm_bbm_title">BBM RM — Incoming Raw Material Receipts</h3>
-                <p class="muted" data-i18n="wh_bbm_sub">Every incoming receipt automatically increases RM Stock. Supports manual input, .TXT &amp; Excel upload.</p>
+                <p class="muted" data-i18n="wh_bbm_sub">Every incoming receipt automatically increases RM Stock. Includes Print Bon (NCR format), .TXT &amp; Excel upload.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="rmBbmSearch" class="input-search" data-i18n-placeholder="ph_search_doc" placeholder="Search doc / code / supplier..." />
@@ -2550,7 +2558,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="rm_bbk_title">BBK RM — Raw Material Issued to Production (SPK / Machine Line)</h3>
-                <p class="muted" data-i18n="wh_bbk_sub">Actual material issued per JO/SPK &amp; Machine Line — auto-deducts RM Stock and syncs to Waste Theory. Supports .TXT &amp; Excel upload.</p>
+                <p class="muted" data-i18n="wh_bbk_sub">Actual material issued per JO/SPK &amp; Machine Line — auto-deducts RM Stock, syncs Waste Theory &amp; supports Print Bon (NCR format).</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="rmBbkSearch" class="input-search" data-i18n-placeholder="ph_search_bbk" placeholder="Search BBK / SPK / code..." />
@@ -2654,7 +2662,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="aux_bbm_title">BBM Supporting Materials — Incoming Receipts</h3>
-                <p class="muted" data-i18n="wh_bbm_sub">Every incoming receipt automatically increases Supporting Stock. Supports manual input, .TXT &amp; Excel upload.</p>
+                <p class="muted" data-i18n="wh_bbm_sub">Every incoming receipt automatically increases Supporting Stock. Includes Print Bon (NCR format), .TXT &amp; Excel upload.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="auxBbmSearch" class="input-search" data-i18n-placeholder="ph_search_doc" placeholder="Search doc / code / supplier..." />
@@ -2701,7 +2709,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="aux_bbk_title">BBK Supporting Materials — Issued to Production (SPK / Machine Line)</h3>
-                <p class="muted" data-i18n="wh_bbk_sub">Actual supporting materials issued per JO/SPK &amp; Machine Line — auto-deducts stock and syncs to Waste Theory. Supports .TXT &amp; Excel upload.</p>
+                <p class="muted" data-i18n="wh_bbk_sub">Actual supporting materials issued per JO/SPK &amp; Machine Line — auto-deducts stock, syncs Waste Theory &amp; supports Print Bon (NCR format).</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="auxBbkSearch" class="input-search" data-i18n-placeholder="ph_search_bbk" placeholder="Search BBK / SPK / code..." />
@@ -2792,21 +2800,22 @@
         </section>
 
         <!-- ================================================================
-             PPIC DEPT — 5. FINISH GOOD (SJ FG & FG STOCK — BOTH WITH .TXT UPLOAD)
+             PPIC DEPT — 5. FINISH GOOD (SJ FG + BARCODE MASTER + PRINT NCR 3-PLY & FG STOCK)
         ================================================================ -->
         <section class="page" id="page-ppic-fg-sj">
           <div class="kpi-grid cols-4">
             <div class="kpi-card"><div class="kpi-label" data-i18n="sj_kpi_cnt">Total Delivery Orders (SJ)</div><div class="kpi-value" id="fgSjKpiCount">0</div><div class="kpi-meta" data-i18n="sj_meta_sent">Shipped to Customers</div></div>
-            <div class="kpi-card accent"><div class="kpi-label" data-i18n="sj_kpi_rolls">Total Rolls Shipped (SJ)</div><div class="kpi-value text-info" id="fgSjKpiRolls">0 Rolls</div><div class="kpi-meta" data-i18n="sj_meta_deduct">Auto-deducts FG Stock</div></div>
+            <div class="kpi-card accent"><div class="kpi-label" data-i18n="sj_kpi_rolls">Total Rolls Shipped (SJ)</div><div class="kpi-value text-info" id="fgSjKpiRolls">0 Rolls</div><div class="kpi-meta" data-i18n="sj_meta_deduct">Auto-deducts FG Stock &amp; Updates JO</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="sj_kpi_ton">Total Tonnage Shipped</div><div class="kpi-value" id="fgSjKpiTon">0,00 Ton</div><div class="kpi-meta" data-i18n="sj_meta_nett">Actual Nett Weight</div></div>
-            <div class="kpi-card dark"><div class="kpi-label" data-i18n="sj_kpi_today">Shipped Today</div><div class="kpi-value" id="fgSjKpiToday">0 Rolls</div><div class="kpi-meta">Synced to Firebase</div></div>
+            <div class="kpi-card dark"><div class="kpi-label" data-i18n="sj_kpi_today">Shipped Today</div><div class="kpi-value" id="fgSjKpiToday">0 Rolls</div><div class="kpi-meta">Print Ready: NCR 3-Ply</div></div>
           </div>
 
+          <!-- CARD 1: DAFTAR SURAT JALAN (PRINT NCR 3 LAPIS) -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="sj_title">SJ FG — Finish Good Delivery Orders (Surat Jalan to Customer)</h3>
-                <p class="muted" data-i18n="sj_sub">Record manual deliveries to customers per SPK / PO. Every Delivery Order automatically deducts Finish Good Stock.</p>
+                <h3 data-i18n="sj_title">1. SJ FG — Finish Good Delivery Orders (Barcode Scan &amp; Print NCR 3 Lapis)</h3>
+                <p class="muted" data-i18n="sj_sub">Create SJ FG by scanning carton/ecer barcodes live to prevent count errors. Auto-deducts FG Stock, updates JO Marketing to "PO Selesai", and prints NCR 3-Ply.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="fgSjSearch" class="input-search" data-i18n-placeholder="ph_search_sj" placeholder="Search SJ / SPK / Customer..." />
@@ -2814,7 +2823,7 @@
                 <button type="button" class="btn-ghost" id="btnDlTxtFgSj" data-i18n="btn_tpl_txt">Template .TXT</button>
                 <button type="button" class="btn-burgundy-ghost" id="btnUploadFgSjTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button>
                 <button type="button" class="btn-ghost" id="btnExportFgSj" data-i18n="btn_dl_excel">Download Excel</button>
-                <button type="button" class="btn-primary" id="btnOpenAddFgSj" data-i18n="btn_add_sj">+ Add SJ FG</button>
+                <button type="button" class="btn-primary" id="btnOpenAddFgSj" data-i18n="btn_add_sj">📷 + Buat SJ FG (Scan Barcode)</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -2826,14 +2835,45 @@
                     <th data-i18n="th_po_spk">SPK / PO</th>
                     <th data-i18n="th_customer">Customer</th>
                     <th data-i18n="col_product">Product</th>
+                    <th class="num" data-i18n="th_crt_ecr">Crt / Ecr</th>
                     <th class="num" data-i18n="th_qty_sent">Qty Sent (Rolls)</th>
                     <th class="num" data-i18n="th_nett_kg">Nett (kg)</th>
-                    <th data-i18n="th_vehicle">Vehicle / Driver</th>
+                    <th data-i18n="th_vehicle">No. Pol / Expedisi</th>
                     <th data-i18n="th_notes">Notes</th>
                     <th data-i18n="th_action">Action</th>
                   </tr>
                 </thead>
                 <tbody id="fgSjBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- CARD 2: DATABASE MASTER BARCODE KARTON STANDAR & ECER / PARTIAL -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="bc_db_title">2. Database Barcode Karton Standar &amp; Barcode Ecer / Partial (Stiker Karton)</h3>
+                <p class="muted" data-i18n="bc_db_sub">Register standard carton barcodes (e.g. 6 Rolls/Ctn) AND loose/partial barcodes (e.g. 1 Roll or 3 Rolls/Ctn) so odd order quantities like 183 rolls (30×6 + 1×3) scan accurately.</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="fgBarcodeSearch" class="input-search" data-i18n-placeholder="ph_search_bc" placeholder="Search barcode / product..." />
+                <button type="button" class="btn-primary" id="btnOpenAddBarcode" data-i18n="btn_add_bc">+ Tambah Barcode Produk</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_bc_code">Kode Barcode</th>
+                    <th data-i18n="col_product">Produk Stretch Film</th>
+                    <th data-i18n="th_bc_type">Tipe Kemasan</th>
+                    <th class="num" data-i18n="th_bc_rolls">Isi / Scan (Rolls)</th>
+                    <th class="num" data-i18n="th_bc_nett">Nett / Roll (kg)</th>
+                    <th data-i18n="th_notes">Keterangan</th>
+                    <th data-i18n="th_action">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="fgBarcodeBody"></tbody>
               </table>
             </div>
           </div>
@@ -2851,7 +2891,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="fg_acc_title">1. Pending PPIC ACC — Roll Handover from Production Daily Report</h3>
-                <p class="muted" data-i18n="fg_acc_sub">Once verified (ACC) with matching roll count, the log automatically moves out of this list and enters Finish Good Stock below.</p>
+                <p class="muted" data-i18n="fg_acc_sub">Once verified (ACC) with matching roll count, the log automatically moves out of this list, enters FG Stock, and updates JO Marketing to "Ready Kirim".</p>
               </div>
               <span class="pill pill-info" id="fgPendingCountPill">0 Pending</span>
             </div>
@@ -2879,7 +2919,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="fg_stock_title">2. Finish Good Stock Inventory (ACC Received − SJ Shipped)</h3>
-                <p class="muted" data-i18n="fg_stock_sub">Ready-to-ship finished goods automatically read by Marketing → JO Marketing.</p>
+                <p class="muted" data-i18n="fg_stock_sub">Ready-to-ship finished goods automatically read by Marketing → JO Marketing (with live Free / Unallocated stock tracking).</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="fgSearch" class="input-search" data-i18n-placeholder="ph_search_fg" placeholder="Search FG / SPK / product..." />
@@ -2930,7 +2970,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="tech_bbm_title">BBM Technical Warehouse (BBM Gutek) — Incoming Spareparts</h3>
-                <p class="muted" data-i18n="wh_bbm_sub">Every incoming receipt automatically increases Tech Stock. Supports manual input, .TXT &amp; Excel upload.</p>
+                <p class="muted" data-i18n="wh_bbm_sub">Every incoming receipt automatically increases Tech Stock. Includes Print Bon (NCR format), .TXT &amp; Excel upload.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="techBbmSearch" class="input-search" data-i18n-placeholder="ph_search_doc" placeholder="Search doc / code / supplier..." />
@@ -2977,7 +3017,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="tech_bbk_title">BBK Technical Warehouse (BBK Gutek) — Spareparts Issued</h3>
-                <p class="muted" data-i18n="tech_bbk_sub">Spareparts &amp; wearparts issued per machine/line — auto-deducts Stock Gutek. Supports .TXT &amp; Excel upload.</p>
+                <p class="muted" data-i18n="tech_bbk_sub">Spareparts &amp; wearparts issued per machine/line — auto-deducts Stock Gutek &amp; supports Print Bon (NCR format).</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="techBbkSearch" class="input-search" data-i18n-placeholder="ph_search_bbk" placeholder="Search BBK / line / code..." />
@@ -3329,9 +3369,9 @@
     </div>
   </div>
 
-  <!-- WAREHOUSE TRANSACTION MODAL (UNIFIED BBM & BBK FOR RM, SUPPORTING, TECH) -->
+  <!-- WAREHOUSE TRANSACTION MODAL (BBM & BBK FOR RM, SUPPORTING, TECH + NCR PRINT FIELDS) -->
   <div class="modal-backdrop" id="whTxModal">
-    <div class="modal" style="max-width:680px;">
+    <div class="modal" style="max-width:760px;">
       <div class="modal-header">
         <h3 id="whTxModalTitle">Add Warehouse Transaction</h3>
         <button class="icon-btn" id="closeWhTxModal">&times;</button>
@@ -3348,7 +3388,7 @@
 
         <div class="field"><label for="whTxDate" data-i18n="th_date">Date</label><input type="date" id="whTxDate" required /></div>
         <div class="field"><label for="whTxDocNo" id="whTxDocLabel" data-i18n="th_doc_no">Doc No.</label><input type="text" id="whTxDocNo" required /></div>
-        <div class="field" id="whTxSupplierWrap"><label for="whTxSupplier" data-i18n="th_supplier">Supplier / Source</label><input type="text" id="whTxSupplier" placeholder="Supplier / PO Ref" /></div>
+        <div class="field" id="whTxSupplierWrap"><label for="whTxSupplier" data-i18n="th_supplier">Supplier / Source</label><input type="text" id="whTxSupplier" placeholder="PT. Supplier..." /></div>
 
         <div class="field" id="whTxSpkWrap" style="display:none;">
           <label for="whTxSpk">JO / SPK</label>
@@ -3366,7 +3406,16 @@
         <div class="field"><label for="whTxUnit" data-i18n="th_unit">Unit</label><input type="text" id="whTxUnit" value="kg" required /></div>
         <div class="field"><label for="whTxPrice" data-i18n="th_unit_price">Unit Price (Rp)</label><input type="number" id="whTxPrice" value="0" min="0" step="100" /></div>
 
-        <div class="field span-3"><label for="whTxNotes" data-i18n="th_notes">Notes / PIC</label><input type="text" id="whTxNotes" placeholder="Shift / PIC / Remarks..." /></div>
+        <div class="form-section-divider span-3" data-i18n="wh_div_print">Detail Dokumen Bon (Untuk Print Out BBM / BBK)</div>
+        <div class="field span-2"><label for="whTxAlamat">Alamat Supplier / Lokasi</label><input type="text" id="whTxAlamat" placeholder="Kawasan Ngoro Industri Persada..." /></div>
+        <div class="field"><label for="whTxKota">Kota</label><input type="text" id="whTxKota" placeholder="Mojokerto" /></div>
+        <div class="field"><label for="whTxNoOp">No. OP</label><input type="text" id="whTxNoOp" placeholder="OP-2026-001" /></div>
+        <div class="field"><label for="whTxNoOpb">No. OPB</label><input type="text" id="whTxNoOpb" placeholder="OPB-2026-001" /></div>
+        <div class="field"><label for="whTxTglJt">Tanggal JT / Keterangan Tempo</label><input type="text" id="whTxTglJt" placeholder="30 Hari / 2027-01-28" /></div>
+        <div class="field"><label for="whTxDiscount">Discount (Rp)</label><input type="number" id="whTxDiscount" value="0" min="0" step="100" /></div>
+        <div class="field"><label for="whTxBiayaLain">Biaya Lain-Lain (Rp)</label><input type="number" id="whTxBiayaLain" value="0" min="0" step="100" /></div>
+        <div class="field"><label for="whTxNotes" data-i18n="th_notes">Keterangan / SJ Ref</label><input type="text" id="whTxNotes" placeholder="SJ - 29/12/2026" /></div>
+
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelWhTxModal" data-i18n="cancel">Cancel</button>
           <button type="submit" class="btn-primary" id="saveWhTxBtn" data-i18n="btn_save">Save Transaction</button>
@@ -3375,35 +3424,138 @@
     </div>
   </div>
 
-  <!-- SURAT JALAN FINISH GOOD MODAL (SJ FG) -->
+  <!-- ========================================================================
+       SURAT JALAN FINISH GOOD MODAL (SJ FG — LIVE BARCODE SCANNER + NCR 3-PLY)
+  ======================================================================== -->
   <div class="modal-backdrop" id="fgSjModal">
-    <div class="modal" style="max-width:660px;">
+    <div class="modal" style="max-width:860px;">
       <div class="modal-header">
-        <h3 id="fgSjModalTitle" data-i18n="sj_modal_title">Add Delivery Order (SJ FG)</h3>
+        <h3 id="fgSjModalTitle" data-i18n="sj_modal_title">Buat Surat Jalan FG (Scan Barcode &amp; Print NCR 3 Lapis)</h3>
         <button class="icon-btn" id="closeFgSjModal">&times;</button>
       </div>
       <form id="fgSjForm" class="form-grid cols-3">
         <input type="hidden" id="sjEditId" value="" />
+
         <div class="field span-3">
-          <label for="sjSpkPick" data-i18n="lbl_sj_pick_spk">Select SPK / PO (Auto-fills Customer, Product &amp; FG Stock)</label>
+          <label for="sjSpkPick" data-i18n="lbl_sj_pick_spk">Select SPK / PO (Auto-fills Customer, Product &amp; FG Stock Target)</label>
           <select id="sjSpkPick" class="input-speed-highlight"><option value="">-- Manual Input / Pick SPK --</option></select>
         </div>
-        <div class="field"><label for="sjDate" data-i18n="th_date">Delivery Date</label><input type="date" id="sjDate" required /></div>
-        <div class="field"><label for="sjNo" data-i18n="th_sj_no">SJ No.</label><input type="text" id="sjNo" placeholder="SJ-1229-01" required /></div>
-        <div class="field"><label for="sjSpk" data-i18n="th_po_spk">SPK / PO No.</label><input type="text" id="sjSpk" required /></div>
 
-        <div class="field span-2"><label for="sjCustomer" data-i18n="th_customer">Customer</label><input type="text" id="sjCustomer" list="customerSuggestionsList" required /></div>
-        <div class="field"><label for="sjVehicle" data-i18n="th_vehicle">Vehicle / Driver</label><input type="text" id="sjVehicle" placeholder="L 1234 XX / Driver" /></div>
+        <div class="field"><label for="sjDate" data-i18n="th_date">Tanggal SJ</label><input type="date" id="sjDate" required /></div>
+        <div class="field"><label for="sjNo" data-i18n="th_sj_no">No. Surat Jalan</label><input type="text" id="sjNo" placeholder="CT-226122901" required /></div>
+        <div class="field"><label for="sjSpk" data-i18n="th_po_spk">SPK / No. MO</label><input type="text" id="sjSpk" required /></div>
 
-        <div class="field span-2"><label for="sjProduct" data-i18n="col_product">Product</label><select id="sjProduct"></select></div>
-        <div class="field"><label for="sjQtyRolls" data-i18n="th_qty_sent">Qty Sent (Rolls)</label><input type="number" id="sjQtyRolls" value="0" min="1" step="1" required /></div>
+        <div class="field span-2"><label for="sjCustomer" data-i18n="th_customer">Nama Langganan (Customer)</label><input type="text" id="sjCustomer" list="customerSuggestionsList" required /></div>
+        <div class="field"><label for="sjPiPo">PI / PO</label><input type="text" id="sjPiPo" placeholder="BY PO / CHAT WA" /></div>
+
+        <div class="field span-2"><label for="sjAlamat">Alamat Langganan</label><input type="text" id="sjAlamat" placeholder="Alamat lengkap customer..." /></div>
+        <div class="field"><label for="sjKirimKe">Kirim Ke (Tujuan Pengiriman)</label><input type="text" id="sjKirimKe" placeholder="Gudang tujuan / sama dengan alamat" /></div>
+
+        <div class="field"><label for="sjNoPol">No. Pol Kendaraan</label><input type="text" id="sjNoPol" placeholder="L 8498 NC" /></div>
+        <div class="field"><label for="sjExpedisi">Expedisi / Diangkut Dengan</label><input type="text" id="sjExpedisi" placeholder="Internal / Nama Expedisi" /></div>
+        <div class="field"><label for="sjNoSeal">No. Seal / Container No.</label><input type="text" id="sjNoSeal" placeholder="Optional" /></div>
+
+        <!-- LIVE BARCODE SCANNER PANEL (KARTON STANDAR & ECER / PARTIAL) -->
+        <div class="scanner-box span-3">
+          <div class="scanner-box-head">
+            <div>
+              <strong data-i18n="sj_scan_title">📷 Live Barcode Scanner Karton &amp; Ecer (Anti Salah Hitung Qty Kirim)</strong>
+              <p class="muted" style="margin:2px 0 0;" data-i18n="sj_scan_sub">Arahkan kursor di kotak scan lalu tembak barcode karton (misal 30× karton @6 roll + 1× barcode ecer @3 roll = 183 rolls aktual).</p>
+            </div>
+            <button type="button" class="btn-danger-ghost btn-sm" id="btnSjClearScans">Reset Scan</button>
+          </div>
+          <div class="scanner-input-row">
+            <input type="text" id="sjBarcodeInput" class="input-speed-highlight" placeholder="Klik di sini &amp; scan barcode (Enter) atau pilih barcode di samping..." autocomplete="off" style="flex:1;" />
+            <select id="sjBarcodeQuickPick" class="select-compact" style="max-width:280px;">
+              <option value="">-- Pilih Barcode dari Database --</option>
+            </select>
+            <button type="button" class="btn-primary" id="btnSjAddScan">+ Scan / Tambah</button>
+          </div>
+          <div class="table-wrap" style="background:#fff;margin-top:8px;">
+            <table class="data-table data-table-compact">
+              <thead>
+                <tr>
+                  <th>Kode Barcode</th>
+                  <th>Produk</th>
+                  <th>Tipe</th>
+                  <th class="num">Qty Scan</th>
+                  <th class="num">Isi / Scan</th>
+                  <th class="num col-sim-highlight">Total Rolls</th>
+                  <th class="num">Nett (kg)</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="sjScanListBody"></tbody>
+            </table>
+          </div>
+          <div class="kv-row" style="margin:8px 0 0;background:#fff;border:1px solid var(--border);">
+            <span id="sjScanLiveStatus">Hasil Scan Live: 0 Karton | 0 Ecer</span>
+            <strong id="sjScanLiveTotal" class="text-burgundy">Total Aktual Scan: 0 Rolls (0,0 kg)</strong>
+          </div>
+        </div>
+
+        <div class="field span-2"><label for="sjProduct" data-i18n="col_product">Produk Utama (Auto dari Scan / SPK)</label><select id="sjProduct"></select></div>
+        <div class="field"><label for="sjQtyRolls" data-i18n="th_qty_sent">Total Qty Kirim (Rolls)</label><input type="number" id="sjQtyRolls" value="0" min="1" step="1" required /></div>
 
         <div class="field"><label for="sjNettKg" data-i18n="th_nett_kg">Total Nett (kg)</label><input type="number" id="sjNettKg" value="0" min="0" step="0.1" /></div>
-        <div class="field span-2"><label for="sjNotes" data-i18n="th_notes">Delivery Notes</label><input type="text" id="sjNotes" placeholder="Delivered to warehouse dock..." /></div>
+        <div class="field span-2"><label for="sjNotes" data-i18n="th_notes">Catatan Pengiriman</label><input type="text" id="sjNotes" placeholder="Barang dikirim sesuai scan barcode karton..." /></div>
 
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelFgSjModal" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="btn-primary" id="saveFgSjBtn" data-i18n="btn_save_sj">Save SJ FG</button>
+          <button type="submit" class="btn-burgundy-ghost" id="saveFgSjBtn" data-i18n="btn_save_sj">Simpan SJ FG</button>
+          <button type="button" class="btn-primary" id="saveAndPrintFgSjBtn">🖨️ Simpan &amp; Print NCR 3 Lapis</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MASTER BARCODE KARTON STANDAR & ECER MODAL + PRINT STIKER -->
+  <div class="modal-backdrop" id="barcodeMasterModal">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h3 id="barcodeMasterModalTitle">Tambah Barcode Karton / Ecer</h3>
+        <button class="icon-btn" id="closeBarcodeMasterModal">&times;</button>
+      </div>
+      <form id="barcodeMasterForm" class="form-grid cols-2">
+        <input type="hidden" id="bcEditId" value="" />
+        <div class="field">
+          <label for="bcCode">Kode Barcode (Unik)</label>
+          <input type="text" id="bcCode" placeholder="SPS-HR17-CTN6" required />
+        </div>
+        <div class="field">
+          <label for="bcType">Tipe Barcode Kemasan</label>
+          <select id="bcType">
+            <option value="CARTON_STD">Karton Standar (Full Isi, misal 6 Roll)</option>
+            <option value="CARTON_ECER">Karton Ecer / Partial (Sisa, misal 3 Roll)</option>
+            <option value="ROLL_SINGLE">Eceran Per Roll (1 Roll)</option>
+          </select>
+        </div>
+        <div class="field span-2">
+          <label for="bcProduct">Produk Stretch Film</label>
+          <select id="bcProduct"></select>
+        </div>
+        <div class="field">
+          <label for="bcRollsPerUnit">Isi Rolls per 1× Scan</label>
+          <input type="number" id="bcRollsPerUnit" value="6" min="1" step="1" required />
+        </div>
+        <div class="field">
+          <label for="bcNettPerRoll">Berat Nett / Roll (kg)</label>
+          <input type="number" id="bcNettPerRoll" value="2.0" min="0.1" step="0.05" required />
+        </div>
+        <div class="field span-2">
+          <label for="bcNotes">Keterangan Label</label>
+          <input type="text" id="bcNotes" placeholder="Stiker Karton Standar 6 Rolls / Karton Sisa 3 Rolls" />
+        </div>
+
+        <div class="barcode-preview-box span-2">
+          <svg id="bcPreviewSvg"></svg>
+          <small class="muted" id="bcPreviewCaption">Preview Stiker Barcode (CODE128)</small>
+        </div>
+
+        <div class="modal-actions span-2">
+          <button type="button" class="btn-ghost" id="cancelBarcodeMasterModal" data-i18n="cancel">Cancel</button>
+          <button type="button" class="btn-burgundy-ghost" id="btnPrintSingleBarcode">🖨️ Print Stiker Barcode</button>
+          <button type="submit" class="btn-primary" id="saveBarcodeMasterBtn">Simpan Barcode</button>
         </div>
       </form>
     </div>
@@ -3683,9 +3835,13 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT JO MARKETING MODAL -->
+  <!-- ========================================================================
+       ADD / EDIT JO MARKETING MODAL
+       (Pilihan Order Basis: Panjang (m) vs Berat Gross/Roll (kg)
+        + Alokasi Ready Stock FG Manual per PO agar tidak double count)
+  ======================================================================== -->
   <div class="modal-backdrop" id="mktJoModal">
-    <div class="modal" style="max-width:780px;">
+    <div class="modal" style="max-width:800px;">
       <div class="modal-header">
         <h3 id="mktJoModalTitle" data-i18n="mjo_modal_title">New Purchase Order (PO) / JO Marketing</h3>
         <button class="icon-btn" id="closeMktJoModal">&times;</button>
@@ -3713,17 +3869,39 @@
 
         <div class="field"><label data-i18n="lbl_thickness">Thickness (µm)</label><input type="number" id="mjoMicron" value="17" min="8" max="60" step="1" required /></div>
         <div class="field"><label data-i18n="lbl_roll_width">Width (mm)</label><input type="number" id="mjoWidth" value="500" min="50" max="2000" step="10" required /></div>
-        <div class="field"><label data-i18n="lbl_roll_length">Length (m)</label><input type="number" id="mjoLength" value="300" min="50" max="5000" step="10" required /></div>
+        <div class="field">
+          <label for="mjoSpecMode" data-i18n="lbl_mjo_basis">Basis Orderan</label>
+          <select id="mjoSpecMode" class="input-speed-highlight">
+            <option value="length" data-i18n="opt_mjo_len">Berdasarkan Panjang (m)</option>
+            <option value="gross" data-i18n="opt_mjo_gross">Berdasarkan Berat Gross / Roll (kg)</option>
+          </select>
+        </div>
 
-        <div class="field"><label data-i18n="th_order_rolls">Order Qty (Rolls)</label><input type="number" id="mjoQtyRolls" class="input-speed-highlight" value="600" min="1" step="1" required /></div>
-        <div class="field"><label data-i18n="lbl_gross_roll">Gross / Roll (kg)</label><input type="number" id="mjoGrossRoll" value="2.5" min="0.2" step="0.05" required /></div>
-        <div class="field"><label data-i18n="lbl_core_roll">Core / Roll (kg)</label><input type="number" id="mjoCoreRoll" value="0.5" min="0" step="0.05" required /></div>
+        <div class="field" id="mjoLengthWrap">
+          <label for="mjoLength" data-i18n="lbl_roll_length">Panjang Produk (m)</label>
+          <input type="number" id="mjoLength" value="300" min="50" max="5000" step="10" />
+        </div>
+        <div class="field" id="mjoGrossWrap">
+          <label for="mjoGrossRoll" data-i18n="lbl_gross_roll">Berat Gross / Roll (kg)</label>
+          <input type="number" id="mjoGrossRoll" value="2.5" min="0.2" step="0.05" />
+        </div>
+        <div class="field"><label for="mjoCoreRoll" data-i18n="lbl_core_roll">Core / Roll (kg)</label><input type="number" id="mjoCoreRoll" value="0.5" min="0" step="0.05" required /></div>
+
+        <div class="field"><label for="mjoQtyRolls" data-i18n="th_order_rolls">Order Qty (Rolls)</label><input type="number" id="mjoQtyRolls" class="input-speed-highlight" value="600" min="1" step="1" required /></div>
+        <div class="field span-2">
+          <label for="mjoAllocFgRolls" data-i18n="lbl_alloc_fg">Alokasi Ready Stock FG untuk PO Ini (Rolls) — Bisa dipilih manual</label>
+          <div class="field-with-action">
+            <input type="number" id="mjoAllocFgRolls" class="input-speed-highlight" value="0" min="0" step="1" />
+            <button type="button" class="btn-burgundy-ghost btn-sm" id="btnMjoAllocMaxFg">Pakai Maks FG</button>
+            <button type="button" class="btn-ghost btn-sm" id="btnMjoAllocZeroFg">0 (Full PPIC)</button>
+          </div>
+        </div>
 
         <div class="roll-basis-bubble span-3" id="mjoFgCheckBox">
-          <div class="roll-basis-bubble-title" data-i18n="mjo_fg_check_title">📦 Auto-Check Finish Good Warehouse Ready Stock</div>
+          <div class="roll-basis-bubble-title" data-i18n="mjo_fg_check_title">📦 Alokasi Ready Stock Gudang Finish Good (Bebas Double Count Antar PO)</div>
           <div class="kv-row" style="margin:0;background:#fff;border:1px solid var(--border);">
-            <span id="mjoFgCheckText">FG Warehouse Ready Stock: 0 Rolls</span>
-            <strong id="mjoFgActionBadge" class="text-warning">→ Auto-Send to PPIC Planning: 600 Rolls</strong>
+            <span id="mjoFgCheckText">Total FG Gudang: 0 | Terpakai PO lain: 0 | Sisa Bebas: 0 Rolls</span>
+            <strong id="mjoFgActionBadge" class="text-warning">→ Full — Sent to PPIC: 600 Rolls</strong>
           </div>
         </div>
 
@@ -3737,26 +3915,35 @@
     </div>
   </div>
 
-  <!-- ADD / SCHEDULE PPIC JOB ORDER MODAL -->
+  <!-- ========================================================================
+       ADD / SCHEDULE PPIC JOB ORDER MODAL
+       - Spek dari JO Marketing TERKUNCI (read-only) tidak bisa diubah
+       - Auto-estimasi minimum Jam / Shift / Hari dari Target Kapasitas produk
+       - PPIC bisa menambah manual jumlah Shift (misal min 8 shift -> ubah ke 10 shift)
+         dan Est. Tanggal & Shift Selesai otomatis terhitung
+  ======================================================================== -->
   <div class="modal-backdrop" id="jobOrderModal">
-    <div class="modal" style="max-width:780px;">
+    <div class="modal" style="max-width:820px;">
       <div class="modal-header">
         <h3 id="jobOrderModalTitle" data-i18n="jo_modal_title">Schedule Production / Job Order (PPIC)</h3>
         <button class="icon-btn" id="closeJobOrderModal">&times;</button>
       </div>
       <form id="jobOrderForm" class="form-grid cols-3">
         <input type="hidden" id="joEditId" value="" />
+        <input type="hidden" id="joSource" value="MANUAL" />
+        <input type="hidden" id="joMinShiftsHidden" value="1" />
+
         <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1229-01" required /></div>
         <div class="field span-2"><label data-i18n="th_cust_name">Customer Name</label><input type="text" id="joCustomer" list="customerSuggestionsList" placeholder="CVT - PT. Sun Paper Source" required /></div>
         <datalist id="customerSuggestionsList"></datalist>
 
         <div class="field span-2">
-          <label data-i18n="th_product_type">Product Type</label>
+          <label data-i18n="th_product_type">Product Type <span id="joLockBadge" class="pill pill-neutral" style="margin-left:6px;display:none;">🔒 Locked (From JO Marketing)</span></label>
           <select id="joProduct"></select>
         </div>
         <div class="field">
           <label data-i18n="th_line">Machine Line</label>
-          <select id="joLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select>
+          <select id="joLine" class="input-speed-highlight"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select>
         </div>
 
         <div class="field"><label data-i18n="lbl_thickness">Thickness (µm)</label><input type="number" id="joMicron" value="17" min="8" max="60" required /></div>
@@ -3767,18 +3954,42 @@
         <div class="field"><label data-i18n="lbl_gross_roll">Gross / Roll (kg)</label><input type="number" id="joGrossRoll" value="2.5" min="0.2" step="0.05" required /></div>
         <div class="field"><label data-i18n="lbl_core_roll">Core / Roll (kg)</label><input type="number" id="joCoreRoll" value="0.5" min="0" step="0.05" required /></div>
 
-        <div class="form-section-divider span-3" data-i18n="jo_div_sched">Line, Date &amp; Shift Scheduling</div>
+        <!-- AUTO DURATION ESTIMATOR SYNCED TO CAPACITY TARGET -->
+        <div class="roll-basis-bubble span-3">
+          <div class="roll-basis-bubble-title">⏱️ Estimasi Lama Pengerjaan (Sinkron Target Kapasitas Produk &amp; Line)</div>
+          <div class="form-grid cols-4">
+            <div class="field">
+              <label>Total Batch Nett (kg)</label>
+              <input type="text" id="joEstTotalKg" readonly class="locked-cell" value="0 kg" />
+            </div>
+            <div class="field">
+              <label>Target Kapasitas / Jam</label>
+              <input type="text" id="joEstCapHr" readonly class="locked-cell" value="0 kg/h" />
+            </div>
+            <div class="field">
+              <label>Estimasi Minimum</label>
+              <input type="text" id="joEstMinSummary" readonly class="locked-cell" value="1 Shift (8 Jam)" />
+            </div>
+            <div class="field">
+              <label for="joPlannedShifts">Alokasi Shift (Bisa Tambah Manual)</label>
+              <input type="number" id="joPlannedShifts" class="input-speed-highlight" value="1" min="1" step="1" required />
+            </div>
+          </div>
+          <small class="muted" id="joEstHint">Estimasi minimum menjadi panduan hari/shift pengerjaan; staff PPIC dapat menambah jumlah shift jika perlu buffer ganti order/setting.</small>
+        </div>
+
+        <div class="form-section-divider span-3" data-i18n="jo_div_sched">Penjadwalan Line, Tanggal &amp; Shift (Shift 1–3)</div>
 
         <div class="field"><label data-i18n="lbl_sched_start">Start Production Date</label><input type="date" id="joScheduleDate" required /></div>
         <div class="field">
           <label data-i18n="lbl_sched_shift">Start Shift</label>
           <select id="joScheduleShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
         </div>
-        <div class="field"><label data-i18n="lbl_due_opt">Delivery Due Date (Optional)</label><input type="date" id="joDueDate" /></div>
+        <div class="field"><label data-i18n="lbl_due_opt">Delivery Due Date (From PO)</label><input type="date" id="joDueDate" /></div>
 
-        <div class="field"><label data-i18n="lbl_finish_date">Est. Finish Date</label><input type="date" id="joFinishDate" /></div>
+        <div class="field"><label data-i18n="lbl_finish_date">Est. Finish Date (Auto / Siap Kirim)</label><input type="date" id="joFinishDate" class="input-speed-highlight" /></div>
         <div class="field">
-          <label data-i18n="lbl_finish_shift">Est. Finish Shift</label>
+          <label data-i18n="lbl_finish_shift">Est. Finish Shift (Highlight Kalender)</label>
           <select id="joFinishShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
         </div>
         <div class="field"><label data-i18n="lbl_priority">Priority Order (1 = Highest)</label><input type="number" id="joPriorityOrder" value="1" min="1" step="1" /></div>
