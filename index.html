@@ -100,7 +100,7 @@
             </button>
             <button class="nav-item" data-page="page-customer-margin">
               <span class="nav-dot"></span>
-              <span data-i18n="nav_cust_margin">Customer Margin</span>
+              <span data-i18n="nav_cust_margin">Customer Margin &amp; Address</span>
               <span class="nav-lock" id="lock-page-customer-margin">🔒</span>
             </button>
             <button class="nav-item" data-page="page-hpp">
@@ -222,7 +222,7 @@
               </div>
             </div>
 
-            <!-- SUB-MENU: SUPPORTING MATERIALS / BAHAN PEMBANTU -->
+            <!-- SUB-MENU: SUPPORTING MATERIALS / BAHAN PEMBANTU (+ DATABASE KARTON & BARCODE) -->
             <div class="nav-subaccordion collapsed">
               <button type="button" class="nav-item nav-subtoggle" aria-expanded="false">
                 <span class="nav-dot"></span>
@@ -244,6 +244,11 @@
                   <span class="nav-subdot"></span>
                   <span data-i18n="nav_ppic_aux_stock">Supporting Stock</span>
                   <span class="nav-lock" id="lock-page-ppic-aux">🔒</span>
+                </button>
+                <button class="nav-item nav-subitem" data-page="page-ppic-aux-carton">
+                  <span class="nav-subdot"></span>
+                  <span data-i18n="nav_ppic_aux_carton">Carton &amp; Barcode DB</span>
+                  <span class="nav-lock" id="lock-page-ppic-aux-carton">🔒</span>
                 </button>
               </div>
             </div>
@@ -382,7 +387,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Tue, 29 Dec 2026 • 12:52:00 WIB</span>
+            <span id="liveDateTimeText">Tue, 29 Dec 2026 • 15:55:00 WIB</span>
           </div>
         </div>
       </header>
@@ -1136,7 +1141,7 @@
         </section>
 
         <!-- ================================================================
-             EXECUTIVE COSTING — 5. CUSTOMER MARGIN MASTER
+             EXECUTIVE COSTING — 5. CUSTOMER MARGIN & ADDRESS CATALOG MASTER
         ================================================================ -->
         <section class="page" id="page-customer-margin">
           <div class="card filter-bar">
@@ -1155,7 +1160,7 @@
               </div>
             </div>
             <div class="toolbar-actions">
-              <span class="pill pill-burgundy" data-i18n="pill_sync_mkt_calc">Synced to Marketing Calculator</span>
+              <span class="pill pill-burgundy" data-i18n="pill_sync_mkt_calc">Synced to Marketing &amp; SJ FG</span>
               <span class="pill pill-success" id="cmCountBadge">0 Customer Rules Saved</span>
             </div>
           </div>
@@ -1163,16 +1168,16 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cm_title">Customer &amp; Product Margin Range Matrix (Director Approval)</h3>
-                <p class="muted" data-i18n="cm_sub">Set Floor (Min %) &amp; Target (Max %) Margin per Customer/Product. Automatically determines Selling Price Range in Marketing Calculator.</p>
+                <h3 data-i18n="cm_title">Customer Margin Range &amp; Address Catalog (Director Approval)</h3>
+                <p class="muted" data-i18n="cm_sub">Set Floor/Target Margin (%) AND Customer Billing/Shipping Address. Addresses automatically populate read-only in SJ FG Delivery Orders.</p>
               </div>
               <div class="toolbar-actions">
-                <input type="search" id="cmSearch" class="input-search" data-i18n-placeholder="ph_search_cust" placeholder="Search customer / product..." />
+                <input type="search" id="cmSearch" class="input-search" data-i18n-placeholder="ph_search_cust" placeholder="Search customer / address / product..." />
                 <input type="file" id="uploadCmExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
                 <button type="button" class="btn-ghost" id="btnDlTplCm" data-i18n="btn_template">Template</button>
                 <button type="button" class="btn-burgundy-ghost" id="btnUploadCm" data-i18n="btn_upload_excel">Upload Excel</button>
                 <button type="button" class="btn-ghost" id="btnExportCm" data-i18n="btn_dl_excel">Download Excel</button>
-                <button type="button" class="btn-primary" id="btnOpenAddCustomerMargin" data-i18n="btn_add_cm">+ Add Customer Margin</button>
+                <button type="button" class="btn-primary" id="btnOpenAddCustomerMargin" data-i18n="btn_add_cm">+ Add Customer</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -1180,9 +1185,11 @@
                 <thead>
                   <tr>
                     <th data-i18n="th_cust_name">Customer Name</th>
+                    <th data-i18n="th_cust_addr">Alamat Langganan</th>
+                    <th data-i18n="th_ship_addr">Alamat Kirim / Gudang</th>
                     <th data-i18n="th_prod_scope">Product Scope</th>
-                    <th class="num" data-i18n="th_min_margin">Floor / Min Margin (%)</th>
-                    <th class="num" data-i18n="th_max_margin">Target / Max Margin (%)</th>
+                    <th class="num" data-i18n="th_min_margin">Floor / Min (%)</th>
+                    <th class="num" data-i18n="th_max_margin">Target / Max (%)</th>
                     <th data-i18n="th_dir_notes">Director Approval / Notes</th>
                     <th data-i18n="th_last_upd">Last Update</th>
                     <th data-i18n="th_action">Action</th>
@@ -1962,7 +1969,7 @@
         <!-- ================================================================
              MARKETING DEPT — 1. JO MARKETING
              (Basis Gross/Panjang, Alokasi FG per PO, Est. Siap Kirim,
-              Status to PPIC, Status Barang Auto-Update)
+              Status to PPIC, Status Barang + Tab Khusus Canceled PO)
         ================================================================ -->
         <section class="page" id="page-mkt-jo">
           <div class="section-banner">
@@ -1973,7 +1980,7 @@
 
           <div class="kpi-grid cols-4">
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="mjo_kpi_total">Total PO / JO Marketing</div>
+              <div class="kpi-label" data-i18n="mjo_kpi_total">Active PO / JO Marketing</div>
               <div class="kpi-value" id="mjoKpiTotal">0</div>
               <div class="kpi-meta" id="mjoKpiTotalRolls">0 Rolls Ordered</div>
             </div>
@@ -1998,9 +2005,13 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="mjo_table_title">Customer Purchase Order / JO List (Marketing Admin)</h3>
-                <p class="muted" data-i18n="mjo_table_sub">Allocate FG Ready Stock per PO so stock is not double-counted across POs. Status Barang &amp; Est. Siap Kirim update automatically from PPIC Planning, FG ACC, and SJ FG.</p>
+                <p class="muted" data-i18n="mjo_table_sub">Canceling a PO moves it out of Active POs &amp; PPIC Active Recap into the Canceled PO archive.</p>
               </div>
               <div class="toolbar-actions">
+                <div class="layer-toggle-group" id="mjoViewModeToggle">
+                  <button type="button" class="layer-toggle-btn active" id="btnMjoViewActive" data-mjo-view="ACTIVE">📋 Active PO</button>
+                  <button type="button" class="layer-toggle-btn" id="btnMjoViewCanceled" data-mjo-view="CANCELED">🚫 Canceled PO (<span id="mjoCanceledCount">0</span>)</button>
+                </div>
                 <input type="search" id="mjoSearch" class="input-search" data-i18n-placeholder="ph_search_po" placeholder="Search PO / SPK / Customer..." />
                 <select id="mjoStatusFilter" class="select-compact">
                   <option value="ALL" data-i18n="opt_all_status">All Status to PPIC</option>
@@ -2186,7 +2197,8 @@
 
         <!-- ================================================================
              PPIC DEPT — 1. PLANNING PRODUCTION
-             (Point A Recap + Est. Durasi Kapasitas | Point B Table & Shift 1-3 Calendar)
+             (Point A: Color-Coded Active Recap + Special Canceled PO View |
+              Point B: Table & Shift 1-3 Calendar)
         ================================================================ -->
         <section class="page" id="page-ppic-planning">
           <div class="kpi-grid cols-4">
@@ -2212,23 +2224,37 @@
             </div>
           </div>
 
-          <!-- POINT A: REKAPAN FULL PO DARI JO MARKETING -->
+          <!-- POINT A: REKAPAN FULL PO DARI JO MARKETING (COLOR CODED + CANCELED PO TAB) -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="ppic_a_title">A. Full PO Recap from JO Marketing (Scheduling Queue)</h3>
-                <p class="muted" data-i18n="ppic_a_sub">Displays all POs from JO Marketing with auto-estimated duration (synced to Capacity Target) &amp; material readiness. Specs from Marketing are locked.</p>
+                <p class="muted" data-i18n="ppic_a_sub">Color-coded by status: Unscheduled, Scheduled, Completed (synced with FG Stock). Canceled POs are hidden from Active view and archived in Canceled PO tab.</p>
               </div>
               <div class="toolbar-actions">
+                <div class="layer-toggle-group" id="ppicRecapModeToggle">
+                  <button type="button" class="layer-toggle-btn active" id="btnPpicRecapActive" data-recap-mode="ACTIVE">📋 Active PO</button>
+                  <button type="button" class="layer-toggle-btn" id="btnPpicRecapCanceled" data-recap-mode="CANCELED">🚫 Canceled PO (<span id="ppicCanceledCount">0</span>)</button>
+                </div>
                 <input type="search" id="ppicRecapSearch" class="input-search" data-i18n-placeholder="ph_search_po" placeholder="Search PO / SPK / Customer..." />
                 <select id="ppicRecapFilter" class="select-compact">
-                  <option value="ALL" data-i18n="opt_all_po">All POs</option>
-                  <option value="UNSCHEDULED" data-i18n="opt_unsched">Unscheduled</option>
-                  <option value="SCHEDULED" data-i18n="opt_sched">Scheduled</option>
+                  <option value="ALL" data-i18n="opt_all_po">All Active POs</option>
+                  <option value="UNSCHEDULED" data-i18n="opt_unsched">Belum Dijadwalkan</option>
+                  <option value="SCHEDULED" data-i18n="opt_sched">Sudah Dijadwalkan</option>
+                  <option value="COMPLETED">Selesai (Sinkron FG Stock)</option>
                 </select>
                 <button type="button" class="btn-primary" id="btnOpenAddJobOrder" data-i18n="btn_add_jo">+ Add Manual JO</button>
               </div>
             </div>
+
+            <!-- COLOR LEGEND FOR POINT A (NO PADLOCK ICONS) -->
+            <div class="recap-legend-bar" id="ppicRecapLegend">
+              <span class="recap-leg-item"><i class="leg-swatch sw-unsched"></i> Belum Dijadwalkan</span>
+              <span class="recap-leg-item"><i class="leg-swatch sw-sched"></i> Sudah Dijadwalkan</span>
+              <span class="recap-leg-item"><i class="leg-swatch sw-done"></i> Selesai (Sinkron FG Stock Aktual)</span>
+              <span class="recap-leg-item"><i class="leg-swatch sw-delayed"></i> Terlambat / Past Due</span>
+            </div>
+
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -2243,7 +2269,7 @@
                     <th data-i18n="th_est_dur">Est. Durasi (Min)</th>
                     <th data-i18n="th_due_date">Delivery Due Date</th>
                     <th data-i18n="th_mat_status">Material Status</th>
-                    <th data-i18n="th_sched_status">Schedule Status</th>
+                    <th data-i18n="th_sched_status">Status Order</th>
                     <th data-i18n="th_action">Action</th>
                   </tr>
                 </thead>
@@ -2649,7 +2675,8 @@
         </section>
 
         <!-- ================================================================
-             PPIC DEPT — 4. SUPPORTING MATERIALS / BAHAN PEMBANTU (BBM, BBK, STOCK)
+             PPIC DEPT — 4. SUPPORTING MATERIALS / BAHAN PEMBANTU
+             (BBM, BBK, STOCK, & NEW: DATABASE KARTON & BARCODE 1–6 ROLLS)
         ================================================================ -->
         <section class="page" id="page-ppic-aux-bbm">
           <div class="kpi-grid cols-4">
@@ -2799,8 +2826,60 @@
           </div>
         </section>
 
+        <!-- NEW SUB-SUB MENU UNDER BAHAN PEMBANTU: DATABASE KARTON & BARCODE (1–6 ROLLS PER PRODUCT) -->
+        <section class="page" id="page-ppic-aux-carton">
+          <div class="section-banner">
+            <span class="badge-burgundy">BAHAN PEMBANTU • CARTON &amp; BARCODE MASTER</span>
+            <h2 data-i18n="ctn_heading">Database Karton &amp; Stiker Barcode Produk (Isi 1 s/d 6 Roll per Karton)</h2>
+            <span class="banner-meta" data-i18n="ctn_meta">Default: HG = 6 Roll, MG = 3 Roll, EC = 6 Roll (Editable) • Auto-Sync ke Scanner SJ FG</span>
+          </div>
+
+          <div class="kpi-grid cols-4">
+            <div class="kpi-card"><div class="kpi-label">Total Produk Karton</div><div class="kpi-value" id="ctnKpiProducts">0</div><div class="kpi-meta">Synced dari Formula Catalog</div></div>
+            <div class="kpi-card accent"><div class="kpi-label">Total Label Barcode (1–6 Roll)</div><div class="kpi-value" id="ctnKpiLabels">0</div><div class="kpi-meta">Siap Cetak &amp; Scan SJ FG</div></div>
+            <div class="kpi-card"><div class="kpi-label">Default Standar HG / EC</div><div class="kpi-value">6 Rolls / Ctn</div><div class="kpi-meta">Bisa diubah per produk</div></div>
+            <div class="kpi-card dark"><div class="kpi-label">Default Standar MG</div><div class="kpi-value">3 Rolls / Ctn</div><div class="kpi-meta">Bisa diubah per produk</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="ctn_table_title">Master Database Karton &amp; Barcode per Produk (Cetak Label 1R, 2R, 3R, 4R, 5R, 6R)</h3>
+                <p class="muted" data-i18n="ctn_table_sub">Setiap produk memiliki 6 barcode karton (Isi 1 Roll sampai 6 Roll) yang langsung dikenali otomatis oleh Scanner SJ FG. Klik tombol 1R–6R untuk mencetak stiker karton atau Print Semua.</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="ctnCategoryFilter" class="select-compact">
+                  <option value="ALL">All Categories (HG / MG / EC)</option>
+                  <option value="HG">HG — Hand Wrap (Std 6)</option>
+                  <option value="MG">MG — Machine Wrap (Std 3)</option>
+                  <option value="EC">EC — Economy (Std 6)</option>
+                </select>
+                <input type="search" id="ctnSearch" class="input-search" data-i18n-placeholder="ph_search_bc" placeholder="Search code / product..." />
+                <button type="button" class="btn-burgundy-ghost" id="btnSyncCartonFromCatalog">🔄 Sync Formula Catalog</button>
+                <button type="button" class="btn-primary" id="btnOpenAddCarton">+ Tambah Produk Karton</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Prefix Kode</th>
+                    <th>Kategori</th>
+                    <th data-i18n="col_product">Produk Stretch Film</th>
+                    <th class="num">Std Isi / Karton</th>
+                    <th class="num">Nett / Roll (kg)</th>
+                    <th>Cetak Barcode Label Karton (Isi 1 – 6 Roll)</th>
+                    <th data-i18n="th_action">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ppicCartonDbBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- ================================================================
-             PPIC DEPT — 5. FINISH GOOD (SJ FG + BARCODE MASTER + PRINT NCR 3-PLY & FG STOCK)
+             PPIC DEPT — 5. FINISH GOOD (SJ FG & FG STOCK)
         ================================================================ -->
         <section class="page" id="page-ppic-fg-sj">
           <div class="kpi-grid cols-4">
@@ -2810,15 +2889,16 @@
             <div class="kpi-card dark"><div class="kpi-label" data-i18n="sj_kpi_today">Shipped Today</div><div class="kpi-value" id="fgSjKpiToday">0 Rolls</div><div class="kpi-meta">Print Ready: NCR 3-Ply</div></div>
           </div>
 
-          <!-- CARD 1: DAFTAR SURAT JALAN (PRINT NCR 3 LAPIS) -->
+          <!-- DAFTAR SURAT JALAN (PRINT NCR 3 LAPIS) -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="sj_title">1. SJ FG — Finish Good Delivery Orders (Barcode Scan &amp; Print NCR 3 Lapis)</h3>
-                <p class="muted" data-i18n="sj_sub">Create SJ FG by scanning carton/ecer barcodes live to prevent count errors. Auto-deducts FG Stock, updates JO Marketing to "PO Selesai", and prints NCR 3-Ply.</p>
+                <h3 data-i18n="sj_title">SJ FG — Finish Good Delivery Orders (Auto-Scan Barcode &amp; Print NCR 3 Lapis)</h3>
+                <p class="muted" data-i18n="sj_sub">Open "Buat SJ FG" and shoot carton barcodes directly (synced from Supporting Materials → Carton &amp; Barcode DB). Auto-validates product match, locks manual qty, and prints NCR 3-Ply.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="fgSjSearch" class="input-search" data-i18n-placeholder="ph_search_sj" placeholder="Search SJ / SPK / Customer..." />
+                <button type="button" class="btn-burgundy-ghost" data-jump="page-ppic-aux-carton">🏷️ Buka Database Karton &amp; Barcode</button>
                 <input type="file" id="uploadFgSjTxt" accept=".txt,.tsv,.csv" style="display:none;" />
                 <button type="button" class="btn-ghost" id="btnDlTxtFgSj" data-i18n="btn_tpl_txt">Template .TXT</button>
                 <button type="button" class="btn-burgundy-ghost" id="btnUploadFgSjTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button>
@@ -2844,36 +2924,6 @@
                   </tr>
                 </thead>
                 <tbody id="fgSjBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- CARD 2: DATABASE MASTER BARCODE KARTON STANDAR & ECER / PARTIAL -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 data-i18n="bc_db_title">2. Database Barcode Karton Standar &amp; Barcode Ecer / Partial (Stiker Karton)</h3>
-                <p class="muted" data-i18n="bc_db_sub">Register standard carton barcodes (e.g. 6 Rolls/Ctn) AND loose/partial barcodes (e.g. 1 Roll or 3 Rolls/Ctn) so odd order quantities like 183 rolls (30×6 + 1×3) scan accurately.</p>
-              </div>
-              <div class="toolbar-actions">
-                <input type="search" id="fgBarcodeSearch" class="input-search" data-i18n-placeholder="ph_search_bc" placeholder="Search barcode / product..." />
-                <button type="button" class="btn-primary" id="btnOpenAddBarcode" data-i18n="btn_add_bc">+ Tambah Barcode Produk</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="th_bc_code">Kode Barcode</th>
-                    <th data-i18n="col_product">Produk Stretch Film</th>
-                    <th data-i18n="th_bc_type">Tipe Kemasan</th>
-                    <th class="num" data-i18n="th_bc_rolls">Isi / Scan (Rolls)</th>
-                    <th class="num" data-i18n="th_bc_nett">Nett / Roll (kg)</th>
-                    <th data-i18n="th_notes">Keterangan</th>
-                    <th data-i18n="th_action">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="fgBarcodeBody"></tbody>
               </table>
             </div>
           </div>
@@ -3318,7 +3368,7 @@
        MODALS
   ======================================================================== -->
 
-  <!-- DEPARTMENT / ADMIN PASSWORD MODAL -->
+  <!-- DEPARTMENT / ADMIN / SJ MODIF PASSWORD MODAL -->
   <div class="modal-backdrop" id="passwordModal">
     <div class="modal" style="max-width:400px;">
       <div class="modal-header">
@@ -3425,80 +3475,122 @@
   </div>
 
   <!-- ========================================================================
-       SURAT JALAN FINISH GOOD MODAL (SJ FG — LIVE BARCODE SCANNER + NCR 3-PLY)
+       SURAT JALAN FINISH GOOD MODAL (SJ FG)
+       - Pilih SPK paling atas -> Autofill & Read-Only dalam 1 blok ringkas
+         (Produk, Spek, Customer, Alamat Langganan, Alamat Kirim dari Customer Margin)
+       - Animasi indikator hijau Scanner & Server Connected
+       - Langsung Scan otomatis tanpa klik kotak input & tanpa dropdown barcode
+       - Validasi Produk Strict (Invalid Barcode Product jika salah produk)
+       - Total Qty & Berat Nett 100% Auto & Read-Only dari hasil scan
+       - Tombol Modif Qty Scan dengan proteksi Password jika kelebihan scan
   ======================================================================== -->
   <div class="modal-backdrop" id="fgSjModal">
     <div class="modal" style="max-width:860px;">
       <div class="modal-header">
-        <h3 id="fgSjModalTitle" data-i18n="sj_modal_title">Buat Surat Jalan FG (Scan Barcode &amp; Print NCR 3 Lapis)</h3>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h3 id="fgSjModalTitle" data-i18n="sj_modal_title">Buat Surat Jalan FG (Auto-Scan &amp; Print NCR 3 Lapis)</h3>
+          <span class="scanner-conn-pill" id="sjScannerConnPill">
+            <span class="conn-pulse-dot"></span>
+            <span id="sjScannerConnText">Server &amp; Scanner Connected — Siap Scan</span>
+          </span>
+        </div>
         <button class="icon-btn" id="closeFgSjModal">&times;</button>
       </div>
       <form id="fgSjForm" class="form-grid cols-3">
         <input type="hidden" id="sjEditId" value="" />
+        <input type="hidden" id="sjSpk" value="" />
+        <input type="hidden" id="sjCustomer" value="" />
+        <input type="hidden" id="sjAlamat" value="" />
+        <input type="hidden" id="sjKirimKe" value="" />
+        <input type="hidden" id="sjProduct" value="" />
 
+        <!-- 1. PILIH SPK PALING ATAS -->
         <div class="field span-3">
-          <label for="sjSpkPick" data-i18n="lbl_sj_pick_spk">Select SPK / PO (Auto-fills Customer, Product &amp; FG Stock Target)</label>
-          <select id="sjSpkPick" class="input-speed-highlight"><option value="">-- Manual Input / Pick SPK --</option></select>
+          <label for="sjSpkPick" data-i18n="lbl_sj_pick_spk">Pilih SPK / PO Aktif (Auto-fill Customer, Alamat &amp; Spek Produk — Read-Only)</label>
+          <select id="sjSpkPick" class="input-speed-highlight" required>
+            <option value="">-- Pilih SPK / PO untuk Pengiriman --</option>
+          </select>
         </div>
 
+        <!-- 2. BLOK RINGKASAN 1 KESATUAN READ-ONLY (AUTO-FILL DARI SPK & CUSTOMER MARGIN) -->
+        <div class="sj-order-summary-card span-3" id="sjOrderSummaryCard">
+          <div class="sj-summary-head">
+            <span>📦 Detail Order Terpilih (Read-Only — Sinkron JO Marketing &amp; Katalog Alamat Customer)</span>
+            <span class="pill pill-burgundy" id="sjSummarySpkBadge">Belum Pilih SPK</span>
+          </div>
+          <div class="sj-summary-grid">
+            <div><small>Customer</small><strong id="sjSumCustomer">—</strong></div>
+            <div><small>Produk &amp; Spek</small><strong id="sjSumProductSpec">—</strong></div>
+            <div><small>Target Order / Ready FG</small><strong id="sjSumTargetOrder">—</strong></div>
+            <div><small>Alamat Langganan</small><span id="sjSumAlamat">—</span></div>
+            <div class="span-2-sum"><small>Alamat Kirim / Gudang Tujuan</small><span id="sjSumKirimKe">—</span></div>
+          </div>
+        </div>
+
+        <!-- 3. DATA ADMINISTRASI PENGIRIMAN -->
         <div class="field"><label for="sjDate" data-i18n="th_date">Tanggal SJ</label><input type="date" id="sjDate" required /></div>
         <div class="field"><label for="sjNo" data-i18n="th_sj_no">No. Surat Jalan</label><input type="text" id="sjNo" placeholder="CT-226122901" required /></div>
-        <div class="field"><label for="sjSpk" data-i18n="th_po_spk">SPK / No. MO</label><input type="text" id="sjSpk" required /></div>
-
-        <div class="field span-2"><label for="sjCustomer" data-i18n="th_customer">Nama Langganan (Customer)</label><input type="text" id="sjCustomer" list="customerSuggestionsList" required /></div>
         <div class="field"><label for="sjPiPo">PI / PO</label><input type="text" id="sjPiPo" placeholder="BY PO / CHAT WA" /></div>
-
-        <div class="field span-2"><label for="sjAlamat">Alamat Langganan</label><input type="text" id="sjAlamat" placeholder="Alamat lengkap customer..." /></div>
-        <div class="field"><label for="sjKirimKe">Kirim Ke (Tujuan Pengiriman)</label><input type="text" id="sjKirimKe" placeholder="Gudang tujuan / sama dengan alamat" /></div>
 
         <div class="field"><label for="sjNoPol">No. Pol Kendaraan</label><input type="text" id="sjNoPol" placeholder="L 8498 NC" /></div>
         <div class="field"><label for="sjExpedisi">Expedisi / Diangkut Dengan</label><input type="text" id="sjExpedisi" placeholder="Internal / Nama Expedisi" /></div>
         <div class="field"><label for="sjNoSeal">No. Seal / Container No.</label><input type="text" id="sjNoSeal" placeholder="Optional" /></div>
 
-        <!-- LIVE BARCODE SCANNER PANEL (KARTON STANDAR & ECER / PARTIAL) -->
+        <!-- 4. AUTO-TRIGGER LIVE BARCODE SCANNER PANEL (NO CLICK NEEDED, NO DROPDOWN, STRICT PRODUCT MATCH) -->
         <div class="scanner-box span-3">
           <div class="scanner-box-head">
             <div>
-              <strong data-i18n="sj_scan_title">📷 Live Barcode Scanner Karton &amp; Ecer (Anti Salah Hitung Qty Kirim)</strong>
-              <p class="muted" style="margin:2px 0 0;" data-i18n="sj_scan_sub">Arahkan kursor di kotak scan lalu tembak barcode karton (misal 30× karton @6 roll + 1× barcode ecer @3 roll = 183 rolls aktual).</p>
+              <strong>📡 Live Auto-Scanner Karton (Langsung Tembak Barcode Tanpa Klik Kotak)</strong>
+              <p class="muted" style="margin:2px 0 0;">Begitu SPK dipilih, langsung tembak barcode karton (isi 1–6 roll). Sistem otomatis menolak jika barcode produk tidak sesuai dengan SPK.</p>
             </div>
-            <button type="button" class="btn-danger-ghost btn-sm" id="btnSjClearScans">Reset Scan</button>
+            <div class="toolbar-actions">
+              <button type="button" class="btn-burgundy-ghost btn-sm" id="btnSjUnlockModif">🔒 Modif Qty Scan (Password)</button>
+              <button type="button" class="btn-danger-ghost btn-sm" id="btnSjClearScans" style="display:none;">Reset Scan</button>
+            </div>
           </div>
-          <div class="scanner-input-row">
-            <input type="text" id="sjBarcodeInput" class="input-speed-highlight" placeholder="Klik di sini &amp; scan barcode (Enter) atau pilih barcode di samping..." autocomplete="off" style="flex:1;" />
-            <select id="sjBarcodeQuickPick" class="select-compact" style="max-width:280px;">
-              <option value="">-- Pilih Barcode dari Database --</option>
-            </select>
-            <button type="button" class="btn-primary" id="btnSjAddScan">+ Scan / Tambah</button>
+
+          <div class="scanner-live-feed" id="sjScannerLiveFeed">
+            <span class="feed-indicator"></span>
+            <span id="sjLastScanMsg">Menunggu tembakan barcode dari scanner / Barcode to PC...</span>
           </div>
-          <div class="table-wrap" style="background:#fff;margin-top:8px;">
+
+          <div class="table-wrap" style="background:#fff;margin-top:6px;">
             <table class="data-table data-table-compact">
               <thead>
                 <tr>
                   <th>Kode Barcode</th>
                   <th>Produk</th>
-                  <th>Tipe</th>
+                  <th>Label Karton</th>
                   <th class="num">Qty Scan</th>
-                  <th class="num">Isi / Scan</th>
+                  <th class="num">Isi / Karton</th>
                   <th class="num col-sim-highlight">Total Rolls</th>
                   <th class="num">Nett (kg)</th>
-                  <th>Aksi</th>
+                  <th id="sjScanActionColHead" style="display:none;">Aksi</th>
                 </tr>
               </thead>
               <tbody id="sjScanListBody"></tbody>
             </table>
           </div>
-          <div class="kv-row" style="margin:8px 0 0;background:#fff;border:1px solid var(--border);">
+
+          <div class="kv-row" style="margin:6px 0 0;background:#fff;border:1px solid var(--border);">
             <span id="sjScanLiveStatus">Hasil Scan Live: 0 Karton | 0 Ecer</span>
             <strong id="sjScanLiveTotal" class="text-burgundy">Total Aktual Scan: 0 Rolls (0,0 kg)</strong>
           </div>
         </div>
 
-        <div class="field span-2"><label for="sjProduct" data-i18n="col_product">Produk Utama (Auto dari Scan / SPK)</label><select id="sjProduct"></select></div>
-        <div class="field"><label for="sjQtyRolls" data-i18n="th_qty_sent">Total Qty Kirim (Rolls)</label><input type="number" id="sjQtyRolls" value="0" min="1" step="1" required /></div>
-
-        <div class="field"><label for="sjNettKg" data-i18n="th_nett_kg">Total Nett (kg)</label><input type="number" id="sjNettKg" value="0" min="0" step="0.1" /></div>
-        <div class="field span-2"><label for="sjNotes" data-i18n="th_notes">Catatan Pengiriman</label><input type="text" id="sjNotes" placeholder="Barang dikirim sesuai scan barcode karton..." /></div>
+        <!-- 5. TOTAL QTY & BERAT NETT (FULL AUTO & READ-ONLY DARI SCANNER) -->
+        <div class="field">
+          <label for="sjQtyRolls">Total Qty Kirim — Auto Scanner (Rolls)</label>
+          <input type="number" id="sjQtyRolls" value="0" readonly class="locked-cell" required />
+        </div>
+        <div class="field">
+          <label for="sjNettKg">Total Berat Nett — Auto Scanner (kg)</label>
+          <input type="number" id="sjNettKg" value="0" readonly class="locked-cell" />
+        </div>
+        <div class="field">
+          <label for="sjNotes" data-i18n="th_notes">Catatan Pengiriman</label>
+          <input type="text" id="sjNotes" placeholder="Sesuai hasil scan barcode..." />
+        </div>
 
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelFgSjModal" data-i18n="cancel">Cancel</button>
@@ -3509,53 +3601,51 @@
     </div>
   </div>
 
-  <!-- MASTER BARCODE KARTON STANDAR & ECER MODAL + PRINT STIKER -->
-  <div class="modal-backdrop" id="barcodeMasterModal">
-    <div class="modal" style="max-width:600px;">
+  <!-- CARTON & BARCODE MASTER MODAL (EDITABLE PER PRODUCT + PREVIEW & PRINT 1–6 ROLL LABELS) -->
+  <div class="modal-backdrop" id="cartonDbModal">
+    <div class="modal" style="max-width:720px;">
       <div class="modal-header">
-        <h3 id="barcodeMasterModalTitle">Tambah Barcode Karton / Ecer</h3>
-        <button class="icon-btn" id="closeBarcodeMasterModal">&times;</button>
+        <h3 id="cartonDbModalTitle">Edit / Tambah Database Karton &amp; Barcode Produk</h3>
+        <button class="icon-btn" id="closeCartonDbModal">&times;</button>
       </div>
-      <form id="barcodeMasterForm" class="form-grid cols-2">
-        <input type="hidden" id="bcEditId" value="" />
+      <form id="cartonDbForm" class="form-grid cols-3">
+        <input type="hidden" id="ctnEditId" value="" />
         <div class="field">
-          <label for="bcCode">Kode Barcode (Unik)</label>
-          <input type="text" id="bcCode" placeholder="SPS-HR17-CTN6" required />
+          <label for="ctnPrefix">Kode Prefix Barcode (Unik)</label>
+          <input type="text" id="ctnPrefix" placeholder="SPS-HG01" required style="text-transform:uppercase;" />
         </div>
         <div class="field">
-          <label for="bcType">Tipe Barcode Kemasan</label>
-          <select id="bcType">
-            <option value="CARTON_STD">Karton Standar (Full Isi, misal 6 Roll)</option>
-            <option value="CARTON_ECER">Karton Ecer / Partial (Sisa, misal 3 Roll)</option>
-            <option value="ROLL_SINGLE">Eceran Per Roll (1 Roll)</option>
+          <label for="ctnCategory">Kategori</label>
+          <select id="ctnCategory">
+            <option value="HG">HG — Hand Wrap (Std 6)</option>
+            <option value="MG">MG — Machine Wrap (Std 3)</option>
+            <option value="EC">EC — Economy (Std 6)</option>
           </select>
         </div>
-        <div class="field span-2">
-          <label for="bcProduct">Produk Stretch Film</label>
-          <select id="bcProduct"></select>
-        </div>
         <div class="field">
-          <label for="bcRollsPerUnit">Isi Rolls per 1× Scan</label>
-          <input type="number" id="bcRollsPerUnit" value="6" min="1" step="1" required />
-        </div>
-        <div class="field">
-          <label for="bcNettPerRoll">Berat Nett / Roll (kg)</label>
-          <input type="number" id="bcNettPerRoll" value="2.0" min="0.1" step="0.05" required />
-        </div>
-        <div class="field span-2">
-          <label for="bcNotes">Keterangan Label</label>
-          <input type="text" id="bcNotes" placeholder="Stiker Karton Standar 6 Rolls / Karton Sisa 3 Rolls" />
+          <label for="ctnStdRolls">Isi Standar / Karton (Roll)</label>
+          <input type="number" id="ctnStdRolls" value="6" min="1" max="24" step="1" required />
         </div>
 
-        <div class="barcode-preview-box span-2">
-          <svg id="bcPreviewSvg"></svg>
-          <small class="muted" id="bcPreviewCaption">Preview Stiker Barcode (CODE128)</small>
+        <div class="field span-2">
+          <label for="ctnProduct">Nama Produk (Sinkron Formula Catalog &amp; SPK)</label>
+          <input type="text" id="ctnProduct" list="cartonProductSuggestions" required placeholder="Nama produk..." />
+          <datalist id="cartonProductSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label for="ctnNettPerRoll">Berat Nett / Roll (kg)</label>
+          <input type="number" id="ctnNettPerRoll" value="2.0" min="0.1" step="0.05" required />
         </div>
 
-        <div class="modal-actions span-2">
-          <button type="button" class="btn-ghost" id="cancelBarcodeMasterModal" data-i18n="cancel">Cancel</button>
-          <button type="button" class="btn-burgundy-ghost" id="btnPrintSingleBarcode">🖨️ Print Stiker Barcode</button>
-          <button type="submit" class="btn-primary" id="saveBarcodeMasterBtn">Simpan Barcode</button>
+        <div class="field span-3">
+          <label>Preview Barcode Otomatis (Isi 1 Roll s/d 6 Roll per Karton — Kode Sinkron Scanner SJ FG)</label>
+          <div class="carton-barcode-grid" id="ctnModalPreviewGrid"></div>
+        </div>
+
+        <div class="modal-actions span-3">
+          <button type="button" class="btn-ghost" id="cancelCartonDbModal" data-i18n="cancel">Cancel</button>
+          <button type="button" class="btn-burgundy-ghost" id="btnPrintAllCartonLabels">🖨️ Print Semua Label (1–6 Roll)</button>
+          <button type="submit" class="btn-primary" id="saveCartonDbBtn">Simpan Database Karton</button>
         </div>
       </form>
     </div>
@@ -3687,11 +3777,11 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT CUSTOMER MARGIN MODAL -->
+  <!-- ADD / EDIT CUSTOMER MARGIN & ADDRESS CATALOG MODAL -->
   <div class="modal-backdrop" id="customerMarginModal">
-    <div class="modal" style="max-width:540px;">
+    <div class="modal" style="max-width:600px;">
       <div class="modal-header">
-        <h3 id="customerMarginModalTitle">Add Customer Margin Rule (Range)</h3>
+        <h3 id="customerMarginModalTitle">Add Customer Margin &amp; Address</h3>
         <button class="icon-btn" id="closeCustomerMarginModal">&times;</button>
       </div>
       <form id="customerMarginForm" class="form-grid cols-2">
@@ -3699,6 +3789,14 @@
         <div class="field span-2">
           <label for="cmCustomerInput" data-i18n="th_cust_name">Customer Name</label>
           <input type="text" id="cmCustomerInput" placeholder="e.g. CVT - PT. Sun Paper Source" required />
+        </div>
+        <div class="field span-2">
+          <label for="cmAlamatInput" data-i18n="th_cust_addr">Alamat Langganan (Billing / Kantor)</label>
+          <input type="text" id="cmAlamatInput" placeholder="Kawasan Ngoro Industri Persada Blok..., Mojokerto" />
+        </div>
+        <div class="field span-2">
+          <label for="cmKirimKeInput" data-i18n="th_ship_addr">Alamat Kirim / Gudang Tujuan (Auto-Fill ke SJ FG)</label>
+          <input type="text" id="cmKirimKeInput" placeholder="Gudang Penerimaan / Dock... (kosongkan jika sama dengan Alamat Langganan)" />
         </div>
         <div class="field span-2">
           <label for="cmProductSelect" data-i18n="th_prod_scope">Product Scope</label>
@@ -3718,7 +3816,7 @@
         </div>
         <div class="modal-actions span-2">
           <button type="button" class="btn-ghost" id="cancelCustomerMarginModal" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="btn-primary" id="saveCustomerMarginBtn" data-i18n="btn_save">Save Margin Range</button>
+          <button type="submit" class="btn-primary" id="saveCustomerMarginBtn" data-i18n="btn_save">Save Customer</button>
         </div>
       </form>
     </div>
@@ -3749,7 +3847,7 @@
         </div>
 
         <div class="field span-3">
-          <label for="mrJobOrder" data-i18n="lbl_pick_spk_op">Select Active SPK / Job Order from PPIC (Excludes Completed &amp; Fully ACC'd Orders)</label>
+          <label for="mrJobOrder" data-i18n="lbl_pick_spk_op">Select Active SPK / Job Order from PPIC (Excludes Completed, Canceled &amp; Fully ACC'd Orders)</label>
           <select id="mrJobOrder" class="input-speed-highlight">
             <option value="">-- Select Open SPK / Manual Input --</option>
           </select>
@@ -3835,11 +3933,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       ADD / EDIT JO MARKETING MODAL
-       (Pilihan Order Basis: Panjang (m) vs Berat Gross/Roll (kg)
-        + Alokasi Ready Stock FG Manual per PO agar tidak double count)
-  ======================================================================== -->
+  <!-- ADD / EDIT JO MARKETING MODAL -->
   <div class="modal-backdrop" id="mktJoModal">
     <div class="modal" style="max-width:800px;">
       <div class="modal-header">
@@ -3915,13 +4009,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       ADD / SCHEDULE PPIC JOB ORDER MODAL
-       - Spek dari JO Marketing TERKUNCI (read-only) tidak bisa diubah
-       - Auto-estimasi minimum Jam / Shift / Hari dari Target Kapasitas produk
-       - PPIC bisa menambah manual jumlah Shift (misal min 8 shift -> ubah ke 10 shift)
-         dan Est. Tanggal & Shift Selesai otomatis terhitung
-  ======================================================================== -->
+  <!-- ADD / SCHEDULE PPIC JOB ORDER MODAL -->
   <div class="modal-backdrop" id="jobOrderModal">
     <div class="modal" style="max-width:820px;">
       <div class="modal-header">
@@ -3938,7 +4026,7 @@
         <datalist id="customerSuggestionsList"></datalist>
 
         <div class="field span-2">
-          <label data-i18n="th_product_type">Product Type <span id="joLockBadge" class="pill pill-neutral" style="margin-left:6px;display:none;">🔒 Locked (From JO Marketing)</span></label>
+          <label data-i18n="th_product_type">Product Type <span id="joLockBadge" class="pill pill-neutral" style="margin-left:6px;display:none;">Synced JO Marketing (Read-Only)</span></label>
           <select id="joProduct"></select>
         </div>
         <div class="field">
