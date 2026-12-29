@@ -25,6 +25,10 @@
   --neutral: #4b5563;
   --neutral-bg: #f3f4f6;
 
+  --finish-accent: #ea580c;
+  --finish-bg: #ffedd5;
+  --finish-text: #7c2d12;
+
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 18px;
@@ -541,7 +545,7 @@ body {
 }
 
 /* ============================================================================
-   FILTER BAR, CHIPS, FORMULA BAR & PPIC CALENDAR
+   FILTER BAR, CHIPS, FORMULA BAR & PPIC SHIFT 1–3 CALENDAR
 ============================================================================ */
 .filter-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 20px; }
 .filter-controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
@@ -567,7 +571,7 @@ body {
 .formula-callout-bar strong { font-weight: 800; }
 .formula-sep { color: var(--border-strong); font-weight: 700; }
 
-/* PPIC SCHEDULE CALENDAR */
+/* PPIC SCHEDULE CALENDAR (SHIFT 1 – SHIFT 3 SLOTS + EST. FINISH HIGHLIGHT) */
 .cal-toolbar {
   display: flex;
   align-items: center;
@@ -590,6 +594,7 @@ body {
 .dot-l2 { background: #1d4ed8; }
 .dot-l3 { background: #b45309; }
 .dot-l4 { background: #6d28d9; }
+.dot-finish { background: var(--finish-accent); box-shadow: 0 0 0 2px #fed7aa; }
 .dot-done { background: #0f766e; }
 
 .ppic-cal-weekdays {
@@ -616,11 +621,11 @@ body {
 }
 
 .ppic-cal-cell {
-  min-height: 114px;
+  min-height: 148px;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 7px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -636,6 +641,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
 }
 .cal-day-today-tag {
   font-size: 9.5px;
@@ -645,6 +652,50 @@ body {
   border-radius: 999px;
 }
 
+/* Shift 1 - Shift 3 Rows inside each Date Cell */
+.cal-shift-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.cal-shift-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: #faf8f9;
+  border: 1px solid #f0e6ea;
+}
+
+.cal-shift-row.has-finish {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+.cal-shift-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: #ede4e8;
+  padding: 1px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  line-height: 1.45;
+  margin-top: 1px;
+}
+
+.cal-shift-events {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
 .cal-events-list { display: flex; flex-direction: column; gap: 4px; }
 .cal-event-chip {
   width: 100%;
@@ -652,11 +703,11 @@ body {
   border-left: 3px solid #7a1c35;
   background: var(--burgundy-100);
   color: var(--burgundy-950);
-  border-radius: 6px;
-  padding: 4px 6px;
+  border-radius: 5px;
+  padding: 3px 5px;
   text-align: left;
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: 10px;
   line-height: 1.3;
   cursor: pointer;
   overflow: hidden;
@@ -669,7 +720,74 @@ body {
 .cal-event-chip.line-2 { border-left-color: #1d4ed8; background: #dbeafe; color: #1e3a8a; }
 .cal-event-chip.line-3 { border-left-color: #b45309; background: #fef3c7; color: #78350f; }
 .cal-event-chip.line-4 { border-left-color: #6d28d9; background: #ede9fe; color: #4c1d95; }
-.cal-event-chip.is-done { border-left-color: #0f766e; background: #e6f7f5; color: #115e59; }
+
+/* Distinct Highlight for Final Est. Finish Shift on the Last Production Day */
+.cal-event-chip.is-finish {
+  border-left: 4px solid var(--finish-accent);
+  background: linear-gradient(90deg, #ffedd5 0%, #fed7aa 100%);
+  color: var(--finish-text);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(234, 88, 12, 0.35);
+}
+
+.cal-event-chip.is-done {
+  border-left-color: #0f766e;
+  background: #e6f7f5;
+  color: #115e59;
+  box-shadow: none;
+}
+
+/* ============================================================================
+   LIVE BARCODE SCANNER & BARCODE PREVIEW PANEL (SJ FG & BARCODE MASTER)
+============================================================================ */
+.scanner-box {
+  background: var(--burgundy-50);
+  border: 1.5px dashed var(--burgundy-700);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scanner-box-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.scanner-box-head strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--burgundy-900);
+}
+
+.scanner-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.barcode-preview-box {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 112px;
+}
+
+.barcode-preview-box svg {
+  max-width: 100%;
+  height: auto;
+}
 
 .kpi-target-display {
   display: flex;
@@ -892,7 +1010,7 @@ body {
 .field { display: flex; flex-direction: column; gap: 5px; }
 .field label, .field-inline label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
 
-.field-with-action { display: flex; align-items: center; gap: 8px; }
+.field-with-action { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .field-with-action select, .field-with-action input { flex: 1; min-width: 0; }
 
 input[type="text"],
@@ -927,11 +1045,14 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
 .input-table.wide { width: 122px; }
 
 .locked-cell,
+select.locked-cell,
+select:disabled.locked-cell,
 .input-table.locked-cell {
   background: #f3eff1 !important;
   color: var(--text-muted);
   border-color: #e4d7dc;
   cursor: not-allowed;
+  opacity: 0.92;
 }
 
 .input-speed-highlight {
@@ -1007,6 +1128,21 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
   white-space: nowrap;
 }
 .btn-success-ghost:hover { background: var(--success); color: #fff; border-color: var(--success); }
+
+.btn-info-ghost {
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+  white-space: nowrap;
+}
+.btn-info-ghost:hover { background: var(--info); color: #fff; border-color: var(--info); }
 
 .btn-ghost {
   background: #fff;
@@ -1087,6 +1223,7 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
 .pill-info { background: var(--info-bg); color: var(--info); }
 .pill-burgundy { background: var(--burgundy-100); color: var(--burgundy-800); }
 .pill-neutral { background: var(--neutral-bg); color: var(--neutral); }
+.pill-finish { background: var(--finish-bg); color: var(--finish-text); border: 1px solid #fdba74; }
 
 .pill-cat-hg { background: var(--burgundy-100); color: var(--burgundy-800); border: 1px solid #ecc6d1; }
 .pill-cat-mg { background: var(--info-bg); color: var(--info); border: 1px solid #bfdbfe; }
@@ -1104,7 +1241,7 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
    METRIC LISTS, SIMULATION GRID & CHARTS
 ============================================================================ */
 .kv-list { display: grid; gap: 8px; }
-.kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--burgundy-50); border-radius: 10px; font-size: 13px; }
+.kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--burgundy-50); border-radius: 10px; font-size: 13px; flex-wrap: wrap; }
 .kv-row span { color: var(--text-muted); }
 .kv-row strong { color: var(--burgundy-900); }
 
@@ -1179,7 +1316,7 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
 .modal-backdrop.open { display: grid; }
 .modal { background: #fff; width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); }
 .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; flex-wrap: wrap; }
 
 /* ============================================================================
    RESPONSIVE
@@ -1203,7 +1340,7 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
   .topbar-right-stack { align-items: flex-start; }
   .topbar-controls-row { justify-content: flex-start; }
   .home-hero-copy h2 { font-size: 25px; }
-  .ppic-cal-cell { min-height: 90px; }
+  .ppic-cal-cell { min-height: 128px; }
 }
 
 @media (max-width: 640px) {
@@ -1218,10 +1355,12 @@ input:focus, select:focus { border-color: var(--burgundy-700); box-shadow: 0 0 0
   .layer-toggle-btn { flex: 1; text-align: center; }
   .subpanel-toolbar { flex-direction: column; align-items: flex-start; }
   .filter-controls, .filter-controls .field, .filter-bar .toolbar-actions, .toolbar-actions .input-search, .toolbar-actions .select-compact { width: 100%; }
+  .scanner-input-row { flex-direction: column; align-items: stretch; }
+  .scanner-input-row select { max-width: 100% !important; }
   .sim-results-grid .mini-metric.sim-featured { transform: none; }
   .user-pill { flex-wrap: wrap; border-radius: 12px; padding: 6px 10px; }
   .auth-card { padding: 20px; }
   .home-hero-showcase { padding: 24px 20px; min-height: auto; }
-  .ppic-cal-weekdays, .ppic-cal-grid { min-width: 640px; }
+  .ppic-cal-weekdays, .ppic-cal-grid { min-width: 780px; }
   #ppicCalendarWrap { overflow-x: auto; }
 }
