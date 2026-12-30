@@ -71,7 +71,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 2: EXECUTIVE COSTING (ADMIN ONLY — WASTE THEORY BASIS) -->
+        <!-- MAIN MENU 2: EXECUTIVE COSTING (ADMIN ONLY — SERVER-LOCKED) -->
         <div class="nav-group nav-exec collapsed" data-group="exec">
           <button type="button" class="nav-group-toggle" data-toggle-group="exec" aria-expanded="false">
             <span class="nav-main-label" data-i18n="menu_exec_costing">Executive Costing</span>
@@ -107,6 +107,11 @@
               <span class="nav-dot"></span>
               <span data-i18n="nav_all_cost_ref">All Cost Reference</span>
               <span class="nav-lock" id="lock-page-hpp">🔒</span>
+            </button>
+            <button class="nav-item" data-page="page-audit-log">
+              <span class="nav-dot"></span>
+              <span data-i18n="nav_audit_log">Audit Trail Log</span>
+              <span class="nav-lock" id="lock-page-audit-log">🔒</span>
             </button>
           </div>
         </div>
@@ -178,7 +183,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 5: PPIC DEPT (UNIFORM ROUND BULLET FOR SUB-MENUS, DIAMOND BULLET FOR SUB-SUB MENUS) -->
+        <!-- MAIN MENU 5: PPIC DEPT -->
         <div class="nav-group collapsed" data-group="ppic">
           <button type="button" class="nav-group-toggle" data-toggle-group="ppic" aria-expanded="false">
             <span class="nav-main-label" data-i18n="menu_ppic_dept">PPIC Dept</span>
@@ -222,7 +227,7 @@
               </div>
             </div>
 
-            <!-- SUB-MENU: SUPPORTING MATERIALS / BAHAN PEMBANTU (+ DATABASE KARTON & BARCODE) -->
+            <!-- SUB-MENU: SUPPORTING MATERIALS / BAHAN PEMBANTU -->
             <div class="nav-subaccordion collapsed">
               <button type="button" class="nav-item nav-subtoggle" aria-expanded="false">
                 <span class="nav-dot"></span>
@@ -346,7 +351,7 @@
               <strong class="context-ton-val" id="sidebarTonToday">0,00 Ton</strong>
             </div>
             <div class="context-ton-row">
-              <span class="context-ton-label" id="sidebarTonMtdLabel">MTD (1–29)</span>
+              <span class="context-ton-label" id="sidebarTonMtdLabel">MTD</span>
               <strong class="context-ton-val highlight" id="sidebarTonMtd">0,00 Ton</strong>
             </div>
           </div>
@@ -387,7 +392,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Tue, 29 Dec 2026 • 15:55:00 WIB</span>
+            <span id="liveDateTimeText">Wed, 30 Dec 2026 • 12:00:00 WIB</span>
           </div>
         </div>
       </header>
@@ -411,7 +416,7 @@
               <div class="home-spec-chips">
                 <span class="home-chip">3-Layer ABC &amp; 5-Layer CABAC</span>
                 <span class="home-chip">Cast Extrusion Technology</span>
-                <span class="home-chip">Real-Time Cloud Sync</span>
+                <span class="home-chip">Role-Secured Cloud Sync</span>
               </div>
             </div>
 
@@ -443,13 +448,11 @@
                         <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
                       </linearGradient>
                     </defs>
-
                     <path class="film-web-flow" d="M 165 62 C 235 55, 295 78, 395 66 L 395 198 C 295 212, 235 186, 165 194 Z" fill="url(#filmSheetGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
                     <path class="film-layer-line layer-a" d="M 168 92 C 240 84, 300 106, 395 96" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" stroke-dasharray="6 6" />
                     <path class="film-layer-line layer-b" d="M 168 128 C 240 120, 300 142, 395 132" fill="none" stroke="rgba(142,245,212,0.7)" stroke-width="1.6" stroke-dasharray="8 5" />
                     <path class="film-layer-line layer-c" d="M 168 164 C 240 156, 300 178, 395 168" fill="none" stroke="rgba(248,180,196,0.65)" stroke-width="1.4" stroke-dasharray="6 6" />
                     <rect class="film-gloss-bar" x="170" y="54" width="62" height="156" fill="url(#glossSweep)" rx="8" />
-
                     <g class="film-roll-group">
                       <ellipse cx="110" cy="218" rx="74" ry="14" fill="rgba(20,4,10,0.38)" />
                       <path d="M 52 54 L 166 54 A 24 72 0 0 1 166 198 L 52 198 A 24 72 0 0 1 52 54 Z" fill="url(#rollBodyGrad)" stroke="rgba(255,255,255,0.6)" stroke-width="1.4" />
@@ -463,7 +466,6 @@
                         <line x1="52" y1="140" x2="52" y2="149" stroke="#f8d8b0" stroke-width="2" stroke-linecap="round" />
                       </g>
                     </g>
-
                     <g class="svg-callout">
                       <rect x="266" y="22" width="132" height="26" rx="13" fill="rgba(43,9,19,0.72)" stroke="rgba(248,180,196,0.5)" />
                       <text x="332" y="39" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">MULTILAYER CAST FILM</text>
@@ -478,7 +480,6 @@
             </div>
           </div>
 
-          <!-- KINETIC MARQUEE RIBBON DIRECTLY UNDER HERO -->
           <div class="home-process-showcase">
             <div class="home-marquee-bar" aria-hidden="true">
               <div class="home-marquee-track">
@@ -500,7 +501,8 @@
         </section>
 
         <!-- ================================================================
-             EXECUTIVE COSTING — 1. CONVERSION COST REPORT (WASTE THEORY BASIS)
+             EXECUTIVE COSTING — 1. CONVERSION COST REPORT
+             (PER-PRODUCT RESIN COST + FILM-ONLY WASTE THEORY BASIS)
         ================================================================ -->
         <section class="page" id="page-exec-cost-report">
           <div class="card filter-bar">
@@ -538,9 +540,9 @@
           </div>
 
           <div class="section-banner">
-            <span class="badge-burgundy" data-i18n="badge_exec_wt">EXECUTIVE ONLY • WASTE THEORY BASIS</span>
+            <span class="badge-burgundy" data-i18n="badge_exec_wt">EXECUTIVE ONLY • PER-PRODUCT RESIN &amp; FILM WASTE THEORY</span>
             <h2 data-i18n="exec_conv_heading">All-Department Conversion Cost, Sales, Gross &amp; Nett Profit Report</h2>
-            <span class="banner-meta" data-i18n="exec_wt_note">Waste calculation synced from PPIC → Waste Theory</span>
+            <span class="banner-meta" id="execPricingModeBanner" data-i18n="exec_wt_note">Resin per Product Catalog • Waste Theory (Resin + Additive Film)</span>
           </div>
 
           <div class="kpi-grid cols-3">
@@ -579,8 +581,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="exec_t1">1. Executive Cost, Sales &amp; Profit Summary by Period (Waste Theory Basis)</h3>
-                <p class="muted" id="execCrPeriodSubtitle" data-i18n="exec_t1_sub">Full plant costing: Daily Report + Waste Theory + BBK + All-Dept FOH + Margin → Profit</p>
+                <h3 data-i18n="exec_t1">1. Executive Cost, Sales &amp; Profit Summary by Period (Per-Product Resin + Film Waste Theory)</h3>
+                <p class="muted" id="execCrPeriodSubtitle" data-i18n="exec_t1_sub">Full plant costing: Each SPK uses its own Formula Catalog resin cost + Film Waste Theory + BBK + All-Dept FOH → Profit</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="execCrPeriodSearch" class="input-search" data-i18n-placeholder="ph_filter_period" placeholder="Filter period..." />
@@ -622,7 +624,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="exec_t2">2. Actual Cost, Sales &amp; Profit by Product &amp; PPIC Job Order</h3>
-                <p class="muted" data-i18n="exec_t2_sub">Margin (%) pulled per Customer &amp; Product from Customer Margin Master (Waste Theory Basis)</p>
+                <p class="muted" data-i18n="exec_t2_sub">Resin unit cost pulled per product formula &amp; Margin (%) pulled per Customer from Customer Margin Master</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="execCrJobSearch" class="input-search" data-i18n-placeholder="ph_search_spk" placeholder="Search SPK / Customer / Product..." />
@@ -710,7 +712,7 @@
         </section>
 
         <!-- ================================================================
-             EXECUTIVE COSTING — 2. PRODUCTION COST REPORT (WASTE THEORY BASIS)
+             EXECUTIVE COSTING — 2. PRODUCTION COST REPORT
         ================================================================ -->
         <section class="page" id="page-cost-report">
           <div class="card filter-bar">
@@ -747,9 +749,9 @@
           </div>
 
           <div class="section-banner">
-            <span class="badge-burgundy" data-i18n="badge_exec_wt">EXECUTIVE ONLY • WASTE THEORY BASIS</span>
+            <span class="badge-burgundy" data-i18n="badge_exec_wt">EXECUTIVE ONLY • PER-PRODUCT RESIN &amp; FILM WASTE THEORY</span>
             <h2 data-i18n="prod_cost_heading">Production Cost &amp; HPP Report (Production Dept Cost Scope)</h2>
-            <span class="banner-meta" data-i18n="prod_cost_meta">Direct Daily + Prod. Indirect • Waste Theory</span>
+            <span class="banner-meta" data-i18n="prod_cost_meta">Direct Daily + Prod. Indirect • Per-Product Resin</span>
           </div>
 
           <div class="kpi-grid cols-4">
@@ -778,8 +780,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cr_t1">1. Production Cost &amp; HPP Summary by Period (Waste Theory Basis)</h3>
-                <p class="muted" id="crPeriodSubtitle" data-i18n="cr_t1_sub">Uses Waste Theory from PPIC (Opening WIP + Issued − Output − Closing WIP)</p>
+                <h3 data-i18n="cr_t1">1. Production Cost &amp; HPP Summary by Period (Film Waste Theory Basis)</h3>
+                <p class="muted" id="crPeriodSubtitle" data-i18n="cr_t1_sub">Uses per-product resin formula + Film Waste Theory from PPIC (excludes Core/Carton weight)</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crPeriodSearch" class="input-search" data-i18n-placeholder="ph_filter_period" placeholder="Filter period..." />
@@ -817,7 +819,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="cr_t2">2. Production Cost Breakdown by Product &amp; PPIC Job Order</h3>
-                <p class="muted" data-i18n="cr_t2_sub">Actual production tonnage &amp; HPP realization per Job Order / SPK (Waste Theory Basis)</p>
+                <p class="muted" data-i18n="cr_t2_sub">Actual production tonnage &amp; HPP realization per Job Order / SPK</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crJobSearch" class="input-search" data-i18n-placeholder="ph_search_spk" placeholder="Search SPK / Customer / Product..." />
@@ -1039,7 +1041,7 @@
           <div class="section-banner">
             <span class="badge-burgundy" data-i18n="badge_exec_only">EXECUTIVE ONLY</span>
             <h2 data-i18n="pt_heading">Production Target — Master KPI Benchmarks &amp; Line 1–4 Capacity Configuration</h2>
-            <span class="banner-meta" data-i18n="pt_meta">Synced to Production Dashboard, Capacity Target &amp; Spec Machine</span>
+            <span class="banner-meta" data-i18n="pt_meta">Synced to Production Dashboard (Dynamic Target/OEE), Capacity Target &amp; Spec Machine</span>
           </div>
 
           <div class="card">
@@ -1074,7 +1076,7 @@
                   <input type="number" id="execTargetWaste" value="1.7" min="0.1" max="20" step="0.1" />
                   <span class="pill pill-burgundy">%</span>
                 </div>
-                <small data-i18n="hint_t_waste">Maximum resin waste limit vs nett output</small>
+                <small data-i18n="hint_t_waste">Maximum resin waste limit vs total input</small>
               </div>
               <div class="mini-metric highlight">
                 <span data-i18n="lbl_t_wastesup">Target Waste Supporting Material (Max %)</span>
@@ -1091,7 +1093,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="pt_b_title">B. Master Machine Line 1–4 Parameters &amp; Capacity Targets</h3>
-                <p class="muted" data-i18n="pt_b_sub">Modify Status, Machine Model, Layer, Effective Width (mm), Max Speed, Max Cap, Target Speed &amp; Target (%) for Line 1–4. Automatically reflects as read-only catalog in Capacity Target &amp; Spec Machine.</p>
+                <p class="muted" data-i18n="pt_b_sub">Modify Status, Machine Model, Layer, Effective Width (mm), Max Speed, Max Cap, Target Speed &amp; Target (%) for Line 1–4. Drives dynamic Shift Target &amp; OEE on Production Dashboard.</p>
               </div>
               <div class="toolbar-actions">
                 <button type="button" class="btn-burgundy-ghost" data-jump="page-target-kapasitas" data-i18n="btn_view_tk">View Capacity Target →</button>
@@ -1142,25 +1144,33 @@
 
         <!-- ================================================================
              EXECUTIVE COSTING — 5. CUSTOMER MARGIN & ADDRESS CATALOG MASTER
+             (INCLUDES GROSS MARGIN [DEFAULT] vs MARKUP PRICING BASIS)
         ================================================================ -->
         <section class="page" id="page-customer-margin">
           <div class="card filter-bar">
             <div class="filter-controls" style="align-items:flex-end;">
               <div class="field">
-                <label for="cmDefaultMinMargin" data-i18n="lbl_def_min_margin">Default Floor / Min Margin (%)</label>
-                <input type="number" id="cmDefaultMinMargin" value="10" min="0" max="80" step="0.5" style="width:185px;" />
+                <label for="cmPricingMode" data-i18n="lbl_pricing_mode">Selling Price Basis (Default: Gross Margin)</label>
+                <select id="cmPricingMode" class="input-speed-highlight" style="width:240px;">
+                  <option value="margin" selected>Gross Margin — HPP / (1 − %)</option>
+                  <option value="markup">Markup — HPP × (1 + %)</option>
+                </select>
               </div>
               <div class="field">
-                <label for="cmDefaultMaxMargin" data-i18n="lbl_def_max_margin">Default Target / Max Margin (%)</label>
-                <input type="number" id="cmDefaultMaxMargin" value="20" min="0" max="80" step="0.5" style="width:190px;" />
+                <label for="cmDefaultMinMargin" data-i18n="lbl_def_min_margin">Default Floor / Min (%)</label>
+                <input type="number" id="cmDefaultMinMargin" value="10" min="0" max="80" step="0.5" style="width:155px;" />
               </div>
               <div class="field">
-                <label for="cmNettDeduction" data-i18n="lbl_nett_deduct">Nett Profit Deduction — Tax / Opex (%)</label>
-                <input type="number" id="cmNettDeduction" value="0" min="0" max="50" step="0.5" style="width:190px;" />
+                <label for="cmDefaultMaxMargin" data-i18n="lbl_def_max_margin">Default Target / Max (%)</label>
+                <input type="number" id="cmDefaultMaxMargin" value="20" min="0" max="80" step="0.5" style="width:155px;" />
+              </div>
+              <div class="field">
+                <label for="cmNettDeduction" data-i18n="lbl_nett_deduct">Nett Deduction — Tax/Opex (%)</label>
+                <input type="number" id="cmNettDeduction" value="0" min="0" max="50" step="0.5" style="width:165px;" />
               </div>
             </div>
             <div class="toolbar-actions">
-              <span class="pill pill-burgundy" data-i18n="pill_sync_mkt_calc">Synced to Marketing &amp; SJ FG</span>
+              <span class="security-banner-pill">🔐 Server-Secured Index</span>
               <span class="pill pill-success" id="cmCountBadge">0 Customer Rules Saved</span>
             </div>
           </div>
@@ -1169,7 +1179,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="cm_title">Customer Margin Range &amp; Address Catalog (Director Approval)</h3>
-                <p class="muted" data-i18n="cm_sub">Set Floor/Target Margin (%) AND Customer Billing/Shipping Address. Addresses automatically populate read-only in SJ FG Delivery Orders.</p>
+                <p class="muted" data-i18n="cm_sub">Set Floor/Target Margin (%) AND Customer Billing/Shipping Address. Pricing index syncs securely to Marketing without exposing HPP/salary; addresses auto-populate read-only in SJ FG.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="cmSearch" class="input-search" data-i18n-placeholder="ph_search_cust" placeholder="Search customer / address / product..." />
@@ -1209,7 +1219,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="hpp_a">A. Raw Material &amp; Additive Purchase Prices</h3>
-                <p class="muted" data-i18n="hpp_a_sub">Master unit purchase price reference (Rp/kg) — synced to Executive Costing &amp; Marketing Calculator</p>
+                <p class="muted" data-i18n="hpp_a_sub">Master unit purchase price reference (Rp/kg) — stored in Admin-only Firestore document &amp; synced to HPP + Marketing Price Index</p>
               </div>
               <div class="toolbar-actions">
                 <input type="file" id="uploadHppExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
@@ -1401,13 +1411,60 @@
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 1. DASHBOARD (NON-FINANCIAL — WASTE REAL ONLY)
+             EXECUTIVE COSTING — 7. AUDIT TRAIL LOG (APPEND-ONLY • ADMIN ONLY)
+        ================================================================ -->
+        <section class="page" id="page-audit-log">
+          <div class="section-banner">
+            <span class="badge-burgundy">EXECUTIVE ONLY • IMMUTABLE AUDIT LOG</span>
+            <h2 data-i18n="audit_heading">Audit Trail — Riwayat Aktivitas Sensitif &amp; Koreksi Operasional</h2>
+            <span class="security-banner-pill">🛡️ Append-Only (Tidak Bisa Dihapus / Diedit di Firestore)</span>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="audit_table_title">Log Aktivitas Pengguna (Modif Qty Scan SJ FG, Cancel PO, Hapus Data, Over-Stock)</h3>
+                <p class="muted" data-i18n="audit_table_sub">Mencatat secara otomatis email user, waktu, modul, objek, dan alasan perubahan untuk kontrol internal PT. Surya Packaging Sentosa.</p>
+              </div>
+              <div class="toolbar-actions">
+                <span class="pill pill-burgundy" id="auditCountBadge">0 Logs</span>
+                <input type="search" id="auditSearch" class="input-search" placeholder="Cari email / SPK / alasan..." />
+                <select id="auditActionFilter" class="select-compact">
+                  <option value="ALL">Semua Aktivitas</option>
+                  <option value="SJ_SCAN_MODIF">Modif Qty Scan SJ FG</option>
+                  <option value="SJ_OVERSTOCK">Pengiriman Melebihi Stok FG</option>
+                  <option value="PO_CANCEL">Cancel / Restore PO</option>
+                  <option value="DELETE">Penghapusan Data Permanen</option>
+                </select>
+                <button type="button" class="btn-ghost" id="btnExportAuditLog" data-i18n="btn_dl_excel">Download Excel</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Waktu (WIB)</th>
+                    <th>User Email</th>
+                    <th>Role</th>
+                    <th>Jenis Aksi</th>
+                    <th>Modul / Dokumen</th>
+                    <th>Detail Perubahan &amp; Alasan</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PRODUCTION DEPT — 1. DASHBOARD (NON-FINANCIAL — DYNAMIC TARGET/OEE)
         ================================================================ -->
         <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
               <div class="field"><label for="dashDateFrom" data-i18n="from_date">From Date</label><input type="date" id="dashDateFrom" value="2026-12-15" /></div>
-              <div class="field"><label for="dashDateTo" data-i18n="to_date">To Date</label><input type="date" id="dashDateTo" value="2026-12-29" /></div>
+              <div class="field"><label for="dashDateTo" data-i18n="to_date">To Date</label><input type="date" id="dashDateTo" value="2026-12-30" /></div>
               <div class="field">
                 <label for="dashLineFilter" data-i18n="line_filter">Line Filter</label>
                 <select id="dashLineFilter">
@@ -1430,14 +1487,14 @@
           </div>
 
           <div class="section-banner">
-            <span class="badge-burgundy" data-i18n="badge_prod_wr">PRODUCTION KPI • WASTE REAL</span>
+            <span class="badge-burgundy" data-i18n="badge_prod_wr">PRODUCTION KPI • DYNAMIC LINE/MICRON TARGET</span>
             <h2 data-i18n="zone_a_title">Production Monitoring, Man-Hour/kg &amp; Shift / Operator Evaluation</h2>
             <span class="banner-meta" id="dashFilterLabel">Line 1</span>
           </div>
 
           <div class="kpi-grid cols-3">
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="kpi_target_prod">Target Production</div>
+              <div class="kpi-label" data-i18n="kpi_target_prod">Target Production (Dynamic)</div>
               <div class="kpi-value" id="kpiTarget">0,00 Ton</div>
               <div class="kpi-meta" id="kpiTargetSub">0 kg | Runtime: 0 min</div>
             </div>
@@ -1472,7 +1529,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="dash_kpi_bench_title">Production KPI Targets vs Actual</h3>
-                <p class="muted" data-i18n="dash_kpi_bench_sub">Operational benchmarks evaluated against Production Waste Real</p>
+                <p class="muted" data-i18n="dash_kpi_bench_sub">Operational benchmarks evaluated against Production Waste Real = Waste / (Nett + Waste)</p>
               </div>
               <span class="pill pill-burgundy" data-i18n="pill_prod_seg">Production Segment Only</span>
             </div>
@@ -1516,7 +1573,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="dash_t1">1. Production Realization by Product (Tonnage, Efficiency, Waste Real, Power &amp; Man-Hour/kg)</h3>
-                <p class="muted" data-i18n="dash_t1_sub">Products manufactured during the selected period/line (non-financial)</p>
+                <p class="muted" data-i18n="dash_t1_sub">Target dynamically calculated per Line, Micron &amp; Target Speed (non-financial)</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -2005,7 +2062,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="mjo_table_title">Customer Purchase Order / JO List (Marketing Admin)</h3>
-                <p class="muted" data-i18n="mjo_table_sub">Canceling a PO moves it out of Active POs &amp; PPIC Active Recap into the Canceled PO archive.</p>
+                <p class="muted" data-i18n="mjo_table_sub">Canceling a PO moves it out of Active POs &amp; PPIC Active Recap into the Canceled PO archive and logs to Audit Trail.</p>
               </div>
               <div class="toolbar-actions">
                 <div class="layer-toggle-group" id="mjoViewModeToggle">
@@ -2056,24 +2113,25 @@
 
         <!-- ================================================================
              MARKETING DEPT — 2. MARKETING CALCULATOR
+             (PROPORTIONAL LABOR + SERVER-SECURED PRICE INDEX FOR NON-ADMIN)
         ================================================================ -->
         <section class="page" id="page-mkt-calc">
           <div class="section-banner">
             <span class="badge-burgundy" data-i18n="menu_mkt_dept">MARKETING DEPT</span>
             <h2 data-i18n="mktc_heading">Marketing Calculator — Selling Price Range &amp; Order Capacity Simulation</h2>
-            <span class="banner-meta" data-i18n="mktc_meta">Auto Calculation (70% Speed/Cap • 5% Waste • Director Price Range)</span>
+            <span class="banner-meta" id="mktCalcMetaBanner" data-i18n="mktc_meta">Auto Calculation (70% Speed • 5% Waste • Proportional Labor • Gross Margin Default)</span>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="mktc_s1_title">1. Input Product Specifications &amp; Batch Order Volume</h3>
-                <p class="muted" data-i18n="mktc_s1_sub">Select customer, product specifications, and order volume (batch kg) — selling price range and hourly capacity calculate automatically.</p>
+                <p class="muted" data-i18n="mktc_s1_sub">Select customer, product specifications, and order volume (batch kg) — selling price range and hourly capacity calculate automatically from Director Price Index.</p>
               </div>
               <div class="toolbar-actions">
                 <span class="pill pill-info" id="mktCapRuleBadge">Capacity Basis: 70% Speed (105 m/min)</span>
                 <span class="pill pill-warning" id="mktWasteRuleBadge">Waste Ref: 5.0%</span>
-                <span class="pill pill-burgundy" id="mktMarginRangeBadge" data-i18n="pill_dir_range">Price Ref: Director Range</span>
+                <span class="pill pill-burgundy" id="mktMarginRangeBadge">Basis: Gross Margin</span>
                 <button type="button" class="btn-ghost" id="btnExportMktCalc" data-i18n="btn_dl_excel">Download Excel</button>
               </div>
             </div>
@@ -2224,7 +2282,6 @@
             </div>
           </div>
 
-          <!-- POINT A: REKAPAN FULL PO DARI JO MARKETING (COLOR CODED + CANCELED PO TAB) -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -2247,7 +2304,6 @@
               </div>
             </div>
 
-            <!-- COLOR LEGEND FOR POINT A (NO PADLOCK ICONS) -->
             <div class="recap-legend-bar" id="ppicRecapLegend">
               <span class="recap-leg-item"><i class="leg-swatch sw-unsched"></i> Belum Dijadwalkan</span>
               <span class="recap-leg-item"><i class="leg-swatch sw-sched"></i> Sudah Dijadwalkan</span>
@@ -2278,7 +2334,6 @@
             </div>
           </div>
 
-          <!-- POINT B: HASIL PENJADWALAN PRODUKSI PER LINE (TABEL & KALENDER SHIFT 1-3) -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -2374,7 +2429,8 @@
         </section>
 
         <!-- ================================================================
-             PPIC DEPT — 2. WASTE THEORY (WITH .TXT & EXCEL UPLOAD)
+             PPIC DEPT — 2. WASTE THEORY
+             (PURE FILM MASS BALANCE: RESIN + FILM ADDITIVES ONLY — NO CORE/CARTON)
         ================================================================ -->
         <section class="page" id="page-ppic-waste-theory">
           <div class="card filter-bar">
@@ -2418,31 +2474,31 @@
           </div>
 
           <div class="section-banner">
-            <span class="badge-burgundy">PPIC • WASTE THEORY</span>
-            <h2 data-i18n="wt_heading">Waste Theory Summary &amp; Calculation (RM + Supporting Materials)</h2>
-            <span class="banner-meta" data-i18n="wt_meta">Official Basis for Financial Reports, Conversion Cost &amp; HPP</span>
+            <span class="badge-burgundy">PPIC • FILM WASTE THEORY</span>
+            <h2 data-i18n="wt_heading">Waste Theory Summary &amp; Mass Balance (Resin + Film Additives Only)</h2>
+            <span class="banner-meta" data-i18n="wt_meta">Core &amp; Carton Excluded from Film Mass • Official Costing Basis</span>
           </div>
 
           <div class="formula-callout-bar" id="wtFormulaBar">
-            <strong data-i18n="wt_formula_lbl">Waste Theory Formula:</strong>
-            <span data-i18n="wt_formula_txt">Waste Theory (kg) = Opening WIP + Issued Material (BBK RM + BBK Supporting) − Product Output (DR) − Closing WIP</span>
+            <strong data-i18n="wt_formula_lbl">Film Waste Theory Formula:</strong>
+            <span data-i18n="wt_formula_txt">Waste Theory (kg) = Opening WIP + BBK Resin + BBK Film Additives (kg, non Core/Carton) − Nett Film Output (DR) − Closing WIP | Waste % = Waste / Nett Film Input</span>
           </div>
 
           <div class="kpi-grid cols-4">
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="wt_kpi_input">Total Nett Material Input</div>
+              <div class="kpi-label" data-i18n="wt_kpi_input">Total Nett Film Input</div>
               <div class="kpi-value" id="wtKpiInputKg">0,0 kg</div>
-              <div class="kpi-meta" id="wtKpiInputSub">Opening WIP: 0 | Issued: 0 | Closing WIP: 0</div>
+              <div class="kpi-meta" id="wtKpiInputSub">Opening WIP: 0 | Issued Resin+Add: 0 | Closing WIP: 0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="wt_kpi_out">Product Output (Daily Report)</div>
+              <div class="kpi-label" data-i18n="wt_kpi_out">Nett Film Output (Daily Report)</div>
               <div class="kpi-value" id="wtKpiOutputKg">0,0 kg</div>
               <div class="kpi-meta" id="wtKpiOutputSub">0,00 Ton | 0 SPK</div>
             </div>
             <div class="kpi-card accent">
               <div class="kpi-label" data-i18n="wt_kpi_waste">Total Waste Theory (kg)</div>
               <div class="kpi-value text-warning" id="wtKpiWasteKg">0,0 kg</div>
-              <div class="kpi-meta">WIP + BBK − Output − Closing WIP</div>
+              <div class="kpi-meta">WIP + BBK (Resin + Aditif) − Output − Closing WIP</div>
             </div>
             <div class="kpi-card dark">
               <div class="kpi-label" data-i18n="wt_kpi_pct">Avg Waste Theory (%)</div>
@@ -2454,7 +2510,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="wt_t1">1. Waste Theory Summary by Product (%)</h3>
+                <h3 data-i18n="wt_t1">1. Film Waste Theory Summary by Product (%)</h3>
                 <p class="muted" data-i18n="wt_t1_sub">Synced automatically into Executive Costing → Conversion Cost Report, Production Cost Report &amp; HPP.</p>
               </div>
               <span class="pill pill-success" data-i18n="pill_sync_exec">Auto-Synced to Executive Costing</span>
@@ -2467,7 +2523,7 @@
                     <th class="num">SPK / Logs</th>
                     <th class="num" data-i18n="th_wip_start">Opening WIP (kg)</th>
                     <th class="num" data-i18n="th_bon_rm">BBK RM (kg)</th>
-                    <th class="num" data-i18n="th_bon_aux">BBK Supporting (kg)</th>
+                    <th class="num" data-i18n="th_bon_aux">BBK Aditif Film (kg)</th>
                     <th class="num" data-i18n="th_nett_in">Nett Input (kg)</th>
                     <th class="num" data-i18n="th_out_dr">Output DR (kg)</th>
                     <th class="num" data-i18n="th_wip_end">Closing WIP (kg)</th>
@@ -2485,8 +2541,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="wt_t2">2. WIP &amp; Issued Material (BBK RM + Supporting) Details per SPK</h3>
-                <p class="muted" data-i18n="wt_t2_sub">Selecting an SPK auto-pulls Production Output (DR) and BBK RM / BBK Supporting totals in kg.</p>
+                <h3 data-i18n="wt_t2">2. WIP &amp; Issued Film Material (BBK RM + Film Additives) per SPK</h3>
+                <p class="muted" data-i18n="wt_t2_sub">Selecting an SPK auto-pulls Nett Film Output (DR), BBK RM (kg), and Film Additive BBK (kg only — Core/Carton excluded).</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="wtSearch" class="input-search" data-i18n-placeholder="ph_search_spk_date" placeholder="Search SPK / product / date..." />
@@ -2502,7 +2558,7 @@
                     <th data-i18n="col_product">Product</th>
                     <th class="num" data-i18n="th_wip_start">Opening WIP (kg)</th>
                     <th class="num" data-i18n="th_bon_rm">BBK RM (kg)</th>
-                    <th class="num" data-i18n="th_bon_aux">BBK Aux (kg)</th>
+                    <th class="num" data-i18n="th_bon_aux">BBK Aditif (kg)</th>
                     <th class="num" data-i18n="th_out_dr">Output DR (kg)</th>
                     <th class="num" data-i18n="th_wip_end">Closing WIP (kg)</th>
                     <th class="num" data-i18n="th_wt_kg">Waste Theory (kg)</th>
@@ -2676,7 +2732,7 @@
 
         <!-- ================================================================
              PPIC DEPT — 4. SUPPORTING MATERIALS / BAHAN PEMBANTU
-             (BBM, BBK, STOCK, & NEW: DATABASE KARTON & BARCODE 1–6 ROLLS)
+             (BBM, BBK, STOCK, & DATABASE KARTON & BARCODE 1–6 ROLLS)
         ================================================================ -->
         <section class="page" id="page-ppic-aux-bbm">
           <div class="kpi-grid cols-4">
@@ -2728,7 +2784,7 @@
         <section class="page" id="page-ppic-aux-bbk">
           <div class="kpi-grid cols-4">
             <div class="kpi-card"><div class="kpi-label" data-i18n="aux_bbk_cnt">Total BBK Supporting</div><div class="kpi-value" id="auxBbkKpiCount">0</div><div class="kpi-meta" data-i18n="wh_meta_out">Issued to Production Line / SPK</div></div>
-            <div class="kpi-card accent"><div class="kpi-label" data-i18n="wh_kpi_qty_out">Total Qty Out (BBK)</div><div class="kpi-value text-warning" id="auxBbkKpiQty">0</div><div class="kpi-meta" data-i18n="wh_meta_deduct_wt">Deducts Stock &amp; Syncs Waste Theory</div></div>
+            <div class="kpi-card accent"><div class="kpi-label" data-i18n="wh_kpi_qty_out">Total Qty Out (BBK)</div><div class="kpi-value text-warning" id="auxBbkKpiQty">0</div><div class="kpi-meta" data-i18n="wh_meta_deduct_wt">Deducts Stock (kg Additives Sync Waste Theory)</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="wh_kpi_month_out">This Month BBK Qty</div><div class="kpi-value" id="auxBbkKpiMonthQty">0</div><div class="kpi-meta" data-i18n="opt_this_month">This Month</div></div>
             <div class="kpi-card dark"><div class="kpi-label" data-i18n="wh_kpi_val_out">Total BBK Value</div><div class="kpi-value" id="auxBbkKpiVal">Rp 0</div><div class="kpi-meta">Synced to Firebase</div></div>
           </div>
@@ -2736,7 +2792,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="aux_bbk_title">BBK Supporting Materials — Issued to Production (SPK / Machine Line)</h3>
-                <p class="muted" data-i18n="wh_bbk_sub">Actual supporting materials issued per JO/SPK &amp; Machine Line — auto-deducts stock, syncs Waste Theory &amp; supports Print Bon (NCR format).</p>
+                <p class="muted" data-i18n="wh_bbk_sub">Actual supporting materials issued per JO/SPK &amp; Machine Line — auto-deducts stock &amp; kg film additives sync to Waste Theory.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="auxBbkSearch" class="input-search" data-i18n-placeholder="ph_search_bbk" placeholder="Search BBK / SPK / code..." />
@@ -2826,7 +2882,7 @@
           </div>
         </section>
 
-        <!-- NEW SUB-SUB MENU UNDER BAHAN PEMBANTU: DATABASE KARTON & BARCODE (1–6 ROLLS PER PRODUCT) -->
+        <!-- SUB-SUB MENU UNDER BAHAN PEMBANTU: DATABASE KARTON & BARCODE (1–6 ROLLS PER PRODUCT) -->
         <section class="page" id="page-ppic-aux-carton">
           <div class="section-banner">
             <span class="badge-burgundy">BAHAN PEMBANTU • CARTON &amp; BARCODE MASTER</span>
@@ -2889,12 +2945,11 @@
             <div class="kpi-card dark"><div class="kpi-label" data-i18n="sj_kpi_today">Shipped Today</div><div class="kpi-value" id="fgSjKpiToday">0 Rolls</div><div class="kpi-meta">Print Ready: NCR 3-Ply</div></div>
           </div>
 
-          <!-- DAFTAR SURAT JALAN (PRINT NCR 3 LAPIS) -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 data-i18n="sj_title">SJ FG — Finish Good Delivery Orders (Auto-Scan Barcode &amp; Print NCR 3 Lapis)</h3>
-                <p class="muted" data-i18n="sj_sub">Open "Buat SJ FG" and shoot carton barcodes directly (synced from Supporting Materials → Carton &amp; Barcode DB). Auto-validates product match, locks manual qty, and prints NCR 3-Ply.</p>
+                <p class="muted" data-i18n="sj_sub">Open "Buat SJ FG" and shoot carton barcodes directly (synced from Supporting Materials → Carton &amp; Barcode DB). Validates product match, checks FG Stock balance, and prints NCR 3-Ply.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="fgSjSearch" class="input-search" data-i18n-placeholder="ph_search_sj" placeholder="Search SJ / SPK / Customer..." />
@@ -3368,23 +3423,34 @@
        MODALS
   ======================================================================== -->
 
-  <!-- DEPARTMENT / ADMIN / SJ MODIF PASSWORD MODAL -->
+  <!-- FIREBASE AUTH RE-VERIFICATION & AUDIT REASON MODAL (ZERO HARDCODED PASSWORDS) -->
   <div class="modal-backdrop" id="passwordModal">
-    <div class="modal" style="max-width:400px;">
+    <div class="modal" style="max-width:440px;">
       <div class="modal-header">
-        <h3 id="passwordModalTitle">Locked Access</h3>
+        <h3 id="passwordModalTitle">🔒 Verifikasi Akun Firebase</h3>
         <button class="icon-btn" id="closePasswordModal">&times;</button>
       </div>
       <form id="passwordForm" class="form-grid">
         <p id="passwordModalHint" class="muted" style="margin-top:0;"></p>
-        <div class="field">
-          <label for="passwordInput" data-i18n="pwd_enter">Enter Password</label>
-          <input type="password" id="passwordInput" autocomplete="off" required />
+        <div class="audit-reason-box" id="passwordAuditNotice" style="display:none;">
+          🛡️ Seluruh koreksi manual tercatat permanen di <strong>Audit Trail Log</strong> atas nama akun login Anda.
         </div>
-        <div id="passwordError" style="color:var(--danger);font-size:12.5px;font-weight:700;display:none;" data-i18n="pwd_err">Incorrect password!</div>
+        <div class="field">
+          <label for="passwordAccountEmail">Akun Login Aktif</label>
+          <input type="text" id="passwordAccountEmail" readonly class="locked-cell" />
+        </div>
+        <div class="field">
+          <label for="passwordInput" data-i18n="pwd_enter">Masukkan Password Login Firebase Anda</label>
+          <input type="password" id="passwordInput" autocomplete="current-password" required />
+        </div>
+        <div class="field" id="passwordReasonWrap" style="display:none;">
+          <label for="passwordReasonInput">Alasan Koreksi (Wajib untuk Audit Trail)</label>
+          <input type="text" id="passwordReasonInput" placeholder="Contoh: Double scan 1 karton, qty fisik 34 karton..." />
+        </div>
+        <div id="passwordError" style="color:var(--danger);font-size:12.5px;font-weight:700;display:none;" data-i18n="pwd_err">Password Firebase tidak cocok!</div>
         <div class="modal-actions">
           <button type="button" class="btn-ghost" id="cancelPasswordModal" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="btn-primary" data-i18n="unlock">Unlock</button>
+          <button type="submit" class="btn-primary" id="submitPasswordModalBtn" data-i18n="unlock">Verifikasi &amp; Buka</button>
         </div>
       </form>
     </div>
@@ -3464,7 +3530,7 @@
         <div class="field"><label for="whTxTglJt">Tanggal JT / Keterangan Tempo</label><input type="text" id="whTxTglJt" placeholder="30 Hari / 2027-01-28" /></div>
         <div class="field"><label for="whTxDiscount">Discount (Rp)</label><input type="number" id="whTxDiscount" value="0" min="0" step="100" /></div>
         <div class="field"><label for="whTxBiayaLain">Biaya Lain-Lain (Rp)</label><input type="number" id="whTxBiayaLain" value="0" min="0" step="100" /></div>
-        <div class="field"><label for="whTxNotes" data-i18n="th_notes">Keterangan / SJ Ref</label><input type="text" id="whTxNotes" placeholder="SJ - 29/12/2026" /></div>
+        <div class="field"><label for="whTxNotes" data-i18n="th_notes">Keterangan / SJ Ref</label><input type="text" id="whTxNotes" placeholder="SJ - 30/12/2026" /></div>
 
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelWhTxModal" data-i18n="cancel">Cancel</button>
@@ -3474,16 +3540,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================
-       SURAT JALAN FINISH GOOD MODAL (SJ FG)
-       - Pilih SPK paling atas -> Autofill & Read-Only dalam 1 blok ringkas
-         (Produk, Spek, Customer, Alamat Langganan, Alamat Kirim dari Customer Margin)
-       - Animasi indikator hijau Scanner & Server Connected
-       - Langsung Scan otomatis tanpa klik kotak input & tanpa dropdown barcode
-       - Validasi Produk Strict (Invalid Barcode Product jika salah produk)
-       - Total Qty & Berat Nett 100% Auto & Read-Only dari hasil scan
-       - Tombol Modif Qty Scan dengan proteksi Password jika kelebihan scan
-  ======================================================================== -->
+  <!-- SURAT JALAN FINISH GOOD MODAL (SJ FG — AUTO-SCAN + ANTI-STOCK-MINUS + FIREBASE RE-AUTH MODIF) -->
   <div class="modal-backdrop" id="fgSjModal">
     <div class="modal" style="max-width:860px;">
       <div class="modal-header">
@@ -3504,7 +3561,6 @@
         <input type="hidden" id="sjKirimKe" value="" />
         <input type="hidden" id="sjProduct" value="" />
 
-        <!-- 1. PILIH SPK PALING ATAS -->
         <div class="field span-3">
           <label for="sjSpkPick" data-i18n="lbl_sj_pick_spk">Pilih SPK / PO Aktif (Auto-fill Customer, Alamat &amp; Spek Produk — Read-Only)</label>
           <select id="sjSpkPick" class="input-speed-highlight" required>
@@ -3512,7 +3568,6 @@
           </select>
         </div>
 
-        <!-- 2. BLOK RINGKASAN 1 KESATUAN READ-ONLY (AUTO-FILL DARI SPK & CUSTOMER MARGIN) -->
         <div class="sj-order-summary-card span-3" id="sjOrderSummaryCard">
           <div class="sj-summary-head">
             <span>📦 Detail Order Terpilih (Read-Only — Sinkron JO Marketing &amp; Katalog Alamat Customer)</span>
@@ -3527,16 +3582,14 @@
           </div>
         </div>
 
-        <!-- 3. DATA ADMINISTRASI PENGIRIMAN -->
         <div class="field"><label for="sjDate" data-i18n="th_date">Tanggal SJ</label><input type="date" id="sjDate" required /></div>
-        <div class="field"><label for="sjNo" data-i18n="th_sj_no">No. Surat Jalan</label><input type="text" id="sjNo" placeholder="CT-226122901" required /></div>
+        <div class="field"><label for="sjNo" data-i18n="th_sj_no">No. Surat Jalan</label><input type="text" id="sjNo" placeholder="CT-226123001" required /></div>
         <div class="field"><label for="sjPiPo">PI / PO</label><input type="text" id="sjPiPo" placeholder="BY PO / CHAT WA" /></div>
 
         <div class="field"><label for="sjNoPol">No. Pol Kendaraan</label><input type="text" id="sjNoPol" placeholder="L 8498 NC" /></div>
         <div class="field"><label for="sjExpedisi">Expedisi / Diangkut Dengan</label><input type="text" id="sjExpedisi" placeholder="Internal / Nama Expedisi" /></div>
         <div class="field"><label for="sjNoSeal">No. Seal / Container No.</label><input type="text" id="sjNoSeal" placeholder="Optional" /></div>
 
-        <!-- 4. AUTO-TRIGGER LIVE BARCODE SCANNER PANEL (NO CLICK NEEDED, NO DROPDOWN, STRICT PRODUCT MATCH) -->
         <div class="scanner-box span-3">
           <div class="scanner-box-head">
             <div>
@@ -3544,7 +3597,7 @@
               <p class="muted" style="margin:2px 0 0;">Begitu SPK dipilih, langsung tembak barcode karton (isi 1–6 roll). Sistem otomatis menolak jika barcode produk tidak sesuai dengan SPK.</p>
             </div>
             <div class="toolbar-actions">
-              <button type="button" class="btn-burgundy-ghost btn-sm" id="btnSjUnlockModif">🔒 Modif Qty Scan (Password)</button>
+              <button type="button" class="btn-burgundy-ghost btn-sm" id="btnSjUnlockModif">🔒 Modif Qty Scan (Verifikasi Akun)</button>
               <button type="button" class="btn-danger-ghost btn-sm" id="btnSjClearScans" style="display:none;">Reset Scan</button>
             </div>
           </div>
@@ -3552,6 +3605,12 @@
           <div class="scanner-live-feed" id="sjScannerLiveFeed">
             <span class="feed-indicator"></span>
             <span id="sjLastScanMsg">Menunggu tembakan barcode dari scanner / Barcode to PC...</span>
+          </div>
+
+          <!-- ANTI-STOCK-MINUS WARNING BAR -->
+          <div class="sj-stock-alert" id="sjStockAlert">
+            <span id="sjStockAlertText">—</span>
+            <strong id="sjStockAlertBadge">—</strong>
           </div>
 
           <div class="table-wrap" style="background:#fff;margin-top:6px;">
@@ -3578,7 +3637,6 @@
           </div>
         </div>
 
-        <!-- 5. TOTAL QTY & BERAT NETT (FULL AUTO & READ-ONLY DARI SCANNER) -->
         <div class="field">
           <label for="sjQtyRolls">Total Qty Kirim — Auto Scanner (Rolls)</label>
           <input type="number" id="sjQtyRolls" value="0" readonly class="locked-cell" required />
@@ -3601,7 +3659,7 @@
     </div>
   </div>
 
-  <!-- CARTON & BARCODE MASTER MODAL (EDITABLE PER PRODUCT + PREVIEW & PRINT 1–6 ROLL LABELS) -->
+  <!-- CARTON & BARCODE MASTER MODAL -->
   <div class="modal-backdrop" id="cartonDbModal">
     <div class="modal" style="max-width:720px;">
       <div class="modal-header">
@@ -3651,18 +3709,18 @@
     </div>
   </div>
 
-  <!-- WASTE THEORY INPUT / EDIT MODAL -->
+  <!-- WASTE THEORY INPUT / EDIT MODAL (PURE FILM MASS BALANCE) -->
   <div class="modal-backdrop" id="wasteTheoryModal">
     <div class="modal" style="max-width:740px;">
       <div class="modal-header">
-        <h3 id="wasteTheoryModalTitle" data-i18n="wt_modal_title">Input WIP &amp; Issued Material (Waste Theory)</h3>
+        <h3 id="wasteTheoryModalTitle" data-i18n="wt_modal_title">Input WIP &amp; Issued Film Material (Waste Theory)</h3>
         <button class="icon-btn" id="closeWasteTheoryModal">&times;</button>
       </div>
       <form id="wasteTheoryForm" class="form-grid cols-3">
         <input type="hidden" id="wtEditId" value="" />
 
         <div class="field span-3">
-          <label for="wtSpkSelect" data-i18n="lbl_wt_pick_spk">Pull from SPK Daily Report &amp; BBK (Auto-fills Output DR, BBK RM &amp; BBK Supporting)</label>
+          <label for="wtSpkSelect" data-i18n="lbl_wt_pick_spk">Pull from SPK Daily Report &amp; BBK (Auto-fills Output DR, BBK RM &amp; BBK Film Additives kg)</label>
           <select id="wtSpkSelect" class="input-speed-highlight"><option value="">-- Manual Input / Select SPK --</option></select>
         </div>
 
@@ -3674,22 +3732,22 @@
         </div>
 
         <div class="field span-2"><label for="wtProduct" data-i18n="col_product">Product</label><select id="wtProduct"></select></div>
-        <div class="field"><label for="wtOutputKg" data-i18n="th_out_dr">Output DR (kg)</label><input type="number" id="wtOutputKg" value="0" min="0" step="0.1" required /></div>
+        <div class="field"><label for="wtOutputKg" data-i18n="th_out_dr">Output DR Nett Film (kg)</label><input type="number" id="wtOutputKg" value="0" min="0" step="0.1" required /></div>
 
-        <div class="form-section-divider span-3" data-i18n="wt_div_formula">Formula: Opening WIP + BBK (RM + Supporting) − Output DR − Closing WIP</div>
+        <div class="form-section-divider span-3" data-i18n="wt_div_formula">Formula: Opening WIP + BBK RM + BBK Aditif Film (kg, Non Core/Karton) − Output DR − Closing WIP</div>
 
         <div class="field"><label for="wtWipStartKg" data-i18n="th_wip_start">Opening WIP (kg)</label><input type="number" id="wtWipStartKg" value="0" min="0" step="0.1" required /></div>
-        <div class="field"><label for="wtBonRmKg" data-i18n="th_bon_rm">BBK RM (kg)</label><input type="number" id="wtBonRmKg" value="0" min="0" step="0.1" required /></div>
-        <div class="field"><label for="wtBonAuxKg" data-i18n="th_bon_aux">BBK Supporting (kg)</label><input type="number" id="wtBonAuxKg" value="0" min="0" step="0.1" required /></div>
+        <div class="field"><label for="wtBonRmKg" data-i18n="th_bon_rm">BBK RM Resin (kg)</label><input type="number" id="wtBonRmKg" value="0" min="0" step="0.1" required /></div>
+        <div class="field"><label for="wtBonAuxKg" data-i18n="th_bon_aux">BBK Aditif Film (kg — Cling/PIB, Non Core/Karton)</label><input type="number" id="wtBonAuxKg" value="0" min="0" step="0.1" required /></div>
 
         <div class="field"><label for="wtWipEndKg" data-i18n="th_wip_end">Closing WIP (kg)</label><input type="number" id="wtWipEndKg" value="0" min="0" step="0.1" required /></div>
         <div class="field span-2">
           <label for="wtNotes" data-i18n="th_notes">Notes</label>
-          <input type="text" id="wtNotes" placeholder="Hopper balance / issued additive notes..." />
+          <input type="text" id="wtNotes" placeholder="Hopper balance / issued film additive notes..." />
         </div>
 
         <div class="roll-basis-bubble span-3">
-          <div class="roll-basis-bubble-title" data-i18n="wt_preview_title">📊 Automatic Waste Theory Preview</div>
+          <div class="roll-basis-bubble-title" data-i18n="wt_preview_title">📊 Automatic Film Waste Theory Preview</div>
           <div class="kv-row" style="margin:0;background:#fff;border:1px solid var(--border);">
             <span id="wtPreviewFormulaText">Nett Input: 0,0 kg | Waste Theory: 0,0 kg</span>
             <strong id="wtPreviewPctBadge" class="text-burgundy">0,00%</strong>
@@ -3803,11 +3861,11 @@
           <select id="cmProductSelect"><option value="ALL">ALL PRODUCTS (Default for this Customer)</option></select>
         </div>
         <div class="field">
-          <label for="cmMinMarginInput" data-i18n="th_min_margin">Floor / Min Margin (%)</label>
+          <label for="cmMinMarginInput" data-i18n="th_min_margin">Floor / Min (%)</label>
           <input type="number" id="cmMinMarginInput" value="12" min="0" max="80" step="0.5" required />
         </div>
         <div class="field">
-          <label for="cmMaxMarginInput" data-i18n="th_max_margin">Target / Max Margin (%)</label>
+          <label for="cmMaxMarginInput" data-i18n="th_max_margin">Target / Max (%)</label>
           <input type="number" id="cmMaxMarginInput" value="18" min="0" max="80" step="0.5" required />
         </div>
         <div class="field span-2">
@@ -3835,7 +3893,7 @@
         <input type="hidden" id="mrAmpere" value="250" />
         <input type="hidden" id="mrCoeff" value="0.41" />
 
-        <div class="field"><label data-i18n="th_date">Date</label><input type="date" id="mrDate" value="2026-12-29" required /></div>
+        <div class="field"><label data-i18n="th_date">Date</label><input type="date" id="mrDate" value="2026-12-30" required /></div>
         <div class="field"><label data-i18n="th_line">Machine / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
         <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
 
@@ -3942,7 +4000,7 @@
       </div>
       <form id="mktJoForm" class="form-grid cols-3">
         <input type="hidden" id="mjoEditId" value="" />
-        <div class="field"><label data-i18n="th_po_spk">PO / SPK No.</label><input type="text" id="mjoSpk" placeholder="SPK-1229-01" required /></div>
+        <div class="field"><label data-i18n="th_po_spk">PO / SPK No.</label><input type="text" id="mjoSpk" placeholder="SPK-1230-01" required /></div>
         <div class="field"><label data-i18n="th_po_date">PO Date</label><input type="date" id="mjoPoDate" required /></div>
         <div class="field"><label data-i18n="lbl_due_opt">Delivery Due Date (Optional)</label><input type="date" id="mjoDueDate" /></div>
 
@@ -4021,7 +4079,7 @@
         <input type="hidden" id="joSource" value="MANUAL" />
         <input type="hidden" id="joMinShiftsHidden" value="1" />
 
-        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1229-01" required /></div>
+        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1230-01" required /></div>
         <div class="field span-2"><label data-i18n="th_cust_name">Customer Name</label><input type="text" id="joCustomer" list="customerSuggestionsList" placeholder="CVT - PT. Sun Paper Source" required /></div>
         <datalist id="customerSuggestionsList"></datalist>
 
@@ -4042,7 +4100,6 @@
         <div class="field"><label data-i18n="lbl_gross_roll">Gross / Roll (kg)</label><input type="number" id="joGrossRoll" value="2.5" min="0.2" step="0.05" required /></div>
         <div class="field"><label data-i18n="lbl_core_roll">Core / Roll (kg)</label><input type="number" id="joCoreRoll" value="0.5" min="0" step="0.05" required /></div>
 
-        <!-- AUTO DURATION ESTIMATOR SYNCED TO CAPACITY TARGET -->
         <div class="roll-basis-bubble span-3">
           <div class="roll-basis-bubble-title">⏱️ Estimasi Lama Pengerjaan (Sinkron Target Kapasitas Produk &amp; Line)</div>
           <div class="form-grid cols-4">
@@ -4131,7 +4188,7 @@
           <select id="bbkPartPick"><option value="">-- Manual Input --</option></select>
         </div>
         <div class="field"><label data-i18n="th_date">Date</label><input type="date" id="bbkDate" required /></div>
-        <div class="field"><label data-i18n="th_bbk_no">BBK No.</label><input type="text" id="bbkNo" placeholder="BBK-1229-01" required /></div>
+        <div class="field"><label data-i18n="th_bbk_no">BBK No.</label><input type="text" id="bbkNo" placeholder="BBK-1230-01" required /></div>
         <div class="field">
           <label data-i18n="th_line">Line / Machine</label>
           <select id="bbkLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option><option>Utility / General</option></select>
