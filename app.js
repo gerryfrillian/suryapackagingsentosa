@@ -5,7 +5,7 @@
    - REAL PLANT INVENTORY DEFAULTS (C4 10T, mLLDPE 5T, CLING 500KG + FILLER)
    - 15 JOURNAL / INDUSTRY CAST STRETCH FILM PRESETS (HG, MG, EC)
    - STRICT FIREBASE-AUTH ROLE ACCESS + RE-AUTH AUDIT TRAIL
-   - NORMALIZERS (AUTO-MIGRATE LEGACY C6, OTHER DT, RESCHEDULE SUPPORT)
+   - NORMALIZERS, LEDGERS, DURATION CALCULATORS & APPLICATION STATE
 ============================================================================ */
 
 const firebaseConfig = {
@@ -315,7 +315,7 @@ function calcShiftDurationMinutes(timeStart, timeEnd) {
   const s = parseHm(timeStart), e = parseHm(timeEnd);
   if (s === null || e === null) return 480;
   let diff = e - s;
-  if (diff <= 0) diff += 1440; // Lintas tengah malam (misal 23:00 -> 07:00 = 480 mnt)
+  if (diff <= 0) diff += 1440;
   return diff;
 }
 
@@ -904,8 +904,6 @@ function navigateToPage(target) {
 /* ============================================================================
    MASTER RESIN LIST (ZERO C6 — HANYA C4, mLLDPE, CLING & FILLER)
    & 15 FORMULA STANDAR INDUSTRI DUNIA (HAND, MACHINE, ECONOMY)
-   Referensi: Cast Co-Extrusion Stretch Film (ExxonMobil Exceed/Enable, Dow,
-   SABIC Supeer & Literatur Cast Film 3L ABC / 5L CABAC)
 ============================================================================ */
 const RESIN_LIST = [
   { key: "c4", name: "LLDPE C4 (Butene) — Base Resin", price: 17500 },
@@ -920,103 +918,22 @@ const DEFAULT_PRODUCT_CATEGORIES = [
   { code: "EC", label: "Economy (EC)", isDefault: true }
 ];
 
-/* Format matrix: [Layer A (Cling/Outer 25%), Layer B (Core 50%), Layer C (Release/Skin 25%)] */
 const MARKET_FORMULA_PRESETS = [
-  // ===================== HAND WRAP (HG) =====================
-  {
-    category: "HG",
-    name: "HG-01. Standard Hand Wrap (17–20 µm)",
-    thickness: 17, lineSpeed: 150,
-    matrix: { c4: [0.85, 0.85, 0.90], mlldpe: [0.10, 0.15, 0.10], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "HG",
-    name: "HG-02. Stiff Holding Hand Wrap (17–23 µm)",
-    thickness: 17, lineSpeed: 150,
-    matrix: { c4: [0.95, 1.00, 1.00], mlldpe: [0.00, 0.00, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "HG",
-    name: "HG-03. Thin Down-Gauge Hand (10–12 µm)",
-    thickness: 12, lineSpeed: 150,
-    matrix: { c4: [0.60, 0.45, 0.60], mlldpe: [0.34, 0.55, 0.40], cling: [0.06, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "HG",
-    name: "HG-04. High-Cling Cold Room Hand (17–20 µm)",
-    thickness: 17, lineSpeed: 140,
-    matrix: { c4: [0.72, 0.70, 0.80], mlldpe: [0.20, 0.30, 0.20], cling: [0.08, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "HG",
-    name: "HG-05. Baby Roll / Bundling Hand (15 µm)",
-    thickness: 15, lineSpeed: 150,
-    matrix: { c4: [0.79, 0.80, 0.85], mlldpe: [0.15, 0.20, 0.15], cling: [0.06, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "HG",
-    name: "HG-00. RnD Custom Hand (17 µm)",
-    thickness: 17, lineSpeed: 150,
-    matrix: { c4: [0.75, 0.70, 0.80], mlldpe: [0.20, 0.30, 0.20], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-
-  // ===================== MACHINE WRAP (MG) =====================
-  {
-    category: "MG",
-    name: "MG-01. Standard Machine Wrap 150–200% (20–23 µm)",
-    thickness: 23, lineSpeed: 145,
-    matrix: { c4: [0.65, 0.50, 0.65], mlldpe: [0.30, 0.50, 0.35], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "MG",
-    name: "MG-02. Power Pre-Stretch 250% (20–23 µm)",
-    thickness: 20, lineSpeed: 140,
-    matrix: { c4: [0.45, 0.25, 0.45], mlldpe: [0.50, 0.75, 0.55], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "MG",
-    name: "MG-03. Super Pre-Stretch 300%+ (17–25 µm)",
-    thickness: 20, lineSpeed: 135,
-    matrix: { c4: [0.25, 0.10, 0.25], mlldpe: [0.70, 0.90, 0.75], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "MG",
-    name: "MG-04. High-Puncture Heavy Pallet (23–30 µm)",
-    thickness: 25, lineSpeed: 130,
-    matrix: { c4: [0.35, 0.20, 0.30], mlldpe: [0.60, 0.80, 0.70], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-  {
-    category: "MG",
-    name: "MG-05. Ultra Down-Gauge Machine (12–15 µm)",
-    thickness: 15, lineSpeed: 145,
-    matrix: { c4: [0.30, 0.15, 0.30], mlldpe: [0.65, 0.85, 0.70], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] }
-  },
-
-  // ===================== ECONOMY (EC) =====================
-  {
-    category: "EC",
-    name: "EC-01. Economy Filler 10% Core (17–20 µm)",
-    thickness: 18, lineSpeed: 150,
-    matrix: { c4: [0.95, 0.90, 1.00], mlldpe: [0.00, 0.00, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.10, 0.00] }
-  },
-  {
-    category: "EC",
-    name: "EC-02. Economy Filler 15% Core (18–25 µm)",
-    thickness: 18, lineSpeed: 145,
-    matrix: { c4: [0.95, 0.85, 1.00], mlldpe: [0.00, 0.00, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.15, 0.00] }
-  },
-  {
-    category: "EC",
-    name: "EC-03. Economy Tough Filler 10% + mLLDPE (15–17 µm)",
-    thickness: 17, lineSpeed: 150,
-    matrix: { c4: [0.85, 0.75, 0.90], mlldpe: [0.10, 0.15, 0.10], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.10, 0.00] }
-  },
-  {
-    category: "EC",
-    name: "EC-04. Light-Duty Commercial / Dust Cover (12–15 µm)",
-    thickness: 15, lineSpeed: 150,
-    matrix: { c4: [0.90, 0.82, 0.95], mlldpe: [0.05, 0.08, 0.05], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.10, 0.00] }
-  }
+  { category: "HG", name: "HG-01. Standard Hand Wrap (17–20 µm)", thickness: 17, lineSpeed: 150, matrix: { c4: [0.85, 0.85, 0.90], mlldpe: [0.10, 0.15, 0.10], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "HG", name: "HG-02. Stiff Holding Hand Wrap (17–23 µm)", thickness: 17, lineSpeed: 150, matrix: { c4: [0.95, 1.00, 1.00], mlldpe: [0.00, 0.00, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "HG", name: "HG-03. Thin Down-Gauge Hand (10–12 µm)", thickness: 12, lineSpeed: 150, matrix: { c4: [0.60, 0.45, 0.60], mlldpe: [0.34, 0.55, 0.40], cling: [0.06, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "HG", name: "HG-04. High-Cling Cold Room Hand (17–20 µm)", thickness: 17, lineSpeed: 140, matrix: { c4: [0.72, 0.70, 0.80], mlldpe: [0.20, 0.30, 0.20], cling: [0.08, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "HG", name: "HG-05. Baby Roll / Bundling Hand (15 µm)", thickness: 15, lineSpeed: 150, matrix: { c4: [0.79, 0.80, 0.85], mlldpe: [0.15, 0.20, 0.15], cling: [0.06, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "HG", name: "HG-00. RnD Custom Hand (17 µm)", thickness: 17, lineSpeed: 150, matrix: { c4: [0.75, 0.70, 0.80], mlldpe: [0.20, 0.30, 0.20], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "MG", name: "MG-01. Standard Machine Wrap 150–200% (20–23 µm)", thickness: 23, lineSpeed: 145, matrix: { c4: [0.65, 0.50, 0.65], mlldpe: [0.30, 0.50, 0.35], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "MG", name: "MG-02. Power Pre-Stretch 250% (20–23 µm)", thickness: 20, lineSpeed: 140, matrix: { c4: [0.45, 0.25, 0.45], mlldpe: [0.50, 0.75, 0.55], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "MG", name: "MG-03. Super Pre-Stretch 300%+ (17–25 µm)", thickness: 20, lineSpeed: 135, matrix: { c4: [0.25, 0.10, 0.25], mlldpe: [0.70, 0.90, 0.75], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "MG", name: "MG-04. High-Puncture Heavy Pallet (23–30 µm)", thickness: 25, lineSpeed: 130, matrix: { c4: [0.35, 0.20, 0.30], mlldpe: [0.60, 0.80, 0.70], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "MG", name: "MG-05. Ultra Down-Gauge Machine (12–15 µm)", thickness: 15, lineSpeed: 145, matrix: { c4: [0.30, 0.15, 0.30], mlldpe: [0.65, 0.85, 0.70], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "EC", name: "EC-01. Economy Filler 10% Core (17–20 µm)", thickness: 18, lineSpeed: 150, matrix: { c4: [0.95, 0.90, 1.00], mlldpe: [0.00, 0.00, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.10, 0.00] } },
+  { category: "EC", name: "EC-02. Economy Filler 15% Core (18–25 µm)", thickness: 18, lineSpeed: 145, matrix: { c4: [0.95, 0.85, 1.00], mlldpe: [0.00, 0.00, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.15, 0.00] } },
+  { category: "EC", name: "EC-03. Economy Tough Filler 10% + mLLDPE (15–17 µm)", thickness: 17, lineSpeed: 150, matrix: { c4: [0.85, 0.75, 0.90], mlldpe: [0.10, 0.15, 0.10], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.10, 0.00] } },
+  { category: "EC", name: "EC-04. Light-Duty Commercial / Dust Cover (12–15 µm)", thickness: 15, lineSpeed: 150, matrix: { c4: [0.90, 0.82, 0.95], mlldpe: [0.05, 0.08, 0.05], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.10, 0.00] } }
 ];
 
 const RECIPE_PRESETS = Object.fromEntries(MARKET_FORMULA_PRESETS.map((p) => [p.name, p.matrix]));
@@ -1118,7 +1035,6 @@ const DEFAULT_JOB_ORDERS = [
 
 const DEFAULT_WASTE_THEORY = [];
 
-/* STOK RIIL PABRIK (TANPA C6): C4 10 TON, mLLDPE 5 TON, CLING 500 KG + FILLER EC */
 const DEFAULT_INVENTORY = [
   { id: "rm__RM-C4-01", type: "rm", code: "RM-C4-01", name: "LLDPE C4 (Butene)", category: "Base Resin", supplier: "PT Chandra Asri", qty: 10000, unit: "kg", minStock: 3000, price: 17500, updatedAt: 1 },
   { id: "rm__RM-ML-01", type: "rm", code: "RM-ML-01", name: "mLLDPE (Metallocene)", category: "Elastic & Puncture", supplier: "ExxonMobil", qty: 5000, unit: "kg", minStock: 1500, price: 21500, updatedAt: 2 },
@@ -1156,7 +1072,6 @@ function cloneMatrix(src) {
     const arr = Array.isArray(src?.[r.key]) ? src[r.key] : [0, 0, 0];
     out[r.key] = [Number(arr[0]) || 0, Number(arr[1]) || 0, Number(arr[2]) || 0];
   });
-  // Jika data lama dari Firestore masih punya C6, otomatis konversi 55% ke C4 & 45% ke mLLDPE
   for (let i = 0; i < 3; i++) {
     if (legacyC6[i] > 0) {
       out.c4[i] = +(out.c4[i] + legacyC6[i] * 0.55).toFixed(4);
@@ -1596,11 +1511,9 @@ function normalizeMaintSchedule(s) {
   const id = String(s?.id || `PM-${Date.now()}`);
   return { _id: s?._id || makeSafeDocId(id), id, line: String(s?.line || "Line 1").trim(), task: String(s?.task || "-").trim(), type: String(s?.type || "Preventive").trim(), freq: String(s?.freq || "Monthly").trim(), lastDate: String(s?.lastDate || "").trim(), nextDate: String(s?.nextDate || getLocalTodayStr()).trim(), pic: String(s?.pic || "-").trim(), status: String(s?.status || "SCHEDULED").toUpperCase() === "DONE" ? "DONE" : "SCHEDULED", updatedAt: Number(s?.updatedAt) || Date.now() };
 }
+
 /* ============================================================================
-   >>> BAGIAN 2 / 4 <<<
-   STATE, LIVE STOCK LEDGERS, ACTUAL FG ACC & FILM-ONLY BBK MASS BALANCE,
-   AUTO-RESCHEDULE ON PPIC ACC VARIANCE, 3-TIER FIRESTORE SYNC (ZERO C6),
-   & CORRECTED MANUFACTURING / COSTING ENGINES
+   LIVE STOCK LEDGERS, ACTUAL FG ACC & CAPACITY/DURATION HELPERS
 ============================================================================ */
 function getAllKnownProducts() {
   const set = new Set(PRODUCT_CATALOG);
@@ -1624,9 +1537,6 @@ function getAllKnownCustomers() {
   return Array.from(set).sort();
 }
 
-/* ============================================================================
-   LIVE WAREHOUSE LEDGER (OPENING + BBM − BBK), ACTUAL FG ACC & FREE FG ALLOC
-============================================================================ */
 function isLegacyC6Item(item) {
   const code = String(item?.code || "").toLowerCase();
   const name = String(item?.name || "").toLowerCase();
@@ -1786,9 +1696,6 @@ function getProductFgAvailability(productName, micron = null, excludeSpk = null)
   return { totalFgRolls, allocatedByOthers, freeFgRolls };
 }
 
-/* ============================================================================
-   CAPACITY-SYNCED DURATION, DENSITY & DYNAMIC SHIFT TARGET CALCULATOR
-============================================================================ */
 function findCatalogMatchForProduct(productName, layerKey = null) {
   const pLow = String(productName || "").trim().toLowerCase();
   const activeCat = (state.catalog || []).filter((c) => !state.deletedCatalogIds.includes(c.id));
@@ -1926,7 +1833,6 @@ function estimateJobOrderDuration(jo, lineOverride = null, rollsOverride = null)
   return { lineName, targetKgHr, netPerRoll, totalNettKg, estHours, minShifts, estDays, density };
 }
 
-/* REVISI #1: HITUNG OTOMATIS TANGGAL & SHIFT SELESAI (CONTOH: 4/1/2027 SHIFT 1 + 4 SHIFT -> 5/1/2027 SHIFT 1) */
 function computeFinishDateShift(startDate, startShift, totalShifts) {
   if (!startDate) return { finishDate: "", finishShift: 1 };
   const sShift = Math.min(3, Math.max(1, parseInt(startShift, 10) || 1));
@@ -1937,7 +1843,6 @@ function computeFinishDateShift(startDate, startShift, totalShifts) {
   return { finishDate: addDaysToDateStr(startDate, dayOffset), finishShift };
 }
 
-/* FILM-ONLY BBK MASS BALANCE (C4, mLLDPE, FILLER + CLING ADITIF KG ONLY) */
 function getBbkTotalsForSpk(spk) {
   const key = String(spk || "").trim().toUpperCase();
   let bonRmKg = 0, bonAuxKg = 0;
@@ -2049,9 +1954,11 @@ const state = {
   },
   dailyReports: []
 };
-
 /* ============================================================================
-   CLOCK, FORMATTERS, BILINGUAL SWITCHER & OPERATOR SPK PRIORITY QUEUE
+   >>> BAGIAN 2 / 4 <<<
+   - CLOCK, FORMATTERS, BILINGUAL SWITCHER & OPERATOR SPK PRIORITY QUEUE
+   - CATALOG HELPERS & 3-TIER FIRESTORE SYNC / CRUD (ZERO C6)
+   - CORE CALCULATION ENGINES (WASTE THEORY, FORMULATION, COSTING, MRP, MKT)
 ============================================================================ */
 let liveClockTimer = null;
 let lastClockDateKey = "";
@@ -2109,7 +2016,6 @@ function applyLanguage() {
   if (sEl) sEl.textContent = sub;
 }
 
-/* REVISI #4: ORDER KURANG ACC PPIC (RESCHEDULE) OTOMATIS MUNCUL DI ANTREAN OPERATOR DENGAN SISA ROLL TEPAT */
 function getPrioritizedJobOrdersForOperator(selDate, selLine, selShift, includeSpk = null) {
   const shiftNum = parseInt(selShift, 10) || 1;
   return (state.ppicJobOrders || [])
@@ -2260,7 +2166,6 @@ function syncProductSelectOptions() {
 
   populateOperatorJobOrderDropdown();
 
-  /* REVISI #2: DROPDOWN SPK WASTE THEORY MENARIK ACTUAL FG ACC PPIC + ACTUAL BBK RM/CLING */
   const wtSpkSel = document.getElementById("wtSpkSelect");
   if (wtSpkSel) {
     const prev = wtSpkSel.value || "";
@@ -2686,7 +2591,7 @@ function scheduleSaveConfigToFirebase(label = "", silentSuccess = false, tier = 
 }
 
 /* ============================================================================
-   CRUD + AUTO-SYNC WASTE THEORY (BBK & FG ACC) + AUTO-RESCHEDULE KURANG ACC
+   FIRESTORE CRUD + AUTO-SYNC WASTE THEORY & AUTO-RESCHEDULE KURANG ACC
 ============================================================================ */
 async function saveCatalogEntryToFirebase(entry) {
   const saveLabel = `Formula "${entry.name}" (${entry.layerKey})`;
@@ -2972,7 +2877,6 @@ async function saveWasteTheoryToFirebase(wtObj, oldId = null) {
   } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
-/* REVISI #2: AUTO-SYNC WASTE THEORY DARI AKTUAL BBK RM/CLING & FG ACC PPIC */
 async function autoSyncWasteTheoryFromActuals(targetSpks = null, silent = false) {
   const spkSet = new Set();
   if (Array.isArray(targetSpks) && targetSpks.length) {
@@ -3254,7 +3158,6 @@ async function deleteDailyReportFromFirebase(docId, localIdx, labelHint = "") {
   catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
-/* REVISI #2 & #4: PPIC ACC -> UPDATE FG STOCK + AUTO-SYNC WASTE THEORY + AUTO-RESCHEDULE KURANG ROLL KE PPIC PLANNING */
 async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
   const label = `Finish Good ACC (${drRow.spk})`, nowTs = Date.now(), netPerRoll = drRow.qty > 0 ? Math.max(0, drRow.gross - drRow.core) : 0, fgId = `fg__${drRow.spk}`;
   const idx = state.dailyReports.findIndex((r) => (r._id && r._id === reportDocId) || (!r._id && r === drRow));
@@ -3268,7 +3171,6 @@ async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
     : normalizeInvItem({ id: fgId, type: "fg", code: drRow.spk, name: drRow.product, category: `${drRow.thickness}µm / ${drRow.line}`, supplier: "Gudang Finish Good", qty: Math.max(0, accQty), unit: "Rolls", minStock: 0, price: Math.max(0, accQty * netPerRoll), updatedAt: nowTs }, "fg");
   if (existingFg) state.ppicInventory = state.ppicInventory.map((it) => (it.id === fgId ? updatedFg : it)); else state.ppicInventory.push(updatedFg);
 
-  // Cek apakah hasil ACC PPIC masih kurang dari target PO -> tandai otomatis untuk RESCHEDULE
   let updatedJo = null;
   let shortageMsg = "";
   const joIdx = state.ppicJobOrders.findIndex((j) => String(j.spk || "").trim().toUpperCase() === String(drRow.spk || "").trim().toUpperCase());
@@ -3586,7 +3488,6 @@ async function initFirebaseSync() {
         seedOnce("maint_schedules", "maint_schedules", DEFAULT_MAINT_SCHEDULES, normalizeMaintSchedule, true)
       ]);
 
-      // One-time cleanup: hapus C6 lama dari Firestore ppic_inventory jika ada
       if (!seededFlags.zero_c6_migrated) {
         try {
           const invSnap = await writeWithTimeout(db.collection("ppic_inventory").get());
@@ -3605,7 +3506,6 @@ async function initFirebaseSync() {
       else await publishMktPriceIndexToFirebase();
     }
 
-    // 1. PUBLIC SETTINGS LISTENER
     pubRef.onSnapshot((doc) => {
       if (!doc.exists || hasPendingPublicConfig || activeConfigWrites > 0) return;
       const data = doc.data();
@@ -3616,7 +3516,6 @@ async function initFirebaseSync() {
       isApplyingRemote = false; setSyncStatus("Firestore Synced");
     }, (err) => console.warn("public_settings listener:", err?.message));
 
-    // 2. ADMIN-ONLY LISTENERS
     if (isAdmin) {
       execRef.onSnapshot((doc) => {
         if (!doc.exists || hasPendingExecConfig || activeConfigWrites > 0) return;
@@ -3643,7 +3542,6 @@ async function initFirebaseSync() {
       }, (err) => console.warn("audit_logs listener:", err?.message));
     }
 
-    // 3. MARKETING PRICE INDEX LISTENER
     if (canRead(["MARKETING"])) {
       mktIdxRef.onSnapshot((doc) => {
         if (!doc.exists) return;
@@ -3652,7 +3550,6 @@ async function initFirebaseSync() {
       }, (err) => console.warn("mkt_price_index listener:", err?.message));
     }
 
-    // 4. SHARED OPERATIONAL COLLECTIONS
     db.collection("formula_catalog").onSnapshot((snap) => {
       const map = new Map(buildDefaultCatalog().filter((c) => !state.deletedCatalogIds.includes(c.id)).map((c) => [c.id, c]));
       snap.forEach((doc) => {
@@ -3750,8 +3647,8 @@ async function initFirebaseSync() {
       "success",
       state.lang === "id" ? "Firestore Terhubung (Zero-C6 Active)" : "Firestore Connected (Zero-C6 Active)",
       state.lang === "id"
-        ? `Login sebagai ${DEPT_LABELS[role] || role}. Sistem C4+mLLDPE+Cling, Auto-Reschedule ACC & WA aktif.`
-        : `Signed in as ${DEPT_LABELS[role] || role}. C4+mLLDPE+Cling, Auto-Reschedule ACC & WA active.`
+        ? `Login sebagai ${DEPT_LABELS[role] || role}. Sistem C4+mLLDPE+Cling, Auto-Reschedule ACC & Auto-WA Fonnte aktif.`
+        : `Signed in as ${DEPT_LABELS[role] || role}. C4+mLLDPE+Cling, Auto-Reschedule ACC & Auto-WA Fonnte active.`
     );
   } catch (err) {
     console.error(err);
@@ -3765,14 +3662,12 @@ async function initFirebaseSync() {
    CORE CALCULATION ENGINES (ZERO C6 + LIVE ACTUAL BBK/FG ACC WASTE THEORY)
 ============================================================================ */
 function getWasteTheoryStats(filterOpts = null) {
-  // Gabungkan catatan manual/tersimpan di wasteTheory dengan auto-overlay BBK & FG ACC aktual
   const baseMap = new Map();
   (state.wasteTheory || []).forEach((w) => {
     const norm = normalizeWasteTheory(w);
     baseMap.set(norm.spk.toUpperCase(), norm);
   });
 
-  // Jika ada SPK yang sudah punya BBK RM/Cling ATAU FG ACC PPIC tetapi belum masuk tabel waste_theory, tampilkan secara otomatis (live)
   const liveSpks = new Set();
   (state.dailyReports || []).forEach((r) => { if (r?.spk && r.spk !== "-" && r.ppicAccStatus === "ACC") liveSpks.add(r.spk); });
   (state.whTransactions || []).forEach((tx) => { if (tx?.direction === "BBK" && tx.spk && (tx.warehouse === "rm" || tx.warehouse === "aux")) liveSpks.add(tx.spk); });
@@ -3784,7 +3679,6 @@ function getWasteTheoryStats(filterOpts = null) {
     if (!acc.hasAcc && bbk.bonRmKg <= 0 && bbk.bonAuxKg <= 0) return;
     if (baseMap.has(key)) {
       const ex = baseMap.get(key);
-      // Overlay output & BBK aktual agar selalu sinkron dengan FG ACC & BBK terbaru
       baseMap.set(key, normalizeWasteTheory({
         ...ex,
         bonRmKg: bbk.bonRmKg > 0 ? bbk.bonRmKg : ex.bonRmKg,
@@ -3863,7 +3757,6 @@ function calcLogManHours(r) {
   return (Number(r.directOps) || 0) * hrs;
 }
 
-/* FORMULATION ENGINE (ZERO C6 — C4 + mLLDPE + CLING + FILLER) */
 function calcFormulation(layerKey, formObj, recipeOverride = null) {
   const recipe = recipeOverride || formObj.recipe;
   const matrix = getCompositionMatrix(layerKey, formObj, recipe);
@@ -4114,7 +4007,6 @@ function computeProductionMetrics(from, to, lineFilter) {
   return { totQty, totNett, allNett, totTarget, totRun, totWaste, totWasteSupport, wasteSupPct, totKwh, totManHours, manHourPerKg, kgPerManHour, totalDt, totalScheduled, eff, wastePct, oee, kwhPerTon, ltProc, ltCo, dtMaint, dtOther, allLtProc, allLtCo, allDtMaint, allDtOther, prodMap, lineMap, shiftRows, opRows };
 }
 
-/* REVISI #4: STATUS PO SINKRON KETAT DENGAN ACC PPIC (KURANG ACC OTOMATIS JADI RESCHEDULE) */
 function computeJobOrderStatus(jo) {
   const spkKey = String(jo?.spk || "").trim().toUpperCase();
   if (jo?.isCanceled) {
@@ -4142,21 +4034,16 @@ function computeJobOrderStatus(jo) {
   const hasActualFg = hasDrAcc || fgStockInRolls > 0;
 
   const orderRolls = Math.max(0, Number(jo?.qtyRolls) || 0);
-  // Jika sudah ada ACC PPIC, pemenuhan resmi dihitung dari ACC PPIC (bukan klaim DR)!
   const effectiveFulfilledRolls = hasActualFg ? actualFgCompletedRolls : drProdRolls;
-  const shortageRolls = Math.max(0, orderRolls - (hasActualFg ? actualFgCompletedRolls : 0));
   const remainingToProduce = Math.max(0, orderRolls - effectiveFulfilledRolls);
 
-  // Deteksi kasus DR 1800 tapi ACC 1760 -> kekurangan 40 roll WAJIB reschedule!
   const hasAccShortage = orderRolls > 0 && hasActualFg && actualFgCompletedRolls < orderRolls && (hasLogVariance || (!hasPendingDr && drProdRolls >= orderRolls) || !!jo.rescheduleRequestedAt);
   const todayStr = getLocalTodayStr();
 
   let status = jo.isScheduled ? "PLANNED" : "QUEUE";
   if (hasActualFg && orderRolls > 0 && actualFgCompletedRolls >= orderRolls) {
     status = "COMPLETED";
-  } else if (hasAccShortage && !jo.isScheduled) {
-    status = "RESCHEDULE";
-  } else if (hasAccShortage && jo.isScheduled) {
+  } else if (hasAccShortage) {
     status = "RESCHEDULE";
   } else if (jo.dueDate && todayStr > jo.dueDate) {
     status = "DELAYED";
@@ -4207,7 +4094,6 @@ function computeElectricityCostData() {
   return { plnRate, totNettKg, totRealKwh, totTheoryKwh, totRealCost, totTheoryCost, avgRpKgReal: totNettKg > 0 ? totRealCost / totNettKg : 0, avgRpKgTheory: totNettKg > 0 ? totTheoryCost / totNettKg : 0, varKwh: totRealKwh - totTheoryKwh, varCost: totRealCost - totTheoryCost, varPct: totTheoryKwh > 0 ? (totRealKwh - totTheoryKwh) / totTheoryKwh : 0, productRows, logs };
 }
 
-/* MRP MATERIAL MATCHER (ZERO C6 — C4, mLLDPE, FILLER, CLING, CORE, CARTON ONLY) */
 function matchInventoryItemForMaterial(materialKey) {
   const rmLedger = getWarehouseLedger("rm"), auxLedger = getWarehouseLedger("aux");
   const all = [...rmLedger, ...auxLedger];
@@ -4373,14 +4259,11 @@ function computeMarketingCalc() {
   };
 }
 /* ============================================================================
-   >>> BAGIAN 3 / 4 <<<
-   RENDERERS:
+   >>> LANJUTAN 1 / 5 <<<
    - Sidebar Tonnage
-   - Executive: Production Target, Electricity Cost Machine,
-     Conversion Cost & Production Cost Reports (Per-Product Resin — Zero C6)
-   - Production Dept: Dashboard, Capacity Target, Spec Machine,
-     Formulation Simulation 3L & 5L + KALKULATOR BON MATERIAL (RESIN/CORE/KARTON)
-   - Marketing Dept: JO Marketing (Sync Reschedule ACC) & Marketing Calculator
+   - Executive: Production Target, Electricity Cost Machine
+   - Production Dept: Dashboard, Capacity Target, Spec Machine
+   - Formulation Simulation 3L & 5L + Kalkulator Bon Material & Category Modal
 ============================================================================ */
 function renderSidebarTonnage() {
   const now = new Date();
@@ -4860,7 +4743,6 @@ function renderSpecMachinePage() {
 
 /* ============================================================================
    PRODUCTION DEPT — 3. FORMULATION SIMULATION 3L & 5L + KALKULATOR BON MATERIAL
-   (REVISI #5: ZERO C6 + BON RESIN, CLING, FILLER, CORE & KARTON PER ORDER)
 ============================================================================ */
 function buildFormulasiQcRowsHtml(f, formObj) {
   const qcRows = [
@@ -5287,9 +5169,12 @@ function renderCategoryList() {
     renderCategoryList(); refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(`Delete Category ${btn.dataset.delCat}`, false, "public");
   }));
 }
-
 /* ============================================================================
-   MARKETING DEPT — 1. JO MARKETING (SYNC RESCHEDULE KURANG ACC PPIC)
+   >>> LANJUTAN 2 / 5 <<<
+   - Marketing Dept: JO Marketing & Marketing Calculator
+   - Executive Costing: Conversion Cost & Production Cost Reports
+   - Audit Trail Log, Customer Margin & Address, All Cost Reference
+   - Formula Catalog (Zero C6 — HG / MG / EC)
 ============================================================================ */
 function computeMktJoLiveTracking(mjo) {
   const norm = normalizeMktJobOrder(mjo);
@@ -5845,16 +5730,10 @@ function renderCostReportPage() {
     chartCostReportProduct = new Chart(c2, { type: "bar", data: { labels: prodLabels, datasets: [{ label: "Actual Tonnage (Ton)", data: prodLabels.map((k) => +d.prodTonMap[k].toFixed(2)), backgroundColor: "#932643", borderRadius: 6 }] }, options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false } } } } });
   }
 }
-/* ============================================================================
-   >>> BAGIAN 4A / 4 <<<
-   - AUDIT TRAIL LOG, CUSTOMER MARGIN & ADDRESS, ALL COST REFERENCE (ZERO C6)
-   - FORMULA CATALOG (ZERO C6 — HG / MG / EC) + DIRECT LOAD TO SIM & BON
-   - OPERATOR DAILY REPORT: STRICT TIME-BALANCE VALIDATOR, AUTO-KLOP RUNTIME,
-     WHATSAPP REPORT GENERATOR & DIRECT OPERATOR LINK (?mode=operator)
-   - PPIC PLANNING: AUTO-FILL FINISH DATE/SHIFT + AUTO-RESCHEDULE KURANG ACC
-   - WASTE THEORY: LIVE BBM/BBK RESIN SUMMARY + ACTUAL FG ACC PPIC BASIS
-============================================================================ */
 
+/* ============================================================================
+   AUDIT LOG, CUSTOMER MARGIN & ADDRESS, ALL COST REFERENCE & FORMULA CATALOG
+============================================================================ */
 function renderAuditLogPage() {
   const body = document.getElementById("auditLogBody"); if (!body) return;
   const isId = state.lang === "id";
@@ -5959,9 +5838,6 @@ function openCustomerMarginModal(cm = null) {
 }
 function closeCustomerMarginModal() { document.getElementById("customerMarginModal")?.classList.remove("open"); }
 
-/* ============================================================================
-   EXECUTIVE COSTING — ALL COST REFERENCE (ZERO C6)
-============================================================================ */
 function renderHppSubModules(calc) {
   const drCtx = calc.drCtx, isId = state.lang === "id";
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -6086,9 +5962,6 @@ function switchFohTab(tabKey) {
   Object.entries(map).forEach(([k, id]) => document.getElementById(id)?.classList.toggle("active", k === tabKey));
 }
 
-/* ============================================================================
-   FORMULA CATALOG (REVISI #5: ZERO C6 — HG / MG / EC + LOAD LANGSUNG KE BON)
-============================================================================ */
 function renderDatabaseQc() {
   const catFilter = document.getElementById("dbCategoryFilter")?.value || "ALL", layerFilter = document.getElementById("dbLayerFilter")?.value || "ALL", q = (document.getElementById("dbSearch")?.value || "").toLowerCase();
   const rows = getAllCatalogCalculations().filter((d) => (catFilter === "ALL" || d.category === catFilter) && (layerFilter === "ALL" || d.layerLabel === layerFilter) && (!q || d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) || d.layerLabel.toLowerCase().includes(q)));
@@ -6131,9 +6004,11 @@ function renderDatabaseQc() {
   }));
   document.querySelectorAll("[data-delete-catalog]").forEach((btn) => btn.addEventListener("click", () => openDeleteCatalogModal(btn.dataset.deleteCatalog)));
 }
-
 /* ============================================================================
-   OPERATOR DAILY REPORT — TIME-BALANCE VALIDATOR, WA FORMATTER & DIRECT LINK
+   >>> LANJUTAN 3 / 5 <<<
+   - OPERATOR DAILY REPORT + TIME-BALANCE VALIDATOR + AUTO-WA GAS FONNTE PROXY
+   - PPIC DEPT: PLANNING PRODUCTION (TABLE + CALENDAR + AUTO-FINISH & RESCHEDULE)
+   - PPIC DEPT: FILM WASTE THEORY (ACTUAL BBM/BBK & FG ACC PPIC)
 ============================================================================ */
 function syncDirectOpsAutoCount() {
   const opCount = Array.from(document.querySelectorAll("#mrOperatorList input[type='text']")).filter((i) => i.value.trim() !== "").length;
@@ -6143,6 +6018,7 @@ function syncDirectOpsAutoCount() {
   setT("mrOpCount", opCount); setT("mrHelperCount", helperCount);
   const directEl = document.getElementById("mrDirectOps"); if (directEl) directEl.value = String(coordCount + opCount + helperCount);
 }
+
 function addCrewInputRow(listId, placeholder, value = "") {
   const list = document.getElementById(listId); if (!list) return;
   const row = document.createElement("div"); row.className = "crew-row";
@@ -6151,13 +6027,16 @@ function addCrewInputRow(listId, placeholder, value = "") {
   row.querySelector(".crew-remove-btn").addEventListener("click", () => { row.remove(); syncDirectOpsAutoCount(); });
   list.appendChild(row); syncDirectOpsAutoCount();
 }
+
 function setCrewListValues(listId, placeholder, values) {
   const list = document.getElementById(listId); if (!list) return; list.innerHTML = "";
   (Array.isArray(values) && values.length ? values : [""]).forEach((v) => addCrewInputRow(listId, placeholder, v));
 }
-function collectCrewListValues(listId) { return Array.from(document.querySelectorAll(`#${listId} input[type='text']`)).map((i) => i.value.trim()).filter(Boolean); }
 
-/* REVISI #3: VALIDATOR KETAT MENIT JAM KERJA (RUNTIME + LOST TIME + DT == JAM MULAI–SELESAI) */
+function collectCrewListValues(listId) {
+  return Array.from(document.querySelectorAll(`#${listId} input[type='text']`)).map((i) => i.value.trim()).filter(Boolean);
+}
+
 function validateOperatorTimeBalance() {
   const tStart = document.getElementById("mrTimeStart")?.value || "07:00";
   const tEnd = document.getElementById("mrTimeEnd")?.value || "15:00";
@@ -6266,13 +6145,14 @@ function openWhatsAppWithText(text) {
   const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
   window.open(url, "_blank");
 }
+
 /* ============================================================================
    AUTO WHATSAPP VIA GOOGLE APPS SCRIPT PROXY -> FONNTE
 ============================================================================ */
 const GAS_WA_CONFIG = {
   proxyUrl: "https://script.google.com/macros/s/AKfycbx1azktMdpHPWdqB-oYhFp-EiD1Yu2NrvDbsVY232NHabSxNv909Y_GZAZNcL18R9E/exec",
   groupId: "120363432718958059@g.us",
-  autoSendOnSave: true // true = setiap simpan laporan shift baru otomatis kirim ke Grup WA
+  autoSendOnSave: true
 };
 
 async function sendWhatsAppViaFonnte(message, targetOverride = null) {
@@ -6292,7 +6172,6 @@ async function sendWhatsAppViaFonnte(message, targetOverride = null) {
     return { ok: false, reason: err.message };
   }
 }
-
 
 function copyTextToClipboard(text, successMsg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -6448,7 +6327,7 @@ function renderDailyReport() {
   }).filter((r) => (shiftFilter === "ALL" || String(r.shift) === shiftFilter) && (!q || r.date.toLowerCase().includes(q) || r.spk.toLowerCase().includes(q) || r.product.toLowerCase().includes(q) || r.coord.toLowerCase().includes(q) || r.op.toLowerCase().includes(q) || r.line.toLowerCase().includes(q)));
 
   const head = document.getElementById("drHead"), body = document.getElementById("drBody"); if (!head || !body) return;
-  const actionCell = (idx) => `<td><div class="action-group"><button type="button" class="btn-success-ghost btn-sm" data-wa-dr="${idx}" title="Kirim Ringkasan ke WhatsApp">📲 WA</button><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-dr="${idx}">Modif</button><button type="button" class="btn-danger-ghost btn-sm" data-del-dr="${idx}">Del</button></div></td>`;
+  const actionCell = (idx) => `<td><div class="action-group"><button type="button" class="btn-success-ghost btn-sm" data-wa-dr="${idx}" title="Kirim Ringkasan ke Grup WhatsApp (Fonnte)">📲 WA</button><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-dr="${idx}">Modif</button><button type="button" class="btn-danger-ghost btn-sm" data-del-dr="${idx}">Del</button></div></td>`;
   if (!enriched.length) { head.innerHTML = `<tr><th>${t("th_date")}</th><th>Line</th><th>Shift</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th>${t("th_action")}</th></tr>`; body.innerHTML = `<tr><td colspan="7" class="table-empty">${isId ? "Tidak ada data Laporan Harian." : "No Daily Report logs found."}</td></tr>`; return; }
 
   if (group === "all") {
@@ -6467,22 +6346,20 @@ function renderDailyReport() {
     head.innerHTML = `<tr><th>${t("th_date")}</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th class="num">Speed (mpm)</th><th class="num">${t("th_kwh_prev")}</th><th class="num">${t("th_kwh_end")}</th><th class="num col-sim-highlight">kWh Real</th><th class="num">kWh Theory</th><th class="num">Output (kg/h)</th><th class="num">${t("col_eff")}</th><th>${t("th_problems")}</th><th>${t("th_action")}</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.kwhStart !== null ? fmtNum(r.kwhStart, 1) : "—"}</td><td class="num">${r.kwhEnd !== null ? fmtNum(r.kwhEnd, 1) : "—"}</td><td class="num col-sim-highlight"><strong>${fmtNum(r.kwhReal, 1)}</strong></td><td class="num">${fmtNum(r.kwhTheory, 1)}</td><td class="num">${fmtNum(r.speedKgHr, 1)}</td><td class="num"><strong>${fmtPct(r.eff)}</strong></td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   }
-     body.querySelectorAll("[data-wa-dr]").forEach((btn) => btn.addEventListener("click", async () => {
+
+  body.querySelectorAll("[data-wa-dr]").forEach((btn) => btn.addEventListener("click", async () => {
     const raw = state.dailyReports[parseInt(btn.dataset.waDr, 10)];
     if (!raw) return;
     btn.disabled = true;
     await sendWhatsAppViaFonnte(buildDailyReportWaText(raw));
     btn.disabled = false;
   }));
-   
   body.querySelectorAll("[data-edit-dr]").forEach((btn) => btn.addEventListener("click", () => openDailyReportModal(parseInt(btn.dataset.editDr, 10))));
   body.querySelectorAll("[data-del-dr]").forEach((btn) => btn.addEventListener("click", () => openDeleteReportModal(parseInt(btn.dataset.delDr, 10))));
 }
 
 /* ============================================================================
-   PPIC DEPT — 1. PLANNING PRODUCTION
-   REVISI #1: AUTO-FILL TANGGAL & SHIFT SELESAI SAAT SHIFT/TGL MULAI DIUBAH
-   REVISI #4: STATUS RESCHEDULE OTOMATIS JIKA ACC PPIC < TARGET PO
+   PPIC DEPT — 1. PLANNING PRODUCTION (AUTO-FINISH DATE/SHIFT + RESCHEDULE)
 ============================================================================ */
 function dateStrToUtcDayNum(dateStr) {
   if (!dateStr) return null;
@@ -6758,7 +6635,6 @@ function renderPpicPlanningPage() {
   }));
 }
 
-/* REVISI #1 & #4: AUTO-FILL FINISH DATE & SHIFT + ESTIMASI DURASI SISA ROLL SAAT RESCHEDULE */
 function updateJobOrderDurationPreview(autoSetToMin = false) {
   const product = document.getElementById("joProduct")?.value || PRODUCT_CATALOG[0];
   const line = document.getElementById("joLine")?.value || "Line 1";
@@ -6981,7 +6857,7 @@ function openWasteTheoryModal(wt = null) {
 }
 function closeWasteTheoryModal() { document.getElementById("wasteTheoryModal")?.classList.remove("open"); }
 /* ============================================================================
-   >>> BAGIAN 4B-1 / 4 <<<
+   >>> LANJUTAN 4 / 5 <<<
    - WAREHOUSE BBM / BBK + PRINT BON BBM / BBK (FORMAT KERTAS NCR)
    - DATABASE KARTON & BARCODE PRODUK 1–6 ROLL (DI BAWAH BAHAN PEMBANTU)
      + PRINT STIKER BARCODE (CODE128) SINKRON KE SCANNER SJ FG
@@ -8160,17 +8036,11 @@ function openInvItemModal(type, item = null) {
 }
 function closeInvItemModal() { document.getElementById("invItemModal")?.classList.remove("open"); }
 /* ============================================================================
-   >>> BAGIAN 4B-2 / 4 (PENUTUP TERAKHIR) <<<
+   >>> LANJUTAN 5 / 5 (PENUTUP TERAKHIR) <<<
    - FULL .TXT PARSERS & TEMPLATES (ZERO C6)
    - MAINTENANCE DEPT RENDERERS & MODALS
    - EXCELJS EXPORTERS (ZERO C6 + AUDIT TRAIL LOG) & SHEETJS UPLOADS
-   - MASTER REFRESH & ALL EVENT LISTENERS:
-     * MODE FORM OPERATOR LANGSUNG (?mode=operator) + COPY LINK
-     * VALIDASI KETAT MENIT JAM KERJA + AUTO-KLOP RUNTIME + KIRIM WA
-     * KALKULATOR BON MATERIAL (ROLLS / KG + COPY WA)
-     * AUTO-SYNC WASTE THEORY (BBM/BBK & FG ACC PPIC)
-     * AUTO-FILL TANGGAL & SHIFT SELESAI PPIC PLANNING
-     * FIREBASE AUTH RE-VERIFY MODIF SCAN SJ FG & ANTI-STOCK-MINUS
+   - MASTER REFRESH & ALL EVENT LISTENERS (CLEAN AUTO-WA GAS FONNTE PROXY)
 ============================================================================ */
 
 function parseSmartNumber(raw) {
@@ -8763,7 +8633,7 @@ function setupEvents() {
   window.addEventListener("online", updateSjScannerConnStatus);
   window.addEventListener("offline", updateSjScannerConnStatus);
 
-  // REVISI #3: DIRECT OPERATOR PORTAL MODE (?mode=operator)
+  // Direct Operator Portal Mode (?mode=operator)
   document.getElementById("btnDirectOpenReport")?.addEventListener("click", () => openDailyReportModal(null));
   document.getElementById("btnExitOperatorDirect")?.addEventListener("click", () => {
     isDirectOperatorMode = false;
@@ -8781,7 +8651,7 @@ function setupEvents() {
     copyTextToClipboard(opUrl, "Link Form Input Produksi Operator disalin! Bagikan ke HP/PC Operator.");
   });
 
-  // REVISI #5: KALKULATOR BON MATERIAL (ROLLS / BATCH KG + COPY WA)
+  // Kalkulator Bon Material
   document.getElementById("btnSimBonByRolls")?.addEventListener("click", () => { state.simBonMode = "rolls"; renderSimBonMaterialCard(); });
   document.getElementById("btnSimBonByKg")?.addEventListener("click", () => { state.simBonMode = "kg"; renderSimBonMaterialCard(); });
   ["simBonOrderRolls", "simBonRollsPerCarton", "simBonWastePct"].forEach((id) => {
@@ -8878,7 +8748,7 @@ function setupEvents() {
   ["tkLineFilter", "tkCategoryFilter", "tkLayerFilter"].forEach((id) => document.getElementById(id)?.addEventListener("change", renderTargetKapasitasPage));
   document.getElementById("tkSearch")?.addEventListener("input", renderTargetKapasitasPage);
 
-  // REVISI #2: WASTE THEORY ACTUAL BBK & FG ACC EVENTS
+  // Waste Theory Events
   document.getElementById("btnWtAutoSyncAll")?.addEventListener("click", () => autoSyncWasteTheoryFromActuals(null, false));
   ["wtPeriodMode", "wtDateFrom", "wtDateTo", "wtLineFilter", "wtProductFilter"].forEach((id) => {
     document.getElementById(id)?.addEventListener("change", () => { if (id === "wtDateFrom" || id === "wtDateTo") userTouchedWtDateFilter = true; renderWasteTheoryPage(); });
@@ -9539,7 +9409,7 @@ function setupEvents() {
     e.target.value = "";
   });
 
-  // REVISI #3: DAILY REPORT & OPERATOR FORM (STRICT TIME BALANCE + WA SEND)
+  // Daily Report & Operator Form (Strict Time Balance + Auto-WA GAS Fonnte)
   document.getElementById("drSearch")?.addEventListener("input", renderDailyReport);
   document.getElementById("drShiftFilter")?.addEventListener("change", renderDailyReport);
   document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tab) => tab.addEventListener("click", () => { document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tb) => tb.classList.remove("active")); tab.classList.add("active"); state.drColumnGroup = tab.dataset.group; renderDailyReport(); }));
@@ -9639,7 +9509,7 @@ function setupEvents() {
     if (waBtn) waBtn.disabled = false;
     if (!saved) return;
 
-         if (!isEdit && !db) state.dailyReports.push(payloadReport);
+    if (!isEdit && !db) state.dailyReports.push(payloadReport);
     modal.classList.remove("open");
     refreshAllCalculatedViews();
 
@@ -9648,14 +9518,10 @@ function setupEvents() {
     }
   };
 
-      openWhatsAppWithText(buildDailyReportWaText(payloadReport));
-    }
-  };
-
   document.getElementById("addReportForm")?.addEventListener("submit", (e) => { e.preventDefault(); submitDailyReportHandler(false); });
   document.getElementById("saveAndWaReportBtn")?.addEventListener("click", () => submitDailyReportHandler(true));
 
-  // PPIC Planning Events (REVISI #1: AUTO-FILL TANGGAL & SHIFT SELESAI)
+  // PPIC Planning Events
   document.getElementById("btnPpicRecapActive")?.addEventListener("click", () => { state.ppicRecapMode = "ACTIVE"; renderPpicPlanningPage(); });
   document.getElementById("btnPpicRecapCanceled")?.addEventListener("click", () => { state.ppicRecapMode = "CANCELED"; renderPpicPlanningPage(); });
   document.getElementById("ppicRecapSearch")?.addEventListener("input", renderPpicPlanningPage);
