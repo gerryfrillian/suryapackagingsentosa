@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -22,14 +22,14 @@
 </head>
 <body>
   <!-- =========================================================================
-       LOGIN OVERLAY (FIREBASE AUTH — OPTIONAL FOR OPERATOR DAILY REPORT)
+       LOGIN OVERLAY — WAJIB DI LINK UTAMA, OTOMATIS LEWATI DI ?mode=operator
   ========================================================================== -->
-  <div id="authOverlay" class="auth-overlay hidden">
+  <div id="authOverlay" class="auth-overlay">
     <div class="auth-card">
       <div class="auth-brand">
         <img src="./logosps.jpeg" alt="PT SPS" onerror="this.style.display='none';" />
         <h2>PT. Surya Packaging Sentosa</h2>
-        <p data-i18n="auth_sub">Manufacturing Executive System — Akses Terbatas</p>
+        <p data-i18n="auth_sub">Manufacturing Executive System — Akses Internal</p>
       </div>
       <form id="authLoginForm" class="auth-form">
         <div class="field">
@@ -41,27 +41,39 @@
           <input type="password" id="authPassword" placeholder="••••••••" required autocomplete="current-password" />
         </div>
         <div id="authErrorMsg" class="auth-error" style="display:none;"></div>
-        <button type="submit" id="authLoginBtn" class="btn-primary w-100" data-i18n="auth_btn">🔒 Masuk ke MES</button>
+        <button type="submit" id="authLoginBtn" class="btn-primary w-100" data-i18n="auth_btn">Masuk ke MES</button>
       </form>
       <p class="auth-footer" data-i18n="auth_footer">Akses terbatas untuk tim internal PT. Surya Packaging Sentosa.</p>
     </div>
   </div>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search || "");
+        var m = (p.get("mode") || p.get("form") || "").toLowerCase();
+        if (m === "operator" || m === "produksi" || m === "daily-report") {
+          var ov = document.getElementById("authOverlay");
+          if (ov) ov.classList.add("hidden");
+        }
+      } catch (_) {}
+    })();
+  </script>
 
   <!-- DIRECT OPERATOR PORTAL BAR (?mode=operator) -->
   <div id="operatorDirectBar" class="operator-direct-bar" style="display:none;">
     <div class="op-bar-left">
-      <span class="op-mode-pill">📱 MODE FORM PRODUKSI LANGSUNG</span>
-      <strong>PT. Surya Packaging Sentosa — Input Laporan Shift Operator</strong>
+      <span class="op-mode-pill">MODE FORM OPERATOR</span>
+      <strong>PT. Surya Packaging Sentosa — Input Laporan Shift Produksi</strong>
     </div>
     <div class="op-bar-actions">
       <button type="button" id="btnDirectOpenReport" class="btn-primary btn-sm">+ Isi Laporan Shift Baru</button>
-      <button type="button" id="btnExitOperatorDirect" class="btn-ghost btn-sm">Masuk Dashboard Lengkap</button>
+      <button type="button" id="btnExitOperatorDirect" class="btn-ghost btn-sm">Login Dashboard Lengkap</button>
     </div>
   </div>
 
   <div class="app-shell">
     <!-- =======================================================================
-         SIDEBAR NAVIGATION (KOTAK TONASE HARI INI / AKUMULASI DIHILANGKAN)
+         SIDEBAR NAVIGATION (BERSIH & PROFESIONAL TANPA EMOJI)
     ======================================================================== -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-header">
@@ -80,11 +92,11 @@
         <div class="nav-group" data-group="home">
           <button type="button" class="nav-group-toggle" aria-expanded="true">
             <span data-i18n="menu_home_access">Beranda &amp; Akses</span>
-            <span class="chev">▾</span>
+            <span class="chev"></span>
           </button>
           <div class="nav-group-items">
             <button type="button" class="nav-item active" data-page="page-home">
-              <span>🏠 <span data-i18n="nav_home">Beranda</span></span>
+              <span class="nav-label" data-i18n="nav_home">Beranda</span>
             </button>
           </div>
         </div>
@@ -93,36 +105,36 @@
         <div class="nav-group" data-group="exec">
           <button type="button" class="nav-group-toggle" aria-expanded="true">
             <span data-i18n="menu_exec_costing">Executive Costing</span>
-            <span class="chev">▾</span>
+            <span class="chev"></span>
           </button>
           <div class="nav-group-items">
             <button type="button" class="nav-item" data-page="page-exec-cost-report">
-              <span>💼 <span data-i18n="nav_exec_conv">Laporan Conversion Cost</span></span>
-              <span class="lock-icon" id="lock-page-exec-cost-report">🔒</span>
+              <span class="nav-label" data-i18n="nav_exec_conv">Laporan Conversion Cost</span>
+              <span class="lock-icon" id="lock-page-exec-cost-report"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-cost-report">
-              <span>📉 <span data-i18n="nav_cost_report">Laporan Biaya Produksi</span></span>
-              <span class="lock-icon" id="lock-page-cost-report">🔒</span>
+              <span class="nav-label" data-i18n="nav_cost_report">Laporan Biaya Produksi</span>
+              <span class="lock-icon" id="lock-page-cost-report"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-elec-cost">
-              <span>⚡ <span data-i18n="nav_elec_cost">Biaya Listrik Mesin</span></span>
-              <span class="lock-icon" id="lock-page-elec-cost">🔒</span>
+              <span class="nav-label" data-i18n="nav_elec_cost">Biaya Listrik Mesin</span>
+              <span class="lock-icon" id="lock-page-elec-cost"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-prod-target">
-              <span>🎯 <span data-i18n="nav_prod_target">Target Produksi</span></span>
-              <span class="lock-icon" id="lock-page-prod-target">🔒</span>
+              <span class="nav-label" data-i18n="nav_prod_target">Target Produksi</span>
+              <span class="lock-icon" id="lock-page-prod-target"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-customer-margin">
-              <span>🏷️ <span data-i18n="nav_cust_margin">Customer Margin</span></span>
-              <span class="lock-icon" id="lock-page-customer-margin">🔒</span>
+              <span class="nav-label" data-i18n="nav_cust_margin">Customer Margin</span>
+              <span class="lock-icon" id="lock-page-customer-margin"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-hpp">
-              <span>💰 <span data-i18n="nav_all_cost_ref">Referensi Semua Biaya</span></span>
-              <span class="lock-icon" id="lock-page-hpp">🔒</span>
+              <span class="nav-label" data-i18n="nav_all_cost_ref">Referensi Semua Biaya</span>
+              <span class="lock-icon" id="lock-page-hpp"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-audit-log">
-              <span>🛡️ <span data-i18n="nav_audit_log">Audit Trail Log</span></span>
-              <span class="lock-icon" id="lock-page-audit-log">🔒</span>
+              <span class="nav-label" data-i18n="nav_audit_log">Audit Trail Log</span>
+              <span class="lock-icon" id="lock-page-audit-log"></span>
             </button>
           </div>
         </div>
@@ -131,44 +143,46 @@
         <div class="nav-group" data-group="prod">
           <button type="button" class="nav-group-toggle" aria-expanded="true">
             <span data-i18n="menu_prod_dept">Dept Produksi</span>
-            <span class="chev">▾</span>
+            <span class="chev"></span>
           </button>
           <div class="nav-group-items">
             <div class="nav-subaccordion">
               <button type="button" class="nav-subtoggle" aria-expanded="true">
-                <span data-i18n="sub_prod_kpi">Monitoring &amp; Kapasitas</span><span class="chev">▾</span>
+                <span data-i18n="sub_prod_kpi">Monitoring &amp; Kapasitas</span>
+                <span class="chev"></span>
               </button>
               <div class="nav-subitems">
                 <button type="button" class="nav-item" data-page="page-dashboard">
-                  <span>📊 <span data-i18n="nav_dashboard">Dasbor</span></span>
-                  <span class="lock-icon" id="lock-page-dashboard">🔒</span>
+                  <span class="nav-label" data-i18n="nav_dashboard">Dasbor</span>
+                  <span class="lock-icon" id="lock-page-dashboard"></span>
                 </button>
                 <button type="button" class="nav-item" data-page="page-target-kapasitas">
-                  <span>📈 <span data-i18n="nav_target_kapasitas">Target Kapasitas</span></span>
-                  <span class="lock-icon" id="lock-page-target-kapasitas">🔒</span>
+                  <span class="nav-label" data-i18n="nav_target_kapasitas">Target Kapasitas</span>
+                  <span class="lock-icon" id="lock-page-target-kapasitas"></span>
                 </button>
                 <button type="button" class="nav-item" data-page="page-simulasi">
-                  <span>🧪 <span data-i18n="nav_form_sim">Simulasi Formulasi 3L&amp;5L</span></span>
-                  <span class="lock-icon" id="lock-page-simulasi">🔒</span>
+                  <span class="nav-label" data-i18n="nav_form_sim">Simulasi Formulasi 3L&amp;5L</span>
+                  <span class="lock-icon" id="lock-page-simulasi"></span>
                 </button>
               </div>
             </div>
             <div class="nav-subaccordion">
               <button type="button" class="nav-subtoggle" aria-expanded="true">
-                <span data-i18n="sub_ops_specs">Katalog, Operasional &amp; Spek</span><span class="chev">▾</span>
+                <span data-i18n="sub_ops_specs">Katalog, Operasional &amp; Spek</span>
+                <span class="chev"></span>
               </button>
               <div class="nav-subitems">
                 <button type="button" class="nav-item" data-page="page-database-qc">
-                  <span>📚 <span data-i18n="nav_catalog">Katalog Formula</span></span>
-                  <span class="lock-icon" id="lock-page-database-qc">🔒</span>
+                  <span class="nav-label" data-i18n="nav_catalog">Katalog Formula</span>
+                  <span class="lock-icon" id="lock-page-database-qc"></span>
                 </button>
                 <button type="button" class="nav-item" data-page="page-daily-report">
-                  <span>📝 <span data-i18n="nav_daily">Laporan Harian</span></span>
-                  <span class="lock-icon" id="lock-page-daily-report">🔓</span>
+                  <span class="nav-label" data-i18n="nav_daily">Laporan Harian</span>
+                  <span class="lock-icon" id="lock-page-daily-report"></span>
                 </button>
                 <button type="button" class="nav-item" data-page="page-spec-machine">
-                  <span>⚙️ <span data-i18n="nav_spec_machine">Spek Mesin</span></span>
-                  <span class="lock-icon" id="lock-page-spec-machine">🔒</span>
+                  <span class="nav-label" data-i18n="nav_spec_machine">Spek Mesin</span>
+                  <span class="lock-icon" id="lock-page-spec-machine"></span>
                 </button>
               </div>
             </div>
@@ -179,16 +193,16 @@
         <div class="nav-group" data-group="mkt">
           <button type="button" class="nav-group-toggle" aria-expanded="true">
             <span data-i18n="menu_mkt_dept">Dept Marketing</span>
-            <span class="chev">▾</span>
+            <span class="chev"></span>
           </button>
           <div class="nav-group-items">
             <button type="button" class="nav-item" data-page="page-mkt-jo">
-              <span>📋 <span data-i18n="nav_mkt_jo">JO Marketing</span></span>
-              <span class="lock-icon" id="lock-page-mkt-jo">🔒</span>
+              <span class="nav-label" data-i18n="nav_mkt_jo">JO Marketing</span>
+              <span class="lock-icon" id="lock-page-mkt-jo"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-mkt-calc">
-              <span>🧮 <span data-i18n="nav_mkt_calc">Kalkulator Marketing</span></span>
-              <span class="lock-icon" id="lock-page-mkt-calc">🔒</span>
+              <span class="nav-label" data-i18n="nav_mkt_calc">Kalkulator Marketing</span>
+              <span class="lock-icon" id="lock-page-mkt-calc"></span>
             </button>
           </div>
         </div>
@@ -197,63 +211,67 @@
         <div class="nav-group" data-group="ppic">
           <button type="button" class="nav-group-toggle" aria-expanded="true">
             <span data-i18n="menu_ppic_dept">Dept PPIC</span>
-            <span class="chev">▾</span>
+            <span class="chev"></span>
           </button>
           <div class="nav-group-items">
             <button type="button" class="nav-item" data-page="page-ppic-planning">
-              <span>🗓️ <span data-i18n="nav_ppic_planning">Perencanaan Produksi</span></span>
-              <span class="lock-icon" id="lock-page-ppic-planning">🔒</span>
+              <span class="nav-label" data-i18n="nav_ppic_planning">Perencanaan Produksi</span>
+              <span class="lock-icon" id="lock-page-ppic-planning"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-ppic-waste-theory">
-              <span>♻️ <span data-i18n="nav_ppic_waste_theory">Waste Theory</span></span>
-              <span class="lock-icon" id="lock-page-ppic-waste-theory">🔒</span>
+              <span class="nav-label" data-i18n="nav_ppic_waste_theory">Waste Theory</span>
+              <span class="lock-icon" id="lock-page-ppic-waste-theory"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-ppic-customers">
-              <span>📍 <span data-i18n="nav_ppic_customers">Alamat Customer</span></span>
-              <span class="lock-icon" id="lock-page-ppic-customers">🔒</span>
+              <span class="nav-label" data-i18n="nav_ppic_customers">Alamat Customer</span>
+              <span class="lock-icon" id="lock-page-ppic-customers"></span>
             </button>
 
             <div class="nav-subaccordion collapsed">
               <button type="button" class="nav-subtoggle" aria-expanded="false">
-                <span data-i18n="sub_ppic_rm">Raw Material</span><span class="chev">▾</span>
+                <span data-i18n="sub_ppic_rm">Raw Material</span>
+                <span class="chev"></span>
               </button>
               <div class="nav-subitems">
-                <button type="button" class="nav-item" data-page="page-ppic-rm-bbm"><span>📥 <span data-i18n="nav_ppic_rm_bbm">BBM RM</span></span><span class="lock-icon" id="lock-page-ppic-rm-bbm">🔒</span></button>
-                <button type="button" class="nav-item" data-page="page-ppic-rm-bbk"><span>📤 <span data-i18n="nav_ppic_rm_bbk">BBK RM</span></span><span class="lock-icon" id="lock-page-ppic-rm-bbk">🔒</span></button>
-                <button type="button" class="nav-item" data-page="page-ppic-rm"><span>📦 <span data-i18n="nav_ppic_rm_stock">RM Stock</span></span><span class="lock-icon" id="lock-page-ppic-rm">🔒</span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-rm-bbm"><span class="nav-label" data-i18n="nav_ppic_rm_bbm">BBM RM</span><span class="lock-icon" id="lock-page-ppic-rm-bbm"></span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-rm-bbk"><span class="nav-label" data-i18n="nav_ppic_rm_bbk">BBK RM</span><span class="lock-icon" id="lock-page-ppic-rm-bbk"></span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-rm"><span class="nav-label" data-i18n="nav_ppic_rm_stock">RM Stock</span><span class="lock-icon" id="lock-page-ppic-rm"></span></button>
               </div>
             </div>
 
             <div class="nav-subaccordion collapsed">
               <button type="button" class="nav-subtoggle" aria-expanded="false">
-                <span data-i18n="sub_ppic_aux">Bahan Pembantu</span><span class="chev">▾</span>
+                <span data-i18n="sub_ppic_aux">Bahan Pembantu</span>
+                <span class="chev"></span>
               </button>
               <div class="nav-subitems">
-                <button type="button" class="nav-item" data-page="page-ppic-aux-bbm"><span>📥 <span data-i18n="nav_ppic_aux_bbm">BBM Bahan Pembantu</span></span><span class="lock-icon" id="lock-page-ppic-aux-bbm">🔒</span></button>
-                <button type="button" class="nav-item" data-page="page-ppic-aux-bbk"><span>📤 <span data-i18n="nav_ppic_aux_bbk">BBK Bahan Pembantu</span></span><span class="lock-icon" id="lock-page-ppic-aux-bbk">🔒</span></button>
-                <button type="button" class="nav-item" data-page="page-ppic-aux"><span>📦 <span data-i18n="nav_ppic_aux_stock">Bahan Pembantu Stock</span></span><span class="lock-icon" id="lock-page-ppic-aux">🔒</span></button>
-                <button type="button" class="nav-item" data-page="page-ppic-aux-carton"><span>🏷️ <span data-i18n="nav_ppic_aux_carton">Database Karton &amp; Barcode</span></span><span class="lock-icon" id="lock-page-ppic-aux-carton">🔒</span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-aux-bbm"><span class="nav-label" data-i18n="nav_ppic_aux_bbm">BBM Bahan Pembantu</span><span class="lock-icon" id="lock-page-ppic-aux-bbm"></span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-aux-bbk"><span class="nav-label" data-i18n="nav_ppic_aux_bbk">BBK Bahan Pembantu</span><span class="lock-icon" id="lock-page-ppic-aux-bbk"></span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-aux"><span class="nav-label" data-i18n="nav_ppic_aux_stock">Bahan Pembantu Stock</span><span class="lock-icon" id="lock-page-ppic-aux"></span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-aux-carton"><span class="nav-label" data-i18n="nav_ppic_aux_carton">Database Karton &amp; Barcode</span><span class="lock-icon" id="lock-page-ppic-aux-carton"></span></button>
               </div>
             </div>
 
             <div class="nav-subaccordion collapsed">
               <button type="button" class="nav-subtoggle" aria-expanded="false">
-                <span data-i18n="sub_ppic_fg">Finish Good</span><span class="chev">▾</span>
+                <span data-i18n="sub_ppic_fg">Finish Good</span>
+                <span class="chev"></span>
               </button>
               <div class="nav-subitems">
-                <button type="button" class="nav-item" data-page="page-ppic-fg-sj"><span>🚚 <span data-i18n="nav_ppic_fg_sj">SJ FG</span></span><span class="lock-icon" id="lock-page-ppic-fg-sj">🔒</span></button>
-                <button type="button" class="nav-item" data-page="page-ppic-fg"><span>✅ <span data-i18n="nav_ppic_fg_stock">FG Stock</span></span><span class="lock-icon" id="lock-page-ppic-fg">🔒</span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-fg-sj"><span class="nav-label" data-i18n="nav_ppic_fg_sj">SJ FG</span><span class="lock-icon" id="lock-page-ppic-fg-sj"></span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-fg"><span class="nav-label" data-i18n="nav_ppic_fg_stock">FG Stock</span><span class="lock-icon" id="lock-page-ppic-fg"></span></button>
               </div>
             </div>
 
             <div class="nav-subaccordion collapsed">
               <button type="button" class="nav-subtoggle" aria-expanded="false">
-                <span data-i18n="sub_ppic_tech">Gudang Teknik</span><span class="chev">▾</span>
+                <span data-i18n="sub_ppic_tech">Gudang Teknik</span>
+                <span class="chev"></span>
               </button>
               <div class="nav-subitems">
-                <button type="button" class="nav-item" data-page="page-ppic-tech-bbm"><span>📥 <span data-i18n="nav_ppic_tech_bbm">BBM Gutek</span></span><span class="lock-icon" id="lock-page-ppic-tech-bbm">🔒</span></button>
-                <button type="button" class="nav-item" data-page="page-ppic-tech-bbk"><span>📤 <span data-i18n="nav_ppic_tech_bbk">BBK Gutek</span></span><span class="lock-icon" id="lock-page-ppic-tech-bbk">🔒</span></button>
-                <button type="button" class="nav-item" data-page="page-ppic-tech"><span>🔧 <span data-i18n="nav_ppic_tech_stock">Stock Gutek</span></span><span class="lock-icon" id="lock-page-ppic-tech">🔒</span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-tech-bbm"><span class="nav-label" data-i18n="nav_ppic_tech_bbm">BBM Gutek</span><span class="lock-icon" id="lock-page-ppic-tech-bbm"></span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-tech-bbk"><span class="nav-label" data-i18n="nav_ppic_tech_bbk">BBK Gutek</span><span class="lock-icon" id="lock-page-ppic-tech-bbk"></span></button>
+                <button type="button" class="nav-item" data-page="page-ppic-tech"><span class="nav-label" data-i18n="nav_ppic_tech_stock">Stock Gutek</span><span class="lock-icon" id="lock-page-ppic-tech"></span></button>
               </div>
             </div>
           </div>
@@ -263,16 +281,16 @@
         <div class="nav-group" data-group="maint">
           <button type="button" class="nav-group-toggle" aria-expanded="true">
             <span data-i18n="menu_maint_dept">Dept Maintenance</span>
-            <span class="chev">▾</span>
+            <span class="chev"></span>
           </button>
           <div class="nav-group-items">
             <button type="button" class="nav-item" data-page="page-maint-bbk">
-              <span>🔩 <span data-i18n="nav_maint_bbk">BBK &amp; Biaya Bulanan</span></span>
-              <span class="lock-icon" id="lock-page-maint-bbk">🔒</span>
+              <span class="nav-label" data-i18n="nav_maint_bbk">BBK &amp; Biaya Bulanan</span>
+              <span class="lock-icon" id="lock-page-maint-bbk"></span>
             </button>
             <button type="button" class="nav-item" data-page="page-maint-schedule">
-              <span>🛠️ <span data-i18n="nav_maint_sched">Downtime &amp; Jadwal PM</span></span>
-              <span class="lock-icon" id="lock-page-maint-schedule">🔒</span>
+              <span class="nav-label" data-i18n="nav_maint_sched">Downtime &amp; Jadwal PM</span>
+              <span class="lock-icon" id="lock-page-maint-schedule"></span>
             </button>
           </div>
         </div>
@@ -281,12 +299,12 @@
         <div class="nav-group" data-group="qc">
           <button type="button" class="nav-group-toggle" aria-expanded="true">
             <span data-i18n="menu_qc_dept">Dept QC</span>
-            <span class="chev">▾</span>
+            <span class="chev"></span>
           </button>
           <div class="nav-group-items">
             <button type="button" class="nav-item" data-page="page-qc">
-              <span>🔬 <span data-i18n="nav_qc_home">Ringkasan QC</span></span>
-              <span class="lock-icon" id="lock-page-qc">🔒</span>
+              <span class="nav-label" data-i18n="nav_qc_home">Ringkasan QC</span>
+              <span class="lock-icon" id="lock-page-qc"></span>
             </button>
           </div>
         </div>
@@ -316,11 +334,11 @@
             <option value="3L" data-i18n="opt_active_3l">Aktif: 3 Layer (ABC)</option>
             <option value="5L" data-i18n="opt_active_5l">Aktif: 5 Layer (CABAC)</option>
           </select>
-          <button type="button" id="btnExportFullExcel" class="btn-burgundy-ghost btn-sm" data-i18n="btn_full_excel">📊 Unduh Laporan Lengkap</button>
+          <button type="button" id="btnExportFullExcel" class="btn-burgundy-ghost btn-sm" data-i18n="btn_full_excel">Unduh Laporan Lengkap</button>
           <div id="authUserBadge" class="user-badge" style="display:none;">
             <div class="user-badge-info">
-              <strong id="authUserEmail">Akses Operator</strong>
-              <span id="authUserRole">Laporan Harian</span>
+              <strong id="authUserEmail">User</strong>
+              <span id="authUserRole">Role</span>
             </div>
             <button type="button" id="btnAuthLogout" class="btn-ghost btn-sm" data-i18n="btn_logout">Keluar</button>
           </div>
@@ -329,54 +347,150 @@
 
       <div class="pages-container">
         <!-- ===================================================================
-             PAGE: HOME
+             PAGE: HOME — EXECUTIVE STAGE DENGAN ANIMASI CAST STRETCH FILM
         ==================================================================== -->
         <section id="page-home" class="page active">
-          <div class="hero-card">
-            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px;">
-              <img src="./logosps.jpeg" alt="PT Surya Packaging Sentosa" style="width:54px;height:54px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;" onerror="this.style.display='none';" />
-              <span class="hero-badge" style="margin-bottom:0;" data-i18n="badge_portal">PT. SURYA PACKAGING SENTOSA — DIVISI STRETCH FILM</span>
-            </div>
-            <h1 data-i18n="hero_title">Selamat Datang! — "Wrapping Your Trust"</h1>
-            <p data-i18n="hero_tagline">Manufacturing Executive System Terintegrasi untuk Produksi Cast Stretch Film Presisi Tinggi.</p>
-            <div class="hero-actions">
-              <button type="button" class="btn-primary" data-jump="page-daily-report">📝 Isi Laporan Harian Operator</button>
-              <button type="button" class="btn-ghost" data-jump="page-dashboard">📊 Dasbor KPI Produksi</button>
-              <button type="button" class="btn-ghost" data-jump="page-ppic-planning">🗓️ Perencanaan PPIC</button>
-              <button type="button" class="btn-ghost" data-jump="page-mkt-jo">📋 JO Marketing</button>
-            </div>
-          </div>
+          <div class="home-stage">
+            <div class="home-stage-content">
+              <div class="home-brand-row">
+                <img src="./logosps.jpeg" alt="PT Surya Packaging Sentosa" class="home-logo" onerror="this.style.display='none';" />
+                <span class="hero-badge" data-i18n="badge_portal">PT. SURYA PACKAGING SENTOSA — DIVISI STRETCH FILM</span>
+              </div>
+              <h1 data-i18n="hero_title">Selamat Datang! — "Wrapping Your Trust"</h1>
+              <p class="home-tagline" data-i18n="hero_tagline">Manufacturing Executive System Terintegrasi untuk Produksi Cast Stretch Film Presisi Tinggi.</p>
 
-          <div class="quick-grid">
-            <div class="quick-card" data-jump="page-exec-cost-report">
-              <div class="qc-icon">💼</div>
-              <h3>Executive Costing</h3>
-              <p>Conversion Cost, Biaya Produksi, Empiris Listrik Mesin, Target Produksi &amp; Referensi Harga per Tanggal Berlaku.</p>
+              <div class="home-meta-strip">
+                <div class="home-meta-item">
+                  <span class="hm-label">Struktur Film</span>
+                  <strong>3-Layer ABC &amp; 5-Layer CABAC</strong>
+                </div>
+                <div class="home-meta-item">
+                  <span class="hm-label">Formulasi</span>
+                  <strong>LLDPE C4 + mLLDPE + Cling</strong>
+                </div>
+                <div class="home-meta-item">
+                  <span class="hm-label">Kapasitas Sistem</span>
+                  <strong>Line 1 – Line 4 Real-Time MES</strong>
+                </div>
+              </div>
             </div>
-            <div class="quick-card" data-jump="page-daily-report">
-              <div class="qc-icon">📝</div>
-              <h3>Dept Produksi &amp; Operator</h3>
-              <p>Laporan Harian terbuka untuk operator, Dasbor KPI, Target Kapasitas, Simulasi Formulasi 3L/5L &amp; Katalog Formula.</p>
-            </div>
-            <div class="quick-card" data-jump="page-mkt-jo">
-              <div class="qc-icon">📋</div>
-              <h3>Dept Marketing</h3>
-              <p>Input PO / JO Marketing, alokasi FG manual, tracking status kirim live &amp; Kalkulator Penawaran Harga.</p>
-            </div>
-            <div class="quick-card" data-jump="page-ppic-planning">
-              <div class="qc-icon">🗓️</div>
-              <h3>Dept PPIC &amp; Warehouse</h3>
-              <p>Perencanaan Produksi, Waste Theory, Alamat Customer, BBM/BBK RM–Pembantu–Gutek, Karton Barcode &amp; SJ FG NCR.</p>
-            </div>
-            <div class="quick-card" data-jump="page-maint-bbk">
-              <div class="qc-icon">🛠️</div>
-              <h3>Dept Maintenance</h3>
-              <p>BBK Sparepart &amp; Wearpart, rekap biaya bulanan, jadwal Preventive Maintenance (PM) &amp; riwayat downtime mesin.</p>
-            </div>
-            <div class="quick-card" data-jump="page-qc">
-              <div class="qc-icon">🔬</div>
-              <h3>Dept QC</h3>
-              <p>Monitoring spesifikasi mekanik film (Tensile, Elongation, Dart Impact, Puncture Resistance &amp; Peel Cling).</p>
+
+            <!-- ANIMASI CAST STRETCH FILM ROLL & EXTRUSION WEB -->
+            <div class="home-film-visual" aria-hidden="true">
+              <div class="film-machine-stage">
+                <svg class="stretch-film-svg" viewBox="0 0 460 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="filmSheetGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+                      <stop offset="35%" stop-color="#ffffff" stop-opacity="0.48" />
+                      <stop offset="50%" stop-color="#f7dce4" stop-opacity="0.62" />
+                      <stop offset="68%" stop-color="#ffffff" stop-opacity="0.22" />
+                      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.45" />
+                    </linearGradient>
+                    <linearGradient id="filmRollBody" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
+                      <stop offset="28%" stop-color="#f2e6ea" stop-opacity="0.72" />
+                      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.94" />
+                      <stop offset="82%" stop-color="#dec7cf" stop-opacity="0.78" />
+                      <stop offset="100%" stop-color="#bca0aa" stop-opacity="0.68" />
+                    </linearGradient>
+                    <linearGradient id="coreGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#c99b6d" />
+                      <stop offset="50%" stop-color="#a17043" />
+                      <stop offset="100%" stop-color="#6e4826" />
+                    </linearGradient>
+                    <linearGradient id="rollerSteel" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f1f5f9" />
+                      <stop offset="45%" stop-color="#cbd5e1" />
+                      <stop offset="100%" stop-color="#64748b" />
+                    </linearGradient>
+                    <linearGradient id="sheenSweep" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+                      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.68" />
+                      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                    </linearGradient>
+                    <clipPath id="webClip">
+                      <path d="M92 94 L276 74 L276 232 L92 212 Z" />
+                    </clipPath>
+                    <clipPath id="rollClip">
+                      <rect x="260" y="64" width="114" height="176" rx="18" />
+                    </clipPath>
+                  </defs>
+
+                  <!-- Subtle technical grid background -->
+                  <g opacity="0.14" stroke="#ffffff" stroke-width="0.7">
+                    <line x1="20" y1="60" x2="440" y2="60" stroke-dasharray="4 4" />
+                    <line x1="20" y1="152" x2="440" y2="152" stroke-dasharray="4 4" />
+                    <line x1="20" y1="246" x2="440" y2="246" stroke-dasharray="4 4" />
+                  </g>
+
+                  <!-- Casting / Chill Roller (Left) -->
+                  <g class="chill-roller-group">
+                    <rect x="44" y="88" width="52" height="130" rx="14" fill="url(#rollerSteel)" opacity="0.92" />
+                    <ellipse cx="48" cy="153" rx="10" ry="65" fill="#94a3b8" />
+                    <ellipse cx="96" cy="153" rx="10" ry="65" fill="#e2e8f0" />
+                    <!-- Rotating chill roller ring -->
+                    <g class="spin-slow" style="transform-origin: 96px 153px;">
+                      <circle cx="96" cy="153" r="24" stroke="#450d1d" stroke-width="2" stroke-dasharray="8 6" opacity="0.5" />
+                      <circle cx="96" cy="153" r="7" fill="#450d1d" />
+                    </g>
+                  </g>
+
+                  <!-- Guide Tension Roller (Mid-Bottom) -->
+                  <rect x="164" y="218" width="22" height="16" rx="6" fill="url(#rollerSteel)" opacity="0.8" />
+
+                  <!-- Flowing Cast Stretch Film Web -->
+                  <path d="M92 94 L276 74 L276 232 L92 212 Z" fill="url(#filmSheetGrad)" stroke="rgba(255,255,255,0.58)" stroke-width="1.2" />
+
+                  <!-- Animated Tension Lines & Gloss Sheen moving across film -->
+                  <g clip-path="url(#webClip)">
+                    <line class="film-flow-line" x1="80" y1="115" x2="290" y2="98" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="18 14" opacity="0.55" />
+                    <line class="film-flow-line delay-1" x1="80" y1="153" x2="290" y2="153" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="24 16" opacity="0.65" />
+                    <line class="film-flow-line delay-2" x1="80" y1="192" x2="290" y2="206" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="18 14" opacity="0.55" />
+                    <rect class="film-sheen-bar" x="60" y="65" width="76" height="185" fill="url(#sheenSweep)" transform="skewX(-14)" />
+                  </g>
+
+                  <!-- Main Winding Stretch Film Roll (Right) -->
+                  <g class="main-roll-group">
+                    <!-- Paper Core Protruding Left/Right -->
+                    <rect x="242" y="128" width="26" height="48" rx="6" fill="url(#coreGrad)" />
+                    <rect x="366" y="128" width="38" height="48" rx="8" fill="url(#coreGrad)" />
+
+                    <!-- Translucent Multi-Layer Film Roll Cylinder -->
+                    <rect x="260" y="64" width="114" height="176" rx="18" fill="url(#filmRollBody)" stroke="rgba(255,255,255,0.85)" stroke-width="1.4" />
+
+                    <!-- Animated specular reflections on rotating roll -->
+                    <g clip-path="url(#rollClip)">
+                      <rect class="roll-glint-1" x="260" y="76" width="114" height="22" fill="#ffffff" opacity="0.45" />
+                      <rect class="roll-glint-2" x="260" y="148" width="114" height="14" fill="#ffffff" opacity="0.32" />
+                      <rect class="roll-glint-3" x="260" y="204" width="114" height="12" fill="#450d1d" opacity="0.14" />
+                    </g>
+
+                    <!-- Right End Face of Film Roll (Concentric Layers + Spinning Core) -->
+                    <ellipse cx="374" cy="152" rx="34" ry="88" fill="#f7eef1" stroke="rgba(255,255,255,0.9)" stroke-width="1.5" />
+                    <ellipse cx="374" cy="152" rx="28" ry="73" fill="none" stroke="#c8adb6" stroke-width="1.1" stroke-dasharray="6 4" />
+                    <ellipse cx="374" cy="152" rx="21" ry="56" fill="none" stroke="#d5bec6" stroke-width="1" />
+                    <ellipse cx="374" cy="152" rx="14" ry="38" fill="url(#coreGrad)" stroke="#7c522c" stroke-width="1.5" />
+                    <ellipse cx="374" cy="152" rx="9" ry="25" fill="#2b0913" />
+
+                    <!-- Rotating Spoke Indicator inside Core -->
+                    <g class="spin-roll" style="transform-origin: 374px 152px;">
+                      <line x1="374" y1="130" x2="374" y2="174" stroke="#e7c9d2" stroke-width="1.5" opacity="0.7" />
+                      <line x1="366" y1="152" x2="382" y2="152" stroke="#e7c9d2" stroke-width="1.5" opacity="0.7" />
+                      <circle cx="374" cy="152" r="3" fill="#ffffff" />
+                    </g>
+                  </g>
+
+                  <!-- Crisp Technical Labels -->
+                  <text x="44" y="268" fill="#f0d3dc" font-size="10.5" font-weight="700" letter-spacing="0.8">CAST CHILL ROLL</text>
+                  <text x="150" y="268" fill="#ffffff" font-size="10.5" font-weight="700" letter-spacing="0.8">MULTI-LAYER WEB</text>
+                  <text x="278" y="268" fill="#f0d3dc" font-size="10.5" font-weight="700" letter-spacing="0.8">PRECISION WINDER</text>
+                </svg>
+                <div class="film-status-caption">
+                  <span class="film-pulse-dot"></span>
+                  <span>CAST CO-EXTRUSION LINE • PRECISION STRETCH FILM SYSTEM</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -533,7 +647,7 @@
               <div class="field"><label data-i18n="lbl_prod_filter">Filter Produk</label><select id="elecProductFilter"><option value="ALL">Semua Produk</option></select></div>
             </div>
             <div class="toolbar-actions mt-12">
-              <button type="button" class="btn-ghost btn-sm" data-jump="page-hpp" data-i18n="btn_set_pln">⚙ Atur Tarif PLN &amp; Harga</button>
+              <button type="button" class="btn-ghost btn-sm" data-jump="page-hpp" data-i18n="btn_set_pln">Atur Tarif PLN &amp; Harga</button>
               <button type="button" id="btnExportElecCost" class="btn-primary btn-sm" data-i18n="btn_dl_excel">Unduh Excel</button>
               <div class="spacer"></div>
               <span class="text-muted" id="elecPlnBanner">Tarif PLN Aktif</span>
@@ -542,7 +656,7 @@
 
           <div class="banner-strip">
             <span class="pill pill-burgundy" data-i18n="badge_exec_only">KHUSUS EXECUTIVE</span>
-            <strong>Analisa Empiris Biaya Listrik Mesin — Berbasis Meteran kWh Real Operator &amp; Output Nett (Tanpa Teori Speed)</strong>
+            <strong>Analisa Empiris Biaya Listrik Mesin — Berbasis Meteran kWh Real Operator &amp; Output Nett</strong>
           </div>
 
           <div class="kpi-grid cols-4">
@@ -577,7 +691,7 @@
             <div class="card-header">
               <div>
                 <h3>1. Rangkuman Empiris kWh Real per Ketebalan Mikron (µm)</h3>
-                <p class="muted">Acuan riil konsumsi listrik per ketebalan film (12 µm, 15 µm, 17 µm, dst.) dari meteran operator &amp; output netto aktual — otomatis menjadi acuan HPP simulasi.</p>
+                <p class="muted">Acuan riil konsumsi listrik per ketebalan film (12 µm, 15 µm, 17 µm, dst.) dari meteran operator &amp; output netto aktual.</p>
               </div>
               <span class="pill pill-info">Auto-Empiris: Daily Report</span>
             </div>
@@ -676,7 +790,7 @@
                 <h3>1. Master Target KPI Produksi (Admin Only)</h3>
                 <p class="muted">Acuan penilaian otomatis status ON TARGET / OVER pada Dasbor Produksi &amp; Waste Theory.</p>
               </div>
-              <button type="button" class="btn-burgundy-ghost btn-sm" data-jump="page-target-kapasitas" data-i18n="btn_view_tk">Lihat Target Kapasitas →</button>
+              <button type="button" class="btn-burgundy-ghost btn-sm" data-jump="page-target-kapasitas" data-i18n="btn_view_tk">Lihat Target Kapasitas</button>
             </div>
             <div class="form-grid cols-4">
               <div class="field"><label data-i18n="lbl_t_mh">Target Man-Hour / kg (Maks)</label><input type="number" id="execTargetManHour" step="0.001" min="0.001" /><small data-i18n="hint_t_mh">Semakin kecil semakin efisien</small></div>
@@ -709,7 +823,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: EXECUTIVE — CUSTOMER MARGIN (ONLY MARGIN — NO ADDRESS)
+             PAGE: EXECUTIVE — CUSTOMER MARGIN (KHUSUS MARGIN SAJA)
         ==================================================================== -->
         <section id="page-customer-margin" class="page">
           <div class="card">
@@ -726,10 +840,10 @@
               <div class="field"><label data-i18n="lbl_nett_deduct">Potongan Nett — Pajak/Opex (%)</label><input type="number" id="cmNettDeduction" min="0" max="50" step="0.5" /></div>
             </div>
             <div class="toolbar-actions mt-12">
-              <span class="pill pill-success">🔒 Server-Secured Index (Marketing Only Sees Selling Price)</span>
+              <span class="pill pill-success">Server-Secured Index (Marketing Only Sees Selling Price)</span>
               <span class="pill pill-info" id="cmCountBadge">0 Data Customer Tersimpan</span>
               <div class="spacer"></div>
-              <button type="button" class="btn-ghost btn-sm" data-jump="page-ppic-customers">📍 Kelola Alamat Customer (PPIC)</button>
+              <button type="button" class="btn-ghost btn-sm" data-jump="page-ppic-customers">Kelola Alamat Customer (PPIC)</button>
             </div>
           </div>
 
@@ -737,7 +851,7 @@
             <div class="card-header">
               <div>
                 <h3>Customer Margin Range (Persetujuan Direktur)</h3>
-                <p class="muted">Khusus pengaturan Floor / Target Margin (%) per Customer. Alamat langganan &amp; alamat kirim dikelola terpisah di menu PPIC → Alamat Customer.</p>
+                <p class="muted">Khusus pengaturan Floor / Target Margin (%) per Customer. Alamat langganan &amp; alamat kirim dikelola terpisah di PPIC — Alamat Customer.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="text" id="cmSearch" class="input-sm" data-i18n-placeholder="ph_search_cust" placeholder="Cari customer / produk..." />
@@ -775,7 +889,7 @@
           <div class="card" style="border-left:4px solid var(--burgundy-700);">
             <div class="card-header">
               <div>
-                <h3>📅 Kontrol Tanggal Berlaku Harga (Effective-Date Costing)</h3>
+                <h3>Kontrol Tanggal Berlaku Harga (Effective-Date Costing)</h3>
                 <p class="muted">Setiap perubahan harga Resin, PLN, Tenaga Kerja, Indirect, FOH, atau Packaging disimpan sebagai <strong>Snapshot per Tanggal Berlaku</strong>. Laporan hari sebelumnya otomatis tetap menggunakan harga historis pada tanggalnya, dan perubahan baru hanya berlaku mulai tanggal yang dipilih ke depan.</p>
               </div>
               <span class="pill pill-burgundy" id="hppActiveSnapshotBadge">Aktif: Hari Ini</span>
@@ -790,7 +904,7 @@
                 <input type="text" id="hppSnapshotNote" placeholder="Contoh: Update kurs / kenaikan harga LLDPE C4 Januari" />
               </div>
               <div class="field" style="align-self:flex-end;">
-                <button type="button" id="btnSavePriceSnapshot" class="btn-primary">💾 Simpan Harga Berlaku Mulai Tanggal Ini</button>
+                <button type="button" id="btnSavePriceSnapshot" class="btn-primary">Simpan Harga Berlaku Mulai Tanggal Ini</button>
               </div>
             </div>
 
@@ -868,7 +982,7 @@
               </div>
             </div>
 
-            <!-- Panel Power (EMPIRICAL REAL kWh — NO SPEED/AMPERE THEORY) -->
+            <!-- Panel Power (EMPIRICAL REAL kWh) -->
             <div id="hppFohPanelPower" class="foh-panel">
               <div class="toolbar-actions mb-12" style="flex-wrap:wrap;">
                 <div class="inline-field">
@@ -877,7 +991,7 @@
                 </div>
                 <span class="pill pill-info" id="hppPowerDrSummary">Acuan Empiris kWh Real dari Meteran Operator</span>
                 <div class="spacer"></div>
-                <button type="button" class="btn-burgundy-ghost btn-sm" data-jump="page-elec-cost">⚡ Buka Analisa Detail Listrik →</button>
+                <button type="button" class="btn-burgundy-ghost btn-sm" data-jump="page-elec-cost">Buka Analisa Detail Listrik</button>
               </div>
               <div class="table-wrap">
                 <table class="data-table">
@@ -1132,7 +1246,7 @@
               <div><h3>G. Kalkulator Permintaan Bon Material (Resin, Aditif, Core &amp; Karton)</h3><p class="muted">Sinkron otomatis dengan saldo aktual gudang RM &amp; Bahan Pembantu.</p></div>
               <div class="toolbar-actions">
                 <div class="pill-tabs"><button type="button" id="btnSimBonByRolls" class="pill-tab active">By Rolls</button><button type="button" id="btnSimBonByKg" class="pill-tab">By Batch kg</button></div>
-                <button type="button" id="btnCopyBonWa" class="btn-success btn-sm">📋 Salin Teks WA Bon</button>
+                <button type="button" id="btnCopyBonWa" class="btn-success btn-sm">Salin Teks WA Bon</button>
               </div>
             </div>
             <div class="form-grid cols-4 mb-16">
@@ -1156,7 +1270,7 @@
                 <select id="dbCategoryFilter" class="select-compact"><option value="ALL">Semua Kategori</option></select>
                 <select id="dbLayerFilter" class="select-compact"><option value="ALL">3L &amp; 5L</option><option value="3 Layer (ABC)">3 Layer (ABC)</option><option value="5 Layer (CABAC)">5 Layer (CABAC)</option></select>
                 <input type="text" id="dbSearch" class="input-sm" placeholder="Cari formula..." />
-                <button type="button" id="btnManageCategories" class="btn-ghost btn-sm" data-i18n="btn_categories">⚙ Kategori</button>
+                <button type="button" id="btnManageCategories" class="btn-ghost btn-sm" data-i18n="btn_categories">Kategori</button>
                 <button type="button" id="btnDlTplCatalog" class="btn-ghost btn-sm" data-i18n="btn_template">Template</button>
                 <button type="button" id="btnUploadCatalog" class="btn-burgundy-ghost btn-sm" data-i18n="btn_upload_excel">Upload Excel</button>
                 <input type="file" id="uploadCatalogExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
@@ -1168,19 +1282,19 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: PRODUCTION — DAILY REPORT (OPEN FOR OPERATORS)
+             PAGE: PRODUCTION — DAILY REPORT
         ==================================================================== -->
         <section id="page-daily-report" class="page">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Laporan Produksi Harian (Akses Langsung Operator)</h3>
+                <h3>Laporan Produksi Harian</h3>
                 <p class="muted">Input hasil shift, validasi menit jam kerja, meteran kWh akhir &amp; kirim ringkasan otomatis ke Grup WhatsApp.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="text" id="drSearch" class="input-sm" placeholder="Cari tanggal / SPK / produk..." />
                 <select id="drShiftFilter" class="select-compact"><option value="ALL" data-i18n="opt_all_shifts">Semua Shift</option><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
-                <button type="button" id="btnCopyOperatorLink" class="btn-ghost btn-sm">🔗 Salin Link Operator</button>
+                <button type="button" id="btnCopyOperatorLink" class="btn-ghost btn-sm">Salin Link Operator</button>
                 <button type="button" id="btnDlTplDr" class="btn-ghost btn-sm" data-i18n="btn_template">Template</button>
                 <button type="button" id="btnUploadDr" class="btn-burgundy-ghost btn-sm" data-i18n="btn_upload_excel">Upload Excel</button>
                 <input type="file" id="uploadDrExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
@@ -1304,8 +1418,8 @@
           <div class="card">
             <div class="card-header">
               <div class="pill-tabs">
-                <button type="button" id="btnPpicViewTable" class="pill-tab active" data-i18n="btn_view_table">📋 Tabel Jadwal</button>
-                <button type="button" id="btnPpicViewCal" class="pill-tab" data-i18n="btn_view_cal">🗓️ Kalender (S1–S3)</button>
+                <button type="button" id="btnPpicViewTable" class="pill-tab active" data-i18n="btn_view_table">Tabel Jadwal</button>
+                <button type="button" id="btnPpicViewCal" class="pill-tab" data-i18n="btn_view_cal">Kalender (S1–S3)</button>
               </div>
               <div class="toolbar-actions">
                 <select id="ppicLineFilter" class="select-compact"><option value="ALL" data-i18n="opt_all_lines">SEMUA LINE</option><option value="Line 1">Line 1</option><option value="Line 2">Line 2</option><option value="Line 3">Line 3</option><option value="Line 4">Line 4</option></select>
@@ -1314,7 +1428,7 @@
                 <input type="date" id="ppicDateTo" style="display:none;" />
                 <select id="ppicPlanStatusFilter" class="select-compact"><option value="ALL" data-i18n="opt_all_status">Semua Status</option><option value="PLANNED">PLANNED</option><option value="IN PROGRESS">IN PROGRESS</option><option value="RESCHEDULE">RESCHEDULE</option><option value="DELAYED">DELAYED</option><option value="COMPLETED">COMPLETED</option></select>
                 <button type="button" id="btnDlTxtPpicPlan" class="btn-ghost btn-sm" data-i18n="btn_tpl_txt">Template .TXT</button>
-                <button type="button" id="btnUploadPpicPlanTxt" class="btn-ghost btn-sm" data-i18n="btn_up_txt">📄 Upload .TXT</button>
+                <button type="button" id="btnUploadPpicPlanTxt" class="btn-ghost btn-sm" data-i18n="btn_up_txt">Upload .TXT</button>
                 <input type="file" id="uploadPpicPlanTxt" accept=".txt,.csv" style="display:none;" />
                 <button type="button" id="btnDlTplPpicPlan" class="btn-ghost btn-sm" data-i18n="btn_tpl_xls">Template Excel</button>
                 <button type="button" id="btnUploadPpicPlan" class="btn-burgundy-ghost btn-sm" data-i18n="btn_upload_excel">Upload Excel</button>
@@ -1325,7 +1439,7 @@
             </div>
             <div id="ppicScheduleTableWrap" class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Mulai</th><th>Est. Selesai</th><th>Alokasi</th><th>Due Date</th><th>SPK</th><th>Customer</th><th>Produk &amp; Spek</th><th class="num">Target (R)</th><th class="num">Realisasi / ACC</th><th>Material</th><th>Status</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="ppicPlanningBody"></tbody></table></div>
             <div id="ppicCalendarWrap" style="display:none;">
-              <div class="cal-toolbar"><button type="button" id="btnPpicCalPrev" class="btn-ghost btn-sm">◀</button><strong id="ppicCalMonthLabel"></strong><button type="button" id="btnPpicCalToday" class="btn-ghost btn-sm" data-i18n="btn_today">Hari Ini</button><button type="button" id="btnPpicCalNext" class="btn-ghost btn-sm">▶</button></div>
+              <div class="cal-toolbar"><button type="button" id="btnPpicCalPrev" class="btn-ghost btn-sm">&lsaquo;</button><strong id="ppicCalMonthLabel"></strong><button type="button" id="btnPpicCalToday" class="btn-ghost btn-sm" data-i18n="btn_today">Hari Ini</button><button type="button" id="btnPpicCalNext" class="btn-ghost btn-sm">&rsaquo;</button></div>
               <div id="ppicCalWeekdays" class="ppic-cal-weekdays"></div>
               <div id="ppicCalGrid" class="ppic-cal-grid"></div>
             </div>
@@ -1345,9 +1459,9 @@
               <div class="field"><label data-i18n="lbl_prod_filter">Filter Produk</label><select id="wtProductFilter"><option value="ALL">Semua Produk</option></select></div>
             </div>
             <div class="toolbar-actions mt-12">
-              <button type="button" id="btnWtAutoSyncAll" class="btn-success btn-sm">🔄 Auto-Sync BBK &amp; FG ACC</button>
+              <button type="button" id="btnWtAutoSyncAll" class="btn-success btn-sm">Auto-Sync BBK &amp; FG ACC</button>
               <button type="button" id="btnDlTxtWt" class="btn-ghost btn-sm" data-i18n="btn_tpl_txt">Template .TXT</button>
-              <button type="button" id="btnUploadWtTxt" class="btn-ghost btn-sm" data-i18n="btn_up_txt">📄 Upload .TXT</button>
+              <button type="button" id="btnUploadWtTxt" class="btn-ghost btn-sm" data-i18n="btn_up_txt">Upload .TXT</button>
               <input type="file" id="uploadWtTxt" accept=".txt,.csv" style="display:none;" />
               <button type="button" id="btnDlTplWt" class="btn-ghost btn-sm" data-i18n="btn_tpl_xls">Template Excel</button>
               <button type="button" id="btnUploadWt" class="btn-burgundy-ghost btn-sm" data-i18n="btn_upload_excel">Upload Excel</button>
@@ -1401,7 +1515,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>📍 Database Alamat Customer (PPIC &amp; Pengiriman SJ FG)</h3>
+                <h3>Database Alamat Customer (PPIC &amp; Pengiriman SJ FG)</h3>
                 <p class="muted">Tambah atau perbarui data customer, alamat penagihan, dan alamat gudang tujuan pengiriman. Tersinkron otomatis saat membuat Surat Jalan FG.</p>
               </div>
               <div class="toolbar-actions">
@@ -1437,17 +1551,17 @@
         ==================================================================== -->
         <section id="page-ppic-rm-bbm" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen BBM</span><strong id="rmBbmKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Masuk</span><strong id="rmBbmKpiQty" class="kpi-value">0 kg</strong></div><div class="kpi-card"><span class="kpi-label">Masuk Bulan Ini</span><strong id="rmBbmKpiMonthQty" class="kpi-value">0 kg</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai BBM</span><strong id="rmBbmKpiVal" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>BBM Raw Material</h3><div class="toolbar-actions"><input type="text" id="rmBbmSearch" class="input-sm" placeholder="Cari BBM / kode / supplier..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="rm|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmBbmTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadRmBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="rm|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="rm|BBM" data-i18n="btn_add_bbm_rm">+ Tambah BBM RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Item</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="rmBbmBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>BBM Raw Material</h3><div class="toolbar-actions"><input type="text" id="rmBbmSearch" class="input-sm" placeholder="Cari BBM / kode / supplier..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="rm|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmBbmTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadRmBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="rm|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="rm|BBM" data-i18n="btn_add_bbm_rm">+ Tambah BBM RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Item</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="rmBbmBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-rm-bbk" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen BBK</span><strong id="rmBbkKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Keluar</span><strong id="rmBbkKpiQty" class="kpi-value">0 kg</strong></div><div class="kpi-card"><span class="kpi-label">Keluar Bulan Ini</span><strong id="rmBbkKpiMonthQty" class="kpi-value">0 kg</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai BBK</span><strong id="rmBbkKpiVal" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>BBK Raw Material (Sinkron Waste Theory)</h3><div class="toolbar-actions"><input type="text" id="rmBbkSearch" class="input-sm" placeholder="Cari BBK / SPK / kode..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="rm|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmBbkTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadRmBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="rm|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="rm|BBK" data-i18n="btn_add_bbk_rm">+ Tambah BBK RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="rmBbkBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>BBK Raw Material (Sinkron Waste Theory)</h3><div class="toolbar-actions"><input type="text" id="rmBbkSearch" class="input-sm" placeholder="Cari BBK / SPK / kode..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="rm|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmBbkTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadRmBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="rm|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="rm|BBK" data-i18n="btn_add_bbk_rm">+ Tambah BBK RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="rmBbkBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-rm" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total SKU RM</span><strong id="rmKpiItems" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Saldo Aktual</span><strong id="rmKpiTotalQty" class="kpi-value">0 kg</strong><small id="rmKpiTotalTon">0 Ton</small></div><div class="kpi-card"><span class="kpi-label">Alert Stok Menipis</span><strong id="rmKpiLow" class="kpi-value text-danger">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Nilai Persediaan RM</span><strong id="rmKpiValue" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>Saldo Aktual Raw Material</h3><div class="toolbar-actions"><input type="text" id="rmSearch" class="input-sm" placeholder="Cari RM..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="rm" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadRmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="rm" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="rm" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="rm" data-i18n="btn_add_rm">+ Tambah Item RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Supplier</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th class="num">Butuh JO</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicRmBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>Saldo Aktual Raw Material</h3><div class="toolbar-actions"><input type="text" id="rmSearch" class="input-sm" placeholder="Cari RM..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="rm" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadRmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="rm" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="rm" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="rm" data-i18n="btn_add_rm">+ Tambah Item RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Supplier</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th class="num">Butuh JO</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicRmBody"></tbody></table></div></div>
         </section>
 
         <!-- ===================================================================
@@ -1455,17 +1569,17 @@
         ==================================================================== -->
         <section id="page-ppic-aux-bbm" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen</span><strong id="auxBbmKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Masuk</span><strong id="auxBbmKpiQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Masuk Bulan Ini</span><strong id="auxBbmKpiMonthQty" class="kpi-value">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai</span><strong id="auxBbmKpiVal" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>BBM Bahan Pembantu</h3><div class="toolbar-actions"><input type="text" id="auxBbmSearch" class="input-sm" placeholder="Cari BBM..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="aux|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxBbmTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadAuxBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="aux|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="aux|BBM" data-i18n="btn_add_bbm_aux">+ Tambah BBM Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Item</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="auxBbmBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>BBM Bahan Pembantu</h3><div class="toolbar-actions"><input type="text" id="auxBbmSearch" class="input-sm" placeholder="Cari BBM..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="aux|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxBbmTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadAuxBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="aux|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="aux|BBM" data-i18n="btn_add_bbm_aux">+ Tambah BBM Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Item</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="auxBbmBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-aux-bbk" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen</span><strong id="auxBbkKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Keluar</span><strong id="auxBbkKpiQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Keluar Bulan Ini</span><strong id="auxBbkKpiMonthQty" class="kpi-value">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai</span><strong id="auxBbkKpiVal" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>BBK Bahan Pembantu (Aditif Cling kg Sinkron Waste Theory)</h3><div class="toolbar-actions"><input type="text" id="auxBbkSearch" class="input-sm" placeholder="Cari BBK..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="aux|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxBbkTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadAuxBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="aux|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="aux|BBK" data-i18n="btn_add_bbk_aux">+ Tambah BBK Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="auxBbkBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>BBK Bahan Pembantu (Aditif Cling kg Sinkron Waste Theory)</h3><div class="toolbar-actions"><input type="text" id="auxBbkSearch" class="input-sm" placeholder="Cari BBK..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="aux|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxBbkTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadAuxBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="aux|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="aux|BBK" data-i18n="btn_add_bbk_aux">+ Tambah BBK Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="auxBbkBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-aux" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total SKU</span><strong id="auxKpiItems" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Saldo</span><strong id="auxKpiTotalQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Alert Stok Menipis</span><strong id="auxKpiLow" class="kpi-value text-danger">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Nilai Persediaan</span><strong id="auxKpiValue" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>Saldo Aktual Bahan Pembantu</h3><div class="toolbar-actions"><input type="text" id="auxSearch" class="input-sm" placeholder="Cari bahan pembantu..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="aux" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadAuxTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="aux" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="aux" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="aux" data-i18n="btn_add_aux">+ Tambah Bahan Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Supplier</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th class="num">Butuh JO</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicAuxBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>Saldo Aktual Bahan Pembantu</h3><div class="toolbar-actions"><input type="text" id="auxSearch" class="input-sm" placeholder="Cari bahan pembantu..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="aux" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadAuxTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="aux" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="aux" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="aux" data-i18n="btn_add_aux">+ Tambah Bahan Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Supplier</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th class="num">Butuh JO</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicAuxBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-aux-carton" class="page">
@@ -1479,7 +1593,7 @@
               <div class="toolbar-actions">
                 <select id="ctnCategoryFilter" class="select-compact"><option value="ALL">Semua Kategori</option><option value="HG">HG</option><option value="MG">MG</option><option value="EC">EC</option></select>
                 <input type="text" id="ctnSearch" class="input-sm" data-i18n-placeholder="ph_search_bc" placeholder="Cari kode / produk..." />
-                <button type="button" id="btnSyncCartonFromCatalog" class="btn-success btn-sm">🔄 Sync Formula Catalog</button>
+                <button type="button" id="btnSyncCartonFromCatalog" class="btn-success btn-sm">Sync Formula Catalog</button>
                 <button type="button" id="btnOpenAddCarton" class="btn-primary btn-sm">+ Tambah Karton</button>
               </div>
             </div>
@@ -1502,12 +1616,12 @@
               <div><h3>Surat Jalan Finish Good (SJ FG) — Auto-Scan &amp; Print NCR 3 Lapis</h3></div>
               <div class="toolbar-actions">
                 <input type="text" id="fgSjSearch" class="input-sm" data-i18n-placeholder="ph_search_sj" placeholder="Cari SJ / SPK / Customer..." />
-                <button type="button" class="btn-ghost btn-sm" data-jump="page-ppic-customers">📍 Alamat Customer</button>
+                <button type="button" class="btn-ghost btn-sm" data-jump="page-ppic-customers">Alamat Customer</button>
                 <button type="button" id="btnDlTxtFgSj" class="btn-ghost btn-sm" data-i18n="btn_tpl_txt">Template .TXT</button>
-                <button type="button" id="btnUploadFgSjTxt" class="btn-ghost btn-sm" data-i18n="btn_up_txt">📄 Upload .TXT</button>
+                <button type="button" id="btnUploadFgSjTxt" class="btn-ghost btn-sm" data-i18n="btn_up_txt">Upload .TXT</button>
                 <input type="file" id="uploadFgSjTxt" accept=".txt,.csv" style="display:none;" />
                 <button type="button" id="btnExportFgSj" class="btn-ghost btn-sm" data-i18n="btn_dl_excel">Unduh Excel</button>
-                <button type="button" id="btnOpenAddFgSj" class="btn-primary btn-sm" data-i18n="btn_add_sj">📷 + Buat SJ FG (Scan Barcode)</button>
+                <button type="button" id="btnOpenAddFgSj" class="btn-primary btn-sm" data-i18n="btn_add_sj">+ Buat SJ FG (Scan Barcode)</button>
               </div>
             </div>
             <div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. SJ</th><th>SPK</th><th>Customer</th><th>Produk</th><th class="num">Karton / Ecer</th><th class="num col-sim-highlight">Qty (Rolls)</th><th class="num">Nett (kg)</th><th>No. Pol / Ekspedisi</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="fgSjBody"></tbody></table></div>
@@ -1534,7 +1648,7 @@
               <div class="toolbar-actions">
                 <input type="text" id="fgSearch" class="input-sm" placeholder="Cari SPK / Produk..." />
                 <button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="fg" data-i18n="btn_tpl_txt">Template .TXT</button>
-                <button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadFgTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button>
+                <button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadFgTxt" data-i18n="btn_up_txt">Upload .TXT</button>
                 <input type="file" id="uploadFgTxt" accept=".txt,.csv" style="display:none;" />
                 <button type="button" class="btn-ghost btn-sm" data-dl-tpl="fg" data-i18n="btn_tpl_xls">Template Excel</button>
                 <button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadFgExcel" data-i18n="btn_upload_excel">Upload Excel</button>
@@ -1552,17 +1666,17 @@
         ==================================================================== -->
         <section id="page-ppic-tech-bbm" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen</span><strong id="techBbmKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Masuk</span><strong id="techBbmKpiQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Masuk Bulan Ini</span><strong id="techBbmKpiMonthQty" class="kpi-value">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai</span><strong id="techBbmKpiVal" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>BBM Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techBbmSearch" class="input-sm" placeholder="Cari BBM..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="tech|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechBbmTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadTechBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="tech|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="tech|BBM" data-i18n="btn_add_bbm_tech">+ Tambah BBM Gutek</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Part</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="techBbmBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>BBM Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techBbmSearch" class="input-sm" placeholder="Cari BBM..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="tech|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechBbmTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadTechBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="tech|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="tech|BBM" data-i18n="btn_add_bbm_tech">+ Tambah BBM Gutek</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Part</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="techBbmBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-tech-bbk" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen</span><strong id="techBbkKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Keluar</span><strong id="techBbkKpiQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Keluar Bulan Ini</span><strong id="techBbkKpiMonthQty" class="kpi-value">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai</span><strong id="techBbkKpiVal" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>BBK Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techBbkSearch" class="input-sm" placeholder="Cari BBK..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="tech|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechBbkTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadTechBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="tech|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="tech|BBK" data-i18n="btn_add_bbk_tech">+ Tambah BBK Gutek</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Part</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="techBbkBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>BBK Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techBbkSearch" class="input-sm" placeholder="Cari BBK..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="tech|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechBbkTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadTechBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="tech|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="tech|BBK" data-i18n="btn_add_bbk_tech">+ Tambah BBK Gutek</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Part</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="techBbkBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-tech" class="page">
           <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total SKU Sparepart</span><strong id="techKpiItems" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Saldo</span><strong id="techKpiTotalQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Alert Stok Menipis</span><strong id="techKpiLow" class="kpi-value text-danger">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Nilai Gudang Teknik</span><strong id="techKpiValue" class="kpi-value">Rp 0</strong></div></div>
-          <div class="card"><div class="card-header"><h3>Saldo Aktual Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techSearch" class="input-sm" placeholder="Cari sparepart..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="tech" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button><input type="file" id="uploadTechTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="tech" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="tech" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="tech" data-i18n="btn_add_tech">+ Tambah Sparepart</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama Part</th><th>Kategori</th><th>Mesin / Rak</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicTechBody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>Saldo Aktual Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techSearch" class="input-sm" placeholder="Cari sparepart..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="tech" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadTechTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="tech" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="tech" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="tech" data-i18n="btn_add_tech">+ Tambah Sparepart</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama Part</th><th>Kategori</th><th>Mesin / Rak</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicTechBody"></tbody></table></div></div>
         </section>
 
         <!-- ===================================================================
@@ -1585,8 +1699,8 @@
             <div class="card-header"><h3>Departemen Quality Control (QC)</h3></div>
             <p class="muted">Gunakan Katalog Formula dan Simulasi Formulasi untuk memantau estimasi Dart Impact, Puncture Resistance, Tensile, Elongation, dan Peel Cling per produk.</p>
             <div class="toolbar-actions mt-12">
-              <button type="button" class="btn-primary btn-sm" data-jump="page-database-qc">📚 Buka Katalog Formula</button>
-              <button type="button" class="btn-ghost btn-sm" data-jump="page-simulasi">🧪 Simulasi QC &amp; Formulasi</button>
+              <button type="button" class="btn-primary btn-sm" data-jump="page-database-qc">Buka Katalog Formula</button>
+              <button type="button" class="btn-ghost btn-sm" data-jump="page-simulasi">Simulasi QC &amp; Formulasi</button>
             </div>
           </div>
         </section>
@@ -1675,7 +1789,7 @@
         <div class="field mb-12"><label>Kendala / Catatan</label><input type="text" id="mrProblem" placeholder="Tulis kendala jika ada, atau Normal operation..." /></div>
 
         <div class="kwh-box">
-          <div class="form-section-title" style="margin-top:0;">⚡ MACHINE POWER METER — INPUT KWH METER AKHIR SETELAH SELESAI PRODUK</div>
+          <div class="form-section-title" style="margin-top:0;">MACHINE POWER METER — INPUT KWH METER AKHIR SETELAH SELESAI PRODUK</div>
           <div class="form-grid cols-3">
             <div class="field"><label data-i18n="lbl_kwh_prev">kWh Laporan Sebelumnya (Auto)</label><input type="number" id="mrKwhStart" class="locked-cell" readonly step="0.1" /></div>
             <div class="field"><label data-i18n="lbl_kwh_end_in">Input kWh Meter Akhir (Manual Operator)</label><input type="number" id="mrKwhEnd" step="0.1" placeholder="e.g. 2200" /></div>
@@ -1686,14 +1800,14 @@
 
         <div class="modal-footer">
           <button type="button" id="cancelReportModal" class="btn-ghost" data-i18n="cancel">Batal</button>
-          <button type="submit" id="saveReportBtn" class="btn-burgundy-ghost" data-i18n="save_dr">💾 Simpan Saja</button>
-          <button type="button" id="saveAndWaReportBtn" class="btn-success">📲 Simpan &amp; Kirim ke WhatsApp</button>
+          <button type="submit" id="saveReportBtn" class="btn-burgundy-ghost" data-i18n="save_dr">Simpan Saja</button>
+          <button type="button" id="saveAndWaReportBtn" class="btn-success">Simpan &amp; Kirim ke WhatsApp</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 2. Customer Margin Modal (ADMIN ONLY — NO ADDRESS FIELDS) -->
+  <!-- 2. Customer Margin Modal (ADMIN ONLY) -->
   <div id="customerMarginModal" class="modal">
     <div class="modal-dialog">
       <div class="modal-header">
@@ -1783,7 +1897,7 @@
       <div class="modal-header"><h3 id="jobOrderModalTitle" data-i18n="jo_modal_title">Atur Jadwal Produksi (PPIC)</h3><button type="button" id="closeJobOrderModal" class="icon-btn">&times;</button></div>
       <form id="jobOrderForm" class="modal-body">
         <input type="hidden" id="joEditId" /><input type="hidden" id="joSource" /><input type="hidden" id="joMinShiftsHidden" value="1" />
-        <div id="joLockBadge" class="pill pill-info mb-12" style="display:none;">🔒 Spek PO dari Marketing (Read-Only) — PPIC atur Line, Jadwal &amp; Shift</div>
+        <div id="joLockBadge" class="pill pill-info mb-12" style="display:none;">Spek PO dari Marketing (Read-Only) — PPIC atur Line, Jadwal &amp; Shift</div>
         <div class="form-grid cols-4">
           <div class="field"><label>SPK</label><input type="text" id="joSpk" required /></div>
           <div class="field"><label>Customer</label><input type="text" id="joCustomer" list="customerSuggestionsList" required /></div>
@@ -1906,7 +2020,7 @@
         </div>
         <div id="ctnModalPreviewGrid" class="carton-bc-grid mb-12"></div>
         <div class="modal-footer">
-          <button type="button" id="btnPrintAllCartonLabels" class="btn-info-ghost">🖨️ Print Semua Stiker</button>
+          <button type="button" id="btnPrintAllCartonLabels" class="btn-info-ghost">Print Semua Stiker</button>
           <div class="spacer"></div>
           <button type="button" id="cancelCartonDbModal" class="btn-ghost" data-i18n="cancel">Batal</button>
           <button type="submit" id="saveCartonDbBtn" class="btn-primary" data-i18n="btn_save">Simpan</button>
@@ -1950,7 +2064,7 @@
           <div class="toolbar-actions">
             <span id="sjScannerConnPill" class="pill pill-success"><span id="sjScannerConnText">Scanner Ready</span></span>
             <div class="spacer"></div>
-            <button type="button" id="btnSjUnlockModif" class="btn-burgundy-ghost btn-sm">🔒 Modif Qty Scan</button>
+            <button type="button" id="btnSjUnlockModif" class="btn-burgundy-ghost btn-sm">Modif Qty Scan</button>
             <button type="button" id="btnSjClearScans" class="btn-danger-ghost btn-sm" style="display:none;">Reset Scan</button>
           </div>
           <p id="sjLastScanMsg" class="mt-6">Pilih SPK di atas, lalu tembak barcode karton.</p>
@@ -1968,7 +2082,7 @@
         <div class="modal-footer">
           <button type="button" id="cancelFgSjModal" class="btn-ghost" data-i18n="cancel">Batal</button>
           <button type="submit" id="saveFgSjBtn" class="btn-burgundy-ghost" data-i18n="btn_save_sj">Simpan SJ FG</button>
-          <button type="button" id="saveAndPrintFgSjBtn" class="btn-primary">🖨️ Simpan &amp; Print NCR 3 Lapis</button>
+          <button type="button" id="saveAndPrintFgSjBtn" class="btn-primary">Simpan &amp; Print NCR 3 Lapis</button>
         </div>
       </form>
     </div>
@@ -2073,10 +2187,10 @@
   <!-- 17. Re-Auth Password Modal (Audit Trail) -->
   <div id="passwordModal" class="modal">
     <div class="modal-dialog">
-      <div class="modal-header"><h3 id="passwordModalTitle">🔒 Verifikasi Akun Firebase</h3><button type="button" id="closePasswordModal" class="icon-btn">&times;</button></div>
+      <div class="modal-header"><h3 id="passwordModalTitle">Verifikasi Akun Firebase</h3><button type="button" id="closePasswordModal" class="icon-btn">&times;</button></div>
       <form id="passwordForm" class="modal-body">
         <p id="passwordModalHint" class="muted mb-12"></p>
-        <div id="passwordAuditNotice" class="pill pill-warning mb-12" style="display:none;">🛡️ Aktivitas ini dicatat permanen di Audit Trail Log</div>
+        <div id="passwordAuditNotice" class="pill pill-warning mb-12" style="display:none;">Aktivitas ini dicatat permanen di Audit Trail Log</div>
         <div class="field mb-12"><label>Akun Aktif</label><input type="text" id="passwordAccountEmail" class="locked-cell" readonly /></div>
         <div class="field mb-12"><label data-i18n="pwd_enter">Masukkan Password Login Firebase Anda</label><input type="password" id="passwordInput" required /></div>
         <div class="field mb-12" id="passwordReasonWrap" style="display:none;"><label>Alasan Koreksi (Wajib)</label><input type="text" id="passwordReasonInput" placeholder="Contoh: Karton sobek / hitung ulang fisik" /></div>
@@ -2086,6 +2200,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
