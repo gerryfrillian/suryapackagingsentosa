@@ -6267,26 +6267,32 @@ function openWhatsAppWithText(text) {
   window.open(url, "_blank");
 }
 /* ============================================================================
-   AUTO WHATSAPP VIA FONNTE API
+   AUTO WHATSAPP VIA GOOGLE APPS SCRIPT PROXY -> FONNTE
 ============================================================================ */
-const FONNTE_CONFIG = {
-  endpoint: "https://api.fonnte.com/send",
-  token: "o8rWdfGuoWGekvtpVF8k",
+const GAS_WA_CONFIG = {
+  proxyUrl: "https://script.google.com/macros/s/AKfycbx1azktMdpHPWdqB-oYhFp-EiD1Yu2NrvDbsVY232NHabSxNv909Y_GZAZNcL18R9E/exec",
   groupId: "120363432718958059@g.us",
-  autoSendOnSave: true // true = setiap simpan laporan baru langsung kirim ke Grup WA
+  autoSendOnSave: true // true = setiap simpan laporan shift baru otomatis kirim ke Grup WA
 };
 
 async function sendWhatsAppViaFonnte(message, targetOverride = null) {
-  const target = targetOverride || FONNTE_CONFIG.groupId;
-  const formData = new FormData();
-  formData.append("target", target);
-  formData.append("message", message);
-
+  const target = targetOverride || GAS_WA_CONFIG.groupId;
   try {
-    const res = await fetch(FONNTE_CONFIG.endpoint, {
+    await fetch(GAS_WA_CONFIG.proxyUrl, {
       method: "POST",
-      headers: { Authorization: FONNTE_CONFIG.token },
-      body: formData
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ target, message })
+    });
+    showToast("success", "WhatsApp Terkirim", "Laporan produksi telah diteruskan otomatis ke Grup WA.");
+    return { ok: true };
+  } catch (err) {
+    console.error("GAS WA proxy error:", err);
+    showToast("warning", "WA Gagal Terkirim", "Data aman tersimpan di Firebase, namun gagal menghubungi proxy WA.", 6500);
+    return { ok: false, reason: err.message };
+  }
+}
+
     });
 
     const data = await res.json().catch(() => ({}));
@@ -6478,14 +6484,14 @@ function renderDailyReport() {
     head.innerHTML = `<tr><th>${t("th_date")}</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th class="num">Speed (mpm)</th><th class="num">${t("th_kwh_prev")}</th><th class="num">${t("th_kwh_end")}</th><th class="num col-sim-highlight">kWh Real</th><th class="num">kWh Theory</th><th class="num">Output (kg/h)</th><th class="num">${t("col_eff")}</th><th>${t("th_problems")}</th><th>${t("th_action")}</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.kwhStart !== null ? fmtNum(r.kwhStart, 1) : "—"}</td><td class="num">${r.kwhEnd !== null ? fmtNum(r.kwhEnd, 1) : "—"}</td><td class="num col-sim-highlight"><strong>${fmtNum(r.kwhReal, 1)}</strong></td><td class="num">${fmtNum(r.kwhTheory, 1)}</td><td class="num">${fmtNum(r.speedKgHr, 1)}</td><td class="num"><strong>${fmtPct(r.eff)}</strong></td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   }
-    body.querySelectorAll("[data-wa-dr]").forEach((btn) => btn.addEventListener("click", async () => {
+     body.querySelectorAll("[data-wa-dr]").forEach((btn) => btn.addEventListener("click", async () => {
     const raw = state.dailyReports[parseInt(btn.dataset.waDr, 10)];
     if (!raw) return;
     btn.disabled = true;
     await sendWhatsAppViaFonnte(buildDailyReportWaText(raw));
     btn.disabled = false;
   }));
-
+   
   body.querySelectorAll("[data-edit-dr]").forEach((btn) => btn.addEventListener("click", () => openDailyReportModal(parseInt(btn.dataset.editDr, 10))));
   body.querySelectorAll("[data-del-dr]").forEach((btn) => btn.addEventListener("click", () => openDeleteReportModal(parseInt(btn.dataset.delDr, 10))));
 }
@@ -9654,9 +9660,9 @@ function setupEvents() {
     modal.classList.remove("open");
     refreshAllCalculatedViews();
 
-        if (sendToWa || (!isEdit && FONNTE_CONFIG.autoSendOnSave)) {
-      const waText = buildDailyReportWaText(payloadReport);
-      await sendWhatsAppViaFonnte(waText);
+           if (sendToWa || (!isEdit && GAS_WA_CONFIG.autoSendOnSave)) {
+      await sendWhatsAppViaFonnte(buildDailyReportWaText(payloadReport));
+
     }
 
       openWhatsAppWithText(buildDailyReportWaText(payloadReport));
