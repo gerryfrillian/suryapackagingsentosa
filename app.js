@@ -428,12 +428,14 @@ const I18N = {
     dr_kwh_hint: "Operator only enters End kWh after product run finishes. kWh Real is automatically calculated from the difference against the previous log on this line.",
     ph_search_po: "Search PO / SPK / Customer...", ph_search_sj: "Search SJ / SPK / Customer...",
     ph_search_bc: "Search code / product...", ph_search_cust: "Search customer / address / product..."
-  }, th_date: "Date", th_time_range: "Time", th_coord: "Coordinator",
+     ph_search_po: "Search PO / SPK / Customer...", ph_search_sj: "Search SJ / SPK / Customer...",
+    ph_search_bc: "Search code / product...", ph_search_cust: "Search customer / address / product...",
+    th_date: "Date", th_time_range: "Time", th_coord: "Coordinator",
     th_prod_spec: "Product & Spec", col_qty: "Qty (Rolls)", col_nett_kg: "Nett (kg)",
     th_wr_pct: "Waste %", col_eff: "Efficiency", th_problems: "Main Problems",
     th_action: "Action", col_product: "Product", th_wsup_pcs: "Waste Support (pcs)",
     th_kwh_prev: "Prev kWh", th_kwh_end: "End kWh"
-
+  },
   id: {
     auth_sub: "Manufacturing Executive System — Akses Terbatas",
     auth_email: "Email Internal", auth_pwd: "Kata Sandi",
@@ -539,12 +541,14 @@ const I18N = {
     dr_kwh_hint: "Operator cukup mengisi kWh Akhir setelah selesai produk. kWh Real otomatis dihitung dari selisih kWh laporan sebelumnya pada line ini.",
     ph_search_po: "Cari PO / SPK / Customer...", ph_search_sj: "Cari SJ / SPK / Customer...",
     ph_search_bc: "Cari kode / produk...", ph_search_cust: "Cari customer / alamat / produk..."
-  },th_date: "Tanggal", th_time_range: "Jam Kerja", th_coord: "Koordinator",
+     ph_search_po: "Cari PO / SPK / Customer...", ph_search_sj: "Cari SJ / SPK / Customer...",
+    ph_search_bc: "Cari kode / produk...", ph_search_cust: "Cari customer / alamat / produk...",
+    th_date: "Tanggal", th_time_range: "Jam Kerja", th_coord: "Koordinator",
     th_prod_spec: "Produk & Spek", col_qty: "Qty (Roll)", col_nett_kg: "Nett (kg)",
     th_wr_pct: "Waste %", col_eff: "Efisiensi", th_problems: "Kendala / Catatan",
     th_action: "Aksi", col_product: "Produk", th_wsup_pcs: "Waste Pembantu (pcs)",
     th_kwh_prev: "kWh Awal", th_kwh_end: "kWh Akhir"
-
+  }
 };
 
 function t(key, fallback = "") {
@@ -6168,20 +6172,32 @@ const GAS_WA_CONFIG = {
 async function sendWhatsAppViaFonnte(message, targetOverride = null) {
   const target = targetOverride || GAS_WA_CONFIG.groupId;
   try {
-    await fetch(GAS_WA_CONFIG.proxyUrl, {
+    const res = await fetch(GAS_WA_CONFIG.proxyUrl, {
       method: "POST",
-      mode: "no-cors",
+      redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ target, message })
     });
-    showToast("success", "WhatsApp Terkirim", "Laporan produksi telah diteruskan otomatis ke Grup WA.");
-    return { ok: true };
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) {}
+
+    if (res.ok && data.status !== false) {
+      showToast("success", "WhatsApp Terkirim (Fonnte)", "Laporan produksi berhasil dikirim otomatis ke Grup WA.");
+      return { ok: true, data };
+    }
+
+    const reason = data.reason || data.detail || text || `HTTP ${res.status}`;
+    console.warn("Fonnte rejected:", reason, data);
+    showToast("warning", "WA Fonnte Gagal", `Data aman di Firebase, tetapi Fonnte menolak: ${reason}`, 7500);
+    return { ok: false, reason };
   } catch (err) {
     console.error("GAS WA proxy error:", err);
-    showToast("warning", "WA Gagal Terkirim", "Data aman tersimpan di Firebase, namun gagal menghubungi proxy WA.", 6500);
+    showToast("warning", "WA Gagal Terkirim", `Data aman di Firebase, namun koneksi proxy WA bermasalah: ${err.message}`, 7500);
     return { ok: false, reason: err.message };
   }
 }
+
 
 function copyTextToClipboard(text, successMsg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -9475,9 +9491,19 @@ function setupEvents() {
       return;
     }
 
-    const tb = validateOperatorTimeBalance();
+       const tb = validateOperatorTimeBalance();
     if (!tb.valid) {
-           const kStartVal = parseFloat(document.getElementById("mrKwhStart")?.value) || 0;
+      showToast(
+        "error",
+        "Jumlah Menit Jam Kerja Belum Klop!",
+        `Total Runtime (${tb.runtime}) + Lost Time & DT (${tb.lostTotal}) = ${tb.usedMin} mnt, sedangkan durasi Jam Mulai–Selesai adalah ${tb.scheduledMin} mnt (selisih ${tb.diff > 0 ? "+" : ""}${tb.diff} mnt). Klik "Auto-Klop Runtime" atau sesuaikan menitnya.`,
+        7000
+      );
+      document.getElementById("mrTimeBalanceBar")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    const kStartVal = parseFloat(document.getElementById("mrKwhStart")?.value) || 0;
     const kEndRawCheck = document.getElementById("mrKwhEnd")?.value ?? "";
     if (kEndRawCheck !== "") {
       const kEndVal = parseFloat(kEndRawCheck);
@@ -9492,6 +9518,7 @@ function setupEvents() {
         return;
       }
     }
+
 
       showToast(
         "error",
