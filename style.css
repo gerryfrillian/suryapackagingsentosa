@@ -1298,3 +1298,30 @@ select:disabled.locked-cell,
   color: #92400e;
   font-weight: 600;
 }
+/* DIRECT OPERATOR PORTAL BAR (?mode=operator) */
+.op-direct-bar {
+  position: sticky; top: 0; z-index: 1200;
+  background: linear-gradient(90deg, #450d1d, #7a1c35);
+  color: #fff; padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  box-shadow: 0 6px 20px rgba(43, 9, 19, 0.2);
+}
+.op-direct-bar-left { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+body.operator-direct-mode .sidebar { display: none !important; }
+body.operator-direct-mode .main-wrapper { margin-left: 0 !important; width: 100% !important; }
+body.operator-direct-mode .topbar { display: none !important; }
+
+/* TIME BALANCE VALIDATOR IN OPERATOR DAILY REPORT */
+.time-balance-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+  border: 1.5px solid #0f766e; background: #ecfdf5; color: #065f46;
+}
+.time-balance-bar.is-invalid {
+  border-color: #dc2626; background: #fef2f2; color: #991b1b;
+}
+
+/* RESCHEDULE ROW HIGHLIGHT IN PPIC PLANNING */
+tr.row-reschedule { background: #fff7ed !important; }
+tr.row-reschedule td:first-child { box-shadow: inset 4px 0 0 #ea580c; }
+.leg-swatch.sw-resched { background: #ea580c; }
