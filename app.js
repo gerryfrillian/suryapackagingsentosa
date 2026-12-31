@@ -425,10 +425,8 @@ const I18N = {
     save_dr: "💾 Save Only", add_log_title: "Operator Shift Production Report Form",
     mjo_modal_title: "New Purchase Order (PO) / JO Marketing", jo_modal_title: "Schedule Production / Job Order (PPIC)",
     wt_modal_title: "Input WIP & Actual BBK vs FG ACC PPIC (Waste Theory)",
-    dr_kwh_hint: "Operator only enters End kWh after product run finishes. kWh Real is automatically calculated from the difference against the previous log on this line.",
+       dr_kwh_hint: "Operator only enters End kWh after product run finishes. kWh Real is automatically calculated from the difference against the previous log on this line.",
     ph_search_po: "Search PO / SPK / Customer...", ph_search_sj: "Search SJ / SPK / Customer...",
-    ph_search_bc: "Search code / product...", ph_search_cust: "Search customer / address / product..."
-     ph_search_po: "Search PO / SPK / Customer...", ph_search_sj: "Search SJ / SPK / Customer...",
     ph_search_bc: "Search code / product...", ph_search_cust: "Search customer / address / product...",
     th_date: "Date", th_time_range: "Time", th_coord: "Coordinator",
     th_prod_spec: "Product & Spec", col_qty: "Qty (Rolls)", col_nett_kg: "Nett (kg)",
@@ -436,6 +434,7 @@ const I18N = {
     th_action: "Action", col_product: "Product", th_wsup_pcs: "Waste Support (pcs)",
     th_kwh_prev: "Prev kWh", th_kwh_end: "End kWh"
   },
+
   id: {
     auth_sub: "Manufacturing Executive System — Akses Terbatas",
     auth_email: "Email Internal", auth_pwd: "Kata Sandi",
