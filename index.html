@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -61,7 +61,7 @@
 
   <div class="app-shell">
     <!-- =======================================================================
-         SIDEBAR NAVIGATION
+         SIDEBAR NAVIGATION (KOTAK TONASE HARI INI / AKUMULASI DIHILANGKAN)
     ======================================================================== -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-header">
@@ -73,17 +73,6 @@
           </div>
         </div>
         <button type="button" id="closeSidebar" class="icon-btn mobile-only" aria-label="Close">&times;</button>
-      </div>
-
-      <div class="sidebar-tonnage">
-        <div class="ton-row">
-          <span id="sidebarTonTodayLabel">Hari Ini</span>
-          <strong id="sidebarTonToday">0,00 Ton</strong>
-        </div>
-        <div class="ton-row">
-          <span id="sidebarTonMtdLabel">Akumulasi Bulan</span>
-          <strong id="sidebarTonMtd">0,00 Ton</strong>
-        </div>
       </div>
 
       <nav class="sidebar-nav">
@@ -344,13 +333,17 @@
         ==================================================================== -->
         <section id="page-home" class="page active">
           <div class="hero-card">
-            <span class="hero-badge" data-i18n="badge_portal">PT. SURYA PACKAGING SENTOSA — DIVISI STRETCH FILM</span>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px;">
+              <img src="./logosps.jpeg" alt="PT Surya Packaging Sentosa" style="width:54px;height:54px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;" onerror="this.style.display='none';" />
+              <span class="hero-badge" style="margin-bottom:0;" data-i18n="badge_portal">PT. SURYA PACKAGING SENTOSA — DIVISI STRETCH FILM</span>
+            </div>
             <h1 data-i18n="hero_title">Selamat Datang! — "Wrapping Your Trust"</h1>
             <p data-i18n="hero_tagline">Manufacturing Executive System Terintegrasi untuk Produksi Cast Stretch Film Presisi Tinggi.</p>
             <div class="hero-actions">
               <button type="button" class="btn-primary" data-jump="page-daily-report">📝 Isi Laporan Harian Operator</button>
               <button type="button" class="btn-ghost" data-jump="page-dashboard">📊 Dasbor KPI Produksi</button>
               <button type="button" class="btn-ghost" data-jump="page-ppic-planning">🗓️ Perencanaan PPIC</button>
+              <button type="button" class="btn-ghost" data-jump="page-mkt-jo">📋 JO Marketing</button>
             </div>
           </div>
 
@@ -358,22 +351,32 @@
             <div class="quick-card" data-jump="page-exec-cost-report">
               <div class="qc-icon">💼</div>
               <h3>Executive Costing</h3>
-              <p>Conversion Cost, Production Cost, Empiris Biaya Listrik, Target &amp; Harga Historis.</p>
+              <p>Conversion Cost, Biaya Produksi, Empiris Listrik Mesin, Target Produksi &amp; Referensi Harga per Tanggal Berlaku.</p>
             </div>
             <div class="quick-card" data-jump="page-daily-report">
               <div class="qc-icon">📝</div>
-              <h3>Laporan Harian Operator</h3>
-              <p>Akses langsung tanpa login — validasi jam kerja, meteran kWh akhir &amp; kirim WA otomatis.</p>
+              <h3>Dept Produksi &amp; Operator</h3>
+              <p>Laporan Harian terbuka untuk operator, Dasbor KPI, Target Kapasitas, Simulasi Formulasi 3L/5L &amp; Katalog Formula.</p>
             </div>
             <div class="quick-card" data-jump="page-mkt-jo">
               <div class="qc-icon">📋</div>
-              <h3>Marketing Dept</h3>
-              <p>Input PO, alokasi ready stock FG manual, tracking live &amp; kalkulator penawaran.</p>
+              <h3>Dept Marketing</h3>
+              <p>Input PO / JO Marketing, alokasi FG manual, tracking status kirim live &amp; Kalkulator Penawaran Harga.</p>
             </div>
             <div class="quick-card" data-jump="page-ppic-planning">
               <div class="qc-icon">🗓️</div>
-              <h3>PPIC &amp; Warehouse</h3>
-              <p>Jadwal produksi, Waste Theory, Alamat Customer, BBM/BBK, Karton Barcode &amp; SJ FG NCR.</p>
+              <h3>Dept PPIC &amp; Warehouse</h3>
+              <p>Perencanaan Produksi, Waste Theory, Alamat Customer, BBM/BBK RM–Pembantu–Gutek, Karton Barcode &amp; SJ FG NCR.</p>
+            </div>
+            <div class="quick-card" data-jump="page-maint-bbk">
+              <div class="qc-icon">🛠️</div>
+              <h3>Dept Maintenance</h3>
+              <p>BBK Sparepart &amp; Wearpart, rekap biaya bulanan, jadwal Preventive Maintenance (PM) &amp; riwayat downtime mesin.</p>
+            </div>
+            <div class="quick-card" data-jump="page-qc">
+              <div class="qc-icon">🔬</div>
+              <h3>Dept QC</h3>
+              <p>Monitoring spesifikasi mekanik film (Tensile, Elongation, Dart Impact, Puncture Resistance &amp; Peel Cling).</p>
             </div>
           </div>
         </section>
@@ -838,7 +841,7 @@
             <div class="card-header">
               <div>
                 <h3>B. All Conversion &amp; Factory Overhead (FOH) Price Reference</h3>
-                <p class="muted">Referensi biaya harian &amp; bulanan — Tab Power kini menggunakan acuan Empiris kWh Real dari Laporan Harian Operator.</p>
+                <p class="muted">Referensi biaya harian &amp; bulanan — Tab Power menggunakan acuan Empiris kWh Real dari Laporan Harian Operator.</p>
               </div>
               <div class="toolbar-actions">
                 <div class="inline-field"><label data-i18n="lbl_hrs_mo">Jam/Bulan</label><input type="number" id="hppHoursMonth" class="input-table sm" value="572" min="100" max="744" /></div>
@@ -1379,7 +1382,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: PPIC — ALAMAT CUSTOMER (NEW DATABASE FOR SJ FG)
+             PAGE: PPIC — ALAMAT CUSTOMER (DATABASE UNTUK SJ FG)
         ==================================================================== -->
         <section id="page-ppic-customers" class="page">
           <div class="kpi-grid cols-2">
@@ -1599,7 +1602,7 @@
        MODALS
   ========================================================================== -->
 
-  <!-- 1. Operator Daily Report Modal (NO SPEED FIELD!) -->
+  <!-- 1. Operator Daily Report Modal (NO SPEED FIELD, DEFAULT 0) -->
   <div id="reportModal" class="modal">
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
@@ -1610,7 +1613,7 @@
         <input type="hidden" id="mrEditId" />
         <input type="hidden" id="mrEditIdx" />
         <input type="hidden" id="mrAmpere" value="250" />
-        <input type="hidden" id="mrCoeff" value="0.41" />
+        <input type="hidden" id="mrCoeff" value="0.45" />
 
         <div class="form-section-title">1. WAKTU KERJA, LINE &amp; PILIH SPK AKTIF PPIC</div>
         <div class="form-grid cols-4">
@@ -1714,7 +1717,7 @@
     </div>
   </div>
 
-  <!-- 3. NEW: PPIC Customer Address Modal -->
+  <!-- 3. PPIC Customer Address Modal -->
   <div id="custAddrModal" class="modal">
     <div class="modal-dialog">
       <div class="modal-header">
@@ -1764,7 +1767,7 @@
         <div class="card-sub mb-12">
           <div class="toolbar-actions mb-8"><span id="mjoFgCheckText" class="muted"></span><div class="spacer"></div><strong id="mjoFgActionBadge"></strong></div>
           <div class="toolbar-actions">
-            <div class="field" style="flex:1;"><label data-i18n="lbl_alloc_fg">Alokasi Ready Stock FG (Roll)</label><input type="number" id="mjoAllocFgRolls" value="0" min="0" /></div>
+            <div class="field" style="flex:1;"><label data-i18n="lbl_alloc_fg">Alokasi Ready Stock FG untuk PO Ini (Roll)</label><input type="number" id="mjoAllocFgRolls" value="0" min="0" /></div>
             <button type="button" id="btnMjoAllocMaxFg" class="btn-success btn-sm" style="align-self:flex-end;">Pakai Maks FG</button>
             <button type="button" id="btnMjoAllocZeroFg" class="btn-ghost btn-sm" style="align-self:flex-end;">0 (Produksi Penuh)</button>
           </div>
@@ -2083,6 +2086,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
