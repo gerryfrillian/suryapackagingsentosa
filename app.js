@@ -428,7 +428,12 @@ const I18N = {
     dr_kwh_hint: "Operator only enters End kWh after product run finishes. kWh Real is automatically calculated from the difference against the previous log on this line.",
     ph_search_po: "Search PO / SPK / Customer...", ph_search_sj: "Search SJ / SPK / Customer...",
     ph_search_bc: "Search code / product...", ph_search_cust: "Search customer / address / product..."
-  },
+  }, th_date: "Date", th_time_range: "Time", th_coord: "Coordinator",
+    th_prod_spec: "Product & Spec", col_qty: "Qty (Rolls)", col_nett_kg: "Nett (kg)",
+    th_wr_pct: "Waste %", col_eff: "Efficiency", th_problems: "Main Problems",
+    th_action: "Action", col_product: "Product", th_wsup_pcs: "Waste Support (pcs)",
+    th_kwh_prev: "Prev kWh", th_kwh_end: "End kWh"
+
   id: {
     auth_sub: "Manufacturing Executive System — Akses Terbatas",
     auth_email: "Email Internal", auth_pwd: "Kata Sandi",
@@ -534,7 +539,12 @@ const I18N = {
     dr_kwh_hint: "Operator cukup mengisi kWh Akhir setelah selesai produk. kWh Real otomatis dihitung dari selisih kWh laporan sebelumnya pada line ini.",
     ph_search_po: "Cari PO / SPK / Customer...", ph_search_sj: "Cari SJ / SPK / Customer...",
     ph_search_bc: "Cari kode / produk...", ph_search_cust: "Cari customer / alamat / produk..."
-  }
+  },th_date: "Tanggal", th_time_range: "Jam Kerja", th_coord: "Koordinator",
+    th_prod_spec: "Produk & Spek", col_qty: "Qty (Roll)", col_nett_kg: "Nett (kg)",
+    th_wr_pct: "Waste %", col_eff: "Efisiensi", th_problems: "Kendala / Catatan",
+    th_action: "Aksi", col_product: "Produk", th_wsup_pcs: "Waste Pembantu (pcs)",
+    th_kwh_prev: "kWh Awal", th_kwh_end: "kWh Akhir"
+
 };
 
 function t(key, fallback = "") {
