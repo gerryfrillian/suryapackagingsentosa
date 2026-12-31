@@ -6266,6 +6266,44 @@ function openWhatsAppWithText(text) {
   const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
   window.open(url, "_blank");
 }
+/* ============================================================================
+   AUTO WHATSAPP VIA FONNTE API
+============================================================================ */
+const FONNTE_CONFIG = {
+  endpoint: "https://api.fonnte.com/send",
+  token: "o8rWdfGuoWGekvtpVF8k",
+  groupId: "120363432718958059@g.us",
+  autoSendOnSave: true // true = setiap simpan laporan baru langsung kirim ke Grup WA
+};
+
+async function sendWhatsAppViaFonnte(message, targetOverride = null) {
+  const target = targetOverride || FONNTE_CONFIG.groupId;
+  const formData = new FormData();
+  formData.append("target", target);
+  formData.append("message", message);
+
+  try {
+    const res = await fetch(FONNTE_CONFIG.endpoint, {
+      method: "POST",
+      headers: { Authorization: FONNTE_CONFIG.token },
+      body: formData
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.status !== false) {
+      showToast("success", "WhatsApp Terkirim (Fonnte)", "Laporan produksi berhasil dikirim otomatis ke Grup WA.");
+      return { ok: true, data };
+    }
+
+    const reason = data.reason || data.detail || `HTTP ${res.status}`;
+    showToast("warning", "WA Fonnte Gagal", `Data tersimpan di Firebase, tetapi WA gagal terkirim: ${reason}`, 6500);
+    return { ok: false, reason };
+  } catch (err) {
+    console.error("Fonnte send error:", err);
+    showToast("warning", "WA Fonnte Error / CORS", "Data aman di Firebase, tetapi koneksi ke Fonnte terblokir. Cek jaringan atau pakai proxy GAS.", 6500);
+    return { ok: false, reason: err.message };
+  }
+}
 
 function copyTextToClipboard(text, successMsg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -6440,10 +6478,14 @@ function renderDailyReport() {
     head.innerHTML = `<tr><th>${t("th_date")}</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th class="num">Speed (mpm)</th><th class="num">${t("th_kwh_prev")}</th><th class="num">${t("th_kwh_end")}</th><th class="num col-sim-highlight">kWh Real</th><th class="num">kWh Theory</th><th class="num">Output (kg/h)</th><th class="num">${t("col_eff")}</th><th>${t("th_problems")}</th><th>${t("th_action")}</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.kwhStart !== null ? fmtNum(r.kwhStart, 1) : "—"}</td><td class="num">${r.kwhEnd !== null ? fmtNum(r.kwhEnd, 1) : "—"}</td><td class="num col-sim-highlight"><strong>${fmtNum(r.kwhReal, 1)}</strong></td><td class="num">${fmtNum(r.kwhTheory, 1)}</td><td class="num">${fmtNum(r.speedKgHr, 1)}</td><td class="num"><strong>${fmtPct(r.eff)}</strong></td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   }
-  body.querySelectorAll("[data-wa-dr]").forEach((btn) => btn.addEventListener("click", () => {
+    body.querySelectorAll("[data-wa-dr]").forEach((btn) => btn.addEventListener("click", async () => {
     const raw = state.dailyReports[parseInt(btn.dataset.waDr, 10)];
-    if (raw) openWhatsAppWithText(buildDailyReportWaText(raw));
+    if (!raw) return;
+    btn.disabled = true;
+    await sendWhatsAppViaFonnte(buildDailyReportWaText(raw));
+    btn.disabled = false;
   }));
+
   body.querySelectorAll("[data-edit-dr]").forEach((btn) => btn.addEventListener("click", () => openDailyReportModal(parseInt(btn.dataset.editDr, 10))));
   body.querySelectorAll("[data-del-dr]").forEach((btn) => btn.addEventListener("click", () => openDeleteReportModal(parseInt(btn.dataset.delDr, 10))));
 }
@@ -9612,7 +9654,11 @@ function setupEvents() {
     modal.classList.remove("open");
     refreshAllCalculatedViews();
 
-    if (sendToWa) {
+        if (sendToWa || (!isEdit && FONNTE_CONFIG.autoSendOnSave)) {
+      const waText = buildDailyReportWaText(payloadReport);
+      await sendWhatsAppViaFonnte(waText);
+    }
+
       openWhatsAppWithText(buildDailyReportWaText(payloadReport));
     }
   };
