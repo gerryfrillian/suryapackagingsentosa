@@ -726,18 +726,21 @@ function isPageUnlocked(pageId) {
   if (!dept) return true;
   return currentUserRole === dept;
 }
-
 function updateLockIcons() {
   PROTECTED_PAGES.forEach((pageId) => {
     const el = document.getElementById("lock-" + pageId);
-    if (!el) return;
     const unlocked = isPageUnlocked(pageId);
+    const navBtn = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+    if (navBtn) navBtn.classList.toggle("is-restricted", !unlocked);
+    if (!el) return;
     el.textContent = "";
     el.classList.toggle("is-unlocked", unlocked);
     el.classList.toggle("is-locked", !unlocked);
     el.title = unlocked ? "Akses Terbuka" : "Akses Terbatas";
   });
 }
+
+
 
 function applyRolePermissions(role) {
   currentUserRole = role;
@@ -9411,7 +9414,7 @@ function setupEvents() {
   document.getElementById("closeSidebar").addEventListener("click", () => document.getElementById("sidebar").classList.remove("open"));
   document.getElementById("globalLangSwitch").addEventListener("change", (e) => { state.lang = e.target.value; refreshAllCalculatedViews(); scheduleSaveConfigToFirebase("Language", false, "public"); });
   const setActiveLayer = (nl) => { state.activeLayerKey = nl; syncStaticInputsFromState(); refreshAllCalculatedViews(); scheduleSaveConfigToFirebase("Active Layer", false, "public"); };
-  document.getElementById("globalLayerSwitch").addEventListener("change", (e) => setActiveLayer(e.target.value));
+  document.getElementById("globalLayerSwitch")?.addEventListener("change", (e) => setActiveLayer(e.target.value));
   document.getElementById("simLayerToggle3L")?.addEventListener("click", () => setActiveLayer("3L"));
   document.getElementById("simLayerToggle5L")?.addEventListener("click", () => setActiveLayer("5L"));
 
