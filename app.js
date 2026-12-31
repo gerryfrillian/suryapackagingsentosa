@@ -9477,6 +9477,22 @@ function setupEvents() {
 
     const tb = validateOperatorTimeBalance();
     if (!tb.valid) {
+           const kStartVal = parseFloat(document.getElementById("mrKwhStart")?.value) || 0;
+    const kEndRawCheck = document.getElementById("mrKwhEnd")?.value ?? "";
+    if (kEndRawCheck !== "") {
+      const kEndVal = parseFloat(kEndRawCheck);
+      if (!Number.isFinite(kEndVal) || kEndVal < kStartVal) {
+        showToast(
+          "error",
+          "Input kWh Meter Tidak Valid!",
+          `kWh Akhir (${fmtNum(kEndVal, 1)}) tidak boleh lebih kecil dari kWh laporan sebelumnya (${fmtNum(kStartVal, 1)}). Periksa kembali angka meteran.`,
+          7000
+        );
+        document.getElementById("mrKwhEnd")?.focus();
+        return;
+      }
+    }
+
       showToast(
         "error",
         "Jumlah Menit Jam Kerja Belum Klop!",
