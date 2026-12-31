@@ -1,8 +1,8 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — MANUFACTURING EXECUTIVE SYSTEM (MES)
    >>> BAGIAN 1 / 5 <<<
+   - LOGIN WAJIB DI LINK UTAMA, LANGSUNG MASUK TANPA PASSWORD DI ?mode=operator
    - ZERO C6 ARCHITECTURE (C4 + mLLDPE + CLING + FILLER ONLY)
-   - OPEN DAILY REPORT ACCESS FOR OPERATORS (NO LOGIN REQUIRED)
    - EFFECTIVE-DATE PRICE SNAPSHOTS (HISTORICAL COSTING)
    - EMPIRICAL kWh REAL ENGINE (NO SPEED/AMPERE THEORY)
    - SEPARATED CUSTOMER MARGIN (ADMIN) & CUSTOMER ADDRESS (PPIC -> SJ FG)
@@ -81,7 +81,7 @@ if (typeof firebase !== "undefined") {
 }
 
 /* ============================================================================
-   CONSTANTS, AUDIO BEEP, SANITIZERS & TOAST NOTIFICATIONS
+   CONSTANTS, URL MODE CHECK, AUDIO BEEP, SANITIZERS & CLEAN TOAST
 ============================================================================ */
 const FIREBASE_WRITE_TIMEOUT_MS = 15000;
 const MAX_LINE_SPEED_MPM = 150;
@@ -89,6 +89,16 @@ const FIRESTORE_BATCH_LIMIT = 400;
 const WORK_DAYS_MONTH = 26;
 const MKT_CAPACITY_FACTOR = 0.70;
 const MKT_WASTE_RATE = 0.05;
+
+function isDirectOperatorUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search || "");
+    const m = (params.get("mode") || params.get("form") || "").toLowerCase();
+    return m === "operator" || m === "produksi" || m === "daily-report";
+  } catch (_) {
+    return false;
+  }
+}
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -142,7 +152,13 @@ function ensureToastUI() {
       .sps-toast.success { border-left-color: #0f766e; background: #f6fdfb; }
       .sps-toast.error { border-left-color: #b91c1c; background: #fff5f5; }
       .sps-toast.warning { border-left-color: #b45309; background: #fffbeb; }
-      .sps-toast-icon { font-size: 16px; line-height: 1.3; flex-shrink: 0; }
+      .sps-toast-dot {
+        width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex-shrink: 0;
+        background: #7a1c35;
+      }
+      .sps-toast.success .sps-toast-dot { background: #0f766e; }
+      .sps-toast.error .sps-toast-dot { background: #b91c1c; }
+      .sps-toast.warning .sps-toast-dot { background: #b45309; }
       .sps-toast-body { flex: 1; min-width: 0; }
       .sps-toast-title { font-size: 13px; font-weight: 800; color: #2b0913; line-height: 1.3; }
       .sps-toast.success .sps-toast-title { color: #0f766e; }
@@ -168,7 +184,6 @@ function ensureToastUI() {
 
 function showToast(type, title, message, durationMs = null) {
   const container = ensureToastUI();
-  const icons = { success: "✅", error: "❌", warning: "⚠️" };
   const now = new Date();
   const pad = (n) => String(n).padStart(2, "0");
   const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
@@ -176,7 +191,7 @@ function showToast(type, title, message, durationMs = null) {
   const toast = document.createElement("div");
   toast.className = `sps-toast ${type}`;
   toast.innerHTML = `
-    <div class="sps-toast-icon">${icons[type] || "ℹ️"}</div>
+    <span class="sps-toast-dot"></span>
     <div class="sps-toast-body">
       <div class="sps-toast-title"></div>
       <div class="sps-toast-msg"></div>
@@ -319,13 +334,13 @@ function calcShiftDurationMinutes(timeStart, timeEnd) {
 }
 
 /* ============================================================================
-   FULL BILINGUAL DICTIONARY (EN / ID)
+   FULL BILINGUAL DICTIONARY (EN / ID — CLEAN CORPORATE, NO EMOJIS)
 ============================================================================ */
 const I18N = {
   en: {
     auth_sub: "Manufacturing Executive System — Restricted Access",
     auth_email: "Internal Email", auth_pwd: "Password",
-    auth_btn: "🔒 Sign In to MES",
+    auth_btn: "Sign In to MES",
     auth_footer: "Restricted access for internal team of PT. Surya Packaging Sentosa.",
     btn_logout: "Logout",
     opt_active_3l: "Active: 3 Layer (ABC)", opt_active_5l: "Active: 5 Layer (CABAC)",
@@ -352,17 +367,17 @@ const I18N = {
     menu_maint_dept: "Maintenance Dept", nav_maint_bbk: "BBK & Monthly Expense", nav_maint_sched: "Downtime & Schedule PM",
     menu_qc_dept: "QC Dept", nav_qc_home: "QC Overview",
 
-    btn_full_excel: "📊 Full Excel Report", btn_dl_excel: "Download Excel", btn_upload_excel: "Upload Excel",
-    btn_template: "Template", btn_tpl_xls: "Template Excel", btn_tpl_txt: "Template .TXT", btn_up_txt: "📄 Upload .TXT",
+    btn_full_excel: "Full Excel Report", btn_dl_excel: "Download Excel", btn_upload_excel: "Upload Excel",
+    btn_template: "Template", btn_tpl_xls: "Template Excel", btn_tpl_txt: "Template .TXT", btn_up_txt: "Upload .TXT",
     btn_today: "Today", btn_close: "Close", btn_save: "Save",
     btn_check_wt: "Check Waste Theory", btn_manage_margin: "Set Customer Margin",
-    btn_set_pln: "⚙ Set PLN Rate & Costs", btn_view_tk: "View Capacity Target →",
-    btn_add_cm: "+ Add Customer Margin", btn_add_ind: "+ Add Indirect Cost", btn_categories: "⚙ Categories", btn_add_log: "+ Add Shift Log",
+    btn_set_pln: "Set PLN Rate & Costs", btn_view_tk: "View Capacity Target",
+    btn_add_cm: "+ Add Customer Margin", btn_add_ind: "+ Add Indirect Cost", btn_categories: "Categories", btn_add_log: "+ Add Shift Log",
     btn_add_po: "+ New PO / JO", btn_add_jo: "+ Add Manual JO",
-    btn_view_table: "📋 Schedule Table", btn_view_cal: "🗓️ Calendar (S1–S3)",
+    btn_view_table: "Schedule Table", btn_view_cal: "Calendar (S1–S3)",
     btn_add_wt: "+ Input WIP & Bon Material", btn_add_bbm_rm: "+ Add BBM RM", btn_add_bbk_rm: "+ Add BBK RM",
     btn_add_rm: "+ Add RM Item", btn_add_bbm_aux: "+ Add BBM Supporting", btn_add_bbk_aux: "+ Add BBK Supporting",
-    btn_add_aux: "+ Add Supporting Item", btn_add_sj: "📷 + Create SJ FG (Scan Barcode)",
+    btn_add_aux: "+ Add Supporting Item", btn_add_sj: "+ Create SJ FG (Scan Barcode)",
     btn_add_fg: "+ Add FG Stock", btn_add_bbm_tech: "+ Add BBM Tech", btn_add_bbk_tech: "+ Add BBK Tech",
     btn_add_tech: "+ Add Sparepart", btn_add_bbk: "+ Add BBK", btn_add_pm: "+ Add Maintenance Schedule",
     btn_save_sj: "Save SJ FG", btn_save_po: "Save PO & Sync PPIC", btn_save_sched: "Save Production Schedule",
@@ -421,7 +436,7 @@ const I18N = {
 
     pwd_enter: "Enter Your Firebase Login Password", pwd_err: "Firebase password verification failed!",
     cancel: "Cancel", unlock: "Verify & Unlock",
-    save_dr: "💾 Save Only", add_log_title: "Operator Shift Production Report Form",
+    save_dr: "Save Only", add_log_title: "Operator Shift Production Report Form",
     mjo_modal_title: "New Purchase Order (PO) / JO Marketing", jo_modal_title: "Schedule Production / Job Order (PPIC)",
     wt_modal_title: "Input WIP & Actual BBK vs FG ACC PPIC (Waste Theory)",
     sj_modal_title: "Create SJ FG (Auto-Scan & Print NCR 3-Ply)",
@@ -437,9 +452,9 @@ const I18N = {
     th_doc_no: "BBM No.", th_bbk_no: "BBK No."
   },
   id: {
-    auth_sub: "Manufacturing Executive System — Akses Terbatas",
+    auth_sub: "Manufacturing Executive System — Akses Internal",
     auth_email: "Email Internal", auth_pwd: "Kata Sandi",
-    auth_btn: "🔒 Masuk ke MES",
+    auth_btn: "Masuk ke MES",
     auth_footer: "Akses terbatas untuk tim internal PT. Surya Packaging Sentosa.",
     btn_logout: "Keluar",
     opt_active_3l: "Aktif: 3 Layer (ABC)", opt_active_5l: "Aktif: 5 Layer (CABAC)",
@@ -466,17 +481,17 @@ const I18N = {
     menu_maint_dept: "Dept Maintenance", nav_maint_bbk: "BBK & Biaya Bulanan", nav_maint_sched: "Downtime & Jadwal PM",
     menu_qc_dept: "Dept QC", nav_qc_home: "Ringkasan QC",
 
-    btn_full_excel: "📊 Unduh Laporan Lengkap", btn_dl_excel: "Unduh Excel", btn_upload_excel: "Upload Excel",
-    btn_template: "Template", btn_tpl_xls: "Template Excel", btn_tpl_txt: "Template .TXT", btn_up_txt: "📄 Upload .TXT",
+    btn_full_excel: "Unduh Laporan Lengkap", btn_dl_excel: "Unduh Excel", btn_upload_excel: "Upload Excel",
+    btn_template: "Template", btn_tpl_xls: "Template Excel", btn_tpl_txt: "Template .TXT", btn_up_txt: "Upload .TXT",
     btn_today: "Hari Ini", btn_close: "Tutup", btn_save: "Simpan",
     btn_check_wt: "Cek Waste Theory", btn_manage_margin: "Atur Customer Margin",
-    btn_set_pln: "⚙ Atur Tarif PLN & Harga", btn_view_tk: "Lihat Target Kapasitas →",
-    btn_add_cm: "+ Tambah Margin Customer", btn_add_ind: "+ Tambah Biaya Indirect", btn_categories: "⚙ Kategori", btn_add_log: "+ Tambah Log Shift",
+    btn_set_pln: "Atur Tarif PLN & Harga", btn_view_tk: "Lihat Target Kapasitas",
+    btn_add_cm: "+ Tambah Margin Customer", btn_add_ind: "+ Tambah Biaya Indirect", btn_categories: "Kategori", btn_add_log: "+ Tambah Log Shift",
     btn_add_po: "+ Input PO / JO Baru", btn_add_jo: "+ Tambah JO Manual",
-    btn_view_table: "📋 Tabel Jadwal", btn_view_cal: "🗓️ Kalender (S1–S3)",
+    btn_view_table: "Tabel Jadwal", btn_view_cal: "Kalender (S1–S3)",
     btn_add_wt: "+ Input WIP & Bon Material", btn_add_bbm_rm: "+ Tambah BBM RM", btn_add_bbk_rm: "+ Tambah BBK RM",
     btn_add_rm: "+ Tambah Item RM", btn_add_bbm_aux: "+ Tambah BBM Pembantu", btn_add_bbk_aux: "+ Tambah BBK Pembantu",
-    btn_add_aux: "+ Tambah Bahan Pembantu", btn_add_sj: "📷 + Buat SJ FG (Scan Barcode)",
+    btn_add_aux: "+ Tambah Bahan Pembantu", btn_add_sj: "+ Buat SJ FG (Scan Barcode)",
     btn_add_fg: "+ Tambah Stok FG", btn_add_bbm_tech: "+ Tambah BBM Gutek", btn_add_bbk_tech: "+ Tambah BBK Gutek",
     btn_add_tech: "+ Tambah Sparepart", btn_add_bbk: "+ Tambah BBK", btn_add_pm: "+ Tambah Jadwal PM",
     btn_save_sj: "Simpan SJ FG", btn_save_po: "Simpan PO & Sinkron PPIC", btn_save_sched: "Simpan Jadwal Produksi",
@@ -535,7 +550,7 @@ const I18N = {
 
     pwd_enter: "Masukkan Password Login Firebase Anda", pwd_err: "Password Firebase salah!",
     cancel: "Batal", unlock: "Verifikasi & Buka",
-    save_dr: "💾 Simpan Saja", add_log_title: "Form Input Laporan Produksi Shift (Operator)",
+    save_dr: "Simpan Saja", add_log_title: "Form Input Laporan Produksi Shift (Operator)",
     mjo_modal_title: "Input Purchase Order (PO) / JO Marketing", jo_modal_title: "Atur Jadwal Produksi / Job Order (PPIC)",
     wt_modal_title: "Input WIP & Actual BBK vs FG ACC PPIC (Waste Theory)",
     sj_modal_title: "Buat Surat Jalan FG (Auto-Scan & Print NCR 3 Lapis)",
@@ -571,7 +586,7 @@ const PAGE_META_I18N = {
     "page-target-kapasitas": ["Capacity Target", "Read-Only Unified Capacity Target Catalog Filtered per Machine Line & Product"],
     "page-simulasi": ["Formulation Simulation 3L & 5L + Bon Material", "C4 + mLLDPE + Cling + Filler Formulation, Bon Calculator & QC Prediction"],
     "page-database-qc": ["Formula Catalog (HG / MG / EC)", "Industrial Cast Stretch Film Database (C4 + mLLDPE + Cling + Filler — Zero C6)"],
-    "page-daily-report": ["Daily Production & Capacity Report", "Open Operator Web Form, Time-Balance Validation, WhatsApp Auto-Send & End kWh"],
+    "page-daily-report": ["Daily Production & Capacity Report", "Operator Shift Input, Time-Balance Validation, WhatsApp Auto-Send & End kWh"],
     "page-spec-machine": ["Spec Machine", "Machine Specifications Filtered per Production Line (Line 1 – Line 4)"],
     "page-mkt-jo": ["Marketing — JO Marketing", "PO Basis (Length/Gross), Manual FG Allocation, Status to PPIC & Canceled PO Archive"],
     "page-mkt-calc": ["Marketing — Marketing Calculator", "Server-Secured Selling Price Range (Proportional Labor • 70% Speed • 5% Waste)"],
@@ -607,7 +622,7 @@ const PAGE_META_I18N = {
     "page-target-kapasitas": ["Target Kapasitas", "Katalog Output Target Kapasitas Gabungan per Line Mesin & Produk (Read-Only)"],
     "page-simulasi": ["Simulasi Formulasi 3L & 5L + Kalkulator Bon", "Formulasi C4 + mLLDPE + Cling + Filler (Tanpa C6), Hitung Bon Resin/Core/Karton & QC"],
     "page-database-qc": ["Katalog Formula (Hand / Machine / Economy)", "Database Formula Cast Stretch Film Industri (C4 + mLLDPE + Cling + Filler — Tanpa C6)"],
-    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Akses Langsung Operator Tanpa Login, Validasi Jam Kerja, Kirim WhatsApp & kWh Akhir"],
+    "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Form Shift Operator, Validasi Jam Kerja, Kirim WhatsApp & Meteran kWh Akhir"],
     "page-spec-machine": ["Spek Mesin", "Spesifikasi Teknis Mesin Difilter per Line Produksi (Line 1 – Line 4)"],
     "page-mkt-jo": ["Marketing — JO Marketing", "Basis Order (Panjang/Gross), Alokasi FG Manual, Status to PPIC & Arsip Canceled PO"],
     "page-mkt-calc": ["Marketing — Kalkulator Marketing", "Range Harga Jual Aman dari Indeks Direktur (Direct Labor Proporsional • Speed 70% • Waste 5%)"],
@@ -633,7 +648,7 @@ const PAGE_META_I18N = {
 };
 
 /* ============================================================================
-   ROLE ACCESS CONTROL — DAILY REPORT OPEN FOR OPERATORS (GUEST)
+   ROLE ACCESS CONTROL — MANDATORY LOGIN ON MAIN URL, OPEN ONLY ON ?mode=operator
 ============================================================================ */
 const USER_ROLE_MAP = {
   "gerryfrillian@sps.com": "ADMIN",
@@ -658,7 +673,7 @@ const DEPT_LABELS = {
   PPIC: "PPIC Dept",
   QC: "QC Dept",
   MAINTENANCE: "Maintenance Dept",
-  GUEST: "Operator (Laporan Harian)"
+  GUEST: "Operator (Form Produksi)"
 };
 
 const PAGE_DEPARTMENT_MAP = {
@@ -704,7 +719,8 @@ function getRoleForEmail(email) {
 }
 
 function isPageUnlocked(pageId) {
-  if (pageId === "page-home" || pageId === "page-daily-report") return true;
+  if (pageId === "page-home") return true;
+  if (pageId === "page-daily-report" && (isDirectOperatorMode || currentUserRole === "GUEST")) return true;
   if (currentUserRole === "ADMIN") return true;
   const dept = PAGE_DEPARTMENT_MAP[pageId];
   if (!dept) return true;
@@ -714,7 +730,12 @@ function isPageUnlocked(pageId) {
 function updateLockIcons() {
   PROTECTED_PAGES.forEach((pageId) => {
     const el = document.getElementById("lock-" + pageId);
-    if (el) el.textContent = isPageUnlocked(pageId) ? "🔓" : "🔒";
+    if (!el) return;
+    const unlocked = isPageUnlocked(pageId);
+    el.textContent = "";
+    el.classList.toggle("is-unlocked", unlocked);
+    el.classList.toggle("is-locked", !unlocked);
+    el.title = unlocked ? "Akses Terbuka" : "Akses Terbatas";
   });
 }
 
@@ -733,9 +754,9 @@ function applyRolePermissions(role) {
 
   const logoutBtn = document.getElementById("btnAuthLogout");
   if (logoutBtn) {
-    if (role === "GUEST") {
+    if (!role || role === "GUEST") {
       logoutBtn.dataset.i18n = "";
-      logoutBtn.textContent = "🔒 Login Staff";
+      logoutBtn.textContent = "Login Staff";
     } else {
       logoutBtn.dataset.i18n = "btn_logout";
       logoutBtn.textContent = t("btn_logout", "Keluar");
@@ -745,14 +766,7 @@ function applyRolePermissions(role) {
 }
 
 function checkAndApplyDirectOperatorMode() {
-  try {
-    const params = new URLSearchParams(window.location.search || "");
-    const m = (params.get("mode") || params.get("form") || "").toLowerCase();
-    isDirectOperatorMode = m === "operator" || m === "produksi" || m === "daily-report";
-  } catch (_) {
-    isDirectOperatorMode = false;
-  }
-
+  isDirectOperatorMode = isDirectOperatorUrl();
   const bar = document.getElementById("operatorDirectBar");
   if (isDirectOperatorMode) {
     document.body.classList.add("operator-direct-mode");
@@ -783,12 +797,6 @@ function initFirebaseAuth() {
     return;
   }
 
-  overlay?.addEventListener("click", (e) => {
-    if (e.target === overlay && (!currentUserRole || currentUserRole === "GUEST")) {
-      overlay.classList.add("hidden");
-    }
-  });
-
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     errEl.style.display = "none";
@@ -806,7 +814,7 @@ function initFirebaseAuth() {
       errEl.style.display = "block";
     } finally {
       loginBtn.disabled = false;
-      loginBtn.textContent = t("auth_btn", "🔒 Masuk ke MES");
+      loginBtn.textContent = t("auth_btn", "Masuk ke MES");
     }
   });
 
@@ -841,21 +849,33 @@ function initFirebaseAuth() {
         firebaseSyncedRole = role;
         initFirebaseSync();
       }
-      checkAndApplyDirectOperatorMode();
-    } else {
+      if (isDirectOperatorUrl()) {
+        checkAndApplyDirectOperatorMode();
+      } else {
+        document.body.classList.remove("operator-direct-mode");
+        const bar = document.getElementById("operatorDirectBar");
+        if (bar) bar.style.display = "none";
+        openPageDirectly("page-home");
+      }
+    } else if (isDirectOperatorUrl()) {
+      // Pengecualian khusus ?mode=operator — langsung masuk tanpa password
       currentUserEmail = "";
       applyRolePermissions("GUEST");
       if (overlay) overlay.classList.add("hidden");
-      if (userBadge) userBadge.style.display = "inline-flex";
-      if (emailEl) emailEl.textContent = "Akses Operator";
-      if (roleEl) roleEl.textContent = "Laporan Harian";
-
+      if (userBadge) userBadge.style.display = "none";
       if (firebaseSyncedRole !== "GUEST") {
         firebaseSyncedRole = "GUEST";
         initFirebaseSync();
       }
       checkAndApplyDirectOperatorMode();
-      if (!isDirectOperatorMode) openPageDirectly("page-daily-report");
+    } else {
+      // Link utama — wajib login email & password
+      currentUserEmail = "";
+      currentUserRole = null;
+      applyRolePermissions(null);
+      if (userBadge) userBadge.style.display = "none";
+      if (overlay) overlay.classList.remove("hidden");
+      document.getElementById("authEmail")?.focus();
     }
   });
 }
@@ -911,7 +931,7 @@ function openPageDirectly(target) {
 
 function openReauthModal(opts) {
   pendingReauthCallback = opts || null;
-  document.getElementById("passwordModalTitle").textContent = opts?.title || "🔒 Verifikasi Akun Firebase";
+  document.getElementById("passwordModalTitle").textContent = opts?.title || "Verifikasi Akun Firebase";
   const hintEl = document.getElementById("passwordModalHint");
   if (hintEl) hintEl.textContent = opts?.hint || "Masukkan password login Firebase Anda untuk melanjutkan aksi ini.";
   const emailEl = document.getElementById("passwordAccountEmail");
@@ -945,13 +965,6 @@ function navigateToPage(target) {
     if (!currentUserRole || currentUserRole === "GUEST") {
       document.getElementById("authOverlay")?.classList.remove("hidden");
       document.getElementById("authEmail")?.focus();
-      showToast(
-        "warning",
-        state.lang === "id" ? "Perlu Login Staff" : "Staff Login Required",
-        state.lang === "id"
-          ? "Menu ini khusus tim departemen. Silakan login atau klik area luar kotak untuk kembali ke Laporan Harian."
-          : "This menu requires staff login. Click outside the login box to return to Daily Report."
-      );
       return;
     }
     const reqDept = PAGE_DEPARTMENT_MAP[resolved] || "ADMIN";
@@ -2056,7 +2069,7 @@ const state = {
 /* ============================================================================
    >>> BAGIAN 2 / 5 <<<
    - CLOCK, FORMATTERS, BILINGUAL SWITCHER & OPERATOR SPK PRIORITY QUEUE
-   - CATALOG HELPERS & 3-TIER FIRESTORE SYNC / CRUD (SIMPLE TOAST)
+   - CATALOG HELPERS & 3-TIER FIRESTORE SYNC / CRUD (SIMPLE TOAST, NO EMOJI)
    - CUSTOMER ADDRESS CRUD (PPIC) & EFFECTIVE-DATE PRICE SNAPSHOT SYNC
    - EMPIRICAL kWh REAL ENGINE & CORE CALCULATION ENGINES
 ============================================================================ */
@@ -2162,12 +2175,12 @@ function populateOperatorJobOrderDropdown(keepSelectedSpk = null) {
   mrJo.innerHTML = `<option value="">${emptyOpt}</option>` +
     ranked.map(({ jo, info, isReschedule, isExactSlot, isCarryOver }) => {
       const tag = isReschedule
-        ? `🔁 KURANG ACC (-${fmtNum(info.shortageRolls)} R)`
+        ? `KURANG ACC (-${fmtNum(info.shortageRolls)} R)`
         : isCarryOver
-          ? (isId ? "⚠️ LANJUTAN BELUM SELESAI" : "⚠️ UNFINISHED CARRY-OVER")
+          ? (isId ? "LANJUTAN BELUM SELESAI" : "UNFINISHED CARRY-OVER")
           : isExactSlot
-            ? (isId ? "⭐ JADWAL SHIFT INI" : "⭐ THIS SHIFT SCHEDULE")
-            : (!jo.isScheduled ? (isId ? "⏳ ANTREAN PPIC" : "⏳ PPIC QUEUE") : `📅 ${jo.scheduleDate} S${jo.scheduleShift}`);
+            ? (isId ? "JADWAL SHIFT INI" : "THIS SHIFT SCHEDULE")
+            : (!jo.isScheduled ? (isId ? "ANTREAN PPIC" : "PPIC QUEUE") : `${jo.scheduleDate} S${jo.scheduleShift}`);
       const dueTxt = jo.dueDate ? ` | Due: ${jo.dueDate}` : "";
       const remLabel = isId ? "Sisa" : "Rem";
       return `<option value="${escapeHtml(jo.spk)}">[${tag}] ${escapeHtml(jo.spk)} — ${escapeHtml(jo.customer)} | ${escapeHtml(jo.product)} (${jo.micron}µm×${jo.width}mm×${jo.length}m | ${remLabel}: ${fmtNum(info.shortageRolls)} Roll${dueTxt})</option>`;
@@ -2182,17 +2195,17 @@ function populateOperatorJobOrderDropdown(keepSelectedSpk = null) {
     const exactList = ranked.filter((x) => x.isExactSlot);
     if (reschedList.length) {
       banner.style.display = "flex"; banner.className = "jo-priority-strip priority-urgent";
-      banner.innerHTML = `<span>🔁 <strong>${reschedList.length} Order Kurang ACC PPIC (Reschedule):</strong> ${escapeHtml(reschedList[0].jo.spk)} (Kurang ${fmtNum(reschedList[0].info.shortageRolls)} Roll dari Target ${fmtNum(reschedList[0].jo.qtyRolls)} Roll)</span><span>Wajib diproduksi ulang hingga ACC penuh</span>`;
+      banner.innerHTML = `<span><strong>${reschedList.length} Order Kurang ACC PPIC (Reschedule):</strong> ${escapeHtml(reschedList[0].jo.spk)} (Kurang ${fmtNum(reschedList[0].info.shortageRolls)} Roll dari Target ${fmtNum(reschedList[0].jo.qtyRolls)} Roll)</span><span>Wajib diproduksi ulang hingga ACC penuh</span>`;
     } else if (carryList.length) {
       banner.style.display = "flex"; banner.className = "jo-priority-strip priority-urgent";
       banner.innerHTML = isId
-        ? `<span>⚠️ <strong>${carryList.length} Order Sebelumnya Belum Selesai:</strong> ${escapeHtml(carryList[0].jo.spk)} (Sisa ${fmtNum(carryList[0].info.shortageRolls)} Roll)</span><span>Harap selesaikan dahulu sebelum ganti order baru</span>`
-        : `<span>⚠️ <strong>${carryList.length} Unfinished Previous Order:</strong> ${escapeHtml(carryList[0].jo.spk)} (Rem: ${fmtNum(carryList[0].info.shortageRolls)} Rolls)</span><span>Please complete prior order before switching</span>`;
+        ? `<span><strong>${carryList.length} Order Sebelumnya Belum Selesai:</strong> ${escapeHtml(carryList[0].jo.spk)} (Sisa ${fmtNum(carryList[0].info.shortageRolls)} Roll)</span><span>Harap selesaikan dahulu sebelum ganti order baru</span>`
+        : `<span><strong>${carryList.length} Unfinished Previous Order:</strong> ${escapeHtml(carryList[0].jo.spk)} (Rem: ${fmtNum(carryList[0].info.shortageRolls)} Rolls)</span><span>Please complete prior order before switching</span>`;
     } else if (exactList.length) {
       banner.style.display = "flex"; banner.className = "jo-priority-strip priority-ok";
       banner.innerHTML = isId
-        ? `<span>⭐ <strong>Jadwal PPIC Shift ${selShift} (${selDate}):</strong> ${escapeHtml(exactList[0].jo.spk)} — ${escapeHtml(exactList[0].jo.product)}</span><span>Due Kirim: ${escapeHtml(exactList[0].jo.dueDate || "—")}</span>`
-        : `<span>⭐ <strong>PPIC Shift ${selShift} Schedule (${selDate}):</strong> ${escapeHtml(exactList[0].jo.spk)} — ${escapeHtml(exactList[0].jo.product)}</span><span>Due Date: ${escapeHtml(exactList[0].jo.dueDate || "—")}</span>`;
+        ? `<span><strong>Jadwal PPIC Shift ${selShift} (${selDate}):</strong> ${escapeHtml(exactList[0].jo.spk)} — ${escapeHtml(exactList[0].jo.product)}</span><span>Due Kirim: ${escapeHtml(exactList[0].jo.dueDate || "—")}</span>`
+        : `<span><strong>PPIC Shift ${selShift} Schedule (${selDate}):</strong> ${escapeHtml(exactList[0].jo.spk)} — ${escapeHtml(exactList[0].jo.product)}</span><span>Due Date: ${escapeHtml(exactList[0].jo.dueDate || "—")}</span>`;
     } else banner.style.display = "none";
   }
 }
@@ -2777,7 +2790,7 @@ async function batchSaveCustomerMarginsToFirebase(cmList) {
   } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
-/* NEW: PPIC CUSTOMER ADDRESS CRUD */
+/* PPIC CUSTOMER ADDRESS CRUD */
 async function saveCustomerAddressToFirebase(caObj, oldId = null) {
   const norm = normalizeCustomerAddress(caObj), label = `Alamat Customer "${norm.customer}"`;
   const oldObj = oldId ? state.customerAddressesList.find((c) => c.id === oldId) : null;
@@ -3324,7 +3337,7 @@ async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
         updatedAt: nowTs
       });
       state.ppicJobOrders[joIdx] = updatedJo;
-      shortageMsg = `Selisih ${fmtNum(postInfo.shortageRolls)} Roll otomatis masuk antrean RESCHEDULE di PPIC Planning!`;
+      shortageMsg = `Selisih ${fmtNum(postInfo.shortageRolls)} Roll otomatis masuk antrean RESCHEDULE di PPIC Planning.`;
     } else if (postInfo.shortageRolls <= 0 && jo.rescheduleRequestedAt) {
       updatedJo = normalizeJobOrder({ ...jo, rescheduleRequestedAt: null, updatedAt: nowTs });
       state.ppicJobOrders[joIdx] = updatedJo;
@@ -3346,7 +3359,7 @@ async function updateDailyReportAccInFirebase(reportDocId, accQty, drRow) {
     await Promise.all(ops);
     await autoSyncWasteTheoryFromActuals([drRow.spk], true);
     setSyncStatus("Firestore Synced");
-    if (shortageMsg) showToast("warning", `ACC Disimpan — Perlu Reschedule`, shortageMsg, 6500);
+    if (shortageMsg) showToast("warning", "ACC Disimpan — Perlu Reschedule", shortageMsg, 6500);
     else notifySaveSuccess(label);
     return true;
   } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
@@ -3784,7 +3797,7 @@ async function initFirebaseSync() {
     }
 
     setSyncStatus("Firestore Synced");
-    // Notifikasi ringkas sesuai permintaan: hanya Firestore Terhubung + Login sebagai apa
+    // Notifikasi simpel: hanya Firestore Terhubung + Login sebagai apa
     showToast(
       "success",
       state.lang === "id" ? "Firestore Terhubung" : "Firestore Connected",
@@ -4472,6 +4485,9 @@ function computeMarketingCalc() {
    - EXECUTIVE CONVERSION COST & PRODUCTION COST (EFFECTIVE-DATE PRICE HISTORY)
 ============================================================================ */
 function renderSidebarTonnage() {
+  const lblToday = document.getElementById("sidebarTonTodayLabel"), valToday = document.getElementById("sidebarTonToday");
+  const lblMtd = document.getElementById("sidebarTonMtdLabel"), valMtd = document.getElementById("sidebarTonMtd");
+  if (!lblToday && !valToday && !lblMtd && !valMtd) return;
   const now = new Date();
   const pad = (n) => String(n).padStart(2, "0");
   const yyyy = now.getFullYear(), mm = pad(now.getMonth() + 1), dd = pad(now.getDate()), dayNum = now.getDate();
@@ -4488,8 +4504,6 @@ function renderSidebarTonnage() {
     if (r.date >= monthStartStr && r.date <= todayStr) mtdNettKg += nettKg;
   });
 
-  const lblToday = document.getElementById("sidebarTonTodayLabel"), valToday = document.getElementById("sidebarTonToday");
-  const lblMtd = document.getElementById("sidebarTonMtdLabel"), valMtd = document.getElementById("sidebarTonMtd");
   if (lblToday) lblToday.textContent = state.lang === "id" ? `Hari Ini (${dayNum} ${monthLabel})` : `Today (${dayNum} ${monthLabel})`;
   if (valToday) valToday.textContent = `${fmtNum(todayNettKg / 1000, 2)} Ton`;
   if (lblMtd) lblMtd.textContent = state.lang === "id" ? `Akumulasi (1–${dayNum} ${monthLabel})` : `MTD (1–${dayNum} ${monthLabel})`;
@@ -4594,7 +4608,6 @@ function renderElectricityCostPage() {
   setText("elecKpiKwhHr", `${fmtNum(d.avgKwhPerHr, 1)} kWh/${isId ? "Jam" : "Hr"}`);
   setText("elecKpiKwhHrSub", `Total Runtime: ${fmtNum(d.totRunHr, 1)} ${isId ? "Jam" : "Hrs"} (${d.logs.length} Logs)`);
 
-  // 1. Empirical Summary by Micron (µm)
   const mBody = document.getElementById("elecMicronBody"), mFoot = document.getElementById("elecMicronFoot");
   if (mBody) {
     mBody.innerHTML = !d.micronRows.length
@@ -4632,7 +4645,6 @@ function renderElectricityCostPage() {
     </tr>`;
   }
 
-  // 2. Empirical Summary by Product & Micron
   const pBody = document.getElementById("elecProductBody"), pFoot = document.getElementById("elecProductFoot");
   if (pBody) {
     pBody.innerHTML = !d.productRows.length
@@ -4664,7 +4676,6 @@ function renderElectricityCostPage() {
     </tr>`;
   }
 
-  // 3. Detailed Daily Log Table
   const q = (document.getElementById("elecLogSearch")?.value || "").trim().toLowerCase();
   const visLogs = d.logs.filter((l) => !q || l.spk.toLowerCase().includes(q) || l.product.toLowerCase().includes(q) || l.date.toLowerCase().includes(q) || l.line.toLowerCase().includes(q));
   const lBody = document.getElementById("elecLogBody"), lFoot = document.getElementById("elecLogFoot");
@@ -5096,8 +5107,8 @@ function renderSimBonMaterialCard() {
     let stHtml = `<span class="pill pill-neutral">Tidak Dipakai (0%)</span>`;
     if (!isUnused) {
       stHtml = row.enough
-        ? `<span class="pill pill-success">✓ CUKUP (Sisa ${fmtNum(diff, dec)} ${row.unit})</span>`
-        : `<span class="pill pill-danger">⚠️ KURANG ${fmtNum(Math.abs(diff), dec)} ${row.unit}</span>`;
+        ? `<span class="pill pill-success">CUKUP (Sisa ${fmtNum(diff, dec)} ${row.unit})</span>`
+        : `<span class="pill pill-danger">KURANG ${fmtNum(Math.abs(diff), dec)} ${row.unit}</span>`;
     }
     return `<tr class="${!isUnused && !row.enough ? "row-low-stock" : ""}">
       <td><strong>${escapeHtml(row.name)}</strong></td>
@@ -5157,7 +5168,6 @@ function updateSimTechnicalOutputs() {
   const wasteRate = drCtx.drWastePct, resinWithWasteFactor = wasteRate < 0.99 ? 1 / (1 - wasteRate) : 1;
   const resinPerBatchKg = batchKg * resinWithWasteFactor, wastePerBatchKg = Math.max(0, resinPerBatchKg - batchKg);
 
-  // Empirical energy based on operator real kWh meter by micron
   const emp = getEmpiricalKwhPerKgForMicron(formObj.thickness, drCtx.empStats);
   const kwhPerKg = emp.kwhPerKg;
   const kwhPerTon = kwhPerKg * 1000;
@@ -5332,7 +5342,7 @@ function renderFormulationSimulationPage() {
           </div>
           <div class="toolbar-actions">
             <span class="pill ${compOk ? "pill-success" : "pill-danger"}" id="formCompPill_${layerKey}">${compOk ? "VALID COMPOSITION (100%)" : "CHECK ≠ 100%"}</span>
-            ${!isEditing ? `<button type="button" class="btn-ghost" id="btnModif_${layerKey}">✏️ Modify</button>` : `<button type="button" class="btn-primary" id="btnSaveModif_${layerKey}">💾 Save to Catalog</button><button type="button" class="btn-ghost" id="btnCancelModif_${layerKey}">Cancel</button>`}
+            ${!isEditing ? `<button type="button" class="btn-ghost" id="btnModif_${layerKey}">Modify</button>` : `<button type="button" class="btn-primary" id="btnSaveModif_${layerKey}">Save to Catalog</button><button type="button" class="btn-ghost" id="btnCancelModif_${layerKey}">Cancel</button>`}
           </div>
         </div>
         <div class="table-wrap">
@@ -5469,11 +5479,11 @@ function computeMktJoLiveTracking(mjo) {
   let isCompleted = false, isReadyKirim = false;
 
   if (norm.qtyRolls > 0 && shippedRolls >= norm.qtyRolls) {
-    statusBarang = isId ? "✓ PO Selesai" : "✓ PO Completed"; statusBarangCls = "pill-success"; isCompleted = true;
+    statusBarang = isId ? "PO Selesai" : "PO Completed"; statusBarangCls = "pill-success"; isCompleted = true;
   } else if (shippedRolls > 0) {
     statusBarang = isId ? `Terkirim ${fmtNum(shippedRolls)} / ${fmtNum(norm.qtyRolls)} Roll` : `Shipped ${fmtNum(shippedRolls)} / ${fmtNum(norm.qtyRolls)} Rolls`; statusBarangCls = "pill-info";
   } else if (ppicInfo?.status === "RESCHEDULE") {
-    statusBarang = isId ? `⚠️ Kurang ACC ${fmtNum(ppicInfo.shortageRolls)} R (ACC ${fmtNum(accProdRolls)}/${fmtNum(norm.needProdRolls)})` : `⚠️ Shortage ${fmtNum(ppicInfo.shortageRolls)} R (ACC ${fmtNum(accProdRolls)}/${fmtNum(norm.needProdRolls)})`; statusBarangCls = "pill-danger";
+    statusBarang = isId ? `Kurang ACC ${fmtNum(ppicInfo.shortageRolls)} R (ACC ${fmtNum(accProdRolls)}/${fmtNum(norm.needProdRolls)})` : `Shortage ${fmtNum(ppicInfo.shortageRolls)} R (ACC ${fmtNum(accProdRolls)}/${fmtNum(norm.needProdRolls)})`; statusBarangCls = "pill-danger";
   } else if (norm.needProdRolls === 0 || (norm.qtyRolls > 0 && totalReadyForOrder >= norm.qtyRolls)) {
     statusBarang = isId ? "Ready Kirim" : "Ready to Ship"; statusBarangCls = "pill-success"; isReadyKirim = true;
   } else if (ppicJo && ppicJo.isScheduled && ppicJo.scheduleDate) {
@@ -5621,9 +5631,9 @@ function updateMktJoFgCheckPreview(autoSuggestAlloc = false) {
   }
   if (actEl) {
     if (qtyOrdered === 0) { actEl.textContent = isId ? "Masukkan Qty Order (Rolls)" : "Enter Order Qty"; actEl.className = "text-muted"; }
-    else if (needProd === 0) { actEl.textContent = isId ? `✓ READY STOCK (${fmtNum(usedFg)} Roll)` : `✓ READY STOCK (${fmtNum(usedFg)} Rolls)`; actEl.className = "text-success"; }
-    else if (usedFg > 0) { actEl.textContent = isId ? `⚠ PARTIAL — SENT TO PPIC (FG ${fmtNum(usedFg)} → Prod ${fmtNum(needProd)} R)` : `⚠ PARTIAL — SENT TO PPIC (FG ${fmtNum(usedFg)} → Prod ${fmtNum(needProd)} R)`; actEl.className = "text-warning"; }
-    else { actEl.textContent = isId ? `→ FULL — SENT TO PPIC (Produksi Penuh ${fmtNum(needProd)} Roll)` : `→ FULL — SENT TO PPIC (Full Prod ${fmtNum(needProd)} Rolls)`; actEl.className = "text-info"; }
+    else if (needProd === 0) { actEl.textContent = isId ? `READY STOCK (${fmtNum(usedFg)} Roll)` : `READY STOCK (${fmtNum(usedFg)} Rolls)`; actEl.className = "text-success"; }
+    else if (usedFg > 0) { actEl.textContent = isId ? `PARTIAL — SENT TO PPIC (FG ${fmtNum(usedFg)} -> Prod ${fmtNum(needProd)} R)` : `PARTIAL — SENT TO PPIC (FG ${fmtNum(usedFg)} -> Prod ${fmtNum(needProd)} R)`; actEl.className = "text-warning"; }
+    else { actEl.textContent = isId ? `FULL — SENT TO PPIC (Produksi Penuh ${fmtNum(needProd)} Roll)` : `FULL — SENT TO PPIC (Full Prod ${fmtNum(needProd)} Rolls)`; actEl.className = "text-info"; }
   }
 }
 
@@ -5774,7 +5784,6 @@ function computeCostReportData(scope = "EXEC") {
   let totLogs = 0, totRolls = 0, totNettKg = 0, totWasteKg = 0, totResinWaste = 0, totFohDaily = 0, totFohFixed = 0, totFoh = 0, totHpp = 0, totSales = 0, totProfit = 0, totNettProfit = 0;
 
   filteredLogs.forEach((r) => {
-    // Ambil Snapshot Harga sesuai tanggal laporan r.date!
     const snap = getCostSnapshotForDate(r.date);
     const snapPlnRate = Number(snap.plnRate) || Number(state.hpp.plnRate) || 1160;
     const fixedIndDayPool = isExec
@@ -5964,7 +5973,7 @@ function renderCostReportPage() {
    >>> BAGIAN 4 / 5 <<<
    - AUDIT TRAIL LOG (TERMASUK PRICE_SNAPSHOT)
    - EXECUTIVE: CUSTOMER MARGIN (KHUSUS MARGIN, TANPA ALAMAT)
-   - PPIC: ALAMAT CUSTOMER DATABASE (BARU — SINKRON KE SJ FG)
+   - PPIC: ALAMAT CUSTOMER DATABASE (SINKRON KE SJ FG)
    - ALL COST REFERENCE: RIWAYAT HARGA PER TANGGAL BERLAKU & POWER EMPIRIS
    - FORMULA CATALOG & OPERATOR DAILY REPORT (DEFAULT 0, TANPA SPEED, AUTO-WA)
    - PPIC PLANNING, WASTE THEORY & WAREHOUSE BBM/BBK + PRINT BON
@@ -6226,7 +6235,7 @@ function renderHppSubModules(calc) {
   const drCtx = calc.drCtx, isId = state.lang === "id";
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-  // 1. Empirical Power Table (NO SPEED/AMPERE THEORY!)
+  // 1. Empirical Power Table (NO SPEED/AMPERE THEORY)
   const emp = drCtx.empStats;
   setText("hppPowerDrSummary", `${isId ? "Acuan Empiris kWh Real" : "Empirical Real kWh Ref"}: ${emp.realLogCount} Log | Rata-rata: ${fmtNum(emp.globalKwhPerKg, 3)} kWh/kg | PLN ${fmtRp(state.hpp.plnRate)}/kWh`);
   const mpBody = document.getElementById("hppMicronPowerBody");
@@ -6459,9 +6468,9 @@ function validateOperatorTimeBalance() {
 
   if (bar) { bar.classList.toggle("is-valid", valid); bar.classList.toggle("is-invalid", !valid); }
   if (txt) {
-    if (valid) txt.textContent = `✅ Menit Klop: Runtime (${runtime}) + Lost Time & DT (${lostTotal}) = ${usedMin} mnt / Target Durasi (${tStart}–${tEnd}): ${scheduledMin} mnt`;
-    else if (diff < 0) txt.textContent = `⚠️ Belum Klop (Kurang ${Math.abs(diff)} mnt): Runtime (${runtime}) + Lost Time & DT (${lostTotal}) = ${usedMin} mnt dari target ${scheduledMin} mnt (${tStart}–${tEnd}).`;
-    else txt.textContent = `❌ Melebihi Durasi (+${diff} mnt): Runtime (${runtime}) + Lost Time & DT (${lostTotal}) = ${usedMin} mnt melebihi ${scheduledMin} mnt (${tStart}–${tEnd}).`;
+    if (valid) txt.textContent = `Menit Klop: Runtime (${runtime}) + Lost Time & DT (${lostTotal}) = ${usedMin} mnt / Target Durasi (${tStart}–${tEnd}): ${scheduledMin} mnt`;
+    else if (diff < 0) txt.textContent = `Belum Klop (Kurang ${Math.abs(diff)} mnt): Runtime (${runtime}) + Lost Time & DT (${lostTotal}) = ${usedMin} mnt dari target ${scheduledMin} mnt (${tStart}–${tEnd}).`;
+    else txt.textContent = `Melebihi Durasi (+${diff} mnt): Runtime (${runtime}) + Lost Time & DT (${lostTotal}) = ${usedMin} mnt melebihi ${scheduledMin} mnt (${tStart}–${tEnd}).`;
   }
   if (badge) {
     badge.className = `pill ${valid ? "pill-success" : "pill-danger"}`;
@@ -6603,13 +6612,13 @@ function syncOperatorKwhCalc() {
     const diff = +(eVal - sVal).toFixed(2);
     if (rEl) rEl.value = diff;
     if (hint) hint.textContent = isId
-      ? `✓ kWh Real Terhitung: ${fmtNum(diff, 1)} kWh (${fmtNum(eVal, 1)} − ${fmtNum(sVal, 1)}). Tersinkron ke Analisa Empiris Listrik.`
-      : `✓ Computed kWh Real: ${fmtNum(diff, 1)} kWh (${fmtNum(eVal, 1)} − ${fmtNum(sVal, 1)}). Synced to Empirical Electricity Cost.`;
+      ? `kWh Real Terhitung: ${fmtNum(diff, 1)} kWh (${fmtNum(eVal, 1)} − ${fmtNum(sVal, 1)}). Tersinkron ke Analisa Empiris Listrik.`
+      : `Computed kWh Real: ${fmtNum(diff, 1)} kWh (${fmtNum(eVal, 1)} − ${fmtNum(sVal, 1)}). Synced to Empirical Electricity Cost.`;
   } else {
     if (rEl) rEl.value = 0;
     if (hint) hint.textContent = isId
-      ? `⚠️ kWh Akhir (${fmtNum(eVal, 1)}) lebih kecil dari kWh laporan sebelumnya (${fmtNum(sVal, 1)}) — periksa meteran.`
-      : `⚠️ End kWh (${fmtNum(eVal, 1)}) is lower than previous report kWh (${fmtNum(sVal, 1)}) — verify meter.`;
+      ? `kWh Akhir (${fmtNum(eVal, 1)}) lebih kecil dari kWh laporan sebelumnya (${fmtNum(sVal, 1)}) — periksa meteran.`
+      : `End kWh (${fmtNum(eVal, 1)}) is lower than previous report kWh (${fmtNum(sVal, 1)}) — verify meter.`;
   }
 }
 
@@ -6664,7 +6673,6 @@ function openDailyReportModal(origIdx = null) {
     setVal("mrProblem", r.problem === "-" ? "" : r.problem);
     syncOperatorKwhCalc();
   } else {
-    // Form baru: semua angka input operator mulai dari 0 & nama kru kosong
     const today = getLocalTodayStr();
     setVal("mrDate", today); setVal("mrLine", "Line 1"); setVal("mrShift", "1");
     setVal("mrTimeStart", "07:00"); setVal("mrTimeEnd", "15:00");
@@ -6718,7 +6726,7 @@ function renderDailyReport() {
 
   const head = document.getElementById("drHead"), body = document.getElementById("drBody"); if (!head || !body) return;
   const canDelete = currentUserRole === "ADMIN" || currentUserRole === "PRODUCTION";
-  const actionCell = (idx) => `<td><div class="action-group"><button type="button" class="btn-success-ghost btn-sm" data-wa-dr="${idx}" title="Kirim Ringkasan ke Grup WhatsApp (Fonnte)">📲 WA</button><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-dr="${idx}">Modif</button>${canDelete ? `<button type="button" class="btn-danger-ghost btn-sm" data-del-dr="${idx}">Del</button>` : ""}</div></td>`;
+  const actionCell = (idx) => `<td><div class="action-group"><button type="button" class="btn-success-ghost btn-sm" data-wa-dr="${idx}" title="Kirim Ringkasan ke Grup WhatsApp (Fonnte)">WA</button><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-dr="${idx}">Modif</button>${canDelete ? `<button type="button" class="btn-danger-ghost btn-sm" data-del-dr="${idx}">Del</button>` : ""}</div></td>`;
   if (!enriched.length) { head.innerHTML = `<tr><th>${t("th_date")}</th><th>Line</th><th>Shift</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th>${t("th_action")}</th></tr>`; body.innerHTML = `<tr><td colspan="7" class="table-empty">${isId ? "Tidak ada data Laporan Harian." : "No Daily Report logs found."}</td></tr>`; return; }
 
   if (group === "all") {
@@ -6810,8 +6818,8 @@ function renderPpicCalendar(scheduledEnriched) {
         const isFinalSlot = curSlot === endSlot, isDone = info.status === "COMPLETED";
         const lineCls = jo.line === "Line 2" ? "line-2" : jo.line === "Line 3" ? "line-3" : jo.line === "Line 4" ? "line-4" : "line-1";
         const chipCls = isDone ? "is-done" : (isFinalSlot ? "is-finish" : lineCls);
-        const finishIcon = isFinalSlot ? (isDone ? "✓ " : "🏁 ") : "";
-        return `<button type="button" class="cal-event-chip ${chipCls}" data-cal-edit-jo="${escapeHtml(jo.id)}" title="${escapeHtml(jo.line)} | ${escapeHtml(jo.spk)} — ${escapeHtml(jo.customer)} (${escapeHtml(jo.product)} | Sisa: ${fmtNum(info.shortageRolls)} Rolls | ${planned} Shift)">${finishIcon}<strong>${escapeHtml(jo.line.replace("Line ", "L"))}</strong> ${escapeHtml(jo.spk)}</button>`;
+        const finishTag = isFinalSlot ? (isDone ? "[OK] " : "[END] ") : "";
+        return `<button type="button" class="cal-event-chip ${chipCls}" data-cal-edit-jo="${escapeHtml(jo.id)}" title="${escapeHtml(jo.line)} | ${escapeHtml(jo.spk)} — ${escapeHtml(jo.customer)} (${escapeHtml(jo.product)} | Sisa: ${fmtNum(info.shortageRolls)} Rolls | ${planned} Shift)">${finishTag}<strong>${escapeHtml(jo.line.replace("Line ", "L"))}</strong> ${escapeHtml(jo.spk)}</button>`;
       }).join("");
 
       return `<div class="cal-shift-row ${hasFinish ? "has-finish" : ""}"><span class="cal-shift-label">S${sNum}</span><div class="cal-shift-events">${chipsHtml}</div></div>`;
@@ -6891,12 +6899,12 @@ function renderPpicPlanningPage() {
     : recapList.map(({ jo, info, mat, est }, idx) => {
         let rowCls = "row-unsched", statusBadge = `<span class="pill pill-warning">${isId ? "Belum Dijadwalkan" : "Unscheduled"}</span>`;
         if (jo.isCanceled) { rowCls = "row-canceled"; statusBadge = `<span class="pill pill-danger">CANCELED PO</span>`; }
-        else if (info.status === "COMPLETED") { rowCls = "row-completed"; statusBadge = `<span class="pill pill-success">✓ Selesai (ACC ${fmtNum(info.ppicAccRolls)} R)</span>`; }
-        else if (info.status === "RESCHEDULE") { rowCls = "row-reschedule"; statusBadge = `<span class="pill pill-danger">🔁 PERLU RESCHEDULE (Kurang ${fmtNum(info.shortageRolls)} R)</span>`; }
+        else if (info.status === "COMPLETED") { rowCls = "row-completed"; statusBadge = `<span class="pill pill-success">Selesai (ACC ${fmtNum(info.ppicAccRolls)} R)</span>`; }
+        else if (info.status === "RESCHEDULE") { rowCls = "row-reschedule"; statusBadge = `<span class="pill pill-danger">PERLU RESCHEDULE (Kurang ${fmtNum(info.shortageRolls)} R)</span>`; }
         else if (info.status === "DELAYED") { rowCls = "row-delayed"; statusBadge = `<span class="pill pill-danger">${isId ? "Terlambat" : "Delayed"}${jo.isScheduled ? ` (${escapeHtml(jo.line)} • ${escapeHtml(jo.scheduleDate)})` : ""}</span>`; }
         else if (jo.isScheduled) { rowCls = "row-scheduled"; statusBadge = `<span class="pill pill-info">${isId ? "Sudah Dijadwalkan" : "Scheduled"} (${escapeHtml(jo.line)} • ${escapeHtml(jo.scheduleDate)} S${jo.scheduleShift})</span>`; }
 
-        const schedBtnLbl = info.status === "RESCHEDULE" ? "🔁 Jadwal Ulang" : jo.isScheduled ? (isId ? "Ubah Jadwal" : "Edit Sched") : (isId ? "📅 Jadwalkan" : "📅 Schedule");
+        const schedBtnLbl = info.status === "RESCHEDULE" ? "Jadwal Ulang" : jo.isScheduled ? (isId ? "Ubah Jadwal" : "Edit Sched") : (isId ? "Jadwalkan" : "Schedule");
         const schedBtnCls = info.status === "RESCHEDULE" || !jo.isScheduled ? "btn-primary" : "btn-burgundy-ghost";
         const actionBtns = jo.isCanceled
           ? `<button type="button" class="btn-success-ghost btn-sm" data-restore-jo="${escapeHtml(jo.id)}">Restore</button><button type="button" class="btn-danger-ghost btn-sm" data-permdel-jo="${escapeHtml(jo.id)}">Hapus</button>`
@@ -6955,7 +6963,7 @@ function renderPpicPlanningPage() {
         return `<tr class="${rowCls}">
           <td><strong>${escapeHtml(jo.line)}</strong></td>
           <td><strong>${escapeHtml(jo.scheduleDate)}</strong> <span class="pill pill-burgundy">S${jo.scheduleShift}</span></td>
-          <td><span class="pill pill-finish">🏁 ${escapeHtml(jo.finishDate || jo.scheduleDate)} • S${jo.finishShift}</span></td>
+          <td><span class="pill pill-finish">${escapeHtml(jo.finishDate || jo.scheduleDate)} • S${jo.finishShift}</span></td>
           <td><strong>${planned} Shift</strong>${extraBuf}<div style="font-size:11px;color:var(--text-muted);">Min ${est.minShifts}S (~${fmtNum(est.estHours, 1)} j)</div></td>
           <td>${jo.dueDate ? `<strong>${escapeHtml(jo.dueDate)}</strong>` : "—"}</td>
           <td><strong>${escapeHtml(jo.spk)}</strong></td>
@@ -7038,7 +7046,7 @@ function updateJobOrderDurationPreview(autoSetToMin = false) {
     const hintEl = document.getElementById("joEstHint");
     if (hintEl) {
       const extra = curPlanned - est.minShifts;
-      const prefix = isRescheduleShortage ? `🔁 RESCHEDULE SISA ${fmtNum(rollsForEst)} ROLL: ` : "";
+      const prefix = isRescheduleShortage ? `RESCHEDULE SISA ${fmtNum(rollsForEst)} ROLL: ` : "";
       hintEl.textContent = isId
         ? `${prefix}Estimasi minimum ${est.minShifts} shift (~${fmtNum(est.estHours, 1)} jam). Alokasi ${curPlanned} shift${extra > 0 ? ` (+${extra} shift buffer)` : ""} → Auto Selesai: ${formatReadableDate(fin.finishDate, "id")} (Shift ${fin.finishShift}).`
         : `${prefix}Min estimate: ${est.minShifts} shifts (~${fmtNum(est.estHours, 1)} hrs). Allocated: ${curPlanned} shifts${extra > 0 ? ` (+${extra} buffer)` : ""} → Auto Finish: ${formatReadableDate(fin.finishDate, "en")} (Shift ${fin.finishShift}).`;
@@ -7065,7 +7073,7 @@ function openJobOrderModal(jo = null) {
   const isFromMarketing = !!(norm && norm.source === "MARKETING");
 
   document.getElementById("jobOrderModalTitle").textContent = norm
-    ? (isReschedule ? `🔁 Jadwal Ulang Kurang ACC (${fmtNum(info.shortageRolls)} Roll) — ${norm.spk}` : `${state.lang === "id" ? "Atur Jadwal Produksi" : "Schedule Production"} — ${norm.spk}`)
+    ? (isReschedule ? `Jadwal Ulang Kurang ACC (${fmtNum(info.shortageRolls)} Roll) — ${norm.spk}` : `${state.lang === "id" ? "Atur Jadwal Produksi" : "Schedule Production"} — ${norm.spk}`)
     : t("jo_modal_title");
   document.getElementById("joEditId").value = norm ? norm.id : "";
   document.getElementById("joSource").value = norm ? norm.source : "MANUAL";
@@ -7247,7 +7255,7 @@ function renderWhTxPage(warehouse, direction) {
           <td class="num">${fmtRp(x.price)}</td><td class="num"><strong>${fmtRp(x.totalCost)}</strong></td>
           <td class="wrap-col">${escapeHtml(x.notes || "—")}</td>
           <td><div class="action-group">
-            <button type="button" class="btn-info-ghost btn-sm" data-print-tx="${escapeHtml(x.id)}" title="Print Bon ${direction}">🖨️ Print</button>
+            <button type="button" class="btn-info-ghost btn-sm" data-print-tx="${escapeHtml(x.id)}" title="Print Bon ${direction}">Print</button>
             <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-tx="${escapeHtml(x.id)}">Edit</button>
             <button type="button" class="btn-danger-ghost btn-sm" data-del-tx="${escapeHtml(x.id)}">Del</button>
           </div></td>
@@ -7371,7 +7379,7 @@ function printWhBonDocument(tx) {
 <body>
   <div class="toolbar-noprint">
     <span><strong>${escapeHtml(titleText)}</strong> — ${escapeHtml(tx.docNo)} (${escapeHtml(deptLabel)})</span>
-    <div><button onclick="window.print()">🖨️ Cetak Sekarang</button><button onclick="window.close()">Tutup</button></div>
+    <div><button onclick="window.print()">Cetak Sekarang</button><button onclick="window.close()">Tutup</button></div>
   </div>
   <div class="sheet">
     <div class="top-bar">
@@ -7452,7 +7460,7 @@ function renderCartonDbPage() {
         const rollBtns = tiers.map((r) => {
           const isStd = r === c.stdRolls;
           const bcCode = makeCartonRollBarcode(c.prefix, r);
-          return `<button type="button" class="btn-bc-roll ${isStd ? "is-std" : ""}" data-print-ctn-tier="${escapeHtml(c.id)}|${r}" title="Print Stiker Barcode: ${escapeHtml(bcCode)} (${r} Roll/Karton)">🖨️ ${r}R${isStd ? "★" : ""}</button>`;
+          return `<button type="button" class="btn-bc-roll ${isStd ? "is-std" : ""}" data-print-ctn-tier="${escapeHtml(c.id)}|${r}" title="Print Stiker Barcode: ${escapeHtml(bcCode)} (${r} Roll/Karton)">${r}R${isStd ? "*" : ""}</button>`;
         }).join("");
 
         return `<tr>
@@ -7464,7 +7472,7 @@ function renderCartonDbPage() {
           <td>
             <div class="carton-btn-strip">
               ${rollBtns}
-              <button type="button" class="btn-info-ghost btn-sm" data-print-ctn-all="${escapeHtml(c.id)}" title="Print Semua Label 1R–6R">🖨️ 1–6R</button>
+              <button type="button" class="btn-info-ghost btn-sm" data-print-ctn-all="${escapeHtml(c.id)}" title="Print Semua Label 1R–6R">Print 1–6R</button>
             </div>
           </td>
           <td><div class="action-group">
@@ -7507,7 +7515,7 @@ function updateCartonModalPreview() {
   grid.innerHTML = tiers.map((r) => {
     const isStd = r === stdRolls;
     return `<div class="carton-bc-card ${isStd ? "is-std" : ""}">
-      <div class="bc-card-title">1 Karton Isi ${r} Roll ${isStd ? "(STD ★)" : "(Ecer)"}</div>
+      <div class="bc-card-title">1 Karton Isi ${r} Roll ${isStd ? "(STD)" : "(Ecer)"}</div>
       <svg id="ctnPrevSvg_${r}"></svg>
       <small class="muted">${fmtNum(r * nett, 2)} kg nett</small>
     </div>`;
@@ -7582,7 +7590,7 @@ function printCartonBarcodeLabels(ctn, rollList = [1, 2, 3, 4, 5, 6]) {
 <body>
   <div class="bar-noprint">
     <span><strong>Cetak Stiker Barcode Karton</strong> — ${escapeHtml(ctn.product)} (${labels.length} Label)</span>
-    <div><button onclick="window.print()">🖨️ Cetak Stiker Sekarang</button><button onclick="window.close()">Tutup</button></div>
+    <div><button onclick="window.print()">Cetak Stiker Sekarang</button><button onclick="window.close()">Tutup</button></div>
   </div>
   <div class="labels-grid">${cardsHtml}</div>
   <script>
@@ -7605,7 +7613,7 @@ function printCartonBarcodeLabels(ctn, rollList = [1, 2, 3, 4, 5, 6]) {
 
 /* ============================================================================
    SURAT JALAN FINISH GOOD (SJ FG) — AUTO-TRIGGER LIVE SCANNER,
-   ALAMAT DARI PPIC → ALAMAT CUSTOMER & PRINT NCR 3 LAPIS
+   ALAMAT DARI PPIC -> ALAMAT CUSTOMER & PRINT NCR 3 LAPIS
 ============================================================================ */
 function updateSjScannerConnStatus() {
   const pill = document.getElementById("sjScannerConnPill");
@@ -7661,11 +7669,11 @@ function updateSjStockAlert() {
     const excess = scannedRolls - stockInfo.maxAvail;
     alertEl.classList.add("show");
     alertEl.classList.remove("is-ok");
-    txtEl.textContent = `⚠️ PERINGATAN STOK MINUS: Total scan (${fmtNum(scannedRolls)} Roll) melebihi saldo FG Stock tersedia (${fmtNum(stockInfo.maxAvail)} Roll)!`;
+    txtEl.textContent = `PERINGATAN STOK MINUS: Total scan (${fmtNum(scannedRolls)} Roll) melebihi saldo FG Stock tersedia (${fmtNum(stockInfo.maxAvail)} Roll).`;
     badgeEl.textContent = `Lebih +${fmtNum(excess)} Roll (Tercatat di Audit Log jika disimpan)`;
   } else if (scannedRolls > 0) {
     alertEl.classList.add("show", "is-ok");
-    txtEl.textContent = `✅ Saldo FG Stock mencukupi untuk pengiriman ini (Sisa setelah SJ: ${fmtNum(stockInfo.maxAvail - scannedRolls)} Roll).`;
+    txtEl.textContent = `Saldo FG Stock mencukupi untuk pengiriman ini (Sisa setelah SJ: ${fmtNum(stockInfo.maxAvail - scannedRolls)} Roll).`;
     badgeEl.textContent = `Stok FG Ready: ${fmtNum(stockInfo.maxAvail)} Roll`;
   } else {
     alertEl.classList.remove("show", "is-ok");
@@ -7712,8 +7720,8 @@ function applySpkToSjModal(spk) {
   setTxt("sjSumCustomer", customer);
   setTxt("sjSumProductSpec", `${product} (${micron}µm × ${width}mm × ${fmtNum(length)}m • ${layer})`);
   setTxt("sjSumTargetOrder", `Order: ${fmtNum(orderRolls)} R | Sisa Kirim: ${fmtNum(remRolls)} R | FG Ready: ${fmtNum(readyFg)} R`);
-  setTxt("sjSumAlamat", addr.alamat !== "-" ? addr.alamat : "Belum diisi (lengkapi di menu PPIC → Alamat Customer)");
-  setTxt("sjSumKirimKe", addr.kirimKe !== "-" ? addr.kirimKe : (addr.alamat !== "-" ? addr.alamat : "Belum diisi (lengkapi di menu PPIC → Alamat Customer)"));
+  setTxt("sjSumAlamat", addr.alamat !== "-" ? addr.alamat : "Belum diisi (lengkapi di menu PPIC — Alamat Customer)");
+  setTxt("sjSumKirimKe", addr.kirimKe !== "-" ? addr.kirimKe : (addr.alamat !== "-" ? addr.alamat : "Belum diisi (lengkapi di menu PPIC — Alamat Customer)"));
 
   document.getElementById("sjSpkPick")?.blur();
   updateSjStockAlert();
@@ -7728,7 +7736,7 @@ function processSjAutoBarcodeScan(rawCode) {
   const selectedProduct = (document.getElementById("sjProduct")?.value || "").trim();
   if (!selectedSpk || !selectedProduct) {
     playScanBeep(false);
-    flashSjLiveFeed(false, "⚠️ Pilih SPK / PO terlebih dahulu di bagian paling atas sebelum melakukan scan!");
+    flashSjLiveFeed(false, "Pilih SPK / PO terlebih dahulu di bagian paling atas sebelum melakukan scan.");
     showToast("warning", "SPK Belum Dipilih", "Pilih SPK / PO terlebih dahulu sebelum menembak barcode.");
     return;
   }
@@ -7736,15 +7744,15 @@ function processSjAutoBarcodeScan(rawCode) {
   const bc = resolveBarcodeFromCartonDb(code);
   if (!bc) {
     playScanBeep(false);
-    flashSjLiveFeed(false, `❌ INVALID BARCODE: Kode "${code}" tidak terdaftar di Database Karton & Barcode.`);
-    showToast("error", "Invalid Barcode", `Kode "${code}" tidak ditemukan di Bahan Pembantu → Database Karton & Barcode.`);
+    flashSjLiveFeed(false, `INVALID BARCODE: Kode "${code}" tidak terdaftar di Database Karton & Barcode.`);
+    showToast("error", "Invalid Barcode", `Kode "${code}" tidak ditemukan di Bahan Pembantu — Database Karton & Barcode.`);
     return;
   }
 
   if (selectedProduct.toLowerCase().trim() !== bc.product.toLowerCase().trim()) {
     playScanBeep(false);
-    flashSjLiveFeed(false, `❌ INVALID BARCODE PRODUCT! SPK ini untuk "${selectedProduct}", bukan "${bc.product}" (${code}).`);
-    showToast("error", "Invalid Barcode Product!", `Barcode ${code} adalah "${bc.product}", tidak sesuai dengan produk SPK "${selectedProduct}"!`, 5500);
+    flashSjLiveFeed(false, `INVALID BARCODE PRODUCT: SPK ini untuk "${selectedProduct}", bukan "${bc.product}" (${code}).`);
+    showToast("error", "Invalid Barcode Product", `Barcode ${code} adalah "${bc.product}", tidak sesuai dengan produk SPK "${selectedProduct}".`, 5500);
     return;
   }
 
@@ -7763,7 +7771,7 @@ function processSjAutoBarcodeScan(rawCode) {
 
   playScanBeep(true);
   renderSjScanList();
-  flashSjLiveFeed(true, `✅ Scan OK: ${bc.code} (+1 Karton = +${bc.rollsPerUnit} Rolls) • ${bc.product}`);
+  flashSjLiveFeed(true, `Scan OK: ${bc.code} (+1 Karton = +${bc.rollsPerUnit} Rolls) • ${bc.product}`);
 }
 
 function renderSjScanList() {
@@ -7777,7 +7785,7 @@ function renderSjScanList() {
   if (actHead) actHead.style.display = sjScanModifUnlocked ? "" : "none";
   if (btnReset) btnReset.style.display = sjScanModifUnlocked ? "" : "none";
   if (btnUnlock) {
-    btnUnlock.textContent = sjScanModifUnlocked ? "🔓 Kunci Modif Qty Scan" : "🔒 Modif Qty Scan (Verifikasi Akun)";
+    btnUnlock.textContent = sjScanModifUnlocked ? "Kunci Modif Qty Scan" : "Modif Qty Scan (Verifikasi Akun)";
     btnUnlock.className = sjScanModifUnlocked ? "btn-success btn-sm" : "btn-burgundy-ghost btn-sm";
   }
 
@@ -7900,7 +7908,7 @@ function renderFgSjPage() {
         <td>${escapeHtml(x.noPol || x.vehicle)}${x.expedisi ? ` <span class="text-muted">(${escapeHtml(x.expedisi)})</span>` : ""}</td>
         <td class="wrap-col">${escapeHtml(x.notes || "—")}</td>
         <td><div class="action-group">
-          <button type="button" class="btn-info-ghost btn-sm" data-print-sj="${escapeHtml(x.id)}" title="Print Surat Jalan NCR 3 Lapis">🖨️ NCR 3x</button>
+          <button type="button" class="btn-info-ghost btn-sm" data-print-sj="${escapeHtml(x.id)}" title="Print Surat Jalan NCR 3 Lapis">NCR 3x</button>
           <button type="button" class="btn-burgundy-ghost btn-sm" data-edit-sj="${escapeHtml(x.id)}">Edit</button>
           <button type="button" class="btn-danger-ghost btn-sm" data-del-sj="${escapeHtml(x.id)}">Del</button>
         </div></td>
@@ -7966,7 +7974,7 @@ function openFgSjModal(sj = null) {
   updateSjScannerConnStatus();
   if (!norm) {
     const msgEl = document.getElementById("sjLastScanMsg");
-    if (msgEl) msgEl.textContent = "Pilih SPK di atas, lalu langsung tembak barcode karton — otomatis terhitung tanpa klik kotak!";
+    if (msgEl) msgEl.textContent = "Pilih SPK di atas, lalu langsung tembak barcode karton — otomatis terhitung tanpa klik kotak.";
   }
   document.getElementById("fgSjModal").classList.add("open");
 }
@@ -8091,8 +8099,8 @@ function printFgSjNcrDocument(sj) {
   <div class="toolbar-noprint">
     <span><strong>SURAT JALAN NCR 3 LAPIS</strong> — ${escapeHtml(sj.sjNo)} (${fmtNum(sumSat)} Rolls | ${fmtNum(sumCrt)} Karton)</span>
     <div>
-      <button onclick="document.querySelectorAll('.ncr-sheet').forEach((el,i)=>{el.style.display=i===0?'block':'none';});window.print();document.querySelectorAll('.ncr-sheet').forEach((el)=>{el.style.display='block';});">🖨️ Print 1 Lembar (Kertas NCR Karbon)</button>
-      <button onclick="window.print()">🖨️ Print 3 Lembar (Putih, Merah, Kuning)</button>
+      <button onclick="document.querySelectorAll('.ncr-sheet').forEach((el,i)=>{el.style.display=i===0?'block':'none';});window.print();document.querySelectorAll('.ncr-sheet').forEach((el)=>{el.style.display='block';});">Print 1 Lembar (Kertas NCR Karbon)</button>
+      <button onclick="window.print()">Print 3 Lembar (Putih, Merah, Kuning)</button>
       <button onclick="window.close()">Tutup</button>
     </div>
   </div>
@@ -8182,11 +8190,11 @@ function renderPpicFgPage() {
   if (pendPill) pendPill.textContent = `${pendingAccRows.length} Pending / Variance`;
 
   accBody.innerHTML = !pendingAccRows.length
-    ? `<tr><td colspan="9" class="table-empty">${isId ? "✓ Semua hasil produksi Daily Report sudah di-ACC sesuai jumlah dan masuk ke FG Stock." : "✓ All Daily Report production logs have been verified (ACC) and moved to FG Stock."}</td></tr>`
+    ? `<tr><td colspan="9" class="table-empty">${isId ? "Semua hasil produksi Daily Report sudah di-ACC sesuai jumlah dan masuk ke FG Stock." : "All Daily Report production logs have been verified (ACC) and moved to FG Stock."}</td></tr>`
     : pendingAccRows.map(({ raw, r, idx }) => {
         const isAcc = r.ppicAccStatus === "ACC", valQty = isAcc ? (Number(r.ppicAccQty) || 0) : r.qty, variance = isAcc ? (valQty - r.qty) : 0, docKey = raw._id || `__idx_${idx}`;
         const statusHtml = isAcc
-          ? (variance < 0 ? `<span class="pill pill-danger">🔁 RESCHEDULE (${fmtNum(Math.abs(variance))} R)</span>` : `<span class="pill pill-warning">VARIANCE (+${fmtNum(variance)})</span>`)
+          ? (variance < 0 ? `<span class="pill pill-danger">RESCHEDULE (${fmtNum(Math.abs(variance))} R)</span>` : `<span class="pill pill-warning">VARIANCE (+${fmtNum(variance)})</span>`)
           : `<span class="pill pill-info">PENDING</span>`;
         return `<tr class="${isAcc && variance < 0 ? "row-reschedule" : ""}">
           <td>${escapeHtml(r.date)} <span class="text-muted">(S${r.shift})</span></td>
@@ -8197,7 +8205,7 @@ function renderPpicFgPage() {
           <td class="num"><input type="number" class="input-table acc-input" id="accQty_${escapeHtml(docKey)}" value="${valQty}" min="0" step="1" /></td>
           <td class="num ${variance < 0 ? "text-danger" : variance > 0 ? "text-info" : "text-muted"}">${isAcc ? `<strong>${variance > 0 ? "+" : ""}${fmtNum(variance)}</strong>` : "—"}</td>
           <td>${statusHtml}</td>
-          <td><button type="button" class="btn-success btn-sm" data-acc-key="${escapeHtml(docKey)}" data-acc-idx="${idx}">${isAcc ? "Update ACC" : "✓ ACC"}</button></td>
+          <td><button type="button" class="btn-success btn-sm" data-acc-key="${escapeHtml(docKey)}" data-acc-idx="${idx}">${isAcc ? "Update ACC" : "ACC"}</button></td>
         </tr>`;
       }).join("");
 
@@ -8480,7 +8488,7 @@ function downloadWhTxTxtTemplate(warehouse, direction) {
    >>> BAGIAN 5B (2 / 2 — PENUTUP TERAKHIR) <<<
    - MAINTENANCE DEPT RENDERERS & MODALS
    - EXCELJS EXPORTERS (EMPIRICAL POWER, PRICE HISTORY, ALAMAT CUSTOMER PPIC)
-   - MASTER REFRESH & ALL EVENT LISTENERS
+   - MASTER REFRESH & ALL EVENT LISTENERS (NO EMOJI, STRICT LOGIN ON MAIN URL)
 ============================================================================ */
 
 /* ============================================================================
@@ -8502,7 +8510,7 @@ function renderMaintBbkPage() {
   document.getElementById("maintKpiCount").textContent = fmtNum(allBbk.length);
 
   const visible = allBbk.filter((b) => (lineFilter === "ALL" || b.line === lineFilter) && (!q || b.bbkNo.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.name.toLowerCase().includes(q) || b.line.toLowerCase().includes(q)));
-  body.innerHTML = !visible.length ? `<tr><td colspan="12" class="table-empty">No BBK records found.</td></tr>` : visible.map((b) => `<tr><td>${escapeHtml(b.date)}</td><td><strong>${escapeHtml(b.bbkNo)}</strong></td><td>${escapeHtml(b.line)}</td><td>${escapeHtml(b.code)}</td><td><strong>${escapeHtml(b.name)}</strong></td><td><span class="pill ${b.category === "Wearpart" ? "pill-warning" : b.category === "Sparepart" ? "pill-burgundy" : "pill-info"}">${escapeHtml(b.category)}</span></td><td class="num">${fmtNum(b.qty, b.qty % 1 === 0 ? 0 : 2)}</td><td>${escapeHtml(b.unit)}</td><td class="num">${fmtRp(b.price)}</td><td class="num"><strong>${fmtRp(b.totalCost)}</strong></td><td class="wrap-col">${escapeHtml(b.notes || "—")}</td><td><div class="action-group"><button type="button" class="btn-info-ghost btn-sm" data-print-mbbk="${escapeHtml(b.id)}">🖨️</button><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-bbk="${escapeHtml(b.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-bbk="${escapeHtml(b.id)}">Del</button></div></td></tr>`).join("");
+  body.innerHTML = !visible.length ? `<tr><td colspan="12" class="table-empty">No BBK records found.</td></tr>` : visible.map((b) => `<tr><td>${escapeHtml(b.date)}</td><td><strong>${escapeHtml(b.bbkNo)}</strong></td><td>${escapeHtml(b.line)}</td><td>${escapeHtml(b.code)}</td><td><strong>${escapeHtml(b.name)}</strong></td><td><span class="pill ${b.category === "Wearpart" ? "pill-warning" : b.category === "Sparepart" ? "pill-burgundy" : "pill-info"}">${escapeHtml(b.category)}</span></td><td class="num">${fmtNum(b.qty, b.qty % 1 === 0 ? 0 : 2)}</td><td>${escapeHtml(b.unit)}</td><td class="num">${fmtRp(b.price)}</td><td class="num"><strong>${fmtRp(b.totalCost)}</strong></td><td class="wrap-col">${escapeHtml(b.notes || "—")}</td><td><div class="action-group"><button type="button" class="btn-info-ghost btn-sm" data-print-mbbk="${escapeHtml(b.id)}">Print</button><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-bbk="${escapeHtml(b.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-bbk="${escapeHtml(b.id)}">Del</button></div></td></tr>`).join("");
   foot.innerHTML = visible.length ? `<tr><td colspan="9">TOTAL BBK SHOWN (${visible.length})</td><td class="num">${fmtRp(visible.reduce((s, b) => s + b.totalCost, 0))}</td><td colspan="2">Auto-synced to Cost Reports &amp; Tech Stock</td></tr>` : "";
   body.querySelectorAll("[data-print-mbbk]").forEach((btn) => btn.addEventListener("click", () => {
     const b = state.maintBbk.find((x) => x.id === btn.dataset.printMbbk);
@@ -8553,7 +8561,7 @@ function renderMaintSchedulePage() {
   document.getElementById("maintKpiPmComp").textContent = fmtPct(totalPm > 0 ? donePm / totalPm : 0);
 
   const visPm = enrichedPm.filter((s) => statusFilter === "ALL" || s.effStatus === statusFilter);
-  pmBody.innerHTML = !visPm.length ? `<tr><td colspan="9" class="table-empty">No maintenance schedules found.</td></tr>` : visPm.map((s) => `<tr class="${s.effStatus === "OVERDUE" ? "row-delayed" : s.effStatus === "DONE" ? "row-completed" : ""}"><td><strong>${escapeHtml(s.line)}</strong></td><td class="wrap-col"><strong>${escapeHtml(s.task)}</strong></td><td>${escapeHtml(s.type)}</td><td>${escapeHtml(s.freq)}</td><td>${escapeHtml(s.lastDate || "—")}</td><td><strong>${escapeHtml(s.nextDate)}</strong></td><td>${escapeHtml(s.pic)}</td><td><span class="pill ${s.effStatus === "DONE" ? "pill-success" : s.effStatus === "OVERDUE" ? "pill-danger" : "pill-info"}">${s.effStatus}</span></td><td><div class="action-group">${s.effStatus !== "DONE" ? `<button type="button" class="btn-success btn-sm" data-done-pm="${escapeHtml(s.id)}">✓ Done</button>` : ""}<button type="button" class="btn-burgundy-ghost btn-sm" data-edit-pm="${escapeHtml(s.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-pm="${escapeHtml(s.id)}">Del</button></div></td></tr>`).join("");
+  pmBody.innerHTML = !visPm.length ? `<tr><td colspan="9" class="table-empty">No maintenance schedules found.</td></tr>` : visPm.map((s) => `<tr class="${s.effStatus === "OVERDUE" ? "row-delayed" : s.effStatus === "DONE" ? "row-completed" : ""}"><td><strong>${escapeHtml(s.line)}</strong></td><td class="wrap-col"><strong>${escapeHtml(s.task)}</strong></td><td>${escapeHtml(s.type)}</td><td>${escapeHtml(s.freq)}</td><td>${escapeHtml(s.lastDate || "—")}</td><td><strong>${escapeHtml(s.nextDate)}</strong></td><td>${escapeHtml(s.pic)}</td><td><span class="pill ${s.effStatus === "DONE" ? "pill-success" : s.effStatus === "OVERDUE" ? "pill-danger" : "pill-info"}">${s.effStatus}</span></td><td><div class="action-group">${s.effStatus !== "DONE" ? `<button type="button" class="btn-success btn-sm" data-done-pm="${escapeHtml(s.id)}">Done</button>` : ""}<button type="button" class="btn-burgundy-ghost btn-sm" data-edit-pm="${escapeHtml(s.id)}">Edit</button><button type="button" class="btn-danger-ghost btn-sm" data-del-pm="${escapeHtml(s.id)}">Del</button></div></td></tr>`).join("");
   pmBody.querySelectorAll("[data-done-pm]").forEach((btn) => btn.addEventListener("click", async () => { const target = state.maintSchedules.find((s) => s.id === btn.dataset.donePm); if (target) await saveMaintScheduleToFirebase({ ...target, lastDate: getLocalTodayStr(), status: "DONE", updatedAt: Date.now() }); }));
   pmBody.querySelectorAll("[data-edit-pm]").forEach((btn) => btn.addEventListener("click", () => { const target = state.maintSchedules.find((s) => s.id === btn.dataset.editPm); if (target) openPmModal(target); }));
   pmBody.querySelectorAll("[data-del-pm]").forEach((btn) => btn.addEventListener("click", async () => { if (confirm("Delete this PM schedule?")) await deleteMaintScheduleFromFirebase(btn.dataset.delPm); }));
@@ -8637,7 +8645,7 @@ function appendTargetKapasitasSheet(wb) {
 
 function appendSpecMachineSheet(wb) {
   const lines = getMachineLines();
-  addStyledSheet(wb, "Spec_Machine", "MACHINE SPECIFICATIONS (LINE 1–4)", "Synced from Executive Costing → Production Target", ["Line", "Status", "Machine Model", "Layer Structure", "Eff. Width (mm)", "Die Width (mm)", "Max Speed (mpm)", "Max Cap (kg/h)", "Power (kW)", "Screw Spec", "Utility"], lines.map((l) => [l.name, l.status, l.model, l.layer, l.width, l.dieWidth || (l.width + 350), l.maxSpeed, l.maxCap, l.kw, l.screws || "-", l.utility || "-"]), { numCols: [4, 5, 6, 7, 8] });
+  addStyledSheet(wb, "Spec_Machine", "MACHINE SPECIFICATIONS (LINE 1–4)", "Synced from Executive Costing — Production Target", ["Line", "Status", "Machine Model", "Layer Structure", "Eff. Width (mm)", "Die Width (mm)", "Max Speed (mpm)", "Max Cap (kg/h)", "Power (kW)", "Screw Spec", "Utility"], lines.map((l) => [l.name, l.status, l.model, l.layer, l.width, l.dieWidth || (l.width + 350), l.maxSpeed, l.maxCap, l.kw, l.screws || "-", l.utility || "-"]), { numCols: [4, 5, 6, 7, 8] });
 }
 
 function appendWasteTheorySheet(wb) {
@@ -8650,10 +8658,10 @@ function appendWasteTheorySheet(wb) {
 function appendElecCostSheet(wb) {
   const d = computeElectricityCostData();
   const mRows = d.micronRows.map((m) => [`${m.micron} µm`, m.logs, +m.runHr.toFixed(1), +m.nettKg.toFixed(1), +m.realKwh.toFixed(1), +m.kwhPerKg.toFixed(3), +m.kwhPerTon.toFixed(1), +m.kwhPerHr.toFixed(1), Math.round(m.costRp), Math.round(m.rpPerKg)]);
-  addStyledSheet(wb, "Elec_Empirical_Micron", "EMPIRICAL ELECTRICITY BY MICRON", `Operator Meter Real kWh ÷ Nett Output`, ["Micron", "Logs", "Runtime (Hr)", "Nett (kg)", "kWh Real", "kWh / kg", "kWh / Ton", "kWh / Hr", "Real Cost (Rp)", "Real (Rp/kg)"], mRows, { numCols: [1, 2, 3, 4, 5, 6, 7, 8, 9], decCols: [2, 3, 4, 6, 7], dec3Cols: [5], rpCols: [8, 9] });
+  addStyledSheet(wb, "Elec_Empirical_Micron", "EMPIRICAL ELECTRICITY BY MICRON", "Operator Meter Real kWh ÷ Nett Output", ["Micron", "Logs", "Runtime (Hr)", "Nett (kg)", "kWh Real", "kWh / kg", "kWh / Ton", "kWh / Hr", "Real Cost (Rp)", "Real (Rp/kg)"], mRows, { numCols: [1, 2, 3, 4, 5, 6, 7, 8, 9], decCols: [2, 3, 4, 6, 7], dec3Cols: [5], rpCols: [8, 9] });
 
   const pRows = d.productRows.map((p) => [p.product, p.thickness, p.logs, +p.runHr.toFixed(1), +p.nettKg.toFixed(1), +p.realKwh.toFixed(1), +p.kwhPerKg.toFixed(3), +p.kwhPerTon.toFixed(1), Math.round(p.costReal), Math.round(p.rpKgReal)]);
-  addStyledSheet(wb, "Elec_Empirical_Product", "EMPIRICAL ELECTRICITY BY PRODUCT", `Effective-Date PLN Rate Applied`, ["Product", "Micron", "Logs", "Runtime (Hr)", "Nett (kg)", "kWh Real", "kWh / kg", "kWh / Ton", "Cost Real (Rp)", "Real (Rp/kg)"], pRows, { numCols: [1, 2, 3, 4, 5, 6, 7, 8, 9], decCols: [3, 4, 5, 7], dec3Cols: [6], rpCols: [8, 9] });
+  addStyledSheet(wb, "Elec_Empirical_Product", "EMPIRICAL ELECTRICITY BY PRODUCT", "Effective-Date PLN Rate Applied", ["Product", "Micron", "Logs", "Runtime (Hr)", "Nett (kg)", "kWh Real", "kWh / kg", "kWh / Ton", "Cost Real (Rp)", "Real (Rp/kg)"], pRows, { numCols: [1, 2, 3, 4, 5, 6, 7, 8, 9], decCols: [3, 4, 5, 7], dec3Cols: [6], rpCols: [8, 9] });
 }
 
 function appendMktJoSheet(wb) {
@@ -8875,7 +8883,7 @@ function setupEvents() {
   window.addEventListener("online", updateSjScannerConnStatus);
   window.addEventListener("offline", updateSjScannerConnStatus);
 
-  // Direct Operator Portal Mode (?mode=operator)
+  // Direct Operator Portal Mode (?mode=operator) -> Exit triggers mandatory Login if not signed in
   document.getElementById("btnDirectOpenReport")?.addEventListener("click", () => openDailyReportModal(null));
   document.getElementById("btnExitOperatorDirect")?.addEventListener("click", () => {
     isDirectOperatorMode = false;
@@ -8883,10 +8891,16 @@ function setupEvents() {
     const bar = document.getElementById("operatorDirectBar");
     if (bar) bar.style.display = "none";
     try { window.history.replaceState({}, document.title, `${window.location.origin}${window.location.pathname}`); } catch (_) {}
+    if (auth && !auth.currentUser) {
+      document.getElementById("authOverlay")?.classList.remove("hidden");
+      document.getElementById("authEmail")?.focus();
+    } else {
+      openPageDirectly("page-home");
+    }
   });
   document.getElementById("btnCopyOperatorLink")?.addEventListener("click", () => {
     const base = window.location.href.split("?")[0].split("#")[0];
-    copyTextToClipboard(`${base}?mode=operator`, "Link Form Input Produksi Operator disalin! Bagikan ke HP/PC Operator.");
+    copyTextToClipboard(`${base}?mode=operator`, "Link Form Input Produksi Operator disalin. Bagikan ke HP/PC Operator.");
   });
 
   // Kalkulator Bon Material
@@ -8897,7 +8911,7 @@ function setupEvents() {
     document.getElementById(id)?.addEventListener("change", renderSimBonMaterialCard);
   });
   document.getElementById("btnCopyBonWa")?.addEventListener("click", () => {
-    copyTextToClipboard(buildSimBonWaText(), "Teks Permintaan Bon Material (Resin, Core, Karton) disalin untuk WhatsApp!");
+    copyTextToClipboard(buildSimBonWaText(), "Teks Permintaan Bon Material (Resin, Core, Karton) disalin untuk WhatsApp.");
   });
 
   // Sidebar Navigation Accordions
@@ -9061,7 +9075,7 @@ function setupEvents() {
     e.target.value = "";
   });
 
-  // NEW: PPIC Alamat Customer Events
+  // PPIC Alamat Customer Events
   document.getElementById("custAddrSearch")?.addEventListener("input", renderCustomerAddressPage);
   document.getElementById("btnOpenAddCustAddr")?.addEventListener("click", () => openCustomerAddressModal(null));
   document.getElementById("closeCustAddrModal")?.addEventListener("click", closeCustomerAddressModal);
@@ -9237,7 +9251,7 @@ function setupEvents() {
       return;
     }
     openReauthModal({
-      title: "🔒 Verifikasi Akun — Modif Qty Scan SJ FG",
+      title: "Verifikasi Akun — Modif Qty Scan SJ FG",
       hint: "Masukkan password login Firebase Anda dan wajib tulis alasan koreksi qty scan.",
       requireReason: true,
       onSuccess: (reason) => {
@@ -9281,7 +9295,7 @@ function setupEvents() {
     let overStockConfirmed = false;
     if (qtyRolls > stockInfo.maxAvail) {
       const excess = qtyRolls - stockInfo.maxAvail;
-      if (!confirm(`⚠️ PERINGATAN STOK MINUS!\n\nTotal Scan SJ: ${fmtNum(qtyRolls)} Roll\nSaldo FG Stock Tersedia: ${fmtNum(stockInfo.maxAvail)} Roll\nSelisih Lebih: +${fmtNum(excess)} Roll\n\nTetap simpan Surat Jalan ini? (Tercatat di Audit Trail Log)`)) return;
+      if (!confirm(`PERINGATAN STOK MINUS!\n\nTotal Scan SJ: ${fmtNum(qtyRolls)} Roll\nSaldo FG Stock Tersedia: ${fmtNum(stockInfo.maxAvail)} Roll\nSelisih Lebih: +${fmtNum(excess)} Roll\n\nTetap simpan Surat Jalan ini? (Tercatat di Audit Trail Log)`)) return;
       overStockConfirmed = true;
     }
 
@@ -9307,7 +9321,7 @@ function setupEvents() {
     if (saved) {
       if (sjScanModifReason) {
         const beforeRolls = sjOriginalScansSnapshot.reduce((s, x) => s + (Number(x.totalRolls) || 0), 0);
-        await writeAuditLog("SJ_SCAN_MODIF", "SJ FG Scanner", `${sjNo} (${spk})`, `Manual qty modification: Before ${fmtNum(beforeRolls)} Rolls → After ${fmtNum(qtyRolls)} Rolls`, sjScanModifReason);
+        await writeAuditLog("SJ_SCAN_MODIF", "SJ FG Scanner", `${sjNo} (${spk})`, `Manual qty modification: Before ${fmtNum(beforeRolls)} Rolls -> After ${fmtNum(qtyRolls)} Rolls`, sjScanModifReason);
       }
       if (overStockConfirmed) {
         await writeAuditLog("SJ_OVERSTOCK", "SJ FG Stock Control", `${sjNo} (${spk})`, `Dispatched ${fmtNum(qtyRolls)} Rolls while FG Stock balance was ${fmtNum(stockInfo.maxAvail)} Rolls`, document.getElementById("sjNotes").value.trim() || "Confirmed override");
@@ -9363,7 +9377,7 @@ function setupEvents() {
       closePasswordModal();
       if (typeof cb === "function") cb(reason);
     } catch (err) {
-      errEl.textContent = state.lang === "id" ? "Password login Firebase Anda salah. Verifikasi gagal!" : "Incorrect Firebase login password. Verification failed!";
+      errEl.textContent = state.lang === "id" ? "Password login Firebase Anda salah. Verifikasi gagal." : "Incorrect Firebase login password. Verification failed.";
       errEl.style.display = "block";
     } finally {
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t("unlock", "Verifikasi & Buka"); }
@@ -9693,7 +9707,7 @@ function setupEvents() {
 
     const tb = validateOperatorTimeBalance();
     if (!tb.valid) {
-      showToast("error", "Jumlah Menit Jam Kerja Belum Klop!", `Total Runtime (${tb.runtime}) + Lost Time & DT (${tb.lostTotal}) = ${tb.usedMin} mnt dari target ${tb.scheduledMin} mnt. Klik "Auto-Klop Runtime" atau sesuaikan menitnya.`, 7000);
+      showToast("error", "Jumlah Menit Jam Kerja Belum Klop", `Total Runtime (${tb.runtime}) + Lost Time & DT (${tb.lostTotal}) = ${tb.usedMin} mnt dari target ${tb.scheduledMin} mnt. Klik "Auto-Klop Runtime" atau sesuaikan menitnya.`, 7000);
       document.getElementById("mrTimeBalanceBar")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -9703,7 +9717,7 @@ function setupEvents() {
     if (kEndRawCheck !== "") {
       const kEndVal = parseFloat(kEndRawCheck);
       if (!Number.isFinite(kEndVal) || kEndVal < kStartVal) {
-        showToast("error", "Input kWh Meter Tidak Valid!", `kWh Akhir (${fmtNum(kEndVal, 1)}) tidak boleh lebih kecil dari kWh laporan sebelumnya (${fmtNum(kStartVal, 1)}).`, 7000);
+        showToast("error", "Input kWh Meter Tidak Valid", `kWh Akhir (${fmtNum(kEndVal, 1)}) tidak boleh lebih kecil dari kWh laporan sebelumnya (${fmtNum(kStartVal, 1)}).`, 7000);
         document.getElementById("mrKwhEnd")?.focus();
         return;
       }
