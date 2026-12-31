@@ -9639,14 +9639,14 @@ function setupEvents() {
     if (waBtn) waBtn.disabled = false;
     if (!saved) return;
 
-    if (!isEdit && !db) state.dailyReports.push(payloadReport);
+         if (!isEdit && !db) state.dailyReports.push(payloadReport);
     modal.classList.remove("open");
     refreshAllCalculatedViews();
 
-           if (sendToWa || (!isEdit && GAS_WA_CONFIG.autoSendOnSave)) {
+    if (sendToWa || (!isEdit && GAS_WA_CONFIG.autoSendOnSave)) {
       await sendWhatsAppViaFonnte(buildDailyReportWaText(payloadReport));
-
     }
+  };
 
       openWhatsAppWithText(buildDailyReportWaText(payloadReport));
     }
