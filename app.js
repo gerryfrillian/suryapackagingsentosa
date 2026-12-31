@@ -1,11 +1,10 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — MANUFACTURING EXECUTIVE SYSTEM (MES)
-   >>> BAGIAN 1 / 4 <<<
+   >>> BAGIAN 1 / 5 <<<
    - ZERO C6 ARCHITECTURE (C4 + mLLDPE + CLING + FILLER ONLY)
-   - REAL PLANT INVENTORY DEFAULTS (C4 10T, mLLDPE 5T, CLING 500KG + FILLER)
-   - 15 JOURNAL / INDUSTRY CAST STRETCH FILM PRESETS (HG, MG, EC)
+   - FIXED I18N (EN & ID TABLE HEADERS)
    - STRICT FIREBASE-AUTH ROLE ACCESS + RE-AUTH AUDIT TRAIL
-   - NORMALIZERS, LEDGERS, DURATION CALCULATORS & APPLICATION STATE
+   - NORMALIZERS, LIVE STOCK LEDGERS & APPLICATION STATE
 ============================================================================ */
 
 const firebaseConfig = {
@@ -320,7 +319,7 @@ function calcShiftDurationMinutes(timeStart, timeEnd) {
 }
 
 /* ============================================================================
-   FULL BILINGUAL DICTIONARY (EN / ID)
+   FULL BILINGUAL DICTIONARY (EN / ID) — FIXED HEADERS
 ============================================================================ */
 const I18N = {
   en: {
@@ -425,16 +424,18 @@ const I18N = {
     save_dr: "💾 Save Only", add_log_title: "Operator Shift Production Report Form",
     mjo_modal_title: "New Purchase Order (PO) / JO Marketing", jo_modal_title: "Schedule Production / Job Order (PPIC)",
     wt_modal_title: "Input WIP & Actual BBK vs FG ACC PPIC (Waste Theory)",
-       dr_kwh_hint: "Operator only enters End kWh after product run finishes. kWh Real is automatically calculated from the difference against the previous log on this line.",
+    sj_modal_title: "Create SJ FG (Auto-Scan & Print NCR 3-Ply)",
+    dr_kwh_hint: "Operator only enters End kWh after product run finishes. kWh Real is automatically calculated from the difference against the previous log on this line.",
     ph_search_po: "Search PO / SPK / Customer...", ph_search_sj: "Search SJ / SPK / Customer...",
     ph_search_bc: "Search code / product...", ph_search_cust: "Search customer / address / product...",
     th_date: "Date", th_time_range: "Time", th_coord: "Coordinator",
-    th_prod_spec: "Product & Spec", col_qty: "Qty (Rolls)", col_nett_kg: "Nett (kg)",
-    th_wr_pct: "Waste %", col_eff: "Efficiency", th_problems: "Main Problems",
-    th_action: "Action", col_product: "Product", th_wsup_pcs: "Waste Support (pcs)",
-    th_kwh_prev: "Prev kWh", th_kwh_end: "End kWh"
+    th_prod_spec: "Product & Spec", th_prod_formula: "Product / Blend Type",
+    col_qty: "Qty (Rolls)", col_nett_kg: "Nett (kg)", th_wr_pct: "Waste %",
+    col_eff: "Efficiency", th_problems: "Main Problems", th_action: "Action",
+    col_product: "Product", th_wsup_pcs: "Waste Support (pcs)",
+    th_kwh_prev: "Prev kWh", th_kwh_end: "End kWh",
+    th_doc_no: "BBM No.", th_bbk_no: "BBK No."
   },
-
   id: {
     auth_sub: "Manufacturing Executive System — Akses Terbatas",
     auth_email: "Email Internal", auth_pwd: "Kata Sandi",
@@ -537,17 +538,19 @@ const I18N = {
     save_dr: "💾 Simpan Saja", add_log_title: "Form Input Laporan Produksi Shift (Operator)",
     mjo_modal_title: "Input Purchase Order (PO) / JO Marketing", jo_modal_title: "Atur Jadwal Produksi / Job Order (PPIC)",
     wt_modal_title: "Input WIP & Actual BBK vs FG ACC PPIC (Waste Theory)",
+    sj_modal_title: "Buat Surat Jalan FG (Auto-Scan & Print NCR 3 Lapis)",
     dr_kwh_hint: "Operator cukup mengisi kWh Akhir setelah selesai produk. kWh Real otomatis dihitung dari selisih kWh laporan sebelumnya pada line ini.",
     ph_search_po: "Cari PO / SPK / Customer...", ph_search_sj: "Cari SJ / SPK / Customer...",
     ph_search_bc: "Cari kode / produk...", ph_search_cust: "Cari customer / alamat / produk...",
     th_date: "Tanggal", th_time_range: "Jam Kerja", th_coord: "Koordinator",
-    th_prod_spec: "Produk & Spek", col_qty: "Qty (Roll)", col_nett_kg: "Nett (kg)",
-    th_wr_pct: "Waste %", col_eff: "Efisiensi", th_problems: "Kendala / Catatan",
-    th_action: "Aksi", col_product: "Produk", th_wsup_pcs: "Waste Pembantu (pcs)",
-    th_kwh_prev: "kWh Awal", th_kwh_end: "kWh Akhir"
+    th_prod_spec: "Produk & Spek", th_prod_formula: "Tipe Produk / Formula",
+    col_qty: "Qty (Roll)", col_nett_kg: "Nett (kg)", th_wr_pct: "Waste %",
+    col_eff: "Efisiensi", th_problems: "Kendala / Catatan", th_action: "Aksi",
+    col_product: "Produk", th_wsup_pcs: "Waste Pembantu (pcs)",
+    th_kwh_prev: "kWh Awal", th_kwh_end: "kWh Akhir",
+    th_doc_no: "No. BBM", th_bbk_no: "No. BBK"
   }
 };
-
 
 function t(key, fallback = "") {
   const dict = I18N[state?.lang] || I18N.en;
@@ -1967,7 +1970,7 @@ const state = {
   dailyReports: []
 };
 /* ============================================================================
-   >>> BAGIAN 2 / 4 <<<
+   >>> BAGIAN 2 / 5 <<<
    - CLOCK, FORMATTERS, BILINGUAL SWITCHER & OPERATOR SPK PRIORITY QUEUE
    - CATALOG HELPERS & 3-TIER FIRESTORE SYNC / CRUD (ZERO C6)
    - CORE CALCULATION ENGINES (WASTE THEORY, FORMULATION, COSTING, MRP, MKT)
@@ -4271,11 +4274,13 @@ function computeMarketingCalc() {
   };
 }
 /* ============================================================================
-   >>> LANJUTAN 1 / 5 <<<
+   >>> BAGIAN 3 / 5 <<<
    - Sidebar Tonnage
    - Executive: Production Target, Electricity Cost Machine
-   - Production Dept: Dashboard, Capacity Target, Spec Machine
-   - Formulation Simulation 3L & 5L + Kalkulator Bon Material & Category Modal
+   - Production Dept: Dashboard, Capacity Target, Spec Machine,
+     Formulation Simulation 3L & 5L + Kalkulator Bon Material & Category Modal
+   - Marketing Dept: JO Marketing & Marketing Calculator
+   - Executive Costing: Conversion Cost & Production Cost Reports
 ============================================================================ */
 function renderSidebarTonnage() {
   const now = new Date();
@@ -5181,12 +5186,9 @@ function renderCategoryList() {
     renderCategoryList(); refreshAllCalculatedViews(); scheduleSaveConfigToFirebase(`Delete Category ${btn.dataset.delCat}`, false, "public");
   }));
 }
+
 /* ============================================================================
-   >>> LANJUTAN 2 / 5 <<<
-   - Marketing Dept: JO Marketing & Marketing Calculator
-   - Executive Costing: Conversion Cost & Production Cost Reports
-   - Audit Trail Log, Customer Margin & Address, All Cost Reference
-   - Formula Catalog (Zero C6 — HG / MG / EC)
+   MARKETING DEPT — 1. JO MARKETING & 2. MARKETING CALCULATOR
 ============================================================================ */
 function computeMktJoLiveTracking(mjo) {
   const norm = normalizeMktJobOrder(mjo);
@@ -5451,9 +5453,6 @@ function openMktJoModal(mjo = null) {
 }
 function closeMktJoModal() { document.getElementById("mktJoModal")?.classList.remove("open"); }
 
-/* ============================================================================
-   MARKETING DEPT — 2. MARKETING CALCULATOR
-============================================================================ */
 function renderMarketingCalcPage() {
   if (!document.getElementById("page-mkt-calc")) return;
   const rollMode = document.getElementById("mktRollCalcMode")?.value || "length", isId = state.lang === "id";
@@ -5742,9 +5741,13 @@ function renderCostReportPage() {
     chartCostReportProduct = new Chart(c2, { type: "bar", data: { labels: prodLabels, datasets: [{ label: "Actual Tonnage (Ton)", data: prodLabels.map((k) => +d.prodTonMap[k].toFixed(2)), backgroundColor: "#932643", borderRadius: 6 }] }, options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { grid: { display: false } } } } });
   }
 }
-
 /* ============================================================================
-   AUDIT LOG, CUSTOMER MARGIN & ADDRESS, ALL COST REFERENCE & FORMULA CATALOG
+   >>> BAGIAN 4 / 5 <<<
+   - AUDIT TRAIL LOG, CUSTOMER MARGIN & ADDRESS, ALL COST REFERENCE
+   - FORMULA CATALOG (ZERO C6 — HG / MG / EC)
+   - OPERATOR DAILY REPORT + TIME-BALANCE + AUTO-WA GAS FONNTE (REAL RESPONSE)
+   - PPIC PLANNING (TABLE + CALENDAR + RESCHEDULE) & FILM WASTE THEORY
+   - WAREHOUSE BBM / BBK + PRINT BON NCR
 ============================================================================ */
 function renderAuditLogPage() {
   const body = document.getElementById("auditLogBody"); if (!body) return;
@@ -6016,11 +6019,9 @@ function renderDatabaseQc() {
   }));
   document.querySelectorAll("[data-delete-catalog]").forEach((btn) => btn.addEventListener("click", () => openDeleteCatalogModal(btn.dataset.deleteCatalog)));
 }
+
 /* ============================================================================
-   >>> LANJUTAN 3 / 5 <<<
-   - OPERATOR DAILY REPORT + TIME-BALANCE VALIDATOR + AUTO-WA GAS FONNTE PROXY
-   - PPIC DEPT: PLANNING PRODUCTION (TABLE + CALENDAR + AUTO-FINISH & RESCHEDULE)
-   - PPIC DEPT: FILM WASTE THEORY (ACTUAL BBM/BBK & FG ACC PPIC)
+   OPERATOR DAILY REPORT + TIME-BALANCE VALIDATOR + AUTO-WA GAS FONNTE PROXY
 ============================================================================ */
 function syncDirectOpsAutoCount() {
   const opCount = Array.from(document.querySelectorAll("#mrOperatorList input[type='text']")).filter((i) => i.value.trim() !== "").length;
@@ -6159,7 +6160,7 @@ function openWhatsAppWithText(text) {
 }
 
 /* ============================================================================
-   AUTO WHATSAPP VIA GOOGLE APPS SCRIPT PROXY -> FONNTE
+   AUTO WHATSAPP VIA GOOGLE APPS SCRIPT PROXY -> FONNTE (REAL RESPONSE CHECK)
 ============================================================================ */
 const GAS_WA_CONFIG = {
   proxyUrl: "https://script.google.com/macros/s/AKfycbx1azktMdpHPWdqB-oYhFp-EiD1Yu2NrvDbsVY232NHabSxNv909Y_GZAZNcL18R9E/exec",
@@ -6195,7 +6196,6 @@ async function sendWhatsAppViaFonnte(message, targetOverride = null) {
     return { ok: false, reason: err.message };
   }
 }
-
 
 function copyTextToClipboard(text, successMsg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -6880,17 +6880,10 @@ function openWasteTheoryModal(wt = null) {
   document.getElementById("wasteTheoryModal").classList.add("open");
 }
 function closeWasteTheoryModal() { document.getElementById("wasteTheoryModal")?.classList.remove("open"); }
-/* ============================================================================
-   >>> LANJUTAN 4 / 5 <<<
-   - WAREHOUSE BBM / BBK + PRINT BON BBM / BBK (FORMAT KERTAS NCR)
-   - DATABASE KARTON & BARCODE PRODUK 1–6 ROLL (DI BAWAH BAHAN PEMBANTU)
-     + PRINT STIKER BARCODE (CODE128) SINKRON KE SCANNER SJ FG
-   - SURAT JALAN FG (SJ FG): 1-BLOK READ-ONLY ORDER & ALAMAT CUSTOMER,
-     AUTO-SCAN TANPA KLIK, VALIDASI PRODUK KETAT, LIVE ANTI-STOCK-MINUS
-     & PRINT NCR 3 LAPIS
-   - LIVE STOCK LEDGERS (RM ZERO-C6, SUPPORTING, FG ACC AUTO-RESCHEDULE, TECH)
-============================================================================ */
 
+/* ============================================================================
+   WAREHOUSE BBM / BBK + PRINT BON NCR
+============================================================================ */
 function renderWhTxPage(warehouse, direction) {
   const prefix = `${warehouse}${direction === "BBM" ? "Bbm" : "Bbk"}`;
   const body = document.getElementById(`${prefix}Body`);
@@ -7173,9 +7166,12 @@ function printWhBonDocument(tx) {
   if (!w) { showToast("warning", "Popup Diblokir", "Izinkan popup browser untuk membuka tampilan Print Bon."); return; }
   w.document.open(); w.document.write(html); w.document.close();
 }
-
 /* ============================================================================
-   BAHAN PEMBANTU — DATABASE KARTON & BARCODE PRODUK (ISI 1–6 ROLL PER KARTON)
+   >>> BAGIAN 5A (1 / 2) <<<
+   - BAHAN PEMBANTU: DATABASE KARTON & BARCODE PRODUK (1–6 ROLL)
+   - SURAT JALAN FINISH GOOD (SJ FG): AUTO-SCANNER, VALIDASI PRODUK & NCR 3x
+   - PPIC LIVE STOCK LEDGERS (RM, AUX, FG ACC AUTO-RESCHEDULE, TECH)
+   - FULL .TXT PARSERS & TEMPLATES
 ============================================================================ */
 function renderCartonDbPage() {
   const body = document.getElementById("ppicCartonDbBody"); if (!body) return;
@@ -8059,14 +8055,10 @@ function openInvItemModal(type, item = null) {
   document.getElementById("invItemModal").classList.add("open");
 }
 function closeInvItemModal() { document.getElementById("invItemModal")?.classList.remove("open"); }
-/* ============================================================================
-   >>> LANJUTAN 5 / 5 (PENUTUP TERAKHIR) <<<
-   - FULL .TXT PARSERS & TEMPLATES (ZERO C6)
-   - MAINTENANCE DEPT RENDERERS & MODALS
-   - EXCELJS EXPORTERS (ZERO C6 + AUDIT TRAIL LOG) & SHEETJS UPLOADS
-   - MASTER REFRESH & ALL EVENT LISTENERS (CLEAN AUTO-WA GAS FONNTE PROXY)
-============================================================================ */
 
+/* ============================================================================
+   FULL .TXT PARSERS & TEMPLATES (ZERO C6)
+============================================================================ */
 function parseSmartNumber(raw) {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
   let s = String(raw || "").trim().replace(/[^0-9.,\-]/g, ""); if (!s) return 0;
@@ -8280,6 +8272,12 @@ function downloadWhTxTxtTemplate(warehouse, direction) {
     : [`Date|BBM_No|Code|Name|Supplier|Qty|Unit|Price_Rp|Notes`, `${today}|BBM-${warehouse.toUpperCase()}-001|${sampleCode}|${sampleName}|PT Supplier|1000|${sampleUnit}|${samplePrice}|Incoming PO`].join("\n");
   triggerDownloadTextFile(content, `Template_${direction}_${warehouse.toUpperCase()}.txt`);
 }
+/* ============================================================================
+   >>> BAGIAN 5B (2 / 2 — PENUTUP TERAKHIR) <<<
+   - MAINTENANCE DEPT RENDERERS & MODALS
+   - EXCELJS EXPORTERS (ZERO C6 + AUDIT TRAIL LOG) & SHEETJS UPLOADS
+   - MASTER REFRESH & ALL EVENT LISTENERS (FIXED kWh VALIDATION + AUTO-WA)
+============================================================================ */
 
 /* ============================================================================
    MAINTENANCE DEPT RENDERERS & MODALS
@@ -9433,7 +9431,7 @@ function setupEvents() {
     e.target.value = "";
   });
 
-  // Daily Report & Operator Form (Strict Time Balance + Auto-WA GAS Fonnte)
+  // Daily Report & Operator Form (Strict Time Balance + Strict kWh Check + Auto-WA GAS Fonnte)
   document.getElementById("drSearch")?.addEventListener("input", renderDailyReport);
   document.getElementById("drShiftFilter")?.addEventListener("change", renderDailyReport);
   document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tab) => tab.addEventListener("click", () => { document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tb) => tb.classList.remove("active")); tab.classList.add("active"); state.drColumnGroup = tab.dataset.group; renderDailyReport(); }));
@@ -9489,7 +9487,7 @@ function setupEvents() {
       return;
     }
 
-       const tb = validateOperatorTimeBalance();
+    const tb = validateOperatorTimeBalance();
     if (!tb.valid) {
       showToast(
         "error",
@@ -9515,17 +9513,6 @@ function setupEvents() {
         document.getElementById("mrKwhEnd")?.focus();
         return;
       }
-    }
-
-
-      showToast(
-        "error",
-        "Jumlah Menit Jam Kerja Belum Klop!",
-        `Total Runtime (${tb.runtime}) + Lost Time & DT (${tb.lostTotal}) = ${tb.usedMin} mnt, sedangkan durasi Jam Mulai–Selesai adalah ${tb.scheduledMin} mnt (selisih ${tb.diff > 0 ? "+" : ""}${tb.diff} mnt). Klik "Auto-Klop Runtime" atau sesuaikan menitnya.`,
-        7000
-      );
-      document.getElementById("mrTimeBalanceBar")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
     }
 
     const submitBtn = document.getElementById("saveReportBtn");
