@@ -42,8 +42,20 @@
     </div>
   </div>
 
+  <!-- DIRECT OPERATOR PORTAL BANNER (AKTIF JIKA DIBUKA LEWAT LINK ?mode=operator) -->
+  <div class="op-direct-bar" id="operatorDirectBar" style="display:none;">
+    <div class="op-direct-bar-left">
+      <span class="pill pill-burgundy">📱 MODE FORM PRODUKSI LANGSUNG</span>
+      <strong>PT. Surya Packaging Sentosa — Input Laporan Shift Operator</strong>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-primary btn-sm" id="btnDirectOpenReport">+ Isi Laporan Shift Baru</button>
+      <button type="button" class="btn-ghost btn-sm" id="btnExitOperatorDirect">Masuk Dashboard Lengkap</button>
+    </div>
+  </div>
+
   <div class="app-shell">
-    <!-- SIDEBAR NAVIGATION (ALL GROUPS MINIMIZED ON FIRST ACCESS) -->
+    <!-- SIDEBAR NAVIGATION -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark">
@@ -116,7 +128,7 @@
           </div>
         </div>
 
-        <!-- MAIN MENU 3: PRODUCTION DEPT (NON-FINANCIAL — WASTE REAL ONLY) -->
+        <!-- MAIN MENU 3: PRODUCTION DEPT -->
         <div class="nav-group nav-dept collapsed" data-group="prod">
           <button type="button" class="nav-group-toggle" data-toggle-group="prod" aria-expanded="false">
             <span class="nav-main-label" data-i18n="menu_prod_dept">Production Dept</span>
@@ -392,7 +404,7 @@
           </div>
           <div class="live-clock-pill" id="liveClockPill" title="Real-time local clock">
             <span class="clock-dot"></span>
-            <span id="liveDateTimeText">Wed, 30 Dec 2026 • 12:00:00 WIB</span>
+            <span id="liveDateTimeText">Thu, 31 Dec 2026 • 12:00:00 WIB</span>
           </div>
         </div>
       </header>
@@ -415,7 +427,7 @@
               <p class="tagline" data-i18n="hero_tagline">Integrated Manufacturing Executive System for High-Precision Cast Stretch Film Production.</p>
               <div class="home-spec-chips">
                 <span class="home-chip">3-Layer ABC &amp; 5-Layer CABAC</span>
-                <span class="home-chip">Cast Extrusion Technology</span>
+                <span class="home-chip">C4 + mLLDPE + Cling System</span>
                 <span class="home-chip">Role-Secured Cloud Sync</span>
               </div>
             </div>
@@ -485,14 +497,14 @@
               <div class="home-marquee-track">
                 <span>✦ PRECISION CAST EXTRUSION</span>
                 <span>✦ 3-LAYER ABC &amp; 5-LAYER CABAC</span>
-                <span>✦ 250–300% POWER PRE-STRETCH</span>
-                <span>✦ HIGH CLARITY &amp; HIGH CLING</span>
+                <span>✦ C4 + mLLDPE + CLING FORMULATION</span>
+                <span>✦ HAND WRAP • MACHINE WRAP • ECONOMY</span>
                 <span>✦ PUNCTURE &amp; TEAR RESISTANT</span>
                 <span>✦ PT. SURYA PACKAGING SENTOSA</span>
                 <span>✦ PRECISION CAST EXTRUSION</span>
                 <span>✦ 3-LAYER ABC &amp; 5-LAYER CABAC</span>
-                <span>✦ 250–300% POWER PRE-STRETCH</span>
-                <span>✦ HIGH CLARITY &amp; HIGH CLING</span>
+                <span>✦ C4 + mLLDPE + CLING FORMULATION</span>
+                <span>✦ HAND WRAP • MACHINE WRAP • ECONOMY</span>
                 <span>✦ PUNCTURE &amp; TEAR RESISTANT</span>
                 <span>✦ PT. SURYA PACKAGING SENTOSA</span>
               </div>
@@ -502,7 +514,6 @@
 
         <!-- ================================================================
              EXECUTIVE COSTING — 1. CONVERSION COST REPORT
-             (PER-PRODUCT RESIN COST + FILM-ONLY WASTE THEORY BASIS)
         ================================================================ -->
         <section class="page" id="page-exec-cost-report">
           <div class="card filter-bar">
@@ -542,7 +553,7 @@
           <div class="section-banner">
             <span class="badge-burgundy" data-i18n="badge_exec_wt">EXECUTIVE ONLY • PER-PRODUCT RESIN &amp; FILM WASTE THEORY</span>
             <h2 data-i18n="exec_conv_heading">All-Department Conversion Cost, Sales, Gross &amp; Nett Profit Report</h2>
-            <span class="banner-meta" id="execPricingModeBanner" data-i18n="exec_wt_note">Resin per Product Catalog • Waste Theory (Resin + Additive Film)</span>
+            <span class="banner-meta" id="execPricingModeBanner" data-i18n="exec_wt_note">Resin per Product Catalog • Waste Theory (BBK &amp; FG ACC)</span>
           </div>
 
           <div class="kpi-grid cols-3">
@@ -582,7 +593,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="exec_t1">1. Executive Cost, Sales &amp; Profit Summary by Period (Per-Product Resin + Film Waste Theory)</h3>
-                <p class="muted" id="execCrPeriodSubtitle" data-i18n="exec_t1_sub">Full plant costing: Each SPK uses its own Formula Catalog resin cost + Film Waste Theory + BBK + All-Dept FOH → Profit</p>
+                <p class="muted" id="execCrPeriodSubtitle" data-i18n="exec_t1_sub">Full plant costing: Each SPK uses its own Formula Catalog resin cost + Film Waste Theory (Actual BBK vs FG ACC) + All-Dept FOH</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="execCrPeriodSearch" class="input-search" data-i18n-placeholder="ph_filter_period" placeholder="Filter period..." />
@@ -634,6 +645,7 @@
                   <option value="ALL">All Status</option>
                   <option value="COMPLETED">Completed</option>
                   <option value="IN PROGRESS">In Progress</option>
+                  <option value="RESCHEDULE">Perlu Reschedule</option>
                   <option value="DELAYED">Delayed</option>
                   <option value="PLANNED">Planned</option>
                   <option value="NO JO">No JO</option>
@@ -751,7 +763,7 @@
           <div class="section-banner">
             <span class="badge-burgundy" data-i18n="badge_exec_wt">EXECUTIVE ONLY • PER-PRODUCT RESIN &amp; FILM WASTE THEORY</span>
             <h2 data-i18n="prod_cost_heading">Production Cost &amp; HPP Report (Production Dept Cost Scope)</h2>
-            <span class="banner-meta" data-i18n="prod_cost_meta">Direct Daily + Prod. Indirect • Per-Product Resin</span>
+            <span class="banner-meta" data-i18n="prod_cost_meta">Direct Daily + Prod. Indirect • Per-Product Resin (C4 / mLLDPE / Cling / Filler)</span>
           </div>
 
           <div class="kpi-grid cols-4">
@@ -781,7 +793,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="cr_t1">1. Production Cost &amp; HPP Summary by Period (Film Waste Theory Basis)</h3>
-                <p class="muted" id="crPeriodSubtitle" data-i18n="cr_t1_sub">Uses per-product resin formula + Film Waste Theory from PPIC (excludes Core/Carton weight)</p>
+                <p class="muted" id="crPeriodSubtitle" data-i18n="cr_t1_sub">Uses per-product resin formula + Film Waste Theory from PPIC (Actual BBK vs FG ACC)</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="crPeriodSearch" class="input-search" data-i18n-placeholder="ph_filter_period" placeholder="Filter period..." />
@@ -829,6 +841,7 @@
                   <option value="ALL">All Status</option>
                   <option value="COMPLETED">Completed</option>
                   <option value="IN PROGRESS">In Progress</option>
+                  <option value="RESCHEDULE">Perlu Reschedule</option>
                   <option value="DELAYED">Delayed</option>
                   <option value="PLANNED">Planned</option>
                   <option value="NO JO">No JO</option>
@@ -1035,7 +1048,7 @@
         </section>
 
         <!-- ================================================================
-             EXECUTIVE COSTING — 4. PRODUCTION TARGET (EDITABLE LINE 1–4)
+             EXECUTIVE COSTING — 4. PRODUCTION TARGET
         ================================================================ -->
         <section class="page" id="page-prod-target">
           <div class="section-banner">
@@ -1093,7 +1106,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="pt_b_title">B. Master Machine Line 1–4 Parameters &amp; Capacity Targets</h3>
-                <p class="muted" data-i18n="pt_b_sub">Modify Status, Machine Model, Layer, Effective Width (mm), Max Speed, Max Cap, Target Speed &amp; Target (%) for Line 1–4. Drives dynamic Shift Target &amp; OEE on Production Dashboard.</p>
+                <p class="muted" data-i18n="pt_b_sub">Modify Status, Machine Model, Layer, Effective Width (mm), Max Speed, Max Cap, Target Speed &amp; Target (%) for Line 1–4.</p>
               </div>
               <div class="toolbar-actions">
                 <button type="button" class="btn-burgundy-ghost" data-jump="page-target-kapasitas" data-i18n="btn_view_tk">View Capacity Target →</button>
@@ -1144,7 +1157,6 @@
 
         <!-- ================================================================
              EXECUTIVE COSTING — 5. CUSTOMER MARGIN & ADDRESS CATALOG MASTER
-             (INCLUDES GROSS MARGIN [DEFAULT] vs MARKUP PRICING BASIS)
         ================================================================ -->
         <section class="page" id="page-customer-margin">
           <div class="card filter-bar">
@@ -1179,7 +1191,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="cm_title">Customer Margin Range &amp; Address Catalog (Director Approval)</h3>
-                <p class="muted" data-i18n="cm_sub">Set Floor/Target Margin (%) AND Customer Billing/Shipping Address. Pricing index syncs securely to Marketing without exposing HPP/salary; addresses auto-populate read-only in SJ FG.</p>
+                <p class="muted" data-i18n="cm_sub">Set Floor/Target Margin (%) AND Customer Billing/Shipping Address. Pricing index syncs securely to Marketing; addresses auto-populate read-only in SJ FG.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="cmSearch" class="input-search" data-i18n-placeholder="ph_search_cust" placeholder="Search customer / address / product..." />
@@ -1212,14 +1224,14 @@
         </section>
 
         <!-- ================================================================
-             EXECUTIVE COSTING — 6. ALL COST REFERENCE
+             EXECUTIVE COSTING — 6. ALL COST REFERENCE (C4, mLLDPE, CLING, FILLER — NO C6)
         ================================================================ -->
         <section class="page" id="page-hpp">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="hpp_a">A. Raw Material &amp; Additive Purchase Prices</h3>
-                <p class="muted" data-i18n="hpp_a_sub">Master unit purchase price reference (Rp/kg) — stored in Admin-only Firestore document &amp; synced to HPP + Marketing Price Index</p>
+                <h3 data-i18n="hpp_a">A. Raw Material &amp; Additive Purchase Prices (C4, mLLDPE, Cling &amp; Filler)</h3>
+                <p class="muted" data-i18n="hpp_a_sub">Master unit purchase price reference (Rp/kg) — stored in Admin-only Firestore document &amp; synced to HPP + Marketing Price Index (No C6)</p>
               </div>
               <div class="toolbar-actions">
                 <input type="file" id="uploadHppExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
@@ -1458,13 +1470,13 @@
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 1. DASHBOARD (NON-FINANCIAL — DYNAMIC TARGET/OEE)
+             PRODUCTION DEPT — 1. DASHBOARD
         ================================================================ -->
         <section class="page" id="page-dashboard">
           <div class="card filter-bar">
             <div class="filter-controls">
               <div class="field"><label for="dashDateFrom" data-i18n="from_date">From Date</label><input type="date" id="dashDateFrom" value="2026-12-15" /></div>
-              <div class="field"><label for="dashDateTo" data-i18n="to_date">To Date</label><input type="date" id="dashDateTo" value="2026-12-30" /></div>
+              <div class="field"><label for="dashDateTo" data-i18n="to_date">To Date</label><input type="date" id="dashDateTo" value="2026-12-31" /></div>
               <div class="field">
                 <label for="dashLineFilter" data-i18n="line_filter">Line Filter</label>
                 <select id="dashLineFilter">
@@ -1716,7 +1728,7 @@
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 2. CAPACITY TARGET (UNIFIED SINGLE TABLE — READ-ONLY)
+             PRODUCTION DEPT — 2. CAPACITY TARGET
         ================================================================ -->
         <section class="page" id="page-target-kapasitas">
           <div class="card filter-bar">
@@ -1815,7 +1827,7 @@
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 3. FORMULATION SIMULATION 3L & 5L (ZERO RUPIAH)
+             PRODUCTION DEPT — 3. FORMULATION SIMULATION 3L & 5L + KALKULATOR BON MATERIAL (NO C6)
         ================================================================ -->
         <section class="page" id="page-simulasi">
           <div class="card filter-bar">
@@ -1846,13 +1858,68 @@
               </div>
             </div>
             <div class="toolbar-actions">
+              <button type="button" class="btn-burgundy-ghost" data-jump="page-database-qc">📚 Load dari Katalog Formula</button>
               <button type="button" class="btn-ghost" id="btnExportSimulasi" data-i18n="btn_dl_excel">Download Excel</button>
               <span class="pill pill-info" id="simSpeedLimitBadge">Max Line Speed: 150 m/min</span>
-              <span class="pill pill-success" data-i18n="pill_tech_sim">Technical Simulation Only</span>
+              <span class="pill pill-success">C4 • mLLDPE • Cling • Filler (No C6)</span>
             </div>
           </div>
 
           <div id="formSimBuilderContainer"></div>
+
+          <!-- KALKULATOR BON MATERIAL PER ORDER / BATCH (RESIN C4, mLLDPE, CLING, FILLER + CORE + KARTON) -->
+          <div class="card" id="simBonMaterialCard">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="sim_bon_title">📦 Kalkulator Bon Material (Resin C4 / mLLDPE / Cling / Filler + Core &amp; Karton)</h3>
+                <p class="muted" data-i18n="sim_bon_sub">Masukkan target Order (misal 1.800 Roll × 12 µm × 500 mm × 300 m) atau Batch (kg) → otomatis menghitung kebutuhan Bon Material &amp; cek stok gudang aktual.</p>
+              </div>
+              <div class="toolbar-actions">
+                <div class="layer-toggle-group" id="simBonModeToggle">
+                  <button type="button" class="layer-toggle-btn active" id="btnSimBonByRolls" data-bon-mode="rolls">🎯 Basis Jumlah Roll</button>
+                  <button type="button" class="layer-toggle-btn" id="btnSimBonByKg" data-bon-mode="kg">⚖️ Basis Berat Batch (kg)</button>
+                </div>
+                <button type="button" class="btn-burgundy-ghost btn-sm" id="btnCopyBonWa">📋 Copy Teks Bon WA</button>
+              </div>
+            </div>
+
+            <div class="form-grid cols-4 mb-16">
+              <div class="field">
+                <label for="simBonOrderRolls">Jumlah Order (Rolls)</label>
+                <input type="number" id="simBonOrderRolls" class="input-speed-highlight" value="1800" min="1" step="10" />
+              </div>
+              <div class="field">
+                <label for="simBonRollsPerCarton">Isi Standar / Karton (Roll)</label>
+                <input type="number" id="simBonRollsPerCarton" value="6" min="1" max="24" step="1" />
+              </div>
+              <div class="field">
+                <label for="simBonWastePct">Allowance Waste Resin (%)</label>
+                <input type="number" id="simBonWastePct" value="2.0" min="0" max="20" step="0.1" />
+              </div>
+              <div class="field">
+                <label for="simBonTotalNettPreview">Total Berat Film Nett (Auto)</label>
+                <input type="text" id="simBonTotalNettPreview" readonly class="locked-cell" value="0,0 kg (0,00 Ton)" />
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Material / Bahan Pembantu</th>
+                    <th>Komposisi / Rasio</th>
+                    <th class="num">Kebutuhan Nett</th>
+                    <th class="num col-sim-highlight">Total Wajib Bon (+Waste)</th>
+                    <th class="num">Sak (25 kg) / Unit</th>
+                    <th class="num">Stok Gudang Aktual</th>
+                    <th>Status Kecukupan Stok</th>
+                  </tr>
+                </thead>
+                <tbody id="simBonTableBody"></tbody>
+                <tfoot id="simBonTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
 
           <div class="card">
             <div class="card-header">
@@ -1908,14 +1975,14 @@
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 4. FORMULA CATALOG (NO RUPIAH)
+             PRODUCTION DEPT — 4. FORMULA CATALOG (HAND, MACHINE, ECONOMY — TANPA C6)
         ================================================================ -->
         <section class="page" id="page-database-qc">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="cat_title">Formula Catalog &amp; Market Reference (HG / MG / EC — 3L &amp; 5L)</h3>
-                <p class="muted" id="catalogSubtitle">Industry reference &amp; custom formulas grouped by Product Category (HG, MG, EC)</p>
+                <h3 data-i18n="cat_title">Formula Catalog — Hand Wrap (HG), Machine Wrap (MG) &amp; Economy (EC) [C4 + mLLDPE + Cling + Filler]</h3>
+                <p class="muted" id="catalogSubtitle">Standardized industrial cast stretch film formulas (C4 + mLLDPE + Cling + Filler — Zero C6). Click Load to open directly in Simulation &amp; Bon Material Calculator.</p>
               </div>
               <div class="toolbar-actions">
                 <select id="dbCategoryFilter" class="select-compact"><option value="ALL">All Categories (HG / MG / EC)</option></select>
@@ -1940,10 +2007,17 @@
                     <th data-i18n="th_prod_formula">Product / Blend Type</th>
                     <th>Layer</th>
                     <th data-i18n="th_source">Source</th>
-                    <th class="num">C4 %</th><th class="num">C6 %</th><th class="num">mLLDPE %</th>
-                    <th class="num">Cling %</th><th class="num">Filler %</th><th class="num">Density</th>
-                    <th class="num">Opt. Stretch</th><th class="num">Elong</th><th class="num">Tensile</th>
-                    <th class="num">Dart</th><th class="num">Puncture</th><th class="num">Peel Cling</th>
+                    <th class="num">C4 %</th>
+                    <th class="num">mLLDPE %</th>
+                    <th class="num">Cling %</th>
+                    <th class="num">Filler %</th>
+                    <th class="num">Density</th>
+                    <th class="num">Opt. Stretch</th>
+                    <th class="num">Elong</th>
+                    <th class="num">Tensile</th>
+                    <th class="num">Dart</th>
+                    <th class="num">Puncture</th>
+                    <th class="num">Peel Cling</th>
                     <th data-i18n="th_action">Action</th>
                   </tr>
                 </thead>
@@ -1954,12 +2028,15 @@
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 5. DAILY REPORT
+             PRODUCTION DEPT — 5. DAILY REPORT (+ DIRECT OPERATOR LINK BUTTON)
         ================================================================ -->
         <section class="page" id="page-daily-report">
           <div class="card">
             <div class="card-header">
-              <div><h3 data-i18n="dr_title">Daily Production &amp; Capacity Report — Stretch Film Division</h3></div>
+              <div>
+                <h3 data-i18n="dr_title">Daily Production &amp; Capacity Report — Stretch Film Division</h3>
+                <p class="muted">Operator dapat mengisi laporan langsung lewat link Form Produksi dan otomatis mengirim ringkasan ke WhatsApp.</p>
+              </div>
               <div class="toolbar-actions">
                 <input type="search" id="drSearch" class="input-search" data-i18n-placeholder="ph_search_spk_date" placeholder="Search date / SPK / product..." />
                 <select id="drShiftFilter" class="select-compact">
@@ -1968,6 +2045,7 @@
                   <option value="2">Shift 2</option>
                   <option value="3">Shift 3</option>
                 </select>
+                <button type="button" class="btn-info-ghost" id="btnCopyOperatorLink" title="Salin link langsung ke Form Input Laporan Produksi untuk Operator">🔗 Link Form Operator</button>
                 <input type="file" id="uploadDrExcel" accept=".xlsx,.xls,.csv" style="display:none;" />
                 <button type="button" class="btn-ghost" id="btnDlTplDr" data-i18n="btn_template">Template</button>
                 <button type="button" class="btn-burgundy-ghost" id="btnUploadDr" data-i18n="btn_upload_excel">Upload Excel</button>
@@ -1992,7 +2070,7 @@
         </section>
 
         <!-- ================================================================
-             PRODUCTION DEPT — 6. SPEC MACHINE (FILTERED PER LINE)
+             PRODUCTION DEPT — 6. SPEC MACHINE
         ================================================================ -->
         <section class="page" id="page-spec-machine">
           <div class="card filter-bar">
@@ -2025,8 +2103,6 @@
         </section>
         <!-- ================================================================
              MARKETING DEPT — 1. JO MARKETING
-             (Basis Gross/Panjang, Alokasi FG per PO, Est. Siap Kirim,
-              Status to PPIC, Status Barang + Tab Khusus Canceled PO)
         ================================================================ -->
         <section class="page" id="page-mkt-jo">
           <div class="section-banner">
@@ -2113,7 +2189,6 @@
 
         <!-- ================================================================
              MARKETING DEPT — 2. MARKETING CALCULATOR
-             (PROPORTIONAL LABOR + SERVER-SECURED PRICE INDEX FOR NON-ADMIN)
         ================================================================ -->
         <section class="page" id="page-mkt-calc">
           <div class="section-banner">
@@ -2255,15 +2330,14 @@
 
         <!-- ================================================================
              PPIC DEPT — 1. PLANNING PRODUCTION
-             (Point A: Color-Coded Active Recap + Special Canceled PO View |
-              Point B: Table & Shift 1-3 Calendar)
+             (AUTO-RESCHEDULE KURANG ACC PPIC + AUTO-FILL EST. FINISH DATE/SHIFT)
         ================================================================ -->
         <section class="page" id="page-ppic-planning">
           <div class="kpi-grid cols-4">
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="ppic_kpi_unsched">Unscheduled POs</div>
+              <div class="kpi-label" data-i18n="ppic_kpi_unsched">Antrean / Perlu Reschedule</div>
               <div class="kpi-value text-warning" id="ppicKpiQueueCount">0</div>
-              <div class="kpi-meta" id="ppicKpiQueueSub">Incoming from JO Marketing</div>
+              <div class="kpi-meta" id="ppicKpiQueueSub">Incoming PO + Kurang ACC PPIC</div>
             </div>
             <div class="kpi-card accent">
               <div class="kpi-label" data-i18n="ppic_kpi_sched">Scheduled / In Progress</div>
@@ -2276,17 +2350,17 @@
               <div class="kpi-meta" id="ppicKpiLateSub">Needs schedule acceleration</div>
             </div>
             <div class="kpi-card dark">
-              <div class="kpi-label" data-i18n="ppic_kpi_active_rolls">Total Active Production Target</div>
+              <div class="kpi-label" data-i18n="ppic_kpi_active_rolls">Sisa Target Produksi Aktif</div>
               <div class="kpi-value" id="ppicKpiActiveRolls">0 Rolls</div>
-              <div class="kpi-meta" id="ppicKpiServiceLevelSub">Open POs in queue &amp; schedule</div>
+              <div class="kpi-meta" id="ppicKpiServiceLevelSub">Open POs + Shortage ACC PPIC</div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="ppic_a_title">A. Full PO Recap from JO Marketing (Scheduling Queue)</h3>
-                <p class="muted" data-i18n="ppic_a_sub">Color-coded by status: Unscheduled, Scheduled, Completed (synced with FG Stock). Canceled POs are hidden from Active view and archived in Canceled PO tab.</p>
+                <h3 data-i18n="ppic_a_title">A. Full PO Recap from JO Marketing &amp; Antrean Reschedule Kurang ACC PPIC</h3>
+                <p class="muted" data-i18n="ppic_a_sub">Jika hasil ACC PPIC lebih kecil dari Target PO (misal DR 1.800 Roll tapi ACC 1.760 Roll), sisa kekurangan (40 Roll) otomatis ditandai "Perlu Reschedule" dan belum dianggap Selesai.</p>
               </div>
               <div class="toolbar-actions">
                 <div class="layer-toggle-group" id="ppicRecapModeToggle">
@@ -2296,18 +2370,20 @@
                 <input type="search" id="ppicRecapSearch" class="input-search" data-i18n-placeholder="ph_search_po" placeholder="Search PO / SPK / Customer..." />
                 <select id="ppicRecapFilter" class="select-compact">
                   <option value="ALL" data-i18n="opt_all_po">All Active POs</option>
+                  <option value="RESCHEDULE">⚠️ Perlu Reschedule (Kurang ACC)</option>
                   <option value="UNSCHEDULED" data-i18n="opt_unsched">Belum Dijadwalkan</option>
                   <option value="SCHEDULED" data-i18n="opt_sched">Sudah Dijadwalkan</option>
-                  <option value="COMPLETED">Selesai (Sinkron FG Stock)</option>
+                  <option value="COMPLETED">Selesai (ACC Penuh FG Stock)</option>
                 </select>
                 <button type="button" class="btn-primary" id="btnOpenAddJobOrder" data-i18n="btn_add_jo">+ Add Manual JO</button>
               </div>
             </div>
 
             <div class="recap-legend-bar" id="ppicRecapLegend">
+              <span class="recap-leg-item"><i class="leg-swatch sw-resched"></i> ⚠️ Perlu Reschedule (Kurang ACC PPIC)</span>
               <span class="recap-leg-item"><i class="leg-swatch sw-unsched"></i> Belum Dijadwalkan</span>
               <span class="recap-leg-item"><i class="leg-swatch sw-sched"></i> Sudah Dijadwalkan</span>
-              <span class="recap-leg-item"><i class="leg-swatch sw-done"></i> Selesai (Sinkron FG Stock Aktual)</span>
+              <span class="recap-leg-item"><i class="leg-swatch sw-done"></i> Selesai (ACC Penuh FG Stock)</span>
               <span class="recap-leg-item"><i class="leg-swatch sw-delayed"></i> Terlambat / Past Due</span>
             </div>
 
@@ -2321,8 +2397,8 @@
                     <th data-i18n="th_customer">Customer</th>
                     <th data-i18n="th_prod_spec">Product &amp; Spec</th>
                     <th class="num">Order / Alokasi FG</th>
-                    <th class="num col-sim-highlight" data-i18n="th_target_prod">Target Prod (Rolls)</th>
-                    <th data-i18n="th_est_dur">Est. Durasi (Min)</th>
+                    <th class="num col-sim-highlight">Target / ACC / Sisa (Roll)</th>
+                    <th data-i18n="th_est_dur">Est. Durasi (Sisa)</th>
                     <th data-i18n="th_due_date">Delivery Due Date</th>
                     <th data-i18n="th_mat_status">Material Status</th>
                     <th data-i18n="th_sched_status">Status Order</th>
@@ -2364,6 +2440,7 @@
                 <input type="date" id="ppicDateTo" style="display:none;padding:6px 8px;font-size:12.5px;" />
                 <select id="ppicPlanStatusFilter" class="select-compact">
                   <option value="ALL" data-i18n="opt_all_status">All Status</option>
+                  <option value="RESCHEDULE">Perlu Reschedule (Kurang ACC)</option>
                   <option value="PLANNED">Planned</option>
                   <option value="IN PROGRESS">In Progress</option>
                   <option value="DELAYED">Delayed</option>
@@ -2392,7 +2469,7 @@
                     <th data-i18n="th_customer">Customer</th>
                     <th data-i18n="th_prod_spec">Product &amp; Spec</th>
                     <th class="num" data-i18n="th_target_prod">Target Prod (Rolls)</th>
-                    <th class="num" data-i18n="th_dr_rolls">DR Prod (Rolls)</th>
+                    <th class="num">DR / ACC PPIC / Sisa</th>
                     <th data-i18n="th_mat_status">Material Status</th>
                     <th data-i18n="th_status">Status</th>
                     <th data-i18n="th_notes">PPIC Notes</th>
@@ -2407,7 +2484,7 @@
               <div class="cal-toolbar">
                 <div class="cal-nav-group">
                   <button type="button" class="btn-ghost btn-sm" id="btnPpicCalPrev">‹ Prev</button>
-                  <strong class="cal-month-label" id="ppicCalMonthLabel">December 2026</strong>
+                  <strong class="cal-month-label" id="ppicCalMonthLabel">January 2027</strong>
                   <button type="button" class="btn-ghost btn-sm" id="btnPpicCalNext">Next ›</button>
                   <button type="button" class="btn-burgundy-ghost btn-sm" id="btnPpicCalToday" data-i18n="opt_this_month">This Month</button>
                 </div>
@@ -2430,7 +2507,7 @@
 
         <!-- ================================================================
              PPIC DEPT — 2. WASTE THEORY
-             (PURE FILM MASS BALANCE: RESIN + FILM ADDITIVES ONLY — NO CORE/CARTON)
+             (SINKRON AKTUAL BBM & BBK C4/mLLDPE/CLING/FILLER + FG ACC PPIC)
         ================================================================ -->
         <section class="page" id="page-ppic-waste-theory">
           <div class="card filter-bar">
@@ -2445,7 +2522,7 @@
                 </select>
               </div>
               <div class="field"><label for="wtDateFrom" data-i18n="from_date">From Date</label><input type="date" id="wtDateFrom" value="2026-12-01" /></div>
-              <div class="field"><label for="wtDateTo" data-i18n="to_date">To Date</label><input type="date" id="wtDateTo" value="2026-12-31" /></div>
+              <div class="field"><label for="wtDateTo" data-i18n="to_date">To Date</label><input type="date" id="wtDateTo" value="2027-01-31" /></div>
               <div class="field">
                 <label for="wtLineFilter" data-i18n="line_filter">Machine Line</label>
                 <select id="wtLineFilter">
@@ -2462,6 +2539,7 @@
               </div>
             </div>
             <div class="toolbar-actions">
+              <button type="button" class="btn-success btn-sm" id="btnWtAutoSyncAll" title="Sinkronkan ulang BBK RM/Aditif & FG ACC PPIC aktual untuk semua SPK">🔄 Auto-Sync BBK &amp; FG ACC</button>
               <input type="file" id="uploadWtTxt" accept=".txt,.tsv,.csv" style="display:none;" />
               <button type="button" class="btn-ghost" id="btnDlTxtWt" data-i18n="btn_tpl_txt">Template .TXT</button>
               <button type="button" class="btn-burgundy-ghost" id="btnUploadWtTxt" data-i18n="btn_up_txt">📄 Upload .TXT</button>
@@ -2469,48 +2547,49 @@
               <button type="button" class="btn-ghost" id="btnDlTplWt" data-i18n="btn_template">Template</button>
               <button type="button" class="btn-burgundy-ghost" id="btnUploadWt" data-i18n="btn_upload_excel">Upload Excel</button>
               <button type="button" class="btn-ghost" id="btnExportWt" data-i18n="btn_dl_excel">Download Excel</button>
-              <button type="button" class="btn-primary" id="btnOpenAddWt" data-i18n="btn_add_wt">+ Input WIP &amp; Issued Material</button>
+              <button type="button" class="btn-primary" id="btnOpenAddWt" data-i18n="btn_add_wt">+ Input WIP &amp; Bon Material</button>
             </div>
           </div>
 
           <div class="section-banner">
-            <span class="badge-burgundy">PPIC • FILM WASTE THEORY</span>
-            <h2 data-i18n="wt_heading">Waste Theory Summary &amp; Mass Balance (Resin + Film Additives Only)</h2>
-            <span class="banner-meta" data-i18n="wt_meta">Core &amp; Carton Excluded from Film Mass • Official Costing Basis</span>
+            <span class="badge-burgundy">PPIC • WASTE THEORY AKTUAL (BBM/BBK &amp; FG ACC PPIC)</span>
+            <h2 data-i18n="wt_heading">Waste Theory &amp; Neraca Massa Film (C4, mLLDPE, Cling &amp; Filler — Tanpa C6)</h2>
+            <span class="banner-meta" data-i18n="wt_meta">Output Basis: FG ACC PPIC Aktual • Input Basis: BBK RM &amp; Aditif Film Aktual</span>
           </div>
 
           <div class="formula-callout-bar" id="wtFormulaBar">
-            <strong data-i18n="wt_formula_lbl">Film Waste Theory Formula:</strong>
-            <span data-i18n="wt_formula_txt">Waste Theory (kg) = Opening WIP + BBK Resin + BBK Film Additives (kg, non Core/Carton) − Nett Film Output (DR) − Closing WIP | Waste % = Waste / Nett Film Input</span>
+            <strong data-i18n="wt_formula_lbl">Rumus Waste Theory Aktual:</strong>
+            <span data-i18n="wt_formula_txt">Waste Theory (kg) = WIP Awal + BBK RM Aktual (C4/mLLDPE/Filler) + BBK Aditif Cling (kg) − Hasil FG ACC PPIC (kg) − WIP Akhir | Waste % = Waste / Nett Input Film</span>
           </div>
 
-          <div class="kpi-grid cols-4">
+          <!-- RINGKASAN LIVE BBM vs BBK & STOK RESIN AKTUAL -->
+          <div class="kpi-grid cols-4 mb-16">
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="wt_kpi_input">Total Nett Film Input</div>
-              <div class="kpi-value" id="wtKpiInputKg">0,0 kg</div>
-              <div class="kpi-meta" id="wtKpiInputSub">Opening WIP: 0 | Issued Resin+Add: 0 | Closing WIP: 0</div>
+              <div class="kpi-label">Live Stok &amp; BBM RM (C4 + mLLDPE + Cling)</div>
+              <div class="kpi-value" id="wtKpiBbmStockKg">0,0 kg</div>
+              <div class="kpi-meta" id="wtKpiBbmStockSub">BBM Masuk: 0 kg | BBK Keluar: 0 kg</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label" data-i18n="wt_kpi_out">Nett Film Output (Daily Report)</div>
-              <div class="kpi-value" id="wtKpiOutputKg">0,0 kg</div>
-              <div class="kpi-meta" id="wtKpiOutputSub">0,00 Ton | 0 SPK</div>
+              <div class="kpi-label" data-i18n="wt_kpi_input">Total Nett Film Input (Periode)</div>
+              <div class="kpi-value" id="wtKpiInputKg">0,0 kg</div>
+              <div class="kpi-meta" id="wtKpiInputSub">WIP Awal: 0 | BBK: 0 | WIP Akhir: 0</div>
             </div>
             <div class="kpi-card accent">
-              <div class="kpi-label" data-i18n="wt_kpi_waste">Total Waste Theory (kg)</div>
-              <div class="kpi-value text-warning" id="wtKpiWasteKg">0,0 kg</div>
-              <div class="kpi-meta">WIP + BBK (Resin + Aditif) − Output − Closing WIP</div>
+              <div class="kpi-label" data-i18n="wt_kpi_out">Hasil Finish Good ACC PPIC (kg)</div>
+              <div class="kpi-value" id="wtKpiOutputKg">0,0 kg</div>
+              <div class="kpi-meta" id="wtKpiOutputSub">0,00 Ton | 0 SPK Terverifikasi ACC</div>
             </div>
             <div class="kpi-card dark">
-              <div class="kpi-label" data-i18n="wt_kpi_pct">Avg Waste Theory (%)</div>
+              <div class="kpi-label" data-i18n="wt_kpi_pct">Total &amp; Avg Waste Theory (%)</div>
               <div class="kpi-value" id="wtKpiWastePct">0,00%</div>
-              <div class="kpi-meta" id="wtKpiTargetMeta">Used in Conversion Cost &amp; HPP</div>
+              <div class="kpi-meta" id="wtKpiWasteKg">Waste: 0,0 kg • Basis HPP</div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="wt_t1">1. Film Waste Theory Summary by Product (%)</h3>
+                <h3 data-i18n="wt_t1">1. Film Waste Theory Summary by Product (%) — Basis FG ACC PPIC</h3>
                 <p class="muted" data-i18n="wt_t1_sub">Synced automatically into Executive Costing → Conversion Cost Report, Production Cost Report &amp; HPP.</p>
               </div>
               <span class="pill pill-success" data-i18n="pill_sync_exec">Auto-Synced to Executive Costing</span>
@@ -2522,10 +2601,10 @@
                     <th data-i18n="col_product">Product</th>
                     <th class="num">SPK / Logs</th>
                     <th class="num" data-i18n="th_wip_start">Opening WIP (kg)</th>
-                    <th class="num" data-i18n="th_bon_rm">BBK RM (kg)</th>
-                    <th class="num" data-i18n="th_bon_aux">BBK Aditif Film (kg)</th>
+                    <th class="num" data-i18n="th_bon_rm">BBK RM Aktual (kg)</th>
+                    <th class="num" data-i18n="th_bon_aux">BBK Cling / Aditif (kg)</th>
                     <th class="num" data-i18n="th_nett_in">Nett Input (kg)</th>
-                    <th class="num" data-i18n="th_out_dr">Output DR (kg)</th>
+                    <th class="num" data-i18n="th_out_dr">Hasil FG ACC (kg)</th>
                     <th class="num" data-i18n="th_wip_end">Closing WIP (kg)</th>
                     <th class="num" data-i18n="th_wt_kg">Waste Theory (kg)</th>
                     <th class="num col-sim-highlight">Waste Theory (%)</th>
@@ -2541,8 +2620,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="wt_t2">2. WIP &amp; Issued Film Material (BBK RM + Film Additives) per SPK</h3>
-                <p class="muted" data-i18n="wt_t2_sub">Selecting an SPK auto-pulls Nett Film Output (DR), BBK RM (kg), and Film Additive BBK (kg only — Core/Carton excluded).</p>
+                <h3 data-i18n="wt_t2">2. WIP, Actual BBK (RM + Cling) &amp; FG ACC PPIC per SPK</h3>
+                <p class="muted" data-i18n="wt_t2_sub">Menarik otomatis BBK RM (kg), BBK Aditif Cling (kg) dan Hasil Nett FG yang sudah di-ACC PPIC (kg) untuk tiap SPK.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="wtSearch" class="input-search" data-i18n-placeholder="ph_search_spk_date" placeholder="Search SPK / product / date..." />
@@ -2559,7 +2638,7 @@
                     <th class="num" data-i18n="th_wip_start">Opening WIP (kg)</th>
                     <th class="num" data-i18n="th_bon_rm">BBK RM (kg)</th>
                     <th class="num" data-i18n="th_bon_aux">BBK Aditif (kg)</th>
-                    <th class="num" data-i18n="th_out_dr">Output DR (kg)</th>
+                    <th class="num" data-i18n="th_out_dr">FG ACC (kg)</th>
                     <th class="num" data-i18n="th_wip_end">Closing WIP (kg)</th>
                     <th class="num" data-i18n="th_wt_kg">Waste Theory (kg)</th>
                     <th class="num col-sim-highlight">Waste Theory (%)</th>
@@ -2575,7 +2654,7 @@
 
           <div class="grid-2">
             <div class="card"><div class="card-header"><h3 data-i18n="wt_c1">Waste Theory (%) by Product</h3></div><div class="chart-box"><canvas id="chartWtProduct"></canvas></div></div>
-            <div class="card"><div class="card-header"><h3 data-i18n="wt_c2">Output vs Waste Theory (kg)</h3></div><div class="chart-box"><canvas id="chartWtTrend"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3 data-i18n="wt_c2">FG ACC Output vs Waste Theory (kg)</h3></div><div class="chart-box"><canvas id="chartWtTrend"></canvas></div></div>
           </div>
         </section>
 
@@ -2679,7 +2758,7 @@
 
         <section class="page" id="page-ppic-rm">
           <div class="kpi-grid cols-4">
-            <div class="kpi-card"><div class="kpi-label" data-i18n="rm_kpi_items">Total RM Items</div><div class="kpi-value" id="rmKpiItems">0</div><div class="kpi-meta">Active SKUs</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="rm_kpi_items">Total RM Items</div><div class="kpi-value" id="rmKpiItems">0</div><div class="kpi-meta">C4 • mLLDPE • Filler (No C6)</div></div>
             <div class="kpi-card accent"><div class="kpi-label" data-i18n="rm_kpi_qty">Actual Stock (Base + BBM − BBK)</div><div class="kpi-value" id="rmKpiTotalQty">0 kg</div><div class="kpi-meta" id="rmKpiTotalTon">0,00 Ton</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="rm_kpi_low">Low / Out / Short for JO</div><div class="kpi-value text-warning" id="rmKpiLow">0</div><div class="kpi-meta" data-i18n="rm_kpi_low_sub">Synced vs PPIC Queue</div></div>
             <div class="kpi-card dark"><div class="kpi-label" data-i18n="wh_kpi_inv_val">Est. Inventory Value</div><div class="kpi-value" id="rmKpiValue">Rp 0</div><div class="kpi-meta">Synced to Firebase</div></div>
@@ -2688,7 +2767,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="rm_stock_title">RM Stock — Live Raw Material Balance (Opening + BBM RM − BBK RM)</h3>
+                <h3 data-i18n="rm_stock_title">RM Stock — Live Raw Material Balance (C4, mLLDPE &amp; Filler — Tanpa C6)</h3>
                 <p class="muted" data-i18n="rm_stock_sub">Automatically calculates actual stock from BBM RM &amp; BBK RM. Supports .TXT &amp; Excel upload.</p>
               </div>
               <div class="toolbar-actions">
@@ -2732,11 +2811,10 @@
 
         <!-- ================================================================
              PPIC DEPT — 4. SUPPORTING MATERIALS / BAHAN PEMBANTU
-             (BBM, BBK, STOCK, & DATABASE KARTON & BARCODE 1–6 ROLLS)
         ================================================================ -->
         <section class="page" id="page-ppic-aux-bbm">
           <div class="kpi-grid cols-4">
-            <div class="kpi-card"><div class="kpi-label" data-i18n="aux_bbm_cnt">Total BBM Supporting</div><div class="kpi-value" id="auxBbmKpiCount">0</div><div class="kpi-meta">Core, Carton, Additives</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="aux_bbm_cnt">Total BBM Supporting</div><div class="kpi-value" id="auxBbmKpiCount">0</div><div class="kpi-meta">Core, Carton, Cling</div></div>
             <div class="kpi-card accent"><div class="kpi-label" data-i18n="wh_kpi_qty_in">Total Qty In (BBM)</div><div class="kpi-value text-success" id="auxBbmKpiQty">0</div><div class="kpi-meta" data-i18n="wh_meta_sync_stock">Auto-adds to Stock</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="wh_kpi_month_qty">This Month BBM Qty</div><div class="kpi-value" id="auxBbmKpiMonthQty">0</div><div class="kpi-meta" data-i18n="opt_this_month">This Month</div></div>
             <div class="kpi-card dark"><div class="kpi-label" data-i18n="wh_kpi_val">Total BBM Value</div><div class="kpi-value" id="auxBbmKpiVal">Rp 0</div><div class="kpi-meta">Synced to Firebase</div></div>
@@ -2784,7 +2862,7 @@
         <section class="page" id="page-ppic-aux-bbk">
           <div class="kpi-grid cols-4">
             <div class="kpi-card"><div class="kpi-label" data-i18n="aux_bbk_cnt">Total BBK Supporting</div><div class="kpi-value" id="auxBbkKpiCount">0</div><div class="kpi-meta" data-i18n="wh_meta_out">Issued to Production Line / SPK</div></div>
-            <div class="kpi-card accent"><div class="kpi-label" data-i18n="wh_kpi_qty_out">Total Qty Out (BBK)</div><div class="kpi-value text-warning" id="auxBbkKpiQty">0</div><div class="kpi-meta" data-i18n="wh_meta_deduct_wt">Deducts Stock (kg Additives Sync Waste Theory)</div></div>
+            <div class="kpi-card accent"><div class="kpi-label" data-i18n="wh_kpi_qty_out">Total Qty Out (BBK)</div><div class="kpi-value text-warning" id="auxBbkKpiQty">0</div><div class="kpi-meta" data-i18n="wh_meta_deduct_wt">Deducts Stock (kg Cling Syncs Waste Theory)</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="wh_kpi_month_out">This Month BBK Qty</div><div class="kpi-value" id="auxBbkKpiMonthQty">0</div><div class="kpi-meta" data-i18n="opt_this_month">This Month</div></div>
             <div class="kpi-card dark"><div class="kpi-label" data-i18n="wh_kpi_val_out">Total BBK Value</div><div class="kpi-value" id="auxBbkKpiVal">Rp 0</div><div class="kpi-meta">Synced to Firebase</div></div>
           </div>
@@ -2792,7 +2870,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="aux_bbk_title">BBK Supporting Materials — Issued to Production (SPK / Machine Line)</h3>
-                <p class="muted" data-i18n="wh_bbk_sub">Actual supporting materials issued per JO/SPK &amp; Machine Line — auto-deducts stock &amp; kg film additives sync to Waste Theory.</p>
+                <p class="muted" data-i18n="wh_bbk_sub">Actual supporting materials issued per JO/SPK &amp; Machine Line — auto-deducts stock &amp; kg film additives (Cling) sync to Waste Theory.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="auxBbkSearch" class="input-search" data-i18n-placeholder="ph_search_bbk" placeholder="Search BBK / SPK / code..." />
@@ -2831,7 +2909,7 @@
 
         <section class="page" id="page-ppic-aux">
           <div class="kpi-grid cols-4">
-            <div class="kpi-card"><div class="kpi-label" data-i18n="aux_kpi_items">Total Supporting Items</div><div class="kpi-value" id="auxKpiItems">0</div><div class="kpi-meta">Core, Carton, Additive</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="aux_kpi_items">Total Supporting Items</div><div class="kpi-value" id="auxKpiItems">0</div><div class="kpi-meta">Core, Carton, Cling (500 kg)</div></div>
             <div class="kpi-card accent"><div class="kpi-label" data-i18n="aux_kpi_qty">Actual Stock (Base + BBM − BBK)</div><div class="kpi-value" id="auxKpiTotalQty">0</div><div class="kpi-meta">All Supporting Items</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="rm_kpi_low">Low / Out / Short for JO</div><div class="kpi-value text-warning" id="auxKpiLow">0</div><div class="kpi-meta" data-i18n="rm_kpi_low_sub">Synced vs PPIC Queue</div></div>
             <div class="kpi-card dark"><div class="kpi-label" data-i18n="wh_kpi_inv_val">Est. Inventory Value</div><div class="kpi-value" id="auxKpiValue">Rp 0</div><div class="kpi-meta">Synced to Firebase</div></div>
@@ -2882,7 +2960,7 @@
           </div>
         </section>
 
-        <!-- SUB-SUB MENU UNDER BAHAN PEMBANTU: DATABASE KARTON & BARCODE (1–6 ROLLS PER PRODUCT) -->
+        <!-- DATABASE KARTON & BARCODE -->
         <section class="page" id="page-ppic-aux-carton">
           <div class="section-banner">
             <span class="badge-burgundy">BAHAN PEMBANTU • CARTON &amp; BARCODE MASTER</span>
@@ -2987,16 +3065,16 @@
         <section class="page" id="page-ppic-fg">
           <div class="kpi-grid cols-4">
             <div class="kpi-card accent"><div class="kpi-label" data-i18n="fg_kpi_stock">Nett FG Stock (ACC − SJ)</div><div class="kpi-value" id="fgKpiRolls">0 Rolls</div><div class="kpi-meta" id="fgKpiTon">0,00 Ton</div></div>
-            <div class="kpi-card"><div class="kpi-label" data-i18n="fg_kpi_pending">Pending PPIC ACC</div><div class="kpi-value text-warning" id="fgKpiPending">0 Logs</div><div class="kpi-meta" data-i18n="fg_kpi_pending_sub">Awaiting verification from Daily Report</div></div>
+            <div class="kpi-card"><div class="kpi-label" data-i18n="fg_kpi_pending">Pending PPIC ACC / Variance</div><div class="kpi-value text-warning" id="fgKpiPending">0 Logs</div><div class="kpi-meta" data-i18n="fg_kpi_pending_sub">Selisih ACC otomatis masuk Re-Schedule PPIC</div></div>
             <div class="kpi-card"><div class="kpi-label" data-i18n="fg_kpi_shipped">Total Shipped (SJ FG)</div><div class="kpi-value text-info" id="fgKpiShipped">0 Rolls</div><div class="kpi-meta" data-i18n="fg_kpi_shipped_sub">Deducted via SJ FG</div></div>
-            <div class="kpi-card dark"><div class="kpi-label" data-i18n="fg_kpi_skus">FG SKU Count</div><div class="kpi-value" id="fgKpiItems">0</div><div class="kpi-meta">Synced to JO Marketing</div></div>
+            <div class="kpi-card dark"><div class="kpi-label" data-i18n="fg_kpi_skus">FG SKU Count</div><div class="kpi-value" id="fgKpiItems">0</div><div class="kpi-meta">Synced to JO Marketing &amp; Waste Theory</div></div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 data-i18n="fg_acc_title">1. Pending PPIC ACC — Roll Handover from Production Daily Report</h3>
-                <p class="muted" data-i18n="fg_acc_sub">Once verified (ACC) with matching roll count, the log automatically moves out of this list, enters FG Stock, and updates JO Marketing to "Ready Kirim".</p>
+                <h3 data-i18n="fg_acc_title">1. Pending PPIC ACC — Serah Terima Roll dari Produksi (Auto-Sync Re-Schedule PO)</h3>
+                <p class="muted" data-i18n="fg_acc_sub">Jika Qty ACC PPIC lebih kecil dari DR (misal DR 1.800 Roll, ACC 1.760 Roll), 1.760 Roll langsung masuk FG Stock &amp; Waste Theory, sedangkan kekurangan 40 Roll otomatis kembali ke PPIC Planning untuk dijadwalkan ulang.</p>
               </div>
               <span class="pill pill-info" id="fgPendingCountPill">0 Pending</span>
             </div>
@@ -3010,7 +3088,7 @@
                     <th class="num">DR Output</th>
                     <th class="num">DR Nett (kg)</th>
                     <th class="num">Qty ACC (Rolls)</th>
-                    <th class="num">Variance</th>
+                    <th class="num">Selisih (→ Re-Schedule)</th>
                     <th data-i18n="th_status">Status</th>
                     <th data-i18n="th_action">Action</th>
                   </tr>
@@ -3024,7 +3102,7 @@
             <div class="card-header">
               <div>
                 <h3 data-i18n="fg_stock_title">2. Finish Good Stock Inventory (ACC Received − SJ Shipped)</h3>
-                <p class="muted" data-i18n="fg_stock_sub">Ready-to-ship finished goods automatically read by Marketing → JO Marketing (with live Free / Unallocated stock tracking).</p>
+                <p class="muted" data-i18n="fg_stock_sub">Ready-to-ship finished goods automatically read by Marketing → JO Marketing &amp; PPIC Waste Theory.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="search" id="fgSearch" class="input-search" data-i18n-placeholder="ph_search_fg" placeholder="Search FG / SPK / product..." />
@@ -3062,7 +3140,7 @@
         </section>
 
         <!-- ================================================================
-             PPIC DEPT — 6. TECHNICAL WAREHOUSE / GUDANG TEKNIK (BBM, BBK, STOCK)
+             PPIC DEPT — 6. TECHNICAL WAREHOUSE / GUDANG TEKNIK
         ================================================================ -->
         <section class="page" id="page-ppic-tech-bbm">
           <div class="kpi-grid cols-4">
@@ -3298,7 +3376,7 @@
                     <th class="num">BBK Count</th>
                     <th class="num">Sparepart (Rp)</th>
                     <th class="num">Wearpart (Rp)</th>
-                    <th class="num">Consumable / Oil (Rp)</th>
+                    <th data-i18n="th_consum">Consumable / Oil (Rp)</th>
                     <th class="num">Total Expense (Rp)</th>
                     <th class="num">DR Tonnage (Ton)</th>
                     <th class="num col-sim-highlight">Maint. Cost / kg (Rp)</th>
@@ -3423,7 +3501,7 @@
        MODALS
   ======================================================================== -->
 
-  <!-- FIREBASE AUTH RE-VERIFICATION & AUDIT REASON MODAL (ZERO HARDCODED PASSWORDS) -->
+  <!-- FIREBASE AUTH RE-VERIFICATION & AUDIT REASON MODAL -->
   <div class="modal-backdrop" id="passwordModal">
     <div class="modal" style="max-width:440px;">
       <div class="modal-header">
@@ -3485,7 +3563,7 @@
     </div>
   </div>
 
-  <!-- WAREHOUSE TRANSACTION MODAL (BBM & BBK FOR RM, SUPPORTING, TECH + NCR PRINT FIELDS) -->
+  <!-- WAREHOUSE TRANSACTION MODAL (BBM & BBK FOR RM, SUPPORTING, TECH) -->
   <div class="modal-backdrop" id="whTxModal">
     <div class="modal" style="max-width:760px;">
       <div class="modal-header">
@@ -3530,7 +3608,7 @@
         <div class="field"><label for="whTxTglJt">Tanggal JT / Keterangan Tempo</label><input type="text" id="whTxTglJt" placeholder="30 Hari / 2027-01-28" /></div>
         <div class="field"><label for="whTxDiscount">Discount (Rp)</label><input type="number" id="whTxDiscount" value="0" min="0" step="100" /></div>
         <div class="field"><label for="whTxBiayaLain">Biaya Lain-Lain (Rp)</label><input type="number" id="whTxBiayaLain" value="0" min="0" step="100" /></div>
-        <div class="field"><label for="whTxNotes" data-i18n="th_notes">Keterangan / SJ Ref</label><input type="text" id="whTxNotes" placeholder="SJ - 30/12/2026" /></div>
+        <div class="field"><label for="whTxNotes" data-i18n="th_notes">Keterangan / SJ Ref</label><input type="text" id="whTxNotes" placeholder="SJ - 31/12/2026" /></div>
 
         <div class="modal-actions span-3">
           <button type="button" class="btn-ghost" id="cancelWhTxModal" data-i18n="cancel">Cancel</button>
@@ -3540,7 +3618,7 @@
     </div>
   </div>
 
-  <!-- SURAT JALAN FINISH GOOD MODAL (SJ FG — AUTO-SCAN + ANTI-STOCK-MINUS + FIREBASE RE-AUTH MODIF) -->
+  <!-- SURAT JALAN FINISH GOOD MODAL (SJ FG) -->
   <div class="modal-backdrop" id="fgSjModal">
     <div class="modal" style="max-width:860px;">
       <div class="modal-header">
@@ -3583,7 +3661,7 @@
         </div>
 
         <div class="field"><label for="sjDate" data-i18n="th_date">Tanggal SJ</label><input type="date" id="sjDate" required /></div>
-        <div class="field"><label for="sjNo" data-i18n="th_sj_no">No. Surat Jalan</label><input type="text" id="sjNo" placeholder="CT-226123001" required /></div>
+        <div class="field"><label for="sjNo" data-i18n="th_sj_no">No. Surat Jalan</label><input type="text" id="sjNo" placeholder="CT-226123101" required /></div>
         <div class="field"><label for="sjPiPo">PI / PO</label><input type="text" id="sjPiPo" placeholder="BY PO / CHAT WA" /></div>
 
         <div class="field"><label for="sjNoPol">No. Pol Kendaraan</label><input type="text" id="sjNoPol" placeholder="L 8498 NC" /></div>
@@ -3607,7 +3685,6 @@
             <span id="sjLastScanMsg">Menunggu tembakan barcode dari scanner / Barcode to PC...</span>
           </div>
 
-          <!-- ANTI-STOCK-MINUS WARNING BAR -->
           <div class="sj-stock-alert" id="sjStockAlert">
             <span id="sjStockAlertText">—</span>
             <strong id="sjStockAlertBadge">—</strong>
@@ -3709,45 +3786,45 @@
     </div>
   </div>
 
-  <!-- WASTE THEORY INPUT / EDIT MODAL (PURE FILM MASS BALANCE) -->
+  <!-- WASTE THEORY INPUT / EDIT MODAL (SINKRON ACTUAL BBK & FG ACC PPIC) -->
   <div class="modal-backdrop" id="wasteTheoryModal">
     <div class="modal" style="max-width:740px;">
       <div class="modal-header">
-        <h3 id="wasteTheoryModalTitle" data-i18n="wt_modal_title">Input WIP &amp; Issued Film Material (Waste Theory)</h3>
+        <h3 id="wasteTheoryModalTitle" data-i18n="wt_modal_title">Input WIP &amp; Actual BBK vs FG ACC PPIC (Waste Theory)</h3>
         <button class="icon-btn" id="closeWasteTheoryModal">&times;</button>
       </div>
       <form id="wasteTheoryForm" class="form-grid cols-3">
         <input type="hidden" id="wtEditId" value="" />
 
         <div class="field span-3">
-          <label for="wtSpkSelect" data-i18n="lbl_wt_pick_spk">Pull from SPK Daily Report &amp; BBK (Auto-fills Output DR, BBK RM &amp; BBK Film Additives kg)</label>
-          <select id="wtSpkSelect" class="input-speed-highlight"><option value="">-- Manual Input / Select SPK --</option></select>
+          <label for="wtSpkSelect" data-i18n="lbl_wt_pick_spk">Tarik SPK Aktual (Auto-fill Hasil FG ACC PPIC, BBK RM C4/mLLDPE/Filler &amp; BBK Cling)</label>
+          <select id="wtSpkSelect" class="input-speed-highlight"><option value="">-- Input Manual / Pilih SPK --</option></select>
         </div>
 
         <div class="field"><label for="wtDate" data-i18n="th_date">Date</label><input type="date" id="wtDate" required /></div>
-        <div class="field"><label for="wtSpk">SPK No.</label><input type="text" id="wtSpk" placeholder="SPK-1228-01" required /></div>
+        <div class="field"><label for="wtSpk">SPK No.</label><input type="text" id="wtSpk" placeholder="SPK-1231-01" required /></div>
         <div class="field">
           <label for="wtLine" data-i18n="th_line">Machine Line</label>
           <select id="wtLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select>
         </div>
 
         <div class="field span-2"><label for="wtProduct" data-i18n="col_product">Product</label><select id="wtProduct"></select></div>
-        <div class="field"><label for="wtOutputKg" data-i18n="th_out_dr">Output DR Nett Film (kg)</label><input type="number" id="wtOutputKg" value="0" min="0" step="0.1" required /></div>
+        <div class="field"><label for="wtOutputKg" data-i18n="th_out_dr">Hasil FG ACC PPIC (kg)</label><input type="number" id="wtOutputKg" value="0" min="0" step="0.1" required /></div>
 
-        <div class="form-section-divider span-3" data-i18n="wt_div_formula">Formula: Opening WIP + BBK RM + BBK Aditif Film (kg, Non Core/Karton) − Output DR − Closing WIP</div>
+        <div class="form-section-divider span-3" data-i18n="wt_div_formula">Rumus: WIP Awal + BBK RM (C4/mLLDPE/Filler) + BBK Aditif Cling (kg) − Hasil FG ACC PPIC − WIP Akhir</div>
 
         <div class="field"><label for="wtWipStartKg" data-i18n="th_wip_start">Opening WIP (kg)</label><input type="number" id="wtWipStartKg" value="0" min="0" step="0.1" required /></div>
-        <div class="field"><label for="wtBonRmKg" data-i18n="th_bon_rm">BBK RM Resin (kg)</label><input type="number" id="wtBonRmKg" value="0" min="0" step="0.1" required /></div>
-        <div class="field"><label for="wtBonAuxKg" data-i18n="th_bon_aux">BBK Aditif Film (kg — Cling/PIB, Non Core/Karton)</label><input type="number" id="wtBonAuxKg" value="0" min="0" step="0.1" required /></div>
+        <div class="field"><label for="wtBonRmKg" data-i18n="th_bon_rm">BBK RM Aktual (kg)</label><input type="number" id="wtBonRmKg" value="0" min="0" step="0.1" required /></div>
+        <div class="field"><label for="wtBonAuxKg" data-i18n="th_bon_aux">BBK Cling / Aditif (kg — Non Core/Karton)</label><input type="number" id="wtBonAuxKg" value="0" min="0" step="0.1" required /></div>
 
         <div class="field"><label for="wtWipEndKg" data-i18n="th_wip_end">Closing WIP (kg)</label><input type="number" id="wtWipEndKg" value="0" min="0" step="0.1" required /></div>
         <div class="field span-2">
           <label for="wtNotes" data-i18n="th_notes">Notes</label>
-          <input type="text" id="wtNotes" placeholder="Hopper balance / issued film additive notes..." />
+          <input type="text" id="wtNotes" placeholder="Sumber FG ACC PPIC & BBK aktual..." />
         </div>
 
         <div class="roll-basis-bubble span-3">
-          <div class="roll-basis-bubble-title" data-i18n="wt_preview_title">📊 Automatic Film Waste Theory Preview</div>
+          <div class="roll-basis-bubble-title" data-i18n="wt_preview_title">📊 Preview Otomatis Waste Theory Aktual</div>
           <div class="kv-row" style="margin:0;background:#fff;border:1px solid var(--border);">
             <span id="wtPreviewFormulaText">Nett Input: 0,0 kg | Waste Theory: 0,0 kg</span>
             <strong id="wtPreviewPctBadge" class="text-burgundy">0,00%</strong>
@@ -3880,11 +3957,17 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT DAILY PRODUCTION LOG MODAL (OPERATOR SHIFT FORM) -->
+  <!-- ========================================================================
+       ADD / EDIT DAILY PRODUCTION LOG MODAL (OPERATOR SHIFT FORM)
+       REVISI #3:
+       1) SPK & ORDER SPECIFICATIONS DI PALING ATAS
+       2) VALIDASI KETAT: RUNTIME + SEMUA LOST TIME/DT == MENIT (JAM MULAI–SELESAI)
+       3) SIMPAN & LANGSUNG KIRIM FORMAT TEKS LAPORAN KE WHATSAPP
+  ======================================================================== -->
   <div class="modal-backdrop" id="reportModal">
-    <div class="modal" style="max-width:860px;">
+    <div class="modal" style="max-width:880px;">
       <div class="modal-header">
-        <h3 id="reportModalTitle" data-i18n="add_log_title">Add Daily Production Log (Operator Shift Form)</h3>
+        <h3 id="reportModalTitle" data-i18n="add_log_title">Form Input Laporan Produksi Shift (Operator)</h3>
         <button class="icon-btn" id="closeReportModal">&times;</button>
       </div>
       <form id="addReportForm" class="form-grid cols-3">
@@ -3893,27 +3976,48 @@
         <input type="hidden" id="mrAmpere" value="250" />
         <input type="hidden" id="mrCoeff" value="0.41" />
 
-        <div class="field"><label data-i18n="th_date">Date</label><input type="date" id="mrDate" value="2026-12-30" required /></div>
-        <div class="field"><label data-i18n="th_line">Machine / Line</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
-        <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
-
-        <div class="field"><label for="mrTimeStart" data-i18n="lbl_time_start">Start Time (Jam Mulai)</label><input type="time" id="mrTimeStart" value="07:00" required /></div>
-        <div class="field"><label for="mrTimeEnd" data-i18n="lbl_time_end">End Time (Jam Selesai)</label><input type="time" id="mrTimeEnd" value="15:00" required /></div>
-        <div class="field">
-          <label data-i18n="lbl_tot_ops">Total Direct Ops (Auto)</label>
-          <input type="number" id="mrDirectOps" value="3" readonly class="locked-cell" />
-        </div>
+        <!-- BAGIAN 1 (PALING ATAS): PILIH SPK & SPESIFIKASI ORDER -->
+        <div class="form-section-divider span-3" style="margin-top:0;" data-i18n="dr_div_spec">1. Pilih SPK Aktif &amp; Spesifikasi Order (Auto-Fill dari PPIC)</div>
 
         <div class="field span-3">
-          <label for="mrJobOrder" data-i18n="lbl_pick_spk_op">Select Active SPK / Job Order from PPIC (Excludes Completed, Canceled &amp; Fully ACC'd Orders)</label>
+          <label for="mrJobOrder" data-i18n="lbl_pick_spk_op">Pilih SPK / Job Order Aktif dari PPIC (Termasuk Order Kurang ACC / Reschedule)</label>
           <select id="mrJobOrder" class="input-speed-highlight">
-            <option value="">-- Select Open SPK / Manual Input --</option>
+            <option value="">-- Pilih SPK Aktif PPIC --</option>
           </select>
           <div id="mrJoPriorityBanner" class="jo-priority-strip" style="display:none;"></div>
         </div>
 
+        <div class="field"><label>SPK No.</label><input type="text" id="mrSpk" readonly class="locked-cell" required /></div>
+        <div class="field"><label data-i18n="col_product">Produk Stretch Film</label><input type="text" id="mrProduct" readonly class="locked-cell" required /></div>
+        <div class="field"><label data-i18n="th_due_date">Due Date Kirim</label><input type="date" id="mrDueDate" readonly class="locked-cell" /></div>
+
+        <div class="field"><label data-i18n="lbl_thickness">Ketebalan (µm)</label><input type="number" id="mrThickness" value="17" readonly class="locked-cell" /></div>
+        <div class="field"><label data-i18n="lbl_roll_width">Lebar Produk (mm)</label><input type="number" id="mrWidth" value="500" readonly class="locked-cell" /></div>
+        <div class="field"><label data-i18n="lbl_roll_length">Panjang Produk (m)</label><input type="number" id="mrLength" value="300" readonly class="locked-cell" /></div>
+
+        <div class="field"><label data-i18n="lbl_gross_roll">Gross / Roll (kg)</label><input type="number" id="mrGross" value="2.5" step="0.05" readonly class="locked-cell" /></div>
+        <div class="field"><label data-i18n="lbl_core_roll">Core / Roll (kg)</label><input type="number" id="mrCore" value="0.5" step="0.05" readonly class="locked-cell" /></div>
+        <div class="field"><label data-i18n="lbl_spk_target_rolls">Sisa Target SPK (Roll)</label><input type="number" id="mrTargetRolls" value="0" readonly class="locked-cell" /></div>
+
+        <!-- BAGIAN 2: WAKTU SHIFT & KRU PRODUKSI -->
+        <div class="form-section-divider span-3">2. Jadwal Shift, Jam Kerja &amp; Kru Produksi</div>
+
+        <div class="field"><label data-i18n="th_date">Tanggal</label><input type="date" id="mrDate" value="2026-12-31" required /></div>
+        <div class="field"><label data-i18n="th_line">Line Mesin</label><select id="mrLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option></select></div>
+        <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></div>
+
+        <div class="field"><label for="mrTimeStart" data-i18n="lbl_time_start">Jam Mulai</label><input type="time" id="mrTimeStart" value="07:00" required /></div>
+        <div class="field"><label for="mrTimeEnd" data-i18n="lbl_time_end">Jam Selesai</label><input type="time" id="mrTimeEnd" value="15:00" required /></div>
+        <div class="field">
+          <label data-i18n="lbl_tot_ops">Total Durasi / Kru (Auto)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="mrScheduledMinDisplay" value="480 mnt" readonly class="locked-cell" style="flex:1;" />
+            <input type="number" id="mrDirectOps" value="3" readonly class="locked-cell" style="width:68px;" title="Total Kru Direct" />
+          </div>
+        </div>
+
         <div class="field span-3">
-          <label data-i18n="lbl_shift_coord">Shift Coordinator (1 Person)</label>
+          <label data-i18n="lbl_shift_coord">Koordinator Shift (1 Orang)</label>
           <select id="mrCoord"><option>BUDI SANTOSO</option><option>HENDRI WIJAYA</option><option>RAYA KUSUMA</option></select>
         </div>
 
@@ -3936,56 +4040,55 @@
           </div>
         </div>
 
-        <div class="form-section-divider span-3" data-i18n="dr_div_spec">Order Specifications (Read-Only — Auto-Filled from PPIC SPK)</div>
+        <!-- BAGIAN 3: INPUT AKTUAL HASIL, RUNTIME & LOST TIME (WAJIB BALANCE MENIT) -->
+        <div class="form-section-divider span-3" data-i18n="dr_div_manual">3. Input Hasil Produksi, Runtime &amp; Lost Time (Wajib Sama Dengan Durasi Jam Kerja)</div>
 
-        <div class="field"><label>SPK No.</label><input type="text" id="mrSpk" readonly class="locked-cell" required /></div>
-        <div class="field"><label data-i18n="col_product">Product</label><input type="text" id="mrProduct" readonly class="locked-cell" required /></div>
-        <div class="field"><label data-i18n="th_due_date">Delivery Due Date</label><input type="date" id="mrDueDate" readonly class="locked-cell" /></div>
+        <div class="field"><label for="mrQty" data-i18n="lbl_qty_actual">Qty Aktual Diproduksi (Roll)</label><input type="number" id="mrQty" class="input-speed-highlight" value="600" min="0" required /></div>
+        <div class="field"><label for="mrSpeed" data-i18n="lbl_line_speed">Kecepatan Mesin Aktual (m/min)</label><input type="number" id="mrSpeed" value="150" min="10" max="300" step="1" required /></div>
+        <div class="field"><label for="mrRuntime" data-i18n="col_runtime">Runtime (mnt)</label><input type="number" id="mrRuntime" class="input-speed-highlight" value="480" min="0" max="1440" required /></div>
 
-        <div class="field"><label data-i18n="lbl_thickness">Thickness (µm)</label><input type="number" id="mrThickness" value="17" readonly class="locked-cell" /></div>
-        <div class="field"><label data-i18n="lbl_roll_width">Product Width (mm)</label><input type="number" id="mrWidth" value="500" readonly class="locked-cell" /></div>
-        <div class="field"><label data-i18n="lbl_roll_length">Product Length (m)</label><input type="number" id="mrLength" value="300" readonly class="locked-cell" /></div>
+        <div class="field"><label for="mrProcLt">Process LT (mnt)</label><input type="number" id="mrProcLt" value="0" min="0" max="1440" /></div>
+        <div class="field"><label for="mrCoLt">Change Order LT (mnt)</label><input type="number" id="mrCoLt" value="0" min="0" max="1440" /></div>
+        <div class="field"><label for="mrMaintDt">Downtime Maintenance (mnt)</label><input type="number" id="mrMaintDt" value="0" min="0" max="1440" /></div>
 
-        <div class="field"><label data-i18n="lbl_gross_roll">Gross / Roll (kg)</label><input type="number" id="mrGross" value="2.5" step="0.05" readonly class="locked-cell" /></div>
-        <div class="field"><label data-i18n="lbl_core_roll">Core / Roll (kg)</label><input type="number" id="mrCore" value="0.5" step="0.05" readonly class="locked-cell" /></div>
-        <div class="field"><label data-i18n="lbl_spk_target_rolls">Remaining SPK Target (Rolls)</label><input type="number" id="mrTargetRolls" value="0" readonly class="locked-cell" /></div>
+        <div class="field"><label for="mrOtherDt">DT Lain-Lain: Order / MP / Eksternal (mnt)</label><input type="number" id="mrOtherDt" value="0" min="0" max="1440" /></div>
+        <div class="field"><label for="mrWaste" data-i18n="lbl_waste_real">Waste Real Resin (kg)</label><input type="number" id="mrWaste" value="0" min="0" step="0.5" required /></div>
+        <div class="field"><label for="mrWasteSupport" data-i18n="lbl_waste_sup">Waste Bahan Pembantu (Core/Karton pcs)</label><input type="number" id="mrWasteSupport" value="0" min="0" step="1" /></div>
 
-        <div class="form-section-divider span-3" data-i18n="dr_div_manual">Operator Manual Input (Filled Upon Completing Product Run)</div>
+        <!-- LIVE VALIDATOR MENIT JAM KERJA -->
+        <div class="time-balance-bar span-3 is-valid" id="mrTimeBalanceBar">
+          <div id="mrTimeBalanceText">✅ Menit Klop: Runtime (480) + Lost Time &amp; DT (0) = 480 mnt / Target Durasi Jam Kerja: 480 mnt</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="btn-burgundy-ghost btn-sm" id="btnMrAutoFillRuntime" title="Sesuaikan Runtime otomatis agar klop dengan durasi Jam Mulai–Selesai">Auto-Klop Runtime</button>
+            <span class="pill pill-success" id="mrTimeBalanceBadge">KLOP 0 mnt</span>
+          </div>
+        </div>
 
-        <div class="field"><label for="mrQty" data-i18n="lbl_qty_actual">Actual Qty Produced (Rolls)</label><input type="number" id="mrQty" class="input-speed-highlight" value="600" min="0" required /></div>
-        <div class="field"><label for="mrSpeed" data-i18n="lbl_line_speed">Actual Line Speed (m/min)</label><input type="number" id="mrSpeed" value="150" min="10" max="300" step="1" required /></div>
-        <div class="field"><label for="mrRuntime" data-i18n="col_runtime">Runtime (min)</label><input type="number" id="mrRuntime" value="450" min="0" max="480" required /></div>
-
-        <div class="field"><label for="mrWaste" data-i18n="lbl_waste_real">Waste Actual Resin (kg)</label><input type="number" id="mrWaste" value="0" min="0" step="0.5" required /></div>
-        <div class="field"><label for="mrWasteSupport" data-i18n="lbl_waste_sup">Waste Supporting Material (Core/Carton pcs)</label><input type="number" id="mrWasteSupport" value="0" min="0" step="1" /></div>
-        <div class="field"><label for="mrProcLt">Process LT (min)</label><input type="number" id="mrProcLt" value="0" min="0" /></div>
-
-        <div class="field"><label for="mrCoLt">Change Order LT (min)</label><input type="number" id="mrCoLt" value="0" min="0" /></div>
-        <div class="field"><label for="mrMaintDt">Downtime Maintenance (min)</label><input type="number" id="mrMaintDt" value="0" min="0" /></div>
-        <div class="field"><label for="mrProblem" data-i18n="th_problems">Main Problems / Notes</label><input type="text" id="mrProblem" value="Normal operation" /></div>
+        <div class="field span-3"><label for="mrProblem" data-i18n="th_problems">Kendala / Masalah Utama &amp; Catatan Shift</label><input type="text" id="mrProblem" value="Normal operation" /></div>
 
         <div class="roll-basis-bubble span-3">
-          <div class="roll-basis-bubble-title" data-i18n="dr_kwh_title">⚡ Machine Power Meter — Input End kWh Upon Product Completion</div>
+          <div class="roll-basis-bubble-title" data-i18n="dr_kwh_title">⚡ Machine Power Meter — Input kWh Meter Akhir Setelah Selesai Produk</div>
           <div class="form-grid cols-3">
             <div class="field">
-              <label for="mrKwhStart" data-i18n="lbl_kwh_prev">Previous Report kWh (Auto)</label>
+              <label for="mrKwhStart" data-i18n="lbl_kwh_prev">kWh Laporan Sebelumnya (Auto)</label>
               <input type="number" id="mrKwhStart" readonly class="locked-cell" placeholder="Auto from previous log" step="0.1" />
             </div>
             <div class="field">
-              <label for="mrKwhEnd" data-i18n="lbl_kwh_end_in">End kWh Meter Reading (Manual Input)</label>
+              <label for="mrKwhEnd" data-i18n="lbl_kwh_end_in">Input kWh Meter Akhir (Manual Operator)</label>
               <input type="number" id="mrKwhEnd" class="input-speed-highlight" placeholder="e.g. 2200" min="0" step="0.1" required />
             </div>
             <div class="field">
-              <label for="mrKwhReal" data-i18n="lbl_kwh_real_auto">kWh Real (Auto = End − Previous)</label>
+              <label for="mrKwhReal" data-i18n="lbl_kwh_real_auto">kWh Real (Auto = Akhir − Sebelumnya)</label>
               <input type="number" id="mrKwhReal" readonly class="locked-cell" placeholder="Auto" step="0.1" />
             </div>
           </div>
-          <small class="muted" id="mrKwhHint" data-i18n="dr_kwh_hint">Operator only enters End kWh after product run finishes. kWh Real is automatically calculated from the difference against the previous log on this line.</small>
+          <small class="muted" id="mrKwhHint" data-i18n="dr_kwh_hint">Operator cukup mengisi kWh Akhir setelah selesai produk. kWh Real otomatis dihitung dari selisih kWh laporan sebelumnya pada line ini.</small>
         </div>
 
         <div class="modal-actions span-3">
-          <button type="button" class="btn-ghost" id="cancelReportModal" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="btn-primary" id="saveReportBtn" data-i18n="save_dr">Save to Daily Report</button>
+          <button type="button" class="btn-ghost" id="cancelReportModal" data-i18n="cancel">Batal</button>
+          <button type="submit" class="btn-burgundy-ghost" id="saveReportBtn" data-i18n="save_dr">💾 Simpan Saja</button>
+          <button type="button" class="btn-success" id="saveAndWaReportBtn">📲 Simpan &amp; Kirim ke WhatsApp</button>
         </div>
       </form>
     </div>
@@ -4000,7 +4103,7 @@
       </div>
       <form id="mktJoForm" class="form-grid cols-3">
         <input type="hidden" id="mjoEditId" value="" />
-        <div class="field"><label data-i18n="th_po_spk">PO / SPK No.</label><input type="text" id="mjoSpk" placeholder="SPK-1230-01" required /></div>
+        <div class="field"><label data-i18n="th_po_spk">PO / SPK No.</label><input type="text" id="mjoSpk" placeholder="SPK-1231-01" required /></div>
         <div class="field"><label data-i18n="th_po_date">PO Date</label><input type="date" id="mjoPoDate" required /></div>
         <div class="field"><label data-i18n="lbl_due_opt">Delivery Due Date (Optional)</label><input type="date" id="mjoDueDate" /></div>
 
@@ -4067,7 +4170,7 @@
     </div>
   </div>
 
-  <!-- ADD / SCHEDULE PPIC JOB ORDER MODAL -->
+  <!-- ADD / SCHEDULE PPIC JOB ORDER MODAL (AUTO-FILL FINISH DATE & SHIFT) -->
   <div class="modal-backdrop" id="jobOrderModal">
     <div class="modal" style="max-width:820px;">
       <div class="modal-header">
@@ -4079,7 +4182,7 @@
         <input type="hidden" id="joSource" value="MANUAL" />
         <input type="hidden" id="joMinShiftsHidden" value="1" />
 
-        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1230-01" required /></div>
+        <div class="field"><label>Job Order / SPK No.</label><input type="text" id="joSpk" placeholder="SPK-1231-01" required /></div>
         <div class="field span-2"><label data-i18n="th_cust_name">Customer Name</label><input type="text" id="joCustomer" list="customerSuggestionsList" placeholder="CVT - PT. Sun Paper Source" required /></div>
         <datalist id="customerSuggestionsList"></datalist>
 
@@ -4101,10 +4204,10 @@
         <div class="field"><label data-i18n="lbl_core_roll">Core / Roll (kg)</label><input type="number" id="joCoreRoll" value="0.5" min="0" step="0.05" required /></div>
 
         <div class="roll-basis-bubble span-3">
-          <div class="roll-basis-bubble-title">⏱️ Estimasi Lama Pengerjaan (Sinkron Target Kapasitas Produk &amp; Line)</div>
+          <div class="roll-basis-bubble-title">⏱️ Estimasi Lama Pengerjaan &amp; Auto-Hitung Tanggal/Shift Selesai</div>
           <div class="form-grid cols-4">
             <div class="field">
-              <label>Total Batch Nett (kg)</label>
+              <label>Sisa / Total Batch Nett (kg)</label>
               <input type="text" id="joEstTotalKg" readonly class="locked-cell" value="0 kg" />
             </div>
             <div class="field">
@@ -4116,28 +4219,28 @@
               <input type="text" id="joEstMinSummary" readonly class="locked-cell" value="1 Shift (8 Jam)" />
             </div>
             <div class="field">
-              <label for="joPlannedShifts">Alokasi Shift (Bisa Tambah Manual)</label>
+              <label for="joPlannedShifts">Alokasi Shift (Auto-Isi Selesai)</label>
               <input type="number" id="joPlannedShifts" class="input-speed-highlight" value="1" min="1" step="1" required />
             </div>
           </div>
-          <small class="muted" id="joEstHint">Estimasi minimum menjadi panduan hari/shift pengerjaan; staff PPIC dapat menambah jumlah shift jika perlu buffer ganti order/setting.</small>
+          <small class="muted" id="joEstHint">Ubah Alokasi Shift, Tanggal Mulai, atau Shift Mulai → Estimasi Tanggal &amp; Shift Selesai otomatis terisi.</small>
         </div>
 
         <div class="form-section-divider span-3" data-i18n="jo_div_sched">Penjadwalan Line, Tanggal &amp; Shift (Shift 1–3)</div>
 
-        <div class="field"><label data-i18n="lbl_sched_start">Start Production Date</label><input type="date" id="joScheduleDate" required /></div>
+        <div class="field"><label data-i18n="lbl_sched_start">Tanggal Mulai Produksi</label><input type="date" id="joScheduleDate" class="input-speed-highlight" required /></div>
         <div class="field">
-          <label data-i18n="lbl_sched_shift">Start Shift</label>
-          <select id="joScheduleShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
+          <label data-i18n="lbl_sched_shift">Shift Mulai</label>
+          <select id="joScheduleShift" class="input-speed-highlight"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
         </div>
-        <div class="field"><label data-i18n="lbl_due_opt">Delivery Due Date (From PO)</label><input type="date" id="joDueDate" /></div>
+        <div class="field"><label data-i18n="lbl_due_opt">Due Date Kirim (From PO)</label><input type="date" id="joDueDate" /></div>
 
-        <div class="field"><label data-i18n="lbl_finish_date">Est. Finish Date (Auto / Siap Kirim)</label><input type="date" id="joFinishDate" class="input-speed-highlight" /></div>
+        <div class="field"><label data-i18n="lbl_finish_date">Estimasi Tanggal Selesai (Auto)</label><input type="date" id="joFinishDate" class="input-speed-highlight" /></div>
         <div class="field">
-          <label data-i18n="lbl_finish_shift">Est. Finish Shift (Highlight Kalender)</label>
-          <select id="joFinishShift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
+          <label data-i18n="lbl_finish_shift">Estimasi Shift Selesai (Auto)</label>
+          <select id="joFinishShift" class="input-speed-highlight"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select>
         </div>
-        <div class="field"><label data-i18n="lbl_priority">Priority Order (1 = Highest)</label><input type="number" id="joPriorityOrder" value="1" min="1" step="1" /></div>
+        <div class="field"><label data-i18n="lbl_priority">Urutan Prioritas (1 = Utama)</label><input type="number" id="joPriorityOrder" value="1" min="1" step="1" /></div>
 
         <div class="field span-3"><label data-i18n="th_notes">PPIC Priority Notes / Instructions</label><input type="text" id="joNotes" placeholder="Urgent delivery..." /></div>
         <div class="modal-actions span-3">
@@ -4188,7 +4291,7 @@
           <select id="bbkPartPick"><option value="">-- Manual Input --</option></select>
         </div>
         <div class="field"><label data-i18n="th_date">Date</label><input type="date" id="bbkDate" required /></div>
-        <div class="field"><label data-i18n="th_bbk_no">BBK No.</label><input type="text" id="bbkNo" placeholder="BBK-1230-01" required /></div>
+        <div class="field"><label data-i18n="th_bbk_no">BBK No.</label><input type="text" id="bbkNo" placeholder="BBK-1231-01" required /></div>
         <div class="field">
           <label data-i18n="th_line">Line / Machine</label>
           <select id="bbkLine"><option>Line 1</option><option>Line 2</option><option>Line 3</option><option>Line 4</option><option>Utility / General</option></select>
