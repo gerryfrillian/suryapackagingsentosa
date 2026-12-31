@@ -20,7 +20,7 @@ const firebaseConfig = {
 
 let db = null;
 let auth = null;
-let firebaseSyncStarted = false;
+let firebaseSyncedRole = null;
 let currentUserRole = null;
 let currentUserEmail = "";
 let isApplyingRemote = false;
@@ -698,9 +698,8 @@ const PROTECTED_PAGES = Object.keys(PAGE_DEPARTMENT_MAP);
 function getRoleForEmail(email) {
   return USER_ROLE_MAP[String(email || "").trim().toLowerCase()] || "GUEST";
 }
-
 function isPageUnlocked(pageId) {
-  if (pageId === "page-home") return true;
+  if (pageId === "page-home" || pageId === "page-daily-report") return true;
   if (currentUserRole === "ADMIN") return true;
   const dept = PAGE_DEPARTMENT_MAP[pageId];
   if (!dept) return true;
@@ -726,6 +725,17 @@ function applyRolePermissions(role) {
   if (execGroup) execGroup.style.display = role === "ADMIN" ? "" : "none";
   const fullBtn = document.getElementById("btnExportFullExcel");
   if (fullBtn) fullBtn.style.display = role === "ADMIN" ? "" : "none";
+
+  const logoutBtn = document.getElementById("btnAuthLogout");
+  if (logoutBtn) {
+    if (role === "GUEST") {
+      logoutBtn.dataset.i18n = "";
+      logoutBtn.textContent = "🔒 Login Staff";
+    } else {
+      logoutBtn.dataset.i18n = "btn_logout";
+      logoutBtn.textContent = t("btn_logout", "Keluar");
+    }
+  }
   updateLockIcons();
 }
 
@@ -739,7 +749,7 @@ function checkAndApplyDirectOperatorMode() {
   }
 
   const bar = document.getElementById("operatorDirectBar");
-  if (isDirectOperatorMode && ["PRODUCTION", "ADMIN"].includes(currentUserRole)) {
+  if (isDirectOperatorMode) {
     document.body.classList.add("operator-direct-mode");
     if (bar) bar.style.display = "flex";
     openPageDirectly("page-daily-report");
@@ -764,9 +774,28 @@ function initFirebaseAuth() {
     applyRolePermissions("ADMIN");
     if (overlay) overlay.classList.add("hidden");
     initFirebaseSync();
+         showToast(
+      "success",
+      role === "GUEST"
+        ? (state.lang === "id" ? "Mode Operator Aktif" : "Operator Mode Ready")
+        : (state.lang === "id" ? "Firestore Terhubung (Zero-C6 Active)" : "Firestore Connected (Zero-C6 Active)"),
+      role === "GUEST"
+        ? (state.lang === "id" ? "Laporan Harian siap diisi tanpa login. Untuk menu lain silakan klik Login Staff." : "Daily Report is ready without login. Click Staff Login for other menus.")
+        : (state.lang === "id"
+            ? `Login sebagai ${DEPT_LABELS[role] || role}. Sistem C4+mLLDPE+Cling, Auto-Reschedule ACC & Auto-WA Fonnte aktif.`
+            : `Signed in as ${DEPT_LABELS[role] || role}. C4+mLLDPE+Cling, Auto-Reschedule ACC & Auto-WA Fonnte active.`)
+    );
+
     checkAndApplyDirectOperatorMode();
     return;
   }
+
+  // Klik area gelap di luar kotak login untuk kembali ke Laporan Harian
+  overlay?.addEventListener("click", (e) => {
+    if (e.target === overlay && (!currentUserRole || currentUserRole === "GUEST")) {
+      overlay.classList.add("hidden");
+    }
+  });
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -790,33 +819,53 @@ function initFirebaseAuth() {
   });
 
   document.getElementById("btnAuthLogout")?.addEventListener("click", async () => {
+    if (!auth.currentUser) {
+      if (overlay) overlay.classList.remove("hidden");
+      document.getElementById("authEmail")?.focus();
+      return;
+    }
     await auth.signOut();
     window.location.reload();
   });
 
   auth.onAuthStateChanged((user) => {
+    const emailEl = document.getElementById("authUserEmail");
+    const roleEl = document.getElementById("authUserRole");
+
     if (user) {
+      // Jika sebelumnya dibuka dalam mode Operator/GUEST lalu staff baru login, reload agar seluruh listener Firestore departemen termuat bersih
+      if (firebaseSyncedRole === "GUEST") {
+        window.location.reload();
+        return;
+      }
       currentUserEmail = user.email || "";
       const role = getRoleForEmail(currentUserEmail);
       applyRolePermissions(role);
       if (overlay) overlay.classList.add("hidden");
       if (userBadge) userBadge.style.display = "inline-flex";
-      const emailEl = document.getElementById("authUserEmail");
-      const roleEl = document.getElementById("authUserRole");
       if (emailEl) emailEl.textContent = currentUserEmail;
       if (roleEl) roleEl.textContent = role === "ADMIN" ? "Admin" : (DEPT_LABELS[role] || role);
 
-      if (!firebaseSyncStarted) {
-        firebaseSyncStarted = true;
+      if (firebaseSyncedRole !== role) {
+        firebaseSyncedRole = role;
         initFirebaseSync();
       }
       checkAndApplyDirectOperatorMode();
     } else {
+      // Belum login -> langsung buka akses Laporan Harian untuk Operator
       currentUserEmail = "";
-      currentUserRole = null;
-      updateLockIcons();
-      if (overlay) overlay.classList.remove("hidden");
-      if (userBadge) userBadge.style.display = "none";
+      applyRolePermissions("GUEST");
+      if (overlay) overlay.classList.add("hidden");
+      if (userBadge) userBadge.style.display = "inline-flex";
+      if (emailEl) emailEl.textContent = "Akses Operator";
+      if (roleEl) roleEl.textContent = "Laporan Harian";
+
+      if (firebaseSyncedRole !== "GUEST") {
+        firebaseSyncedRole = "GUEST";
+        initFirebaseSync();
+      }
+      checkAndApplyDirectOperatorMode();
+      if (!isDirectOperatorMode) openPageDirectly("page-daily-report");
     }
   });
 }
@@ -902,6 +951,18 @@ function navigateToPage(target) {
   if (resolved === "page-ppic") resolved = "page-ppic-planning";
   if (resolved === "page-kapasitas") resolved = "page-spec-machine";
   if (!isPageUnlocked(resolved)) {
+    if (!currentUserRole || currentUserRole === "GUEST") {
+      document.getElementById("authOverlay")?.classList.remove("hidden");
+      document.getElementById("authEmail")?.focus();
+      showToast(
+        "warning",
+        state.lang === "id" ? "Perlu Login Staff" : "Staff Login Required",
+        state.lang === "id"
+          ? "Menu ini khusus tim departemen. Silakan login, atau klik area gelap di luar kotak untuk kembali ke Laporan Harian."
+          : "This menu requires staff login. Click outside the login box to return to Daily Report."
+      );
+      return;
+    }
     const reqDept = PAGE_DEPARTMENT_MAP[resolved] || "ADMIN";
     const reqLabel = DEPT_LABELS[reqDept] || reqDept;
     showToast(
@@ -915,6 +976,8 @@ function navigateToPage(target) {
   }
   openPageDirectly(target);
 }
+
+
 
 /* ============================================================================
    MASTER RESIN LIST (ZERO C6 — HANYA C4, mLLDPE, CLING & FILLER)
@@ -3581,7 +3644,7 @@ async function initFirebaseSync() {
       state.ppicJobOrders = rows; refreshAllCalculatedViews();
     }, (err) => console.warn("ppic_job_orders listener:", err?.message));
 
-    if (canRead(["PRODUCTION", "PPIC", "MAINTENANCE", "QC"])) {
+       if (canRead(["GUEST", "PRODUCTION", "PPIC", "MAINTENANCE", "QC"])) {
       db.collection("daily_reports").onSnapshot((snapshot) => {
         const rows = []; snapshot.forEach((doc) => rows.push(normalizeDailyReport({ _id: doc.id, ...doc.data() })));
         rows.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.shift || 0) - (b.shift || 0) || (a.timeStart || "").localeCompare(b.timeStart || "") || (a.createdAt || 0) - (b.createdAt || 0));
