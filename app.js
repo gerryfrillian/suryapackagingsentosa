@@ -6293,23 +6293,6 @@ async function sendWhatsAppViaFonnte(message, targetOverride = null) {
   }
 }
 
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.status !== false) {
-      showToast("success", "WhatsApp Terkirim (Fonnte)", "Laporan produksi berhasil dikirim otomatis ke Grup WA.");
-      return { ok: true, data };
-    }
-
-    const reason = data.reason || data.detail || `HTTP ${res.status}`;
-    showToast("warning", "WA Fonnte Gagal", `Data tersimpan di Firebase, tetapi WA gagal terkirim: ${reason}`, 6500);
-    return { ok: false, reason };
-  } catch (err) {
-    console.error("Fonnte send error:", err);
-    showToast("warning", "WA Fonnte Error / CORS", "Data aman di Firebase, tetapi koneksi ke Fonnte terblokir. Cek jaringan atau pakai proxy GAS.", 6500);
-    return { ok: false, reason: err.message };
-  }
-}
 
 function copyTextToClipboard(text, successMsg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
