@@ -6327,9 +6327,11 @@ function applyJobOrderSpecsToOperatorModal(spk) {
   setVal("mrGross", jo.grossRoll || 2.5);
   setVal("mrCore", jo.coreRoll || 0.5);
   setVal("mrTargetRolls", info.shortageRolls > 0 ? info.shortageRolls : jo.qtyRolls);
-  if (!document.getElementById("mrEditIdx")?.value) {
-    setVal("mrQty", info.shortageRolls > 0 ? info.shortageRolls : jo.qtyRolls);
-  }
+  const ampEl = document.getElementById("mrAmpere");
+  if (ampEl) ampEl.value = getAmpereForMicronSpeed(jo.micron || 17, MAX_LINE_SPEED_MPM);
+  refreshOperatorPrevKwh();
+}
+
   const ampEl = document.getElementById("mrAmpere");
   if (ampEl) ampEl.value = getAmpereForMicronSpeed(jo.micron || 17, parseFloat(document.getElementById("mrSpeed")?.value) || 150);
   refreshOperatorPrevKwh();
@@ -6363,15 +6365,15 @@ function openDailyReportModal(origIdx = null) {
     setVal("mrKwhEnd", r.kwhEnd !== null ? r.kwhEnd : "");
     setVal("mrProblem", r.problem);
     syncOperatorKwhCalc();
-  } else {
+    } else {
     const today = getLocalTodayStr();
     setVal("mrDate", today); setVal("mrLine", "Line 1"); setVal("mrShift", "1");
     setVal("mrTimeStart", "07:00"); setVal("mrTimeEnd", "15:00");
-    setCrewListValues("mrOperatorList", "Operator...", ["ANDI PRATAMA"]);
-    setCrewListValues("mrHelperList", "Helper...", ["RIKI SAPUTRA"]);
-    setVal("mrSpeed", MAX_LINE_SPEED_MPM); setVal("mrWaste", 0); setVal("mrWasteSupport", 0);
-    setVal("mrRuntime", 480); setVal("mrProcLt", 0); setVal("mrCoLt", 0); setVal("mrMaintDt", 0); setVal("mrOtherDt", 0);
-    setVal("mrKwhEnd", ""); setVal("mrKwhReal", ""); setVal("mrProblem", "Normal operation");
+    setCrewListValues("mrOperatorList", "Nama Operator...", [""]);
+    setCrewListValues("mrHelperList", "Nama Helper...", [""]);
+    setVal("mrQty", 0); setVal("mrWaste", 0); setVal("mrWasteSupport", 0);
+    setVal("mrRuntime", 0); setVal("mrProcLt", 0); setVal("mrCoLt", 0); setVal("mrMaintDt", 0); setVal("mrOtherDt", 0);
+    setVal("mrKwhEnd", ""); setVal("mrKwhReal", ""); setVal("mrProblem", "");
 
     populateOperatorJobOrderDropdown("");
     const topActive = getPrioritizedJobOrdersForOperator(today, "Line 1", "1")[0] || null;
@@ -6417,9 +6419,9 @@ function renderDailyReport() {
   const actionCell = (idx) => `<td><div class="action-group"><button type="button" class="btn-success-ghost btn-sm" data-wa-dr="${idx}" title="Kirim Ringkasan ke Grup WhatsApp (Fonnte)">📲 WA</button><button type="button" class="btn-burgundy-ghost btn-sm" data-edit-dr="${idx}">Modif</button><button type="button" class="btn-danger-ghost btn-sm" data-del-dr="${idx}">Del</button></div></td>`;
   if (!enriched.length) { head.innerHTML = `<tr><th>${t("th_date")}</th><th>Line</th><th>Shift</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th>${t("th_action")}</th></tr>`; body.innerHTML = `<tr><td colspan="7" class="table-empty">${isId ? "Tidak ada data Laporan Harian." : "No Daily Report logs found."}</td></tr>`; return; }
 
-  if (group === "all") {
-    head.innerHTML = `<tr><th>${t("th_date")}</th><th>Line</th><th>Shift</th><th>${t("th_time_range")}</th><th>${t("th_coord")}</th><th>SPK</th><th>${t("th_prod_spec")}</th><th class="num">Speed (mpm)</th><th class="num">Crew</th><th class="num">${t("col_qty")}</th><th class="num">${t("col_nett_kg")}</th><th class="num">${t("th_wr_pct")}</th><th class="num">MH / kg</th><th class="num">Runtime</th><th class="num">${t("col_eff")}</th><th class="num">Power Real (kWh)</th><th>${t("th_problems")}</th><th>${t("th_action")}</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.line)}</td><td>S${r.shift}</td><td><strong>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</strong></td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)} <span class="text-muted">(${r.thickness}µm×${r.width}mm×${r.length}m)</span></td><td class="num">${fmtNum(r.speed)}</td><td class="num" title="Coord: ${escapeHtml(r.coord)} | Ops: ${escapeHtml(r.op)} | Helpers: ${escapeHtml(r.helper)}"><strong>${r.directOps}</strong></td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num col-sim-highlight">${fmtNum(r.manHourPerKg, 4)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num"><strong>${fmtNum(r.kwhReal, 1)}</strong></td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
+   if (group === "all") {
+    head.innerHTML = `<tr><th>${t("th_date")}</th><th>Line</th><th>Shift</th><th>${t("th_time_range")}</th><th>${t("th_coord")}</th><th>SPK</th><th>${t("th_prod_spec")}</th><th class="num">Crew</th><th class="num">${t("col_qty")}</th><th class="num">${t("col_nett_kg")}</th><th class="num">${t("th_wr_pct")}</th><th class="num">MH / kg</th><th class="num">Runtime</th><th class="num">${t("col_eff")}</th><th class="num">Power Real (kWh)</th><th>${t("th_problems")}</th><th>${t("th_action")}</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.line)}</td><td>S${r.shift}</td><td><strong>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</strong></td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)} <span class="text-muted">(${r.thickness}µm×${r.width}mm×${r.length}m)</span></td><td class="num" title="Coord: ${escapeHtml(r.coord)} | Ops: ${escapeHtml(r.op)} | Helpers: ${escapeHtml(r.helper)}"><strong>${r.directOps}</strong></td><td class="num">${fmtNum(r.qty)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num col-sim-highlight">${fmtNum(r.manHourPerKg, 4)}</td><td class="num">${r.runtime} min</td><td class="num"><span class="pill ${r.eff >= 0.9 ? "pill-success" : r.eff >= 0.75 ? "pill-warning" : "pill-danger"}">${fmtPct(r.eff)}</span></td><td class="num"><strong>${fmtNum(r.kwhReal, 1)}</strong></td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   } else if (group === "weight") {
     head.innerHTML = `<tr><th>${t("th_date")}</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th class="num">Gross/Roll</th><th class="num">Core/Roll</th><th class="num">Qty</th><th class="num">Gross (kg)</th><th class="num">Nett (kg)</th><th class="num">Nett Todate</th><th class="num">Waste Real (kg)</th><th class="num">Waste (%)</th><th class="num">${t("th_wsup_pcs")}</th><th>${t("th_action")}</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.gross, 2)}</td><td class="num">${fmtNum(r.core, 2)}</td><td class="num">${fmtNum(r.qty)}</td><td class="num">${fmtNum(r.totGross, 1)}</td><td class="num"><strong>${fmtNum(r.totNett, 1)}</strong></td><td class="num">${fmtNum(r.nettTodate, 1)}</td><td class="num">${fmtNum(r.waste, 1)}</td><td class="num">${fmtPct(r.wastePct, 2)}</td><td class="num">${fmtNum(r.wasteSupport)}</td>${actionCell(r.origIdx)}</tr>`).join("");
@@ -6429,10 +6431,12 @@ function renderDailyReport() {
   } else if (group === "dt") {
     head.innerHTML = `<tr><th>${t("th_date")}</th><th>Shift</th><th>${t("th_time_range")}</th><th>${t("th_coord")}</th><th>SPK</th><th class="num">Runtime</th><th class="num">Proc LT</th><th class="num">CO LT</th><th class="num">LT (%)</th><th class="num">Maint DT</th><th class="num">Other DT</th><th class="num">Total DT</th><th class="num">DT (%)</th><th>${t("th_action")}</th></tr>`;
     body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>S${r.shift}</td><td>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</td><td>${escapeHtml(r.coord)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td class="num"><strong>${r.runtime}</strong></td><td class="num">${r.procLt}</td><td class="num">${r.coLt}</td><td class="num">${fmtPct(r.ltPct)}</td><td class="num">${r.maintDt}</td><td class="num">${r.otherDt}</td><td class="num"><strong>${r.totalDt}</strong></td><td class="num">${fmtPct(r.dtPct)}</td>${actionCell(r.origIdx)}</tr>`).join("");
-  } else {
-    head.innerHTML = `<tr><th>${t("th_date")}</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th class="num">Speed (mpm)</th><th class="num">${t("th_kwh_prev")}</th><th class="num">${t("th_kwh_end")}</th><th class="num col-sim-highlight">kWh Real</th><th class="num">kWh Theory</th><th class="num">Output (kg/h)</th><th class="num">${t("col_eff")}</th><th>${t("th_problems")}</th><th>${t("th_action")}</th></tr>`;
-    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${fmtNum(r.speed)}</td><td class="num">${r.kwhStart !== null ? fmtNum(r.kwhStart, 1) : "—"}</td><td class="num">${r.kwhEnd !== null ? fmtNum(r.kwhEnd, 1) : "—"}</td><td class="num col-sim-highlight"><strong>${fmtNum(r.kwhReal, 1)}</strong></td><td class="num">${fmtNum(r.kwhTheory, 1)}</td><td class="num">${fmtNum(r.speedKgHr, 1)}</td><td class="num"><strong>${fmtPct(r.eff)}</strong></td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
+     } else {
+    head.innerHTML = `<tr><th>${t("th_date")}</th><th>${t("th_time_range")}</th><th>SPK</th><th>${t("col_product")}</th><th class="num">${t("th_kwh_prev")}</th><th class="num">${t("th_kwh_end")}</th><th class="num col-sim-highlight">kWh Real</th><th class="num">kWh Theory</th><th class="num">Output (kg/h)</th><th class="num">${t("col_eff")}</th><th>${t("th_problems")}</th><th>${t("th_action")}</th></tr>`;
+    body.innerHTML = enriched.map((r) => `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.timeStart)}–${escapeHtml(r.timeEnd)}</td><td><strong>${escapeHtml(r.spk)}</strong></td><td>${escapeHtml(r.product)}</td><td class="num">${r.kwhStart !== null ? fmtNum(r.kwhStart, 1) : "—"}</td><td class="num">${r.kwhEnd !== null ? fmtNum(r.kwhEnd, 1) : "—"}</td><td class="num col-sim-highlight"><strong>${fmtNum(r.kwhReal, 1)}</strong></td><td class="num">${fmtNum(r.kwhTheory, 1)}</td><td class="num">${fmtNum(r.speedKgHr, 1)}</td><td class="num"><strong>${fmtPct(r.eff)}</strong></td><td class="wrap-col">${escapeHtml(r.problem)}</td>${actionCell(r.origIdx)}</tr>`).join("");
   }
+
+
 
   body.querySelectorAll("[data-wa-dr]").forEach((btn) => btn.addEventListener("click", async () => {
     const raw = state.dailyReports[parseInt(btn.dataset.waDr, 10)];
@@ -8557,10 +8561,11 @@ function appendDailyReportSheet(wb) {
     const r = normalizeDailyReport(raw), nett = Math.max(0, (r.gross - r.core) * r.qty), pwr = getLogPowerKwh(r);
     const dynT = calcDynamicTargetForLog(r).propTargetKg;
     const mhKg = nett > 0 ? +(calcLogManHours(r) / nett).toFixed(4) : 0;
-    return [r.date, r.line, `Shift ${r.shift}`, `${r.timeStart}–${r.timeEnd}`, r.coord, r.op, r.helper, r.directOps, r.spk, r.product, r.thickness, r.width, r.length, r.speed, r.qty, Math.round(dynT), Math.round(nett), r.waste, r.wasteSupport, mhKg, r.runtime, r.procLt, r.coLt, r.maintDt, r.otherDt, r.kwhStart ?? "-", r.kwhEnd ?? "-", +pwr.kwhReal.toFixed(1), +pwr.kwhTheory.toFixed(1), r.problem];
+    return [r.date, r.line, `Shift ${r.shift}`, `${r.timeStart}–${r.timeEnd}`, r.coord, r.op, r.helper, r.directOps, r.spk, r.product, r.thickness, r.width, r.length, r.qty, Math.round(dynT), Math.round(nett), r.waste, r.wasteSupport, mhKg, r.runtime, r.procLt, r.coLt, r.maintDt, r.otherDt, r.kwhStart ?? "-", r.kwhEnd ?? "-", +pwr.kwhReal.toFixed(1), +pwr.kwhTheory.toFixed(1), r.problem];
   });
-  addStyledSheet(wb, "5_Daily_Report", "DAILY PRODUCTION REPORT", "Shift Logs (+ Dynamic Target, Time-Balanced Minutes & Real kWh Meter)", ["Date", "Line", "Shift", "Time", "Coordinator", "Operators", "Helpers", "Crew", "SPK", "Product", "Micron", "Width mm", "Length m", "Speed mpm", "Qty Rolls", "Dyn. Target (kg)", "Nett (kg)", "Waste Real (kg)", "Waste Support (pcs)", "Man-Hour / kg", "Runtime (min)", "Proc LT", "CO LT", "Maint DT", "Other DT", "Prev kWh", "End kWh", "kWh Real", "kWh Theory", "Main Problems"], rows, { numCols: [7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 27, 28], dec4Cols: [19], decCols: [27, 28] });
+  addStyledSheet(wb, "5_Daily_Report", "DAILY PRODUCTION REPORT", "Shift Logs (+ Dynamic Target, Time-Balanced Minutes & Real kWh Meter)", ["Date", "Line", "Shift", "Time", "Coordinator", "Operators", "Helpers", "Crew", "SPK", "Product", "Micron", "Width mm", "Length m", "Qty Rolls", "Dyn. Target (kg)", "Nett (kg)", "Waste Real (kg)", "Waste Support (pcs)", "Man-Hour / kg", "Runtime (min)", "Proc LT", "CO LT", "Maint DT", "Other DT", "Prev kWh", "End kWh", "kWh Real", "kWh Theory", "Main Problems"], rows, { numCols: [7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27], dec4Cols: [18], decCols: [26, 27] });
 }
+
 
 function appendCostRefSheet(wb) {
   const activeForm = state.activeLayerKey === "3L" ? state.form3L : state.form5L, calc = calcFohAndHpp(state.activeLayerKey, activeForm);
@@ -9498,7 +9503,7 @@ function setupEvents() {
   document.getElementById("drSearch")?.addEventListener("input", renderDailyReport);
   document.getElementById("drShiftFilter")?.addEventListener("change", renderDailyReport);
   document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tab) => tab.addEventListener("click", () => { document.querySelectorAll("#drColumnTabs .pill-tab").forEach((tb) => tb.classList.remove("active")); tab.classList.add("active"); state.drColumnGroup = tab.dataset.group; renderDailyReport(); }));
-  document.getElementById("btnDlTplDr")?.addEventListener("click", () => downloadJsonTemplate([{ Date: getLocalTodayStr(), Line: "Line 1", Shift: 1, Start_Time: "07:00", End_Time: "15:00", Coordinator: "BUDI SANTOSO", Operators: "ANDI PRATAMA", Helpers: "RIKI SAPUTRA", SPK: "SPK-1229-01", Product: "HG-01. Standard Hand Wrap (17–20 µm)", Thickness: 12, Width_mm: 500, Length_m: 300, Speed: 150, Gross_kg: 2.15, Core_kg: 0.5, Qty_Rolls: 600, Waste_kg: 15, Waste_Support_pcs: 2, Runtime_min: 480, Proc_LT: 0, CO_LT: 0, Maint_DT: 0, Other_DT: 0, kWh_Start: 2015, kWh_End: 2265, Problem: "Normal" }], "Daily_Report", "Template_Daily_Report.xlsx"));
+  document.getElementById("btnDlTplDr")?.addEventListener("click", () => downloadJsonTemplate([{ Date: getLocalTodayStr(), Line: "Line 1", Shift: 1, Start_Time: "07:00", End_Time: "15:00", Coordinator: "BUDI SANTOSO", Operators: "ANDI PRATAMA", Helpers: "RIKI SAPUTRA", SPK: "SPK-1229-01", Product: "HG-01. Standard Hand Wrap (17–20 µm)", Thickness: 12, Width_mm: 500, Length_m: 300, Gross_kg: 2.15, Core_kg: 0.5, Qty_Rolls: 600, Waste_kg: 15, Waste_Support_pcs: 2, Runtime_min: 480, Proc_LT: 0, CO_LT: 0, Maint_DT: 0, Other_DT: 0, kWh_Start: 2015, kWh_End: 2265, Problem: "Normal" }], "Daily_Report", "Template_Daily_Report.xlsx"));
   document.getElementById("btnUploadDr")?.addEventListener("click", () => document.getElementById("uploadDrExcel")?.click());
   document.getElementById("uploadDrExcel")?.addEventListener("change", (e) => {
     const f = e.target.files?.[0]; if (!f) return;
@@ -9595,7 +9600,7 @@ function setupEvents() {
       spk: spkVal, dueDate: document.getElementById("mrDueDate")?.value || "",
       product: document.getElementById("mrProduct").value, thickness: parseFloat(document.getElementById("mrThickness").value) || 17,
       width: parseFloat(document.getElementById("mrWidth")?.value) || 500, length: parseFloat(document.getElementById("mrLength")?.value) || 300,
-      speed: Math.min(300, parseFloat(document.getElementById("mrSpeed").value) || 150), ampere: parseFloat(document.getElementById("mrAmpere").value) || 250,
+      speed: Math.min(300, parseFloat(document.getElementById("mrSpeed")?.value) || MAX_LINE_SPEED_MPM), ampere: parseFloat(document.getElementById("mrAmpere").value) || 250,
       gross: parseFloat(document.getElementById("mrGross").value) || 0, core: parseFloat(document.getElementById("mrCore").value) || 0,
       qty: parseInt(document.getElementById("mrQty").value, 10) || 0, waste: parseFloat(document.getElementById("mrWaste").value) || 0,
       wasteSupport: parseInt(document.getElementById("mrWasteSupport")?.value, 10) || 0,
