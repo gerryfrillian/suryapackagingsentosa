@@ -50,9 +50,8 @@ let pendingDeleteReport = null;
 let pendingReauthCallback = null;
 let pendingReportReviewData = null;
 
-let activeFormulaCalcItem = null;
-let activeFormulaCalcMode = "rolls";
-let activeOpMatContext = null;
+let activeUbfContext = null;
+let activeUbfMode = "shift";
 
 let sjActiveScans = [];
 let sjScanModifUnlocked = false;
@@ -6488,7 +6487,7 @@ function renderDatabaseQc() {
 
   document.querySelectorAll("[data-calc-catalog]").forEach((btn) => btn.addEventListener("click", () => {
     const item = state.catalog.find((c) => c.id === btn.dataset.calcCatalog);
-    if (item) openFormulaCalcModal(item);
+    openUnifiedBonFormulaModal({ source: "CATALOG", catalogItem: item });
   }));
   document.querySelectorAll("[data-rename-catalog]").forEach((btn) => btn.addEventListener("click", () => openRenameCatalogModal(btn.dataset.renameCatalog)));
   document.querySelectorAll("[data-load-catalog]").forEach((btn) => btn.addEventListener("click", () => {
@@ -6509,252 +6508,170 @@ function renderDatabaseQc() {
   document.querySelectorAll("[data-delete-catalog]").forEach((btn) => btn.addEventListener("click", () => openDeleteCatalogModal(btn.dataset.deleteCatalog)));
 }
 
-/* MODAL KALKULATOR KATALOG FORMULA PER LAYER / SCREW (A, B, C) */
-function computeFormulaCalcModalData() {
-  if (!activeFormulaCalcItem) return null;
-  const item = activeFormulaCalcItem;
-  const lk = item.layerKey === "5L" ? "5L" : "3L";
-  const baseForm = lk === "5L" ? state.form5L : state.form3L;
-  const shares = Array.isArray(item.shares) && item.shares.length === 3 ? [...item.shares] : [...baseForm.shares];
-  const tempForm = { ...baseForm, recipe: item.name, shares, custom: cloneMatrix(item.matrix), batchKg: 1000 };
-  const wasUnl = state.modifyUnlocked[lk];
-  state.modifyUnlocked[lk] = false;
-  const f = calcFormulation(lk, tempForm, item.name);
-  state.modifyUnlocked[lk] = wasUnl;
-
-  const micron = Math.max(8, parseFloat(document.getElementById("fcMicron")?.value) || Number(item.thickness) || 17);
-  const width = Math.max(50, parseFloat(document.getElementById("fcWidth")?.value) || 500);
-  const length = Math.max(50, parseFloat(document.getElementById("fcLength")?.value) || (micron >= 20 ? 1500 : 300));
-  const wastePct = Math.min(25, Math.max(0, parseFloat(document.getElementById("fcWastePct")?.value) || 2.0));
-  const wasteFactor = wastePct < 99 ? (1 / (1 - wastePct / 100)) : 1;
-
-  const nettPerRoll = Math.max(0.05, (micron * width * length * f.density) / 1000000);
-  const isRolls = activeFormulaCalcMode === "rolls";
-  const orderRolls = isRolls
-    ? Math.max(1, parseInt(document.getElementById("fcOrderRolls")?.value, 10) || 600)
-    : Math.max(1, Math.ceil((Math.max(10, parseFloat(document.getElementById("fcBatchKg")?.value) || 1000)) / nettPerRoll));
-  const totalNettKg = isRolls ? (orderRolls * nettPerRoll) : Math.max(10, parseFloat(document.getElementById("fcBatchKg")?.value) || 1000);
-  const totalBonKg = totalNettKg * wasteFactor;
-
-  const rows = f.items.map((it) => {
-    const bonA = totalBonKg * (it.fracA || 0);
-    const bonB = totalBonKg * (it.fracB || 0);
-    const bonC = totalBonKg * (it.fracC || 0);
-    const nettTot = totalNettKg * (it.weighted || 0);
-    const bonTot = totalBonKg * (it.weighted || 0);
-    return {
-      key: it.key, name: it.name,
-      aPct: it.a || 0, bPct: it.b || 0, cPct: it.c || 0,
-      weighted: it.weighted || 0,
-      bonA, bonB, bonC, nettTot, bonTot,
-      sacks: bonTot / 25
-    };
-  });
-
-  const cat = item.category || inferCategoryFromName(item.name);
-  const ctnCfg = (state.cartonDb || []).find((c) => c.product.toLowerCase() === item.name.toLowerCase());
-  const rollsPerCarton = Math.max(1, Number(ctnCfg?.stdRolls) || getDefaultStdRollsForCategory(cat));
-  const totalCartons = Math.ceil(orderRolls / rollsPerCarton);
-
-  return {
-    item, lk, shares, f, micron, width, length, wastePct, nettPerRoll,
-    orderRolls, totalNettKg, totalBonKg, rows, rollsPerCarton, totalCartons,
-    sumA: rows.reduce((s, r) => s + r.bonA, 0),
-    sumB: rows.reduce((s, r) => s + r.bonB, 0),
-    sumC: rows.reduce((s, r) => s + r.bonC, 0)
-  };
-}
-
-function renderFormulaCalcModal() {
-  const data = computeFormulaCalcModalData();
-  if (!data) return;
-
-  const isRolls = activeFormulaCalcMode === "rolls";
-  document.getElementById("btnFcModeRolls")?.classList.toggle("active", isRolls);
-  document.getElementById("btnFcModeKg")?.classList.toggle("active", !isRolls);
-  const rWrap = document.getElementById("fcRollsWrap"), kWrap = document.getElementById("fcKgWrap");
-  if (rWrap) rWrap.style.display = isRolls ? "" : "none";
-  if (kWrap) kWrap.style.display = isRolls ? "none" : "";
-
-  const prevEl = document.getElementById("fcNettRollPreview");
-  if (prevEl) prevEl.value = `${fmtNum(data.nettPerRoll, 2)} kg/R`;
-  const densEl = document.getElementById("fcDensityPill");
-  if (densEl) densEl.textContent = `Density: ${fmtNum(data.f.density, 3)} g/cm³ | Share A/B/C: ${data.shares.map((s) => fmtPct(s, 0)).join(" / ")}`;
-
-  const hdr = document.getElementById("fcHeaderStrip");
-  if (hdr) {
-    hdr.innerHTML = `<div class="sj-sum-grid">
-      <div><small>Produk / Formula:</small> <strong>${escapeHtml(data.item.name)}</strong></div>
-      <div><small>Struktur &amp; Kategori:</small> <strong>${escapeHtml(data.item.layerLabel || data.lk)} (${escapeHtml(data.item.category || "HG")})</strong></div>
-      <div><small>Spek Film:</small> <strong>${data.micron} µm × ${data.width} mm × ${fmtNum(data.length)} m</strong></div>
-      <div><small>Target Produksi:</small> <strong>${fmtNum(data.orderRolls)} Rolls (${fmtNum(data.totalNettKg, 1)} kg Nett • +${fmtNum(data.wastePct, 1)}% Waste = ${fmtNum(data.totalBonKg, 1)} kg Bon)</strong></div>
-    </div>`;
-  }
-
-  const body = document.getElementById("fcLayerTableBody"), foot = document.getElementById("fcLayerTableFoot");
-  if (body) {
-    body.innerHTML = data.rows.map((r) => `<tr>
-      <td><strong>${escapeHtml(r.name)}</strong></td>
-      <td class="num"><span class="text-muted">${fmtPct(r.aPct, 0)}</span> | <strong>${fmtNum(r.bonA, 1)} kg</strong></td>
-      <td class="num"><span class="text-muted">${fmtPct(r.bPct, 0)}</span> | <strong>${fmtNum(r.bonB, 1)} kg</strong></td>
-      <td class="num"><span class="text-muted">${fmtPct(r.cPct, 0)}</span> | <strong>${fmtNum(r.bonC, 1)} kg</strong></td>
-      <td class="num"><span class="pill pill-burgundy">${fmtPct(r.weighted, 1)}</span></td>
-      <td class="num">${fmtNum(r.nettTot, 1)} kg</td>
-      <td class="num col-sim-highlight"><strong>${fmtNum(r.bonTot, 1)} kg</strong></td>
-      <td class="num">${fmtNum(r.sacks, 1)} Sak</td>
-    </tr>`).join("");
-  }
-  if (foot) {
-    foot.innerHTML = `<tr>
-      <td>TOTAL KEBUTUHAN RESIN (INCL. ${fmtNum(data.wastePct, 1)}% WASTE)</td>
-      <td class="num"><strong>${fmtNum(data.sumA, 1)} kg</strong> (${fmtPct(data.shares[0], 0)})</td>
-      <td class="num"><strong>${fmtNum(data.sumB, 1)} kg</strong> (${fmtPct(data.shares[1], 0)})</td>
-      <td class="num"><strong>${fmtNum(data.sumC, 1)} kg</strong> (${fmtPct(data.shares[2], 0)})</td>
-      <td class="num">100,0%</td>
-      <td class="num">${fmtNum(data.totalNettKg, 1)} kg</td>
-      <td class="num col-sim-highlight"><strong>${fmtNum(data.totalBonKg, 1)} kg</strong></td>
-      <td class="num"><strong>${fmtNum(data.totalBonKg / 25, 1)} Sak</strong></td>
-    </tr>`;
-  }
-
-  const supEl = document.getElementById("fcSupportSummary");
-  if (supEl) {
-    supEl.innerHTML = `<span><strong>Kebutuhan Bahan Pembantu:</strong> Paper Core = <strong>${fmtNum(data.orderRolls)} pcs</strong> | Karton Box (Isi ${data.rollsPerCarton} R) = <strong>${fmtNum(data.totalCartons)} Box</strong></span><span class="pill pill-info">Waste Allowance: ${fmtNum(data.wastePct, 1)}% (${fmtNum(data.totalBonKg - data.totalNettKg, 1)} kg)</span>`;
-  }
-}
-
-function buildFormulaCalcWaText() {
-  const d = computeFormulaCalcModalData();
-  if (!d) return "";
-  const lines = [
-    `*RINCIAN FORMULA & BON PER LAYER — PT. SURYA PACKAGING SENTOSA*`,
-    `Produk : ${d.item.name} (${d.lk})`,
-    `Spek   : ${d.micron} µm × ${d.width} mm × ${fmtNum(d.length)} m (Nett ${fmtNum(d.nettPerRoll, 2)} kg/R)`,
-    `Order  : ${fmtNum(d.orderRolls)} Rolls | Nett: ${fmtNum(d.totalNettKg, 1)} kg | Waste: ${fmtNum(d.wastePct, 1)}%`,
-    `Share Layer A / B / C : ${d.shares.map((s) => fmtPct(s, 0)).join(" / ")}`,
-    `--------------------------------`,
-    `*KEBUTUHAN RESIN PER SCREW / LAYER:*`
-  ];
-  d.rows.filter((r) => r.bonTot > 0).forEach((r) => {
-    lines.push(`• ${r.name}: *${fmtNum(r.bonTot, 1)} kg* (${fmtNum(r.sacks, 1)} Sak)`);
-    lines.push(`  Layer A (${fmtPct(r.aPct, 0)}): ${fmtNum(r.bonA, 1)} kg | B (${fmtPct(r.bPct, 0)}): ${fmtNum(r.bonB, 1)} kg | C (${fmtPct(r.cPct, 0)}): ${fmtNum(r.bonC, 1)} kg`);
-  });
-  lines.push(`*Total Bon Resin:* ${fmtNum(d.totalBonKg, 1)} kg (${fmtNum(d.totalBonKg / 25, 1)} Sak)`);
-  lines.push(`*Bahan Pembantu:* Core ${fmtNum(d.orderRolls)} pcs | Karton ${fmtNum(d.totalCartons)} Box (Isi ${d.rollsPerCarton}R)`);
-  return lines.join("\n");
-}
-
-function openFormulaCalcModal(catalogItem, opts = {}) {
-  if (!catalogItem) {
-    showToast("warning", "Formula Tidak Ditemukan", "Formula produk tidak ditemukan di Katalog Formula.");
-    return;
-  }
-  activeFormulaCalcItem = catalogItem;
-  activeFormulaCalcMode = opts.mode || "rolls";
-  const m = opts.micron || Number(catalogItem.thickness) || 17;
-  const w = opts.width || 500;
-  const l = opts.length || (m >= 20 ? 1500 : 300);
-  const rolls = opts.orderRolls || 600;
-  const wtDef = +(Math.max(0.5, getGlobalWasteTheoryPct() * 100)).toFixed(1);
-
-  document.getElementById("fcModalTitle").textContent = `Katalog Formula & Kebutuhan per Layer — ${catalogItem.name}`;
-  document.getElementById("fcOrderRolls").value = String(rolls);
-  document.getElementById("fcBatchKg").value = String(opts.batchKg || 1000);
-  document.getElementById("fcMicron").value = String(m);
-  document.getElementById("fcWidth").value = String(w);
-  document.getElementById("fcLength").value = String(l);
-  document.getElementById("fcWastePct").value = String(wtDef);
-
-  renderFormulaCalcModal();
-  document.getElementById("formulaCalcModal").classList.add("open");
-}
-function closeFormulaCalcModal() { document.getElementById("formulaCalcModal")?.classList.remove("open"); }
-
 /* ============================================================================
-   OPERATOR HELPER MODAL — KEBUTUHAN RM & BP (SISA SPK - SISA SHIFT SEBELUMNYA)
+   UNIFIED MODAL — FORMULA SCREW A/B/C & BON MATERIAL (SHIFT INI vs FULL SPK)
 ============================================================================ */
-function openOpMaterialNeedModalForActiveSpk() {
-  const spk = (document.getElementById("mrSpk")?.value || document.getElementById("mrJobOrder")?.value || "").trim();
-  if (!spk) {
-    showToast("warning", "SPK Belum Dipilih", "Pilih SPK aktif PPIC terlebih dahulu di bagian 1 agar kebutuhan RM & Bahan Pembantu dapat dihitung.");
-    return;
-  }
-  const joRaw = state.ppicJobOrders.find((j) => j.spk === spk);
-  const jo = joRaw ? normalizeJobOrder(joRaw) : null;
-  const product = jo?.product || (document.getElementById("mrProduct")?.value || PRODUCT_CATALOG[0]);
-  const layerKey = jo?.layer || "3L";
-  const micron = jo?.micron || parseFloat(document.getElementById("mrThickness")?.value) || 17;
-  const width = jo?.width || parseFloat(document.getElementById("mrWidth")?.value) || 500;
-  const length = jo?.length || parseFloat(document.getElementById("mrLength")?.value) || 300;
-  const gross = jo?.grossRoll || parseFloat(document.getElementById("mrGross")?.value) || 2.15;
-  const core = jo?.coreRoll || parseFloat(document.getElementById("mrCore")?.value) || 0.5;
-  const netPerRoll = Math.max(0.05, gross - core);
-  const targetSpkRolls = jo ? jo.qtyRolls : (parseInt(document.getElementById("mrTargetRolls")?.value, 10) || 600);
+function openUnifiedBonFormulaModal(opts = {}) {
+  const isSpk = opts.source === "SPK";
+  let ctx = null;
 
-  // Hitung riwayat shift sebelumnya untuk SPK ini
-  const editDocId = document.getElementById("mrEditId")?.value || null;
-  const prevLogs = (state.dailyReports || [])
-    .filter((raw) => String(raw?.spk || "").trim().toUpperCase() === spk.toUpperCase() && (!editDocId || raw._id !== editDocId))
-    .map((raw) => normalizeDailyReport(raw));
-
-  let prevRolls = 0, prevNettKg = 0, prevWasteKg = 0, prevWasteSup = 0;
-  prevLogs.forEach((r) => {
-    prevRolls += r.qty;
-    prevNettKg += Math.max(0, (r.gross - r.core) * r.qty);
-    prevWasteKg += r.waste;
-    prevWasteSup += r.wasteSupport;
-  });
-
-  // Hitung BBK RM, BBK Cling, dan BBK Core yang sudah dikeluarkan ke SPK ini
-  const bbkFilm = getBbkTotalsForSpk(spk);
-  const totalBbkFilmKg = bbkFilm.bonRmKg + bbkFilm.bonAuxKg;
-  let bbkCorePcs = 0;
-  (state.whTransactions || []).forEach((tx) => {
-    if (tx.direction === "BBK" && tx.warehouse === "aux" && String(tx.spk || "").trim().toUpperCase() === spk.toUpperCase()) {
-      const nm = String(tx.name || "").toLowerCase();
-      if (nm.includes("core")) bbkCorePcs += Number(tx.qty) || 0;
+  if (isSpk) {
+    const spk = (document.getElementById("mrSpk")?.value || document.getElementById("mrJobOrder")?.value || "").trim();
+    if (!spk) {
+      showToast("warning", "SPK Belum Dipilih", "Pilih SPK aktif PPIC terlebih dahulu di bagian 1 agar Formula & Kebutuhan Bon dapat dihitung.");
+      return;
     }
+    const joRaw = state.ppicJobOrders.find((j) => j.spk === spk);
+    const jo = joRaw ? normalizeJobOrder(joRaw) : null;
+    const product = jo?.product || (document.getElementById("mrProduct")?.value || PRODUCT_CATALOG[0]);
+    const layerKey = jo?.layer || "3L";
+    const lineName = document.getElementById("mrLine")?.value || jo?.line || "Line 1";
+    const shiftNum = parseInt(document.getElementById("mrShift")?.value, 10) || 1;
+    const timeStart = document.getElementById("mrTimeStart")?.value || "07:00";
+    const timeEnd = document.getElementById("mrTimeEnd")?.value || "15:00";
+    const scheduledMin = calcShiftDurationMinutes(timeStart, timeEnd);
+    const scheduledHr = scheduledMin / 60;
+
+    const micron = parseFloat(document.getElementById("mrThickness")?.value) || jo?.micron || parseMicronFromProduct(product);
+    const width = parseFloat(document.getElementById("mrWidth")?.value) || jo?.width || 500;
+    const length = parseFloat(document.getElementById("mrLength")?.value) || jo?.length || 300;
+    const gross = parseFloat(document.getElementById("mrGross")?.value) || jo?.grossRoll || 2.15;
+    const core = parseFloat(document.getElementById("mrCore")?.value) || jo?.coreRoll || 0.5;
+    const netPerRoll = Math.max(0.05, gross - core);
+    const targetSpkRolls = jo ? jo.qtyRolls : (parseInt(document.getElementById("mrTargetRolls")?.value, 10) || 600);
+
+    // Hitung riwayat shift sebelumnya untuk SPK ini
+    const editDocId = document.getElementById("mrEditId")?.value || null;
+    const prevLogs = (state.dailyReports || [])
+      .filter((raw) => String(raw?.spk || "").trim().toUpperCase() === spk.toUpperCase() && (!editDocId || raw._id !== editDocId))
+      .map((raw) => normalizeDailyReport(raw));
+
+    let prevRolls = 0, prevNettKg = 0, prevWasteKg = 0, prevWasteSup = 0;
+    prevLogs.forEach((r) => {
+      prevRolls += r.qty;
+      prevNettKg += Math.max(0, (r.gross - r.core) * r.qty);
+      prevWasteKg += r.waste;
+      prevWasteSup += r.wasteSupport;
+    });
+
+    const bbkFilm = getBbkTotalsForSpk(spk);
+    const totalBbkFilmKg = bbkFilm.bonRmKg + bbkFilm.bonAuxKg;
+    let bbkCorePcs = 0;
+    (state.whTransactions || []).forEach((tx) => {
+      if (tx.direction === "BBK" && tx.warehouse === "aux" && String(tx.spk || "").trim().toUpperCase() === spk.toUpperCase()) {
+        if (String(tx.name || "").toLowerCase().includes("core")) bbkCorePcs += Number(tx.qty) || 0;
+      }
+    });
+
+    const estLeftoverResinKg = totalBbkFilmKg > 0 ? Math.max(0, +(totalBbkFilmKg - (prevNettKg + prevWasteKg)).toFixed(1)) : 0;
+    const estLeftoverCorePcs = bbkCorePcs > 0 ? Math.max(0, Math.round(bbkCorePcs - (prevRolls + prevWasteSup))) : 0;
+    const remSpkRolls = Math.max(0, targetSpkRolls - prevRolls) || targetSpkRolls;
+
+    // Hitung kapasitas mesin untuk 1 shift ini
+    const dyn = calcDynamicTargetForLog({ line: lineName, product, thickness: micron, width, length, gross, core, timeStart, timeEnd, runtime: scheduledMin, qty: 0 });
+    const shiftTargetRolls = Math.max(1, Math.round(dyn.scheduledTargetRolls));
+    const shiftMax100Rolls = Math.max(1, Math.round((dyn.cap100KgHr * scheduledHr) / netPerRoll));
+    const recommendedShiftRolls = Math.min(remSpkRolls, shiftTargetRolls);
+    const recommendedMaxRolls = Math.min(remSpkRolls, shiftMax100Rolls);
+
+    const histWastePct = (prevNettKg + prevWasteKg) > 0
+      ? +((prevWasteKg / (prevNettKg + prevWasteKg)) * 100).toFixed(1)
+      : +(Math.max(1.0, getGlobalWasteTheoryPct() * 100)).toFixed(1);
+
+    const catalogItem = findCatalogMatchForProduct(product, layerKey) || getAllCatalogCalculations()[0];
+    ctx = {
+      isSpk: true, spk, customer: jo?.customer || "-", product, layerKey,
+      lineName, shiftNum, timeStart, timeEnd, scheduledMin, scheduledHr,
+      micron, width, length, gross, core, netPerRoll,
+      targetSpkRolls, remSpkRolls,
+      prevLogsCount: prevLogs.length, prevRolls, prevNettKg, prevWasteKg, prevWasteSup, totalBbkFilmKg,
+      targetKgHr: dyn.targetKgHr, cap100KgHr: dyn.cap100KgHr,
+      shiftTargetRolls, shiftMax100Rolls, recommendedShiftRolls, recommendedMaxRolls,
+      catalogItem
+    };
+
+    activeUbfMode = "shift";
+    document.getElementById("ubfModalTitle").textContent = `Formula & Bon Material — ${spk} (${lineName} S${shiftNum})`;
+    document.getElementById("ubfActiveRolls").value = String(recommendedShiftRolls);
+    document.getElementById("ubfBatchKg").value = String(Math.round(recommendedShiftRolls * netPerRoll));
+    document.getElementById("ubfWastePct").value = String(Math.min(20, Math.max(0, histWastePct)));
+    document.getElementById("ubfCarryResin").value = String(estLeftoverResinKg);
+    document.getElementById("ubfCarryCore").value = String(estLeftoverCorePcs);
+    document.getElementById("ubfCarryCarton").value = "0";
+  } else {
+    const item = opts.catalogItem;
+    if (!item) { showToast("warning", "Formula Tidak Ditemukan", "Pilih formula dari Katalog Formula."); return; }
+    const product = item.name;
+    const layerKey = item.layerKey === "5L" ? "5L" : "3L";
+    const lineName = "Line 1";
+    const micron = Number(item.thickness) || 17;
+    const width = 500;
+    const length = micron >= 20 ? 1500 : 300;
+    const core = micron >= 20 ? 1.2 : 0.5;
+    const dens = getProductDensityForSpec(product, layerKey);
+    const netPerRoll = Math.max(0.05, (micron * width * length * dens) / 1000000);
+    const gross = +(netPerRoll + core).toFixed(2);
+    const dyn = calcDynamicTargetForLog({ line: lineName, product, thickness: micron, width, length, gross, core, timeStart: "07:00", timeEnd: "15:00", runtime: 480, qty: 0 });
+    const shiftTargetRolls = Math.max(1, Math.round(dyn.scheduledTargetRolls));
+    const shiftMax100Rolls = Math.max(1, Math.round((dyn.cap100KgHr * 8) / netPerRoll));
+    const wtDef = +(Math.max(1.0, getGlobalWasteTheoryPct() * 100)).toFixed(1);
+
+    ctx = {
+      isSpk: false, spk: "-", customer: "Simulasi Katalog", product, layerKey,
+      lineName, shiftNum: 1, timeStart: "07:00", timeEnd: "15:00", scheduledMin: 480, scheduledHr: 8,
+      micron, width, length, gross, core, netPerRoll,
+      targetSpkRolls: shiftTargetRolls, remSpkRolls: shiftTargetRolls,
+      prevLogsCount: 0, prevRolls: 0, prevNettKg: 0, prevWasteKg: 0, prevWasteSup: 0, totalBbkFilmKg: 0,
+      targetKgHr: dyn.targetKgHr, cap100KgHr: dyn.cap100KgHr,
+      shiftTargetRolls, shiftMax100Rolls, recommendedShiftRolls: shiftTargetRolls, recommendedMaxRolls: shiftMax100Rolls,
+      catalogItem: item
+    };
+
+    activeUbfMode = "shift";
+    document.getElementById("ubfModalTitle").textContent = `Formula & Kalkulator Bon — ${product}`;
+    document.getElementById("ubfActiveRolls").value = String(shiftTargetRolls);
+    document.getElementById("ubfBatchKg").value = "1000";
+    document.getElementById("ubfWastePct").value = String(wtDef);
+    document.getElementById("ubfCarryResin").value = "0";
+    document.getElementById("ubfCarryCore").value = "0";
+    document.getElementById("ubfCarryCarton").value = "0";
+  }
+
+  activeUbfContext = ctx;
+  ["ubfMicron", "ubfWidth", "ubfLength"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.readOnly = ctx.isSpk;
+    el.classList.toggle("locked-cell", ctx.isSpk);
   });
+  document.getElementById("ubfMicron").value = String(ctx.micron);
+  document.getElementById("ubfWidth").value = String(ctx.width);
+  document.getElementById("ubfLength").value = String(ctx.length);
 
-  const estLeftoverResinKg = totalBbkFilmKg > 0 ? Math.max(0, +(totalBbkFilmKg - (prevNettKg + prevWasteKg)).toFixed(1)) : 0;
-  const estLeftoverCorePcs = bbkCorePcs > 0 ? Math.max(0, Math.round(bbkCorePcs - (prevRolls + prevWasteSup))) : 0;
-  const remRolls = Math.max(0, targetSpkRolls - prevRolls);
-  const histWastePct = (prevNettKg + prevWasteKg) > 0
-    ? +((prevWasteKg / (prevNettKg + prevWasteKg)) * 100).toFixed(1)
-    : +(Math.max(1.0, getGlobalWasteTheoryPct() * 100)).toFixed(1);
-
-  const catalogItem = findCatalogMatchForProduct(product, layerKey) || getAllCatalogCalculations()[0];
-  activeOpMatContext = {
-    spk, customer: jo?.customer || "-", product, layerKey, micron, width, length,
-    gross, core, netPerRoll, targetSpkRolls, prevLogsCount: prevLogs.length,
-    prevRolls, prevNettKg, prevWasteKg, prevWasteSup,
-    totalBbkFilmKg, bbkCorePcs, catalogItem
-  };
-
-  document.getElementById("opMatModalTitle").textContent = `Kebutuhan RM & Bahan Pembantu — ${spk}`;
-  document.getElementById("opMatRemRolls").value = String(remRolls > 0 ? remRolls : targetSpkRolls);
-  document.getElementById("opMatWastePct").value = String(Math.min(20, Math.max(0, histWastePct)));
-  document.getElementById("opMatCarryResin").value = String(estLeftoverResinKg);
-  document.getElementById("opMatCarryCore").value = String(estLeftoverCorePcs);
-
-  renderOpMaterialNeedModal();
-  document.getElementById("opMaterialNeedModal").classList.add("open");
+  renderUnifiedBonFormulaModal();
+  document.getElementById("unifiedBonFormulaModal").classList.add("open");
 }
 
-function closeOpMaterialNeedModal() { document.getElementById("opMaterialNeedModal")?.classList.remove("open"); }
+function closeUnifiedBonFormulaModal() {
+  document.getElementById("unifiedBonFormulaModal")?.classList.remove("open");
+}
 
-function computeOpMaterialNeedData() {
-  const ctx = activeOpMatContext;
+function setUbfMode(newMode) {
+  if (!activeUbfContext) return;
+  activeUbfMode = newMode;
+  const ctx = activeUbfContext;
+  const rollsEl = document.getElementById("ubfActiveRolls");
+  if (newMode === "shift" && rollsEl) {
+    rollsEl.value = String(ctx.recommendedShiftRolls);
+  } else if (newMode === "spk" && rollsEl) {
+    rollsEl.value = String(ctx.remSpkRolls);
+  }
+  renderUnifiedBonFormulaModal();
+}
+
+function computeUnifiedBonFormulaData() {
+  const ctx = activeUbfContext;
   if (!ctx) return null;
-
-  const remRolls = Math.max(0, parseInt(document.getElementById("opMatRemRolls")?.value, 10) || 0);
-  const wastePct = Math.min(25, Math.max(0, parseFloat(document.getElementById("opMatWastePct")?.value) || 0));
-  const carryResinKg = Math.max(0, parseFloat(document.getElementById("opMatCarryResin")?.value) || 0);
-  const carryCorePcs = Math.max(0, parseInt(document.getElementById("opMatCarryCore")?.value, 10) || 0);
-  const wasteFactor = wastePct < 99 ? (1 / (1 - wastePct / 100)) : 1;
-
-  const remNettKg = remRolls * ctx.netPerRoll;
-  const grossNeedFilmKg = remNettKg * wasteFactor;
 
   const item = ctx.catalogItem;
   const lk = item?.layerKey === "5L" ? "5L" : "3L";
@@ -6766,103 +6683,239 @@ function computeOpMaterialNeedData() {
   const f = calcFormulation(lk, tempForm, tempForm.recipe);
   state.modifyUnlocked[lk] = wasUnl;
 
+  const micron = Math.max(8, parseFloat(document.getElementById("ubfMicron")?.value) || ctx.micron);
+  const width = Math.max(50, parseFloat(document.getElementById("ubfWidth")?.value) || ctx.width);
+  const length = Math.max(50, parseFloat(document.getElementById("ubfLength")?.value) || ctx.length);
+  const netPerRoll = ctx.isSpk
+    ? ctx.netPerRoll
+    : Math.max(0.05, (micron * width * length * f.density) / 1000000);
+
+  const wastePct = Math.min(25, Math.max(0, parseFloat(document.getElementById("ubfWastePct")?.value) || 0));
+  const wasteFactor = wastePct < 99 ? (1 / (1 - wastePct / 100)) : 1;
+  const carryResinKg = Math.max(0, parseFloat(document.getElementById("ubfCarryResin")?.value) || 0);
+  const carryCorePcs = Math.max(0, parseInt(document.getElementById("ubfCarryCore")?.value, 10) || 0);
+  const carryCartonBox = Math.max(0, parseInt(document.getElementById("ubfCarryCarton")?.value, 10) || 0);
+
+  // Recalculate shift capacity if specs edited in Catalog mode
+  const dyn = calcDynamicTargetForLog({
+    line: ctx.lineName, product: ctx.product, thickness: micron, width, length,
+    gross: netPerRoll + ctx.core, core: ctx.core,
+    timeStart: ctx.timeStart, timeEnd: ctx.timeEnd, runtime: ctx.scheduledMin, qty: 0
+  });
+  const shiftTargetRolls = Math.max(1, Math.round(dyn.scheduledTargetRolls));
+  const shiftMax100Rolls = Math.max(1, Math.round((dyn.cap100KgHr * ctx.scheduledHr) / netPerRoll));
+  ctx.shiftTargetRolls = shiftTargetRolls;
+  ctx.shiftMax100Rolls = shiftMax100Rolls;
+  ctx.recommendedShiftRolls = ctx.isSpk ? Math.min(ctx.remSpkRolls, shiftTargetRolls) : shiftTargetRolls;
+  ctx.recommendedMaxRolls = ctx.isSpk ? Math.min(ctx.remSpkRolls, shiftMax100Rolls) : shiftMax100Rolls;
+
+  // Hitung kebutuhan aktif (sesuai mode: Shift Ini / Full Sisa SPK / Batch kg)
+  let activeRolls = 0, activeNettKg = 0;
+  if (activeUbfMode === "kg") {
+    activeNettKg = Math.max(10, parseFloat(document.getElementById("ubfBatchKg")?.value) || 1000);
+    activeRolls = Math.max(1, Math.ceil(activeNettKg / netPerRoll));
+  } else {
+    activeRolls = Math.max(1, parseInt(document.getElementById("ubfActiveRolls")?.value, 10) || ctx.recommendedShiftRolls);
+    activeNettKg = activeRolls * netPerRoll;
+  }
+  const activeGrossFilmKg = activeNettKg * wasteFactor;
+
+  // Hitung referensi Full Sisa SPK (untuk perbandingan & cadangan gudang)
+  const fullSpkRolls = ctx.isSpk ? ctx.remSpkRolls : activeRolls;
+  const fullSpkNettKg = fullSpkRolls * netPerRoll;
+  const fullSpkGrossFilmKg = fullSpkNettKg * wasteFactor;
+  const estTotalShiftsSpk = shiftTargetRolls > 0 ? +(fullSpkRolls / shiftTargetRolls).toFixed(1) : 1;
+
   const rmRows = f.items.map((it) => {
     const pct = it.weighted || 0;
-    const needA = grossNeedFilmKg * (it.fracA || 0);
-    const needB = grossNeedFilmKg * (it.fracB || 0);
-    const needC = grossNeedFilmKg * (it.fracC || 0);
-    const needTotal = grossNeedFilmKg * pct;
+    const needA = activeGrossFilmKg * (it.fracA || 0);
+    const needB = activeGrossFilmKg * (it.fracB || 0);
+    const needC = activeGrossFilmKg * (it.fracC || 0);
+    const needActive = activeGrossFilmKg * pct;
+    const needFullSpk = fullSpkGrossFilmKg * pct;
     const carryShare = carryResinKg * pct;
-    const mustBon = Math.max(0, needTotal - carryShare);
+    const mustBon = Math.max(0, needActive - carryShare);
+    const exactSacks = mustBon / 25;
+    const roundSacks = mustBon > 0 ? Math.ceil(exactSacks) : 0;
+    const roundSacksKg = roundSacks * 25;
+    const fullSpkMustBon = Math.max(0, needFullSpk - carryShare);
+    const fullSpkRoundSacks = fullSpkMustBon > 0 ? Math.ceil(fullSpkMustBon / 25) : 0;
+    const stockKg = matchInventoryItemForMaterial(it.key).reduce((s, x) => s + (Number(x.actualQty) || 0), 0);
     return {
-      key: it.key, name: it.name, pct,
-      needA, needB, needC, needTotal, carryShare, mustBon,
-      sacks: mustBon / 25
+      key: it.key, name: it.name,
+      aPct: it.a || 0, bPct: it.b || 0, cPct: it.c || 0, pct,
+      needA, needB, needC, needActive, needFullSpk, carryShare,
+      mustBon, exactSacks, roundSacks, roundSacksKg,
+      fullSpkMustBon, fullSpkRoundSacks,
+      stockKg, enough: mustBon <= 0 || stockKg >= mustBon
     };
   });
 
   const cat = inferCategoryFromName(ctx.product);
   const ctnCfg = (state.cartonDb || []).find((c) => c.product.toLowerCase() === ctx.product.toLowerCase());
   const rollsPerCarton = Math.max(1, Number(ctnCfg?.stdRolls) || getDefaultStdRollsForCategory(cat));
-  const coreNeed = remRolls;
-  const coreMustBon = Math.max(0, coreNeed - carryCorePcs);
-  const cartonNeed = Math.ceil(remRolls / rollsPerCarton);
+
+  const coreFullSpk = fullSpkRolls;
+  const coreActive = activeRolls;
+  const coreMustBon = Math.max(0, coreActive - carryCorePcs);
+  const cartonFullSpk = Math.ceil(fullSpkRolls / rollsPerCarton);
+  const cartonActive = Math.ceil(activeRolls / rollsPerCarton);
+  const cartonMustBon = Math.max(0, cartonActive - carryCartonBox);
 
   const coreStock = matchInventoryItemForMaterial("core").reduce((s, x) => s + (Number(x.actualQty) || 0), 0);
   const cartonStock = matchInventoryItemForMaterial("carton").reduce((s, x) => s + (Number(x.actualQty) || 0), 0);
 
   return {
-    ctx, remRolls, wastePct, carryResinKg, carryCorePcs, remNettKg, grossNeedFilmKg,
-    shares, rmRows, rollsPerCarton, coreNeed, coreMustBon, cartonNeed, coreStock, cartonStock,
+    ctx, lk, shares, f, micron, width, length, netPerRoll, wastePct,
+    carryResinKg, carryCorePcs, carryCartonBox,
+    dyn, shiftTargetRolls, shiftMax100Rolls,
+    activeRolls, activeNettKg, activeGrossFilmKg,
+    fullSpkRolls, fullSpkNettKg, fullSpkGrossFilmKg, estTotalShiftsSpk,
+    rmRows, rollsPerCarton,
+    coreFullSpk, coreActive, coreMustBon, coreStock,
+    cartonFullSpk, cartonActive, cartonMustBon, cartonStock,
     totA: rmRows.reduce((s, r) => s + r.needA, 0),
     totB: rmRows.reduce((s, r) => s + r.needB, 0),
     totC: rmRows.reduce((s, r) => s + r.needC, 0),
-    totMustBonKg: rmRows.reduce((s, r) => s + r.mustBon, 0)
+    totMustBonKg: rmRows.reduce((s, r) => s + r.mustBon, 0),
+    totRoundSacks: rmRows.reduce((s, r) => s + r.roundSacks, 0),
+    totFullSpkMustBonKg: rmRows.reduce((s, r) => s + r.fullSpkMustBon, 0),
+    totFullSpkRoundSacks: rmRows.reduce((s, r) => s + r.fullSpkRoundSacks, 0)
   };
 }
 
-function renderOpMaterialNeedModal() {
-  const d = computeOpMaterialNeedData();
+function renderUnifiedBonFormulaModal() {
+  const d = computeUnifiedBonFormulaData();
   if (!d) return;
   const ctx = d.ctx;
+  const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
 
-  const banner = document.getElementById("opMatSpkBanner");
-  if (banner) {
-    banner.innerHTML = `<div class="sj-sum-grid">
-      <div><small>SPK &amp; Customer:</small> <strong>${escapeHtml(ctx.spk)} — ${escapeHtml(ctx.customer)}</strong></div>
+  // Mode Tabs & Preset Buttons
+  document.getElementById("btnUbfModeShift")?.classList.toggle("active", activeUbfMode === "shift");
+  document.getElementById("btnUbfModeSpk")?.classList.toggle("active", activeUbfMode === "spk");
+  document.getElementById("btnUbfModeKg")?.classList.toggle("active", activeUbfMode === "kg");
+
+  const rWrap = document.getElementById("ubfRollsWrap"), kWrap = document.getElementById("ubfKgWrap");
+  if (rWrap) rWrap.style.display = activeUbfMode === "kg" ? "none" : "";
+  if (kWrap) kWrap.style.display = activeUbfMode === "kg" ? "" : "none";
+
+  const rollsLbl = document.getElementById("ubfRollsLabel");
+  if (rollsLbl) {
+    rollsLbl.textContent = activeUbfMode === "shift"
+      ? `Target Shift Ini (${fmtNum(ctx.scheduledHr, 1)} jam — Roll)`
+      : (ctx.isSpk ? "Full Sisa SPK (Roll)" : "Total Order Simulasi (Roll)");
+  }
+
+  const btnTgt = document.getElementById("btnUbfUseTargetCap");
+  const btnMax = document.getElementById("btnUbfUseMaxCap");
+  if (btnTgt && btnMax) {
+    const showPresets = activeUbfMode === "shift";
+    btnTgt.style.display = showPresets ? "" : "none";
+    btnMax.style.display = showPresets ? "" : "none";
+    btnTgt.textContent = `Target Shift (${fmtNum(ctx.recommendedShiftRolls)} R)`;
+    btnMax.textContent = `Maks 100% (${fmtNum(ctx.recommendedMaxRolls)} R)`;
+  }
+
+  const prevEl = document.getElementById("ubfNettRollPreview");
+  if (prevEl) prevEl.value = `${fmtNum(d.netPerRoll, 2)} kg/R`;
+  setT("ubfDensityPill", `Density: ${fmtNum(d.f.density, 3)} | Share A/B/C: ${d.shares.map((s) => fmtPct(s, 0)).join("/")}`);
+
+  // Header Summary Box
+  const hdr = document.getElementById("ubfHeaderStrip");
+  if (hdr) {
+    hdr.innerHTML = `<div class="sj-sum-grid">
+      <div><small>${ctx.isSpk ? "SPK & Customer:" : "Mode:"}</small> <strong>${ctx.isSpk ? `${escapeHtml(ctx.spk)} — ${escapeHtml(ctx.customer)}` : "Simulasi Katalog Formula"}</strong></div>
       <div><small>Produk &amp; Formula:</small> <strong>${escapeHtml(ctx.product)} (${ctx.layerKey})</strong></div>
-      <div><small>Spek Film:</small> <strong>${ctx.micron} µm × ${ctx.width} mm × ${fmtNum(ctx.length)} m (Nett ${fmtNum(ctx.netPerRoll, 2)} kg/R)</strong></div>
-      <div><small>Progress SPK:</small> <strong>Target ${fmtNum(ctx.targetSpkRolls)} R • Sudah Jadi ${fmtNum(ctx.prevRolls)} R • Kekurangan ${fmtNum(d.remRolls)} R</strong></div>
+      <div><small>Line &amp; Kapasitas Mesin:</small> <strong>${escapeHtml(ctx.lineName)} (Target ${fmtNum(d.dyn.targetKgHr, 1)} kg/j • Maks 100%: ${fmtNum(d.dyn.cap100KgHr, 1)} kg/j)</strong></div>
+      <div><small>${ctx.isSpk ? "Progress SPK:" : "Kapasitas 1 Shift (8 jam):"}</small> <strong>${ctx.isSpk ? `Order ${fmtNum(ctx.targetSpkRolls)} R • Jadi ${fmtNum(ctx.prevRolls)} R • Sisa ${fmtNum(ctx.remSpkRolls)} R` : `Target ${fmtNum(d.shiftTargetRolls)} R | Maks 100%: ${fmtNum(d.shiftMax100Rolls)} R`}</strong></div>
     </div>`;
   }
 
-  const prevInfo = document.getElementById("opMatPrevShiftInfo");
-  if (prevInfo) {
-    const prevTxt = ctx.prevLogsCount > 0
-      ? `Riwayat ${ctx.prevLogsCount} Shift sebelumnya: Output ${fmtNum(ctx.prevRolls)} R (${fmtNum(ctx.prevNettKg, 1)} kg) | Waste Riil: ${fmtNum(ctx.prevWasteKg, 1)} kg Resin & ${fmtNum(ctx.prevWasteSup)} pcs Core/Karton | BBK Tercatat: ${fmtNum(ctx.totalBbkFilmKg, 1)} kg`
-      : `Belum ada laporan shift sebelumnya untuk SPK ${ctx.spk}. Jika ada sisa resin/core fisik di area mesin, masukkan pada kolom Sisa di atas.`;
-    prevInfo.innerHTML = `<span>${prevTxt}</span><span class="pill pill-burgundy">Est. Sisa Resin: ${fmtNum(d.carryResinKg, 1)} kg</span>`;
+  // 2 Hub Cards
+  const activeModeLabel = activeUbfMode === "shift"
+    ? `BON SHIFT ${ctx.shiftNum} (${fmtNum(ctx.scheduledHr, 1)} JAM)`
+    : activeUbfMode === "spk"
+      ? "BON FULL SISA SPK"
+      : "BON BATCH KUSTOM";
+  setT("ubfHubShiftTitle", activeModeLabel);
+  setT("ubfHubShiftBadge", activeUbfMode === "shift" ? `KAPASITAS ${ctx.lineName.toUpperCase()}` : "PERHITUNGAN AKTIF");
+  setT("ubfShiftResinVal", `${fmtNum(d.totMustBonKg, 1)} kg`);
+  setT("ubfShiftResinSub", `Gudang siapkan ±${fmtNum(d.totRoundSacks)} Sak (${fmtNum(d.totRoundSacks * 25)} kg) • Sisa mesin: ${fmtNum(d.carryResinKg, 1)} kg`);
+  setT("ubfShiftRollsVal", `${fmtNum(d.activeRolls)} Roll`);
+  setT("ubfShiftBpSub", `Wajib Bon → Core: ${fmtNum(d.coreMustBon)} pcs | Karton: ${fmtNum(d.cartonMustBon)} Box`);
+
+  setT("ubfSpkResinVal", `${fmtNum(d.fullSpkGrossFilmKg, 1)} kg`);
+  setT("ubfSpkResinSub", `±${fmtNum(Math.ceil(d.fullSpkGrossFilmKg / 25))} Sak (25 kg) incl. Waste ${fmtNum(d.wastePct, 1)}%`);
+  setT("ubfSpkRollsVal", `${fmtNum(d.fullSpkRolls)} Roll`);
+  setT("ubfSpkEstSub", `Estimasi ${fmtNum(d.estTotalShiftsSpk, 1)} Shift • Core ${fmtNum(d.coreFullSpk)} | Karton ${fmtNum(d.cartonFullSpk)} Box`);
+
+  // Strip info shift lalu & penjelasan pembatasan 1 shift
+  const noteBar = document.getElementById("ubfShiftNoteBar");
+  if (noteBar) {
+    const capNote = (ctx.isSpk && activeUbfMode === "shift" && ctx.remSpkRolls > d.shiftTargetRolls)
+      ? `SPK masih sisa <strong>${fmtNum(ctx.remSpkRolls)} Roll</strong> (±${fmtNum(d.estTotalShiftsSpk, 1)} shift). Kolom <strong>Wajib Bon</strong> di bawah otomatis dibatasi untuk <strong>${fmtNum(d.activeRolls)} Roll (${fmtNum(ctx.scheduledHr, 1)} jam)</strong> agar area mesin tidak menumpuk bahan.`
+      : (ctx.prevLogsCount > 0
+          ? `Riwayat ${ctx.prevLogsCount} shift lalu: Output ${fmtNum(ctx.prevRolls)} R (${fmtNum(ctx.prevNettKg, 1)} kg) | Waste: ${fmtNum(ctx.prevWasteKg, 1)} kg | BBK Tercatat: ${fmtNum(ctx.totalBbkFilmKg, 1)} kg.`
+          : `Angka <strong>Ambil Gudang (Sak)</strong> dibulatkan ke atas per 25 kg/Sak agar operator & gudang tidak perlu menimbang sak eceran.`);
+    noteBar.innerHTML = `<span>${capNote}</span><span class="pill pill-info">Waste: ${fmtNum(d.wastePct, 1)}% (${fmtNum(d.activeGrossFilmKg - d.activeNettKg, 1)} kg)</span>`;
   }
 
-  const rmBody = document.getElementById("opMatRmBody"), rmFoot = document.getElementById("opMatRmFoot");
+  // Tabel 1: Formula Screw A/B/C + Bon RM
+  const rmBody = document.getElementById("ubfRmBody"), rmFoot = document.getElementById("ubfRmFoot");
   if (rmBody) {
-    rmBody.innerHTML = d.rmRows.map((r) => `<tr>
-      <td><strong>${escapeHtml(r.name)}</strong></td>
-      <td class="num"><span class="pill pill-burgundy">${fmtPct(r.pct, 1)}</span></td>
-      <td class="num">${fmtNum(r.needA, 1)}</td>
-      <td class="num">${fmtNum(r.needB, 1)}</td>
-      <td class="num">${fmtNum(r.needC, 1)}</td>
-      <td class="num">${fmtNum(r.needTotal, 1)} kg</td>
-      <td class="num text-info">${fmtNum(r.carryShare, 1)} kg</td>
-      <td class="num col-sim-highlight"><strong>${fmtNum(r.mustBon, 1)} kg</strong></td>
-      <td class="num"><strong>${fmtNum(r.sacks, 1)} Sak</strong></td>
-    </tr>`).join("");
+    rmBody.innerHTML = d.rmRows.map((r) => {
+      const isUnused = r.pct <= 0;
+      const stHtml = isUnused
+        ? `<span class="pill pill-neutral">0%</span>`
+        : r.enough
+          ? `<span class="pill pill-success">CUKUP (${fmtNum(r.stockKg, 0)} kg)</span>`
+          : `<span class="pill pill-danger">KURANG (${fmtNum(r.stockKg, 0)} kg)</span>`;
+      const sakCell = r.mustBon > 0
+        ? `<strong>${fmtNum(r.roundSacks)} Sak</strong> <span class="text-muted">(${fmtNum(r.roundSacksKg)} kg)</span>`
+        : `<span class="text-muted">0 Sak</span>`;
+      return `<tr class="${!isUnused && !r.enough ? "row-low-stock" : ""}">
+        <td><strong>${escapeHtml(r.name)}</strong></td>
+        <td class="num"><span class="text-muted">${fmtPct(r.aPct, 0)}</span> | <strong>${fmtNum(r.needA, 1)}</strong></td>
+        <td class="num"><span class="text-muted">${fmtPct(r.bPct, 0)}</span> | <strong>${fmtNum(r.needB, 1)}</strong></td>
+        <td class="num"><span class="text-muted">${fmtPct(r.cPct, 0)}</span> | <strong>${fmtNum(r.needC, 1)}</strong></td>
+        <td class="num"><span class="pill pill-burgundy">${fmtPct(r.pct, 1)}</span></td>
+        <td class="num">${fmtNum(r.needFullSpk, 1)} kg</td>
+        <td class="num text-info">${fmtNum(r.carryShare, 1)} kg</td>
+        <td class="num col-sim-highlight"><strong>${fmtNum(r.mustBon, 1)} kg</strong></td>
+        <td class="num col-sim-highlight">${sakCell}</td>
+        <td>${stHtml}</td>
+      </tr>`;
+    }).join("");
   }
   if (rmFoot) {
     rmFoot.innerHTML = `<tr>
-      <td colspan="2">TOTAL RESIN &amp; ADITIF</td>
-      <td class="num">${fmtNum(d.totA, 1)}</td>
-      <td class="num">${fmtNum(d.totB, 1)}</td>
-      <td class="num">${fmtNum(d.totC, 1)}</td>
-      <td class="num">${fmtNum(d.grossNeedFilmKg, 1)} kg</td>
+      <td>TOTAL RESIN &amp; ADITIF</td>
+      <td class="num"><strong>${fmtNum(d.totA, 1)} kg</strong> (${fmtPct(d.shares[0], 0)})</td>
+      <td class="num"><strong>${fmtNum(d.totB, 1)} kg</strong> (${fmtPct(d.shares[1], 0)})</td>
+      <td class="num"><strong>${fmtNum(d.totC, 1)} kg</strong> (${fmtPct(d.shares[2], 0)})</td>
+      <td class="num">100,0%</td>
+      <td class="num">${fmtNum(d.fullSpkGrossFilmKg, 1)} kg</td>
       <td class="num text-info">${fmtNum(d.carryResinKg, 1)} kg</td>
       <td class="num col-sim-highlight"><strong>${fmtNum(d.totMustBonKg, 1)} kg</strong></td>
-      <td class="num"><strong>${fmtNum(d.totMustBonKg / 25, 1)} Sak</strong></td>
+      <td class="num col-sim-highlight"><strong>${fmtNum(d.totRoundSacks)} Sak (${fmtNum(d.totRoundSacks * 25)} kg)</strong></td>
+      <td>—</td>
     </tr>`;
   }
 
-  const bpBody = document.getElementById("opMatBpBody");
+  // Tabel 2: Bon Bahan Pembantu (Core & Karton)
+  const bpBody = document.getElementById("ubfBpBody");
   if (bpBody) {
     const bpRows = [
-      { name: `Paper Core (${fmtNum(ctx.core, 2)} kg/Roll)`, ref: "1 pcs / Roll", need: d.coreNeed, carry: d.carryCorePcs, mustBon: d.coreMustBon, unit: "pcs", stock: d.coreStock },
-      { name: `Karton Box (Isi ${d.rollsPerCarton} Roll/Box)`, ref: `1 Box / ${d.rollsPerCarton} Rolls`, need: d.cartonNeed, carry: 0, mustBon: d.cartonNeed, unit: "Box", stock: d.cartonStock }
+      { name: `Paper Core (${fmtNum(ctx.core, 2)} kg/Roll)`, ref: "1 pcs / Roll", fullNeed: d.coreFullSpk, actNeed: d.coreActive, carry: d.carryCorePcs, mustBon: d.coreMustBon, unit: "pcs", stock: d.coreStock },
+      { name: `Karton Box (Isi ${d.rollsPerCarton} Roll/Box)`, ref: `1 Box / ${d.rollsPerCarton} Rolls`, fullNeed: d.cartonFullSpk, actNeed: d.cartonActive, carry: d.carryCartonBox, mustBon: d.cartonMustBon, unit: "Box", stock: d.cartonStock }
     ];
     bpBody.innerHTML = bpRows.map((b) => {
       const ok = b.stock >= b.mustBon;
-      return `<tr>
+      return `<tr class="${!ok ? "row-low-stock" : ""}">
         <td><strong>${escapeHtml(b.name)}</strong></td>
         <td>${escapeHtml(b.ref)}</td>
-        <td class="num">${fmtNum(b.need)} ${b.unit}</td>
+        <td class="num">${fmtNum(b.fullNeed)} ${b.unit}</td>
+        <td class="num">${fmtNum(b.actNeed)} ${b.unit}</td>
         <td class="num text-info">${fmtNum(b.carry)} ${b.unit}</td>
         <td class="num col-sim-highlight"><strong>${fmtNum(b.mustBon)} ${b.unit}</strong></td>
         <td class="num">${fmtNum(b.stock)} ${b.unit}</td>
@@ -6872,27 +6925,42 @@ function renderOpMaterialNeedModal() {
   }
 }
 
-function buildOpMatWaText() {
-  const d = computeOpMaterialNeedData();
+function buildUnifiedBonWaText(useFullSpk = false) {
+  const d = computeUnifiedBonFormulaData();
   if (!d) return "";
   const ctx = d.ctx;
+  const targetRolls = useFullSpk ? d.fullSpkRolls : d.activeRolls;
+  const targetNett = useFullSpk ? d.fullSpkNettKg : d.activeNettKg;
+  const titleScope = useFullSpk ? "FULL SISA SPK" : (activeUbfMode === "shift" ? `SHIFT ${ctx.shiftNum} (${fmtNum(ctx.scheduledHr, 1)} JAM)` : "PERHITUNGAN AKTIF");
+
   const lines = [
-    `*PERMINTAAN TAMBAHAN BON RM & BP — PT. SURYA PACKAGING SENTOSA*`,
-    `SPK    : *${ctx.spk}* (${ctx.customer})`,
-    `Produk : ${ctx.product} (${ctx.micron}µm × ${ctx.width}mm × ${fmtNum(ctx.length)}m)`,
-    `Sisa Kekurangan SPK : *${fmtNum(d.remRolls)} Rolls* (${fmtNum(d.remNettKg, 1)} kg nett | Waste ${fmtNum(d.wastePct, 1)}%)`,
-    `Sisa Shift Sebelumnya : Resin ${fmtNum(d.carryResinKg, 1)} kg | Core ${fmtNum(d.carryCorePcs)} pcs`,
+    `*PERMINTAAN BON MATERIAL & FORMULA — PT. SURYA PACKAGING SENTOSA*`,
+    `Lingkup : *${titleScope}*`,
+    ctx.isSpk ? `SPK / Line : *${ctx.spk}* (${ctx.customer}) — ${ctx.lineName}` : `Simulasi : ${ctx.lineName}`,
+    `Produk  : ${ctx.product} (${d.lk})`,
+    `Spek    : ${d.micron} µm × ${d.width} mm × ${fmtNum(d.length)} m (Nett ${fmtNum(d.netPerRoll, 2)} kg/R)`,
+    `Target  : *${fmtNum(targetRolls)} Rolls* (${fmtNum(targetNett, 1)} kg nett | Waste ${fmtNum(d.wastePct, 1)}%)`,
+    `Sisa di Mesin : Resin ${fmtNum(d.carryResinKg, 1)} kg | Core ${fmtNum(d.carryCorePcs)} pcs | Karton ${fmtNum(d.carryCartonBox)} Box`,
     `--------------------------------`,
-    `*1. WAJIB BON RAW MATERIAL:*`
+    `*1. BON RAW MATERIAL (SIAPKAN GUDANG):*`
   ];
-  d.rmRows.filter((r) => r.mustBon > 0).forEach((r) => {
-    lines.push(`• ${r.name}: *${fmtNum(r.mustBon, 1)} kg* (${fmtNum(r.sacks, 1)} Sak) [A:${fmtNum(r.needA, 1)} | B:${fmtNum(r.needB, 1)} | C:${fmtNum(r.needC, 1)} kg]`);
+  d.rmRows.filter((r) => r.pct > 0).forEach((r) => {
+    const bonKg = useFullSpk ? r.fullSpkMustBon : r.mustBon;
+    const bonSak = useFullSpk ? r.fullSpkRoundSacks : r.roundSacks;
+    lines.push(`• ${r.name} (${fmtPct(r.pct, 1)}): *${fmtNum(bonKg, 1)} kg* → Ambil *${fmtNum(bonSak)} Sak* (${fmtNum(bonSak * 25)} kg)`);
+    if (!useFullSpk) {
+      lines.push(`  Setting Screw → A(${fmtPct(r.aPct, 0)}): ${fmtNum(r.needA, 1)} kg | B(${fmtPct(r.bPct, 0)}): ${fmtNum(r.needB, 1)} kg | C(${fmtPct(r.cPct, 0)}): ${fmtNum(r.needC, 1)} kg`);
+    }
   });
-  lines.push(`*Total Bon Resin:* ${fmtNum(d.totMustBonKg, 1)} kg (${fmtNum(d.totMustBonKg / 25, 1)} Sak)`);
+  const totKg = useFullSpk ? d.totFullSpkMustBonKg : d.totMustBonKg;
+  const totSak = useFullSpk ? d.totFullSpkRoundSacks : d.totRoundSacks;
+  lines.push(`*Total Bon Resin:* *${fmtNum(totKg, 1)} kg* (Total *${fmtNum(totSak)} Sak*)`);
   lines.push(`--------------------------------`);
-  lines.push(`*2. WAJIB BON BAHAN PEMBANTU:*`);
-  lines.push(`• Paper Core : *${fmtNum(d.coreMustBon)} pcs*`);
-  lines.push(`• Karton Box : *${fmtNum(d.cartonNeed)} Box* (Isi ${d.rollsPerCarton}R)`);
+  lines.push(`*2. BON BAHAN PEMBANTU:*`);
+  const coreBon = useFullSpk ? Math.max(0, d.coreFullSpk - d.carryCorePcs) : d.coreMustBon;
+  const ctnBon = useFullSpk ? Math.max(0, d.cartonFullSpk - d.carryCartonBox) : d.cartonMustBon;
+  lines.push(`• Paper Core (${fmtNum(ctx.core, 2)} kg) : *${fmtNum(coreBon)} pcs*`);
+  lines.push(`• Karton Box (Isi ${d.rollsPerCarton}R) : *${fmtNum(ctnBon)} Box*`);
   return lines.join("\n");
 }
 
@@ -9485,51 +9553,36 @@ function setupEvents() {
     copyTextToClipboard(`${base}?mode=operator`, "Link Form Input Produksi Operator disalin. Bagikan ke HP/PC Operator.");
   });
 
-  // NEW: Operator Helper Buttons inside Daily Report Modal
-  document.getElementById("btnOpMaterialNeed")?.addEventListener("click", openOpMaterialNeedModalForActiveSpk);
-  document.getElementById("btnOpFormulaInfo")?.addEventListener("click", () => {
-    const spk = (document.getElementById("mrSpk")?.value || document.getElementById("mrJobOrder")?.value || "").trim();
-    if (!spk) {
-      showToast("warning", "SPK Belum Dipilih", "Pilih SPK aktif PPIC terlebih dahulu agar Katalog Formula sesuai produk SPK dapat dibuka.");
-      return;
-    }
-    const jo = state.ppicJobOrders.find((j) => j.spk === spk);
-    const prodName = jo?.product || (document.getElementById("mrProduct")?.value || "");
-    const lk = jo?.layer || "3L";
-    const matched = findCatalogMatchForProduct(prodName, lk) || getAllCatalogCalculations()[0];
-    const targetRolls = parseInt(document.getElementById("mrTargetRolls")?.value, 10) || jo?.qtyRolls || 600;
-    openFormulaCalcModal(matched, {
-      mode: "rolls",
-      orderRolls: targetRolls,
-      micron: parseFloat(document.getElementById("mrThickness")?.value) || jo?.micron || 17,
-      width: parseFloat(document.getElementById("mrWidth")?.value) || jo?.width || 500,
-      length: parseFloat(document.getElementById("mrLength")?.value) || jo?.length || 300
-    });
+   // UNIFIED: Formula Screw A/B/C & Kebutuhan Bon Material (Laporan Harian + Katalog Formula)
+  document.getElementById("btnOpenUnifiedBonFormula")?.addEventListener("click", () => {
+    openUnifiedBonFormulaModal({ source: "SPK" });
+  });
+  document.getElementById("closeUbfModal")?.addEventListener("click", closeUnifiedBonFormulaModal);
+  document.getElementById("closeUbfModalBtn")?.addEventListener("click", closeUnifiedBonFormulaModal);
+  document.getElementById("btnUbfModeShift")?.addEventListener("click", () => setUbfMode("shift"));
+  document.getElementById("btnUbfModeSpk")?.addEventListener("click", () => setUbfMode("spk"));
+  document.getElementById("btnUbfModeKg")?.addEventListener("click", () => setUbfMode("kg"));
+  document.getElementById("btnUbfUseTargetCap")?.addEventListener("click", () => {
+    if (!activeUbfContext) return;
+    document.getElementById("ubfActiveRolls").value = String(activeUbfContext.recommendedShiftRolls);
+    renderUnifiedBonFormulaModal();
+  });
+  document.getElementById("btnUbfUseMaxCap")?.addEventListener("click", () => {
+    if (!activeUbfContext) return;
+    document.getElementById("ubfActiveRolls").value = String(activeUbfContext.recommendedMaxRolls);
+    renderUnifiedBonFormulaModal();
+  });
+  ["ubfActiveRolls", "ubfBatchKg", "ubfMicron", "ubfWidth", "ubfLength", "ubfWastePct", "ubfCarryResin", "ubfCarryCore", "ubfCarryCarton"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", renderUnifiedBonFormulaModal);
+    document.getElementById(id)?.addEventListener("change", renderUnifiedBonFormulaModal);
+  });
+  document.getElementById("btnUbfCopyWaShift")?.addEventListener("click", () => {
+    copyTextToClipboard(buildUnifiedBonWaText(false), "Teks Bon Material Shift Ini + Setting Formula disalin untuk WhatsApp.");
+  });
+  document.getElementById("btnUbfCopyWaFull")?.addEventListener("click", () => {
+    copyTextToClipboard(buildUnifiedBonWaText(true), "Teks Bon Material Full Sisa SPK disalin untuk WhatsApp.");
   });
 
-  // NEW: Operator Kebutuhan RM & BP Modal Listeners
-  document.getElementById("closeOpMatModal")?.addEventListener("click", closeOpMaterialNeedModal);
-  document.getElementById("closeOpMatModalBtn")?.addEventListener("click", closeOpMaterialNeedModal);
-  ["opMatRemRolls", "opMatWastePct", "opMatCarryResin", "opMatCarryCore"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("input", renderOpMaterialNeedModal);
-    document.getElementById(id)?.addEventListener("change", renderOpMaterialNeedModal);
-  });
-  document.getElementById("btnOpMatCopyWa")?.addEventListener("click", () => {
-    copyTextToClipboard(buildOpMatWaText(), "Teks kebutuhan bon RM & BP shift ini disalin untuk WhatsApp.");
-  });
-
-  // NEW: Katalog Formula & Kebutuhan per Layer Modal Listeners
-  document.getElementById("closeFormulaCalcModal")?.addEventListener("click", closeFormulaCalcModal);
-  document.getElementById("closeFormulaCalcModalBtn")?.addEventListener("click", closeFormulaCalcModal);
-  document.getElementById("btnFcModeRolls")?.addEventListener("click", () => { activeFormulaCalcMode = "rolls"; renderFormulaCalcModal(); });
-  document.getElementById("btnFcModeKg")?.addEventListener("click", () => { activeFormulaCalcMode = "kg"; renderFormulaCalcModal(); });
-  ["fcOrderRolls", "fcBatchKg", "fcMicron", "fcWidth", "fcLength", "fcWastePct"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("input", renderFormulaCalcModal);
-    document.getElementById(id)?.addEventListener("change", renderFormulaCalcModal);
-  });
-  document.getElementById("btnFcCopyWa")?.addEventListener("click", () => {
-    copyTextToClipboard(buildFormulaCalcWaText(), "Rincian formula & bon per layer (A, B, C) disalin untuk WhatsApp.");
-  });
 
   // NEW: Review & Konfirmasi Laporan Harian Modal Listeners
   document.getElementById("closeReportReviewModal")?.addEventListener("click", closeReportReviewModal);
