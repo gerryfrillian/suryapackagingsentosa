@@ -1004,6 +1004,7 @@ const MARKET_FORMULA_PRESETS = [
   { category: "HG", name: "HG-03. Thin Down-Gauge Hand (10–12 µm)", thickness: 12, lineSpeed: 150, matrix: { c4: [0.60, 0.45, 0.60], mlldpe: [0.34, 0.55, 0.40], cling: [0.06, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "HG", name: "HG-04. High-Cling Cold Room Hand (17–20 µm)", thickness: 17, lineSpeed: 140, matrix: { c4: [0.72, 0.70, 0.80], mlldpe: [0.20, 0.30, 0.20], cling: [0.08, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "HG", name: "HG-05. Baby Roll / Bundling Hand (15 µm)", thickness: 15, lineSpeed: 150, matrix: { c4: [0.79, 0.80, 0.85], mlldpe: [0.15, 0.20, 0.15], cling: [0.06, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+    { category: "HG", name: "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M", thickness: 12, lineSpeed: 150, matrix: { c4: [0.70, 0.60, 0.70], mlldpe: [0.20, 0.40, 0.30], cling: [0.10, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "HG", name: "HG-00. RnD Custom Hand (17 µm)", thickness: 17, lineSpeed: 150, matrix: { c4: [0.75, 0.70, 0.80], mlldpe: [0.20, 0.30, 0.20], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "MG", name: "MG-01. Standard Machine Wrap 150–200% (20–23 µm)", thickness: 23, lineSpeed: 145, matrix: { c4: [0.65, 0.50, 0.65], mlldpe: [0.30, 0.50, 0.35], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "MG", name: "MG-02. Power Pre-Stretch 250% (20–23 µm)", thickness: 20, lineSpeed: 140, matrix: { c4: [0.45, 0.25, 0.45], mlldpe: [0.50, 0.75, 0.55], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
@@ -1047,6 +1048,7 @@ function getLineTargetProfile(lineName) {
 }
 
 const PRODUCT_CATALOG = [
+  "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M",
   "HG-01. Standard Hand Wrap (17–20 µm)",
   "HG-03. Thin Down-Gauge Hand (10–12 µm)",
   "MG-01. Standard Machine Wrap 150–200% (20–23 µm)",
@@ -1078,7 +1080,9 @@ function buildDefaultCartonDb() {
     let prefix = makeCartonPrefix(prodName, idx);
     while (usedPrefix.has(prefix)) { prefix = `${prefix}${idx}`; }
     usedPrefix.add(prefix);
-    const nettPerRoll = cat === "MG" ? 15.0 : prodName.toLowerCase().includes("baby") ? 0.95 : 2.0;
+    const mVal = parseMicronFromProduct(prodName);
+    const nettPerRoll = cat === "MG" ? 15.0 : prodName.toLowerCase().includes("baby") ? 0.95 : (mVal <= 12 ? 1.65 : 2.0);
+
     list.push({ id: prefix, prefix, category: cat, product: prodName, stdRolls, nettPerRoll, updatedAt: idx });
     idx++;
   });
@@ -1086,6 +1090,7 @@ function buildDefaultCartonDb() {
 }
 
 const DEFAULT_PACKAGING_BY_PRODUCT = {
+  "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M": { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 1500 },
   "HG-01. Standard Hand Wrap (17–20 µm)": { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 18000 },
   "HG-03. Thin Down-Gauge Hand (10–12 µm)": { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 9000 },
   "MG-01. Standard Machine Wrap 150–200% (20–23 µm)": { rollsPerCarton: 3, cartonPrice: 15000, corePrice: 5500, deliveryRollsMo: 2400 },
@@ -2916,7 +2921,8 @@ async function syncCartonDbFromFormulaCatalog() {
     while (usedPrefix.has(pref)) { pref = `${pref}${idx}`; idx++; }
     usedPrefix.add(pref);
     const stdRolls = getDefaultStdRollsForCategory(cat);
-    const nettPerRoll = cat === "MG" ? 15.0 : prodName.toLowerCase().includes("baby") ? 0.95 : 2.0;
+    const mVal = parseMicronFromProduct(prodName);
+    const nettPerRoll = cat === "MG" ? 15.0 : prodName.toLowerCase().includes("baby") ? 0.95 : (mVal <= 12 ? 1.65 : 2.0);
     toAdd.push(normalizeCartonDbItem({ id: pref, prefix: pref, category: cat, product: prodName, stdRolls, nettPerRoll, updatedAt: Date.now() + idx }));
     idx++;
   });
@@ -10540,6 +10546,54 @@ function setupEvents() {
     }
   });
 }
+/* ============================================================================
+   ONE-TIME IMPORT HELPER: PO PERTAMA PT SUN PAPER SOURCE (PO 4100085971)
+   Jalankan sekali dari Browser Console (F12): seedFirstPoSunLokal4100085971()
+============================================================================ */
+async function seedFirstPoSunLokal4100085971() {
+  const prodName = "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M";
+  const custName = "PT. Sun Paper Source (SUN LOKAL)";
+
+  await saveCustomerAddressToFirebase({
+    id: custName,
+    customer: custName,
+    alamat: "Desa ManduroManggungGajah, Kec. Ngoro, Mojokerto 61385 (Telp: 0321-6818800)",
+    kirimKe: "SUN LOKAL — PT. Sun Paper Source, Desa ManduroManggungGajah, Kec. Ngoro, Mojokerto",
+    pic: "ELISA / Receiving SUN LOKAL",
+    notes: "SJ WAJIB cantumkan 'SUN LOKAL', No. PO, Copy PO & Faktur Pajak (eFaktur 040 / 010 Non-KB). Nama barang wajib sama persis dengan PO."
+  });
+
+  await saveCartonDbItemToFirebase({
+    id: "SPS-HG06",
+    prefix: "SPS-HG06",
+    category: "HG",
+    product: prodName,
+    stdRolls: 6,
+    nettPerRoll: 1.65
+  });
+
+  await saveMktJoAndAutoQueuePpic({
+    spk: "4100085971",
+    poDate: "2026-12-28",
+    dueDate: "2027-01-11",
+    customer: custName,
+    category: "HG",
+    product: prodName,
+    layer: "3L",
+    specMode: "length",
+    micron: 12,
+    width: 500,
+    length: 300,
+    grossRoll: 2.00,
+    coreRoll: 0.35,
+    qtyRolls: 1500,
+    readyFgRolls: 0,
+    notes: "SUN LOKAL | PR 1100045913 | Harga Rp 58.500/Roll (Excl. PPN) | Core 2\" ID 51mm × 515mm | Kirim tepat waktu"
+  });
+
+  showToast("success", "PO 4100085971 Berhasil Dimasukkan", "Formula HG-06, Alamat SUN LOKAL, Barcode SPS-HG06 & Antrean PPIC sudah tersinkron.");
+}
+window.seedFirstPoSunLokal4100085971 = seedFirstPoSunLokal4100085971;
 
 function initApp() {
   ensureValidActiveRecipes();
