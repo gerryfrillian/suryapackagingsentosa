@@ -1037,6 +1037,18 @@ function getMachineLineObj(lineName) {
   const list = getMachineLines();
   return list.find((l) => l.name === lineName) || list[0];
 }
+function getLineTargetProfile(lineName) {
+  const lineObj = getMachineLineObj(lineName || "Line 1");
+  const cfg = state.capacityConfig || {};
+  const lt = cfg.lineTargets?.[lineObj.name] || {};
+  const maxSpeed = Math.max(10, Number(lineObj.maxSpeed) || 150);
+  const maxCap = Math.max(10, Number(lineObj.maxCap) || 350);
+  const effWidth = Math.max(500, Number(lineObj.width) || 1500);
+  const speed = Math.min(maxSpeed, Math.max(10, Number(lt.speed) || maxSpeed));
+  const targetPct = Math.min(100, Math.max(10, Number(lt.targetPct) || 85));
+  return { lineObj, maxSpeed, maxCap, effWidth, speed, targetPct, targetFactor: targetPct / 100 };
+}
+
 
 const PRODUCT_CATALOG = [
   "HG-01. Standard Hand Wrap (17–20 µm)",
@@ -1886,19 +1898,15 @@ function getProductResinCostPerKg(productName, layerKey = null, resinPricesOverr
 
 /* DYNAMIC TARGET + SHIFT KPI METRICS (AVAILABILITY, PERFORMANCE & EFISIENSI — TANPA OEE) */
 function calcDynamicTargetForLog(r) {
-  const lineObj = getMachineLineObj(r.line || "Line 1");
-  const cfg = state.capacityConfig || { speed: 150, targetPct: 80, lineTargets: {} };
-  const lt = cfg.lineTargets?.[lineObj.name] || {};
-  const maxSpd = Math.max(10, Number(lineObj.maxSpeed) || 150);
-  const maxCap = Math.max(10, Number(lineObj.maxCap) || 350);
-  const targetSpd = Math.min(maxSpd, Math.max(10, Number(lt.speed || cfg.speed) || maxSpd));
-  const targetPct = Math.min(100, Math.max(10, Number(lt.targetPct || cfg.targetPct) || 80));
-  const effWidth = Math.max(500, Number(lineObj.width) || 1500);
+  const prof = getLineTargetProfile(r.line || "Line 1");
   const thickness = Math.max(8, Number(r.thickness) || parseMicronFromProduct(r.product));
   const density = getProductDensityForSpec(r.product, "3L");
 
-  const cap100KgHr = Math.min(maxCap, (targetSpd * 60 * thickness * effWidth * density) / 1000000);
-  const targetKgHr = Math.max(10, cap100KgHr * (targetPct / 100));
+  // Kapasitas 100% Mesin (basis hitung Efisiensi & Performance tanpa double-discount)
+  const cap100KgHr = Math.min(prof.maxCap, (prof.speed * 60 * thickness * prof.effWidth * density) / 1000000);
+  // Target KPI Acuan per Line (misal 95% dari Kapasitas 100%)
+  const targetPct = prof.targetPct;
+  const targetKgHr = Math.max(10, cap100KgHr * prof.targetFactor);
   const targetShiftKg = targetKgHr * 8;
 
   const scheduledMin = calcShiftDurationMinutes(r.timeStart, r.timeEnd);
@@ -1910,32 +1918,39 @@ function calcDynamicTargetForLog(r) {
   const netPerRoll = Math.max(0.01, (Number(r.gross) || 0) - (Number(r.core) || 0)) || Math.max(0.05, (thickness * (Number(r.width) || 500) * (Number(r.length) || 300) * density) / 1000000);
   const targetRollsPerHr = targetKgHr / netPerRoll;
 
-  const scheduledTargetKg = targetKgHr * scheduledHr;
+  const cap100ScheduledKg = cap100KgHr * scheduledHr;
+  const cap100ScheduledRolls = cap100ScheduledKg / netPerRoll;
+  const cap100RuntimeKg = cap100KgHr * runtimeHr;
+  const cap100RuntimeRolls = cap100RuntimeKg / netPerRoll;
+
+  const scheduledTargetKg = cap100ScheduledKg * prof.targetFactor;
   const scheduledTargetRolls = scheduledTargetKg / netPerRoll;
-  const runtimeTargetKg = targetKgHr * runtimeHr;
+  const runtimeTargetKg = cap100RuntimeKg * prof.targetFactor;
   const runtimeTargetRolls = runtimeTargetKg / netPerRoll;
 
   const actualRolls = Math.max(0, Number(r.qty) || 0);
   const actualNettKg = actualRolls * netPerRoll;
 
-  // Availability = (Jam Pengerjaan Full − Downtime Kerusakan Mesin) ÷ Jam Pengerjaan Full
+  // Availability = (Jam Kerja Full − Downtime Maintenance) ÷ Jam Kerja Full
   const availabilityPct = scheduledMin > 0 ? Math.max(0, (scheduledMin - maintDtMin) / scheduledMin) : 0;
-  // Efisiensi = Hasil Aktual ÷ Target Lama Pengerjaan (Jam Kerja Full)
-  const efficiencyPct = scheduledTargetRolls > 0 ? actualRolls / scheduledTargetRolls : 0;
-  // Performance = Hasil Aktual ÷ (Target kg/jam × Runtime) — tidak menghitung LT & DT
-  const performancePct = runtimeTargetKg > 0 ? actualNettKg / runtimeTargetKg : 0;
+  // Efisiensi = Aktual ÷ Kapasitas 100% Jam Kerja (dibandingkan terhadap Target KPI Line)
+  const efficiencyPct = cap100ScheduledKg > 0 ? actualNettKg / cap100ScheduledKg : 0;
+  // Performance = Aktual ÷ Kapasitas 100% Runtime (hanya saat mesin jalan)
+  const performancePct = cap100RuntimeKg > 0 ? actualNettKg / cap100RuntimeKg : 0;
 
   return {
     cap100KgHr, targetKgHr, targetRollsPerHr, targetShiftKg, netPerRoll,
     scheduledMin, scheduledHr, runtimeMin, runtimeHr, maintDtMin,
+    cap100ScheduledKg, cap100ScheduledRolls, cap100RuntimeKg, cap100RuntimeRolls,
     scheduledTargetKg, scheduledTargetRolls,
     runtimeTargetKg, runtimeTargetRolls,
     propTargetKg: scheduledTargetKg,
     actualRolls, actualNettKg,
     availabilityPct, efficiencyPct, performancePct,
-    targetSpd, targetPct
+    targetSpd: prof.speed, targetPct
   };
 }
+
 
 function calcOrderRollSpecs(specMode, micron, widthMm, lengthM, grossKgIn, coreKgIn, density = 0.918) {
   const m = Math.max(8, Number(micron) || 17);
@@ -1954,21 +1969,13 @@ function calcOrderRollSpecs(specMode, micron, widthMm, lengthM, grossKgIn, coreK
 }
 
 function estimateJobOrderDuration(jo, lineOverride = null, rollsOverride = null) {
-  const lineName = lineOverride || jo.line || "Line 1";
-  const lineObj = getMachineLineObj(lineName);
-  const cfg = state.capacityConfig || { speed: 150, targetPct: 80, hoursDay: 22, daysMonth: 26, lineTargets: {} };
-  const lt = cfg.lineTargets?.[lineObj.name] || {};
-  const maxSpd = Math.max(10, Number(lineObj.maxSpeed) || 150);
-  const maxCap = Math.max(10, Number(lineObj.maxCap) || 350);
-  const speed = Math.min(maxSpd, Math.max(10, Number(lt.speed || cfg.speed) || maxSpd));
-  const targetPct = Math.min(100, Math.max(10, Number(lt.targetPct || cfg.targetPct) || 80));
-  const effWidth = Math.max(500, Number(lineObj.width) || 1500);
+  const prof = getLineTargetProfile(lineOverride || jo.line || "Line 1");
   const density = getProductDensityForSpec(jo.product, jo.layer || "3L");
   const thickness = Math.max(8, Number(jo.micron) || parseMicronFromProduct(jo.product));
 
-  const rawCap100 = (speed * 60 * thickness * effWidth * density) / 1000000;
-  const cap100 = Math.min(maxCap, rawCap100);
-  const targetKgHr = Math.max(10, cap100 * (targetPct / 100));
+  const rawCap100 = (prof.speed * 60 * thickness * prof.effWidth * density) / 1000000;
+  const cap100 = Math.min(prof.maxCap, rawCap100);
+  const targetKgHr = Math.max(10, cap100 * prof.targetFactor);
 
   const rollSpec = calcOrderRollSpecs(jo.specMode || "length", thickness, jo.width || 500, jo.length || 300, jo.grossRoll || 2.5, jo.coreRoll || 0.5, density);
   const netPerRoll = Math.max(0.05, jo.specMode === "gross" ? ((Number(jo.grossRoll) || 2.5) - (Number(jo.coreRoll) || 0.5)) : rollSpec.nettPerRoll);
@@ -1978,8 +1985,9 @@ function estimateJobOrderDuration(jo, lineOverride = null, rollsOverride = null)
   const minShifts = Math.max(1, Math.ceil(estHours / 8));
   const estDays = +(minShifts / 3).toFixed(1);
 
-  return { lineName, targetKgHr, netPerRoll, totalNettKg, estHours, minShifts, estDays, density };
+  return { lineName: prof.lineObj.name, targetKgHr, targetPct: prof.targetPct, netPerRoll, totalNettKg, estHours, minShifts, estDays, density };
 }
+
 
 function computeFinishDateShift(startDate, startShift, totalShifts) {
   if (!startDate) return { finishDate: "", finishShift: 1 };
@@ -2564,13 +2572,12 @@ function buildMktPriceIndexPayload() {
 
   catalogList.forEach((item) => {
     const baseForm = item.layerKey === "5L" ? state.form5L : state.form3L;
-    const lineObj = getMachineLineObj("Line 1");
-    const speed70 = Math.round(lineObj.maxSpeed * MKT_CAPACITY_FACTOR);
+    const prof = getLineTargetProfile("Line 1");
     const thickness = Number(item.thickness) || 17;
     const tempForm = {
       ...baseForm, recipe: item.name,
       shares: Array.isArray(item.shares) && item.shares.length === 3 ? [...item.shares] : [...baseForm.shares],
-      custom: cloneMatrix(item.matrix), lineSpeed: speed70, dieWidth: lineObj.width,
+      custom: cloneMatrix(item.matrix), lineSpeed: prof.speed, dieWidth: prof.effWidth,
       batchKg: 1000, thickness, rollWidth: 500, rollLength: thickness >= 20 ? 1500 : 300,
       rollCalcMode: "length", grossRoll: thickness >= 20 ? 16.0 : 2.5, coreWeight: thickness >= 20 ? 1.2 : 0.5
     };
@@ -2578,7 +2585,8 @@ function buildMktPriceIndexPayload() {
     state.modifyUnlocked[item.layerKey] = false;
     const f = calcFormulation(item.layerKey, tempForm, item.name);
     const netRoll = Math.max(0.05, (thickness * 500 * tempForm.rollLength * f.density) / 1000000);
-    const capKgHr70 = Math.min(f.output, lineObj.maxCap * MKT_CAPACITY_FACTOR);
+    const capKgHr70 = Math.min(f.output, prof.maxCap) * prof.targetFactor;
+
     const hppCalc = calcFohAndHpp(item.layerKey, tempForm, {
       recipeOverride: item.name, outputOverride: capKgHr70, wasteOverride: MKT_WASTE_RATE,
       productNameForPackaging: item.name, netRollOverride: netRoll
@@ -4347,7 +4355,7 @@ function computeProductionMetrics(from, to, lineFilter) {
   const allRows = state.dailyReports;
   const empStats = getEmpiricalPowerStats(null);
   const filtered = allRows.filter((r) => (!from || r.date >= from) && (!to || r.date <= to) && (lineFilter === "ALL" || r.line === lineFilter));
-  let totQty = 0, totNett = 0, totTarget = 0, totRuntimeTarget = 0, totRun = 0, totScheduledMin = 0, totWaste = 0, totWasteSupport = 0, totKwh = 0, totManHours = 0;
+  let totQty = 0, totNett = 0, totTarget = 0, totCap100 = 0, totCap100Run = 0, totRun = 0, totScheduledMin = 0, totWaste = 0, totWasteSupport = 0, totKwh = 0, totManHours = 0;
   let ltProc = 0, ltCo = 0, dtMaint = 0, dtOther = 0, allLtProc = 0, allLtCo = 0, allDtMaint = 0, allDtOther = 0, allNett = 0;
 
   allRows.forEach((r) => {
@@ -4355,53 +4363,70 @@ function computeProductionMetrics(from, to, lineFilter) {
     allLtProc += Number(r.procLt) || 0; allLtCo += Number(r.coLt) || 0; allDtMaint += Number(r.maintDt) || 0; allDtOther += (Number(r.ordDt) || 0) + (Number(r.mpDt) || 0) + (Number(r.extDt) || 0);
   });
 
-  const prodMap = {}, lineMap = { "Line 1": { nett: 0, target: 0, kwh: 0, manHours: 0 }, "Line 2": { nett: 0, target: 0, kwh: 0, manHours: 0 }, "Line 3": { nett: 0, target: 0, kwh: 0, manHours: 0 }, "Line 4": { nett: 0, target: 0, kwh: 0, manHours: 0 } };
-  const shiftMap = { 1: { shift: 1, coords: new Set(), logs: 0, nett: 0, target: 0, waste: 0, runtime: 0, manHours: 0 }, 2: { shift: 2, coords: new Set(), logs: 0, nett: 0, target: 0, waste: 0, runtime: 0, manHours: 0 }, 3: { shift: 3, coords: new Set(), logs: 0, nett: 0, target: 0, waste: 0, runtime: 0, manHours: 0 } };
+  const prodMap = {};
+  const lineMap = {
+    "Line 1": { nett: 0, target: 0, cap100: 0, kwh: 0, manHours: 0 },
+    "Line 2": { nett: 0, target: 0, cap100: 0, kwh: 0, manHours: 0 },
+    "Line 3": { nett: 0, target: 0, cap100: 0, kwh: 0, manHours: 0 },
+    "Line 4": { nett: 0, target: 0, cap100: 0, kwh: 0, manHours: 0 }
+  };
+  const shiftMap = {
+    1: { shift: 1, coords: new Set(), logs: 0, nett: 0, target: 0, cap100: 0, waste: 0, runtime: 0, manHours: 0 },
+    2: { shift: 2, coords: new Set(), logs: 0, nett: 0, target: 0, cap100: 0, waste: 0, runtime: 0, manHours: 0 },
+    3: { shift: 3, coords: new Set(), logs: 0, nett: 0, target: 0, cap100: 0, waste: 0, runtime: 0, manHours: 0 }
+  };
   const opMap = {};
 
   filtered.forEach((raw) => {
     const r = normalizeDailyReport(raw), nett = Math.max(0, (r.gross - r.core) * r.qty), runtime = r.runtime;
     const dyn = calcDynamicTargetForLog(r);
-    const dynTarget = dyn.scheduledTargetKg;
     const kwh = getLogPowerKwh(r, empStats).effectiveKwh, mh = calcLogManHours(r);
 
-    totQty += r.qty; totNett += nett; totTarget += dynTarget; totRuntimeTarget += dyn.runtimeTargetKg;
+    totQty += r.qty; totNett += nett;
+    totTarget += dyn.scheduledTargetKg; totCap100 += dyn.cap100ScheduledKg; totCap100Run += dyn.cap100RuntimeKg;
     totRun += runtime; totScheduledMin += dyn.scheduledMin; totWaste += r.waste; totWasteSupport += r.wasteSupport; totKwh += kwh; totManHours += mh;
     ltProc += r.procLt; ltCo += r.coLt; dtMaint += r.maintDt; dtOther += r.ordDt + r.mpDt + r.extDt;
+
     if (r.product) {
-      if (!prodMap[r.product]) prodMap[r.product] = { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0, wasteSupport: 0, kwh: 0, manHours: 0 };
+      if (!prodMap[r.product]) prodMap[r.product] = { qty: 0, nett: 0, runtime: 0, target: 0, cap100: 0, waste: 0, wasteSupport: 0, kwh: 0, manHours: 0 };
       const pm = prodMap[r.product];
-      pm.qty += r.qty; pm.nett += nett; pm.runtime += runtime; pm.target += dynTarget; pm.waste += r.waste; pm.wasteSupport += r.wasteSupport; pm.kwh += kwh; pm.manHours += mh;
+      pm.qty += r.qty; pm.nett += nett; pm.runtime += runtime; pm.target += dyn.scheduledTargetKg; pm.cap100 += dyn.cap100ScheduledKg;
+      pm.waste += r.waste; pm.wasteSupport += r.wasteSupport; pm.kwh += kwh; pm.manHours += mh;
     }
     if (r.line) {
-      if (!lineMap[r.line]) lineMap[r.line] = { nett: 0, target: 0, kwh: 0, manHours: 0 };
-      lineMap[r.line].nett += nett; lineMap[r.line].target += dynTarget; lineMap[r.line].kwh += kwh; lineMap[r.line].manHours += mh;
+      if (!lineMap[r.line]) lineMap[r.line] = { nett: 0, target: 0, cap100: 0, kwh: 0, manHours: 0 };
+      lineMap[r.line].nett += nett; lineMap[r.line].target += dyn.scheduledTargetKg; lineMap[r.line].cap100 += dyn.cap100ScheduledKg; lineMap[r.line].kwh += kwh; lineMap[r.line].manHours += mh;
     }
-    const sObj = shiftMap[r.shift] || (shiftMap[r.shift] = { shift: r.shift, coords: new Set(), logs: 0, nett: 0, target: 0, waste: 0, runtime: 0, manHours: 0 });
+    const sObj = shiftMap[r.shift] || (shiftMap[r.shift] = { shift: r.shift, coords: new Set(), logs: 0, nett: 0, target: 0, cap100: 0, waste: 0, runtime: 0, manHours: 0 });
     if (r.coord && r.coord !== "-") sObj.coords.add(r.coord);
-    sObj.logs += 1; sObj.nett += nett; sObj.target += dynTarget; sObj.waste += r.waste; sObj.runtime += runtime; sObj.manHours += mh;
+    sObj.logs += 1; sObj.nett += nett; sObj.target += dyn.scheduledTargetKg; sObj.cap100 += dyn.cap100ScheduledKg; sObj.waste += r.waste; sObj.runtime += runtime; sObj.manHours += mh;
 
     const ops = Array.isArray(r.operators) && r.operators.length ? r.operators : ["-"], shareDiv = ops.length, shiftKey = `${r.date}|${r.line}|S${r.shift}`;
     ops.forEach((opName) => {
       if (!opName || opName === "-") return;
-      if (!opMap[opName]) opMap[opName] = { name: opName, shiftKeys: new Set(), nett: 0, target: 0, waste: 0, manHours: 0 };
-      opMap[opName].shiftKeys.add(shiftKey); opMap[opName].nett += nett / shareDiv; opMap[opName].target += dynTarget / shareDiv; opMap[opName].waste += r.waste / shareDiv; opMap[opName].manHours += mh / shareDiv;
+      if (!opMap[opName]) opMap[opName] = { name: opName, shiftKeys: new Set(), nett: 0, target: 0, cap100: 0, waste: 0, manHours: 0 };
+      opMap[opName].shiftKeys.add(shiftKey); opMap[opName].nett += nett / shareDiv; opMap[opName].target += dyn.scheduledTargetKg / shareDiv; opMap[opName].cap100 += dyn.cap100ScheduledKg / shareDiv; opMap[opName].waste += r.waste / shareDiv; opMap[opName].manHours += mh / shareDiv;
     });
   });
 
   const totalDt = dtMaint + dtOther, totalScheduled = Math.max(totScheduledMin, totRun + ltProc + ltCo + totalDt);
   const availability = totalScheduled > 0 ? Math.max(0, (totalScheduled - dtMaint) / totalScheduled) : 0;
-  const eff = totTarget > 0 ? totNett / totTarget : 0;
-  const perf = totRuntimeTarget > 0 ? totNett / totRuntimeTarget : 0;
+  const eff = totCap100 > 0 ? totNett / totCap100 : 0;
+  const perf = totCap100Run > 0 ? totNett / totCap100Run : 0;
+  const targetEffPct = lineFilter !== "ALL"
+    ? getLineTargetProfile(lineFilter).targetPct
+    : (totCap100 > 0 ? (totTarget / totCap100) * 100 : getLineTargetProfile("Line 1").targetPct);
+
   const wastePct = (totNett + totWaste) > 0 ? totWaste / (totNett + totWaste) : 0;
   const wasteSupPct = (totQty + totWasteSupport) > 0 ? totWasteSupport / (totQty + totWasteSupport) : 0;
   const kwhPerTon = totNett > 0 ? totKwh / (totNett / 1000) : 0, manHourPerKg = totNett > 0 ? totManHours / totNett : 0, kgPerManHour = totManHours > 0 ? totNett / totManHours : 0;
 
-  const shiftRows = Object.values(shiftMap).map((s) => ({ shift: s.shift, label: `Shift ${s.shift}`, coord: Array.from(s.coords).join(", ") || "—", logs: s.logs, nett: s.nett, target: s.target, eff: s.target > 0 ? s.nett / s.target : 0, wastePct: (s.nett + s.waste) > 0 ? s.waste / (s.nett + s.waste) : 0, manHourPerKg: s.nett > 0 ? s.manHours / s.nett : 0 })).filter((s) => s.logs > 0);
-  const opRows = Object.values(opMap).map((o) => ({ name: o.name, shifts: o.shiftKeys.size, nett: o.nett, avgPerShift: o.shiftKeys.size > 0 ? o.nett / o.shiftKeys.size : 0, eff: o.target > 0 ? o.nett / o.target : 0, wastePct: (o.nett + o.waste) > 0 ? o.waste / (o.nett + o.waste) : 0, manHourPerKg: o.nett > 0 ? o.manHours / o.nett : 0 })).sort((a, b) => b.nett - a.nett);
+  const shiftRows = Object.values(shiftMap).map((s) => ({ shift: s.shift, label: `Shift ${s.shift}`, coord: Array.from(s.coords).join(", ") || "—", logs: s.logs, nett: s.nett, target: s.target, cap100: s.cap100, eff: s.cap100 > 0 ? s.nett / s.cap100 : 0, wastePct: (s.nett + s.waste) > 0 ? s.waste / (s.nett + s.waste) : 0, manHourPerKg: s.nett > 0 ? s.manHours / s.nett : 0 })).filter((s) => s.logs > 0);
+  const opRows = Object.values(opMap).map((o) => ({ name: o.name, shifts: o.shiftKeys.size, nett: o.nett, avgPerShift: o.shiftKeys.size > 0 ? o.nett / o.shiftKeys.size : 0, eff: o.cap100 > 0 ? o.nett / o.cap100 : 0, wastePct: (o.nett + o.waste) > 0 ? o.waste / (o.nett + o.waste) : 0, manHourPerKg: o.nett > 0 ? o.manHours / o.nett : 0 })).sort((a, b) => b.nett - a.nett);
 
-  return { totQty, totNett, allNett, totTarget, totRuntimeTarget, totRun, totScheduledMin: totalScheduled, totWaste, totWasteSupport, wasteSupPct, totKwh, totManHours, manHourPerKg, kgPerManHour, totalDt, totalScheduled, availability, eff, perf, wastePct, kwhPerTon, ltProc, ltCo, dtMaint, dtOther, allLtProc, allLtCo, allDtMaint, allDtOther, prodMap, lineMap, shiftRows, opRows };
+  return { totQty, totNett, allNett, totTarget, totCap100, totCap100Run, targetEffPct, totRun, totScheduledMin: totalScheduled, totWaste, totWasteSupport, wasteSupPct, totKwh, totManHours, manHourPerKg, kgPerManHour, totalDt, totalScheduled, availability, eff, perf, wastePct, kwhPerTon, ltProc, ltCo, dtMaint, dtOther, allLtProc, allLtCo, allDtMaint, allDtOther, prodMap, lineMap, shiftRows, opRows };
 }
+
 
 function computeJobOrderStatus(jo) {
   const spkKey = String(jo?.spk || "").trim().toUpperCase();
@@ -4605,7 +4630,8 @@ function computeMarketingCalc() {
   const customer = document.getElementById("mktCustomer")?.value || "DEFAULT";
   const layerKey = document.getElementById("mktLayer")?.value || "3L";
   const lineName = document.getElementById("mktLine")?.value || "Line 1";
-  const lineObj = getMachineLineObj(lineName);
+    const prof = getLineTargetProfile(lineName);
+  const lineObj = prof.lineObj;
   const recipe = document.getElementById("mktRecipe")?.value || getRecipesForLayer(layerKey)[0] || "";
   const batchKg = Math.max(50, parseFloat(document.getElementById("mktBatchKg")?.value) || 1000);
   const thickness = Math.max(8, parseFloat(document.getElementById("mktThickness")?.value) || 17);
@@ -4617,12 +4643,12 @@ function computeMarketingCalc() {
   const vatRate = Math.max(0, parseFloat(document.getElementById("mktVatRate")?.value) || 11);
 
   const baseForm = layerKey === "3L" ? state.form3L : state.form5L, catalogItem = getCatalogItem(layerKey, recipe);
-  const speed70 = Math.round(lineObj.maxSpeed * MKT_CAPACITY_FACTOR);
+  const speed70 = prof.speed;
   const tempForm = {
     ...baseForm, recipe: recipe || baseForm.recipe,
     shares: Array.isArray(catalogItem?.shares) && catalogItem.shares.length === 3 ? [...catalogItem.shares] : [...baseForm.shares],
     custom: cloneMatrix(catalogItem?.matrix || getCompositionMatrix(layerKey, baseForm, recipe)),
-    lineSpeed: speed70, dieWidth: lineObj.width, batchKg, thickness, rollWidth, rollLength, rollCalcMode, grossRoll: grossRollIn, coreWeight
+    lineSpeed: speed70, dieWidth: prof.effWidth, batchKg, thickness, rollWidth, rollLength, rollCalcMode, grossRoll: grossRollIn, coreWeight
   };
 
   const wasUnlocked = state.modifyUnlocked[layerKey];
@@ -4631,7 +4657,7 @@ function computeMarketingCalc() {
   const netRollByLength = (thickness * rollWidth * rollLength * f.density) / 1000000;
   const netRoll = rollCalcMode === "gross" ? Math.max(0.01, grossRollIn - coreWeight) : Math.max(0.01, netRollByLength);
   const grossRoll = netRoll + coreWeight;
-  const capKgHr70 = Math.min(f.output, lineObj.maxCap * MKT_CAPACITY_FACTOR);
+  const capKgHr70 = Math.min(f.output, prof.maxCap) * prof.targetFactor;
   const rollsPerHr70 = netRoll > 0 ? capKgHr70 / netRoll : 0, estBatchRolls = netRoll > 0 ? Math.ceil(batchKg / netRoll) : 0, estBatchHours = capKgHr70 > 0 ? batchKg / capKgHr70 : 0;
   const pricingMode = getActivePricingMode();
 
@@ -4718,13 +4744,9 @@ function renderExecProdTargetPage() {
   const daysMonth = Math.min(31, Math.max(1, Number(cfg.daysMonth) || 26));
 
   body.innerHTML = lines.map((l, idx) => {
-    const lt = cfg.lineTargets?.[l.name] || { speed: cfg.speed || l.maxSpeed || 150, targetPct: cfg.targetPct || 80 };
-    const maxSpd = Math.max(10, Number(l.maxSpeed) || 150);
-    const maxCap = Math.max(10, Number(l.maxCap) || 350);
-    const spd = Math.min(maxSpd, Math.max(10, Number(lt.speed) || cfg.speed || maxSpd));
-    const pct = Math.min(100, Math.max(10, Number(lt.targetPct) || cfg.targetPct || 80));
-    const cap100 = maxCap * (spd / maxSpd);
-    const targetHr = cap100 * (pct / 100);
+    const prof = getLineTargetProfile(l.name);
+    const cap100 = prof.maxCap * (prof.speed / prof.maxSpeed);
+    const targetHr = cap100 * prof.targetFactor;
     const targetMonthTon = (targetHr * hoursDay * daysMonth) / 1000;
 
     return `<tr>
@@ -4740,34 +4762,35 @@ function renderExecProdTargetPage() {
       <td><input type="text" class="input-table lg text-left" data-line-idx="${idx}" data-line-prop="model" value="${escapeHtml(l.model)}" /></td>
       <td><input type="text" class="input-table md text-left" data-line-idx="${idx}" data-line-prop="layer" value="${escapeHtml(l.layer)}" /></td>
       <td class="num"><input type="number" class="input-table sm" data-line-idx="${idx}" data-line-prop="width" value="${l.width}" min="500" max="3500" step="50" /></td>
-      <td class="num"><input type="number" class="input-table sm" data-line-idx="${idx}" data-line-prop="maxSpeed" value="${maxSpd}" min="10" max="300" step="5" /></td>
-      <td class="num"><input type="number" class="input-table sm" data-line-idx="${idx}" data-line-prop="maxCap" value="${maxCap}" min="50" max="1500" step="10" /></td>
-      <td class="num"><input type="number" class="input-table sm" data-line-tk="${escapeHtml(l.name)}" data-field="speed" value="${spd}" min="10" max="${maxSpd}" step="5" /></td>
-      <td class="num"><input type="number" class="input-table sm" data-line-tk="${escapeHtml(l.name)}" data-field="targetPct" value="${pct}" min="10" max="100" step="1" /></td>
-      <td class="num"><strong>${fmtNum(targetHr, 1)}</strong></td>
+      <td class="num"><input type="number" class="input-table sm" data-line-idx="${idx}" data-line-prop="maxSpeed" value="${prof.maxSpeed}" min="10" max="300" step="5" /></td>
+      <td class="num"><input type="number" class="input-table sm" data-line-idx="${idx}" data-line-prop="maxCap" value="${prof.maxCap}" min="50" max="1500" step="10" /></td>
+      <td class="num"><input type="number" class="input-table sm" data-line-tk="${escapeHtml(l.name)}" data-field="speed" value="${prof.speed}" min="10" max="${prof.maxSpeed}" step="5" /></td>
+      <td class="num"><strong>${fmtNum(cap100, 1)}</strong></td>
+      <td class="num col-sim-highlight"><input type="number" class="input-table sm input-speed-highlight" data-line-tk="${escapeHtml(l.name)}" data-field="targetPct" value="${prof.targetPct}" min="10" max="100" step="0.5" /></td>
+      <td class="num col-sim-highlight"><strong>${fmtNum(targetHr, 1)}</strong></td>
       <td class="num col-sim-highlight"><strong>${fmtNum(targetMonthTon, 2)}</strong></td>
     </tr>`;
   }).join("");
 
+  const syncAfterChange = (label) => {
+    renderExecProdTargetPage(); renderTargetKapasitasPage(); renderDashboard();
+    renderDailyReport(); renderSpecMachinePage(); renderMarketingCalcPage();
+    renderPpicPlanningPage(); renderPpicMaterialNeedPage("rm"); renderPpicMaterialNeedPage("aux");
+    updateSimTechnicalOutputs();
+    scheduleSaveConfigToFirebase(label, false, "public");
+  };
+
   body.querySelectorAll("[data-line-prop]").forEach((el) => {
     const idx = parseInt(el.dataset.lineIdx, 10), prop = el.dataset.lineProp;
-    const applyProp = () => {
+    el.addEventListener("change", () => {
       if (!state.machineLines[idx]) return;
-      if (prop === "status" || prop === "model" || prop === "layer") {
-        state.machineLines[idx][prop] = el.value.trim();
-      } else {
+      if (prop === "status" || prop === "model" || prop === "layer") state.machineLines[idx][prop] = el.value.trim();
+      else {
         const val = Math.max(10, parseFloat(el.value) || 10);
         state.machineLines[idx][prop] = val;
         if (prop === "width") state.machineLines[idx].dieWidth = val + 350;
       }
-    };
-    el.addEventListener("change", () => {
-      applyProp();
-      renderExecProdTargetPage(); renderDashboard(); renderDailyReport();
-      renderTargetKapasitasPage(); renderSpecMachinePage(); renderMarketingCalcPage();
-      renderPpicPlanningPage(); renderPpicMaterialNeedPage("rm"); renderPpicMaterialNeedPage("aux");
-      updateSimTechnicalOutputs();
-      scheduleSaveConfigToFirebase(`Machine Spec ${state.machineLines[idx]?.name || ""}`, false, "public");
+      syncAfterChange(`Machine Spec ${state.machineLines[idx]?.name || ""}`);
     });
   });
 
@@ -4775,15 +4798,16 @@ function renderExecProdTargetPage() {
     const ln = el.dataset.lineTk, field = el.dataset.field;
     const apply = () => {
       if (!state.capacityConfig.lineTargets) state.capacityConfig.lineTargets = {};
-      const lineObj = getMachineLineObj(ln);
-      if (!state.capacityConfig.lineTargets[ln]) state.capacityConfig.lineTargets[ln] = { speed: state.capacityConfig.speed || lineObj.maxSpeed || 150, targetPct: state.capacityConfig.targetPct || 80 };
-      const maxVal = field === "speed" ? (Number(lineObj.maxSpeed) || 300) : 100;
+      const prof = getLineTargetProfile(ln);
+      if (!state.capacityConfig.lineTargets[ln]) state.capacityConfig.lineTargets[ln] = { speed: prof.speed, targetPct: prof.targetPct };
+      const maxVal = field === "speed" ? prof.maxSpeed : 100;
       state.capacityConfig.lineTargets[ln][field] = Math.min(maxVal, Math.max(10, parseFloat(el.value) || 10));
     };
     el.addEventListener("input", () => { apply(); renderTargetKapasitasPage(); renderDashboard(); });
-    el.addEventListener("change", () => { apply(); renderExecProdTargetPage(); renderTargetKapasitasPage(); renderDashboard(); renderDailyReport(); renderPpicPlanningPage(); renderPpicMaterialNeedPage("rm"); renderPpicMaterialNeedPage("aux"); scheduleSaveConfigToFirebase(`Capacity Target ${ln}`, false, "public"); });
+    el.addEventListener("change", () => { apply(); syncAfterChange(`Target KPI ${ln}`); });
   });
 }
+
 
 /* ============================================================================
    EXECUTIVE COSTING — ELECTRICITY COST MACHINE (PURE EMPIRICAL REAL kWh)
@@ -4963,7 +4987,7 @@ function renderDashboard() {
   setText("dashPerformance", fmtPct(m.perf));
 
   setText("kpiTarget", `${fmtNum(m.totTarget / 1000, 2)} Ton`);
-  setText("kpiTargetSub", `${fmtNum(m.totTarget)} kg (Jam Kerja: ${fmtNum(m.totScheduledMin)} mnt)`);
+    setText("kpiTargetSub", `Acuan ${fmtNum(m.targetEffPct, 1)}% (${fmtNum(m.totTarget)} kg) | Cap 100%: ${fmtNum(m.totCap100)} kg`);
   setText("kpiNett", `${fmtNum(m.totNett / 1000, 2)} Ton`);
   setText("kpiNettSub", `${fmtNum(m.totQty)} Rolls | ${isId ? "Akumulasi" : "Todate"}: ${fmtNum(m.allNett / 1000, 2)} Ton`);
 
@@ -4982,7 +5006,7 @@ function renderDashboard() {
   setText("kpiManHourSub", `Total: ${fmtNum(m.totManHours, 1)} Man-Hours | ${fmtNum(m.kgPerManHour, 1)} kg/MH`);
 
   const tMh = Math.max(0.0001, Number(state.prodTargets?.manHourKg) || 0.015);
-  const tEff = Math.max(1, Number(state.prodTargets?.effPct) || 85);
+   const tEff = Math.max(1, Number(m.targetEffPct) || 85);
   const tWaste = Math.max(0.01, Number(state.prodTargets?.wastePct) || 1.7);
   const tWasteSup = Math.max(0.01, Number(state.prodTargets?.wasteSupPct) || 1.0);
   const hasData = m.totNett > 0;
@@ -4992,7 +5016,7 @@ function renderDashboard() {
   setBadge("dashTargetManHourStatus", !hasData || m.manHourPerKg <= tMh, hasData ? "ON TARGET" : "NO DATA", "OVER");
 
   setText("dashTargetEffVal", `${fmtNum(tEff, 1)}%`);
-  setText("dashTargetEffActual", `${actLbl}: ${fmtPct(m.eff)} (vs Jam Kerja)`);
+  setText("dashTargetEffActual", `${actLbl}: ${fmtPct(m.eff)} (vs Cap 100%)`);
   setBadge("dashTargetEffStatus", !hasData || (m.eff * 100) >= tEff, hasData ? "ON TARGET" : "NO DATA", "BELOW");
 
   setText("dashTargetWasteVal", `${fmtNum(tWaste, 1)}%`);
@@ -5009,10 +5033,12 @@ function renderDashboard() {
     prodBody.innerHTML = !productKeys.length
       ? `<tr><td colspan="11" class="table-empty">${isId ? "Belum ada data produksi pada periode/line ini." : "No production data for this period/line."}</td></tr>`
       : productKeys.map((name) => {
-          const d = m.prodMap[name], pEff = d.target > 0 ? d.nett / d.target : 0;
+          const d = m.prodMap[name], pEff = d.cap100 > 0 ? d.nett / d.cap100 : 0;
+          const pTargetFrac = d.cap100 > 0 ? d.target / d.cap100 : (tEff / 100);
           const pWaste = (d.nett + d.waste) > 0 ? d.waste / (d.nett + d.waste) : 0;
           const pMhKg = d.nett > 0 ? d.manHours / d.nett : 0;
-          const effClass = pEff >= (tEff / 100) ? "pill-success" : pEff >= 0.75 ? "pill-warning" : "pill-danger";
+          const effClass = pEff >= pTargetFrac ? "pill-success" : pEff >= (pTargetFrac - 0.1) ? "pill-warning" : "pill-danger";
+
           return `<tr><td><strong>${escapeHtml(name)}</strong></td><td class="num">${fmtNum(d.qty)}</td><td class="num">${fmtNum(d.target)}</td><td class="num"><strong>${fmtNum(d.nett)}</strong></td><td class="num">${fmtNum(d.nett / 1000, 2)}</td><td class="num">${fmtNum(d.runtime)}</td><td class="num"><span class="pill ${effClass}">${fmtPct(pEff)}</span></td><td class="num">${fmtPct(pWaste, 2)}</td><td class="num">${fmtNum(d.wasteSupport)}</td><td class="num">${fmtNum(d.kwh, 1)}</td><td class="num col-sim-highlight">${fmtNum(pMhKg, 4)}</td></tr>`;
         }).join("");
   }
@@ -5020,7 +5046,7 @@ function renderDashboard() {
   if (prodFoot) prodFoot.innerHTML = `<tr><td>TOTAL ${lineFilter === "ALL" ? "ALL LINES" : escapeHtml(lineFilter.toUpperCase())}</td><td class="num">${fmtNum(m.totQty)}</td><td class="num">${fmtNum(m.totTarget)}</td><td class="num">${fmtNum(m.totNett)}</td><td class="num">${fmtNum(m.totNett / 1000, 2)}</td><td class="num">${fmtNum(m.totRun)}</td><td class="num">${fmtPct(m.eff)}</td><td class="num">${fmtPct(m.wastePct, 2)}</td><td class="num">${fmtNum(m.totWasteSupport)}</td><td class="num">${fmtNum(m.totKwh, 1)}</td><td class="num col-sim-highlight">${fmtNum(m.manHourPerKg, 4)}</td></tr>`;
 
   const machBody = document.getElementById("dashMachineBody");
-  if (machBody) machBody.innerHTML = Object.entries(m.lineMap).map(([ln, v]) => `<tr><td><strong>${escapeHtml(ln)}</strong></td><td class="num">${fmtNum(v.nett / 1000, 2)}</td><td class="num">${fmtNum(v.target / 1000, 2)}</td><td class="num">${fmtPct(v.target > 0 ? v.nett / v.target : 0)}</td><td class="num">${fmtNum(v.kwh, 0)}</td><td class="num"><strong>${fmtNum(v.nett > 0 ? v.manHours / v.nett : 0, 4)}</strong></td></tr>`).join("");
+   if (machBody) machBody.innerHTML = Object.entries(m.lineMap).map(([ln, v]) => `<tr><td><strong>${escapeHtml(ln)}</strong></td><td class="num">${fmtNum(v.nett / 1000, 2)}</td><td class="num">${fmtNum(v.target / 1000, 2)}</td><td class="num">${fmtPct(v.cap100 > 0 ? v.nett / v.cap100 : 0)}</td><td class="num">${fmtNum(v.kwh, 0)}</td><td class="num"><strong>${fmtNum(v.nett > 0 ? v.manHours / v.nett : 0, 4)}</strong></td></tr>`).join("");
 
   const dtBody = document.getElementById("dashDtBody");
   if (dtBody) dtBody.innerHTML = [["Process (LT)", m.ltProc, m.allLtProc], ["Change Order (LT)", m.ltCo, m.allLtCo], ["Maintenance (DT)", m.dtMaint, m.allDtMaint], ["Order / MP / Ext (DT)", m.dtOther, m.allDtOther]].map(([lbl, mn, td]) => `<tr><td>${lbl}</td><td class="num">${fmtNum(mn)}</td><td class="num">${fmtNum(td)}</td><td class="num">${fmtPct(m.totalScheduled > 0 ? mn / m.totalScheduled : 0)}</td></tr>`).join("");
@@ -5066,7 +5092,8 @@ function renderDashboardCharts(m) {
   if (typeof Chart === "undefined") return;
   const productKeys = Object.keys(m.prodMap), shortLabels = productKeys.map((p) => (p.length > 22 ? p.slice(0, 20) + "…" : p));
   const targets = productKeys.map((p) => Math.round(m.prodMap[p].target)), actuals = productKeys.map((p) => Math.round(m.prodMap[p].nett));
-  const effs = productKeys.map((p) => (m.prodMap[p].target > 0 ? +((m.prodMap[p].nett / m.prodMap[p].target) * 100).toFixed(1) : 0));
+    const effs = productKeys.map((p) => (m.prodMap[p].cap100 > 0 ? +((m.prodMap[p].nett / m.prodMap[p].cap100) * 100).toFixed(1) : 0));
+
 
   const c1 = document.getElementById("chartTargetActual");
   if (c1) { if (chartTargetActual) chartTargetActual.destroy(); chartTargetActual = new Chart(c1, { type: "bar", data: { labels: shortLabels, datasets: [{ label: "Target (kg)", data: targets, backgroundColor: "#e3a7b8", borderRadius: 6 }, { label: "Actual Nett (kg)", data: actuals, backgroundColor: "#7a1735", borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } } }); }
@@ -5092,21 +5119,21 @@ function renderDashboardCharts(m) {
 ============================================================================ */
 function computeTargetKapasitasData() {
   const lineName = document.getElementById("tkLineFilter")?.value || "Line 1";
-  const lineObj = getMachineLineObj(lineName);
-  const cfg = state.capacityConfig || { speed: 150, targetPct: 80, hoursDay: 22, daysMonth: 26, lineTargets: {} };
-  const lineOverride = cfg.lineTargets?.[lineObj.name] || {};
+  const prof = getLineTargetProfile(lineName);
+  const lineObj = prof.lineObj;
+  const cfg = state.capacityConfig || { hoursDay: 22, daysMonth: 26 };
 
-  const maxSpeed = Math.max(10, Number(lineObj.maxSpeed) || 150);
-  const maxCap = Math.max(10, Number(lineObj.maxCap) || 350);
-  const speed = Math.min(maxSpeed, Math.max(10, Number(lineOverride.speed || cfg.speed) || maxSpeed));
-  const targetPct = Math.min(100, Math.max(10, Number(lineOverride.targetPct || cfg.targetPct) || 80));
-  const targetFactor = targetPct / 100;
-  const effWidth = Math.max(500, Number(lineObj.width) || 1500);
+  const maxCap = prof.maxCap;
+  const speed = prof.speed;
+  const targetPct = prof.targetPct;
+  const targetFactor = prof.targetFactor;
+  const effWidth = prof.effWidth;
   const hoursDay = Math.min(24, Math.max(1, Number(cfg.hoursDay) || 22));
   const daysMonth = Math.min(31, Math.max(1, Number(cfg.daysMonth) || 26));
   const catFilter = document.getElementById("tkCategoryFilter")?.value || "ALL";
   const layerFilter = document.getElementById("tkLayerFilter")?.value || "ALL";
   const q = (document.getElementById("tkSearch")?.value || "").trim().toLowerCase();
+
 
   const productRows = getAllCatalogCalculations()
     .filter((d) => (catFilter === "ALL" || d.category === catFilter) && (layerFilter === "ALL" || d.layerKey === layerFilter) && (!q || d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)))
