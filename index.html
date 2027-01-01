@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -343,7 +343,7 @@
 
       <div class="pages-container">
         <!-- ===================================================================
-             PAGE: HOME — COMPACT TECH HERO + UNROLLING STRETCH FILM + MARQUEE
+             PAGE: HOME — 3/4 TECH HERO + UNROLLING STRETCH FILM + DARK MARQUEE
         ==================================================================== -->
         <section id="page-home" class="page active">
           <div class="home-stage">
@@ -356,7 +356,6 @@
               <p class="home-tagline" data-i18n="hero_tagline">Manufacturing Executive System Terintegrasi untuk Produksi Cast Stretch Film Presisi Tinggi.</p>
             </div>
 
-            <!-- ANIMASI PRODUK ROLL STRETCH FILM DIBENTANGKAN -->
             <div class="home-film-visual" aria-hidden="true">
               <div class="stretch-unroll-stage">
                 <svg class="stretch-unroll-svg" viewBox="0 0 460 230" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -388,10 +387,8 @@
                       <path d="M126 42 C215 36, 315 52, 428 46 L428 190 C315 196, 215 180, 126 186 Z" />
                     </clipPath>
                   </defs>
-
                   <ellipse cx="94" cy="210" rx="52" ry="9" fill="#180309" opacity="0.45" />
                   <ellipse cx="285" cy="208" rx="135" ry="7" fill="#180309" opacity="0.22" />
-
                   <g class="unroll-sheet-group">
                     <path d="M126 42 C215 36, 315 52, 428 46 L428 190 C315 196, 215 180, 126 186 Z"
                           fill="url(#unrollSheetGrad)" stroke="rgba(255,255,255,0.72)" stroke-width="1.35" />
@@ -403,20 +400,17 @@
                     </g>
                     <line x1="428" y1="46" x2="428" y2="190" stroke="#ffffff" stroke-width="2" opacity="0.86" />
                   </g>
-
                   <g class="film-roll-product">
                     <rect x="74" y="16" width="40" height="22" rx="4" fill="url(#coreTubeGrad)" />
                     <ellipse cx="94" cy="18" rx="20" ry="6" fill="#e0b58a" stroke="#7c4e24" stroke-width="1" />
                     <ellipse cx="94" cy="18" rx="13" ry="3.5" fill="#2b0913" />
                     <rect x="74" y="186" width="40" height="18" rx="4" fill="url(#coreTubeGrad)" />
-
                     <rect x="48" y="34" width="92" height="156" rx="14" fill="url(#rollCylGrad)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4" />
                     <ellipse cx="94" cy="36" rx="46" ry="12" fill="#f8eff2" stroke="#ffffff" stroke-width="1.4" />
                     <ellipse cx="94" cy="36" rx="37" ry="9.5" fill="none" stroke="#cfb6bf" stroke-width="1" stroke-dasharray="7 4" />
                     <ellipse cx="94" cy="36" rx="28" ry="7" fill="none" stroke="#d8c3cb" stroke-width="1" />
                     <ellipse cx="94" cy="36" rx="20" ry="5.5" fill="url(#coreTubeGrad)" />
                     <ellipse cx="94" cy="36" rx="13" ry="3.5" fill="#2b0913" />
-
                     <rect class="roll-shine-v" x="64" y="48" width="16" height="134" rx="8" fill="#ffffff" opacity="0.48" />
                     <rect x="116" y="48" width="8" height="134" rx="4" fill="#ffffff" opacity="0.3" />
                   </g>
@@ -425,38 +419,26 @@
             </div>
           </div>
 
-          <!-- MARQUEE TEXT RUNNING BAR -->
           <div class="home-marquee-bar" aria-label="Company Highlights">
             <div class="home-marquee-track">
-              <span>PT. SURYA PACKAGING SENTOSA</span>
-              <span class="mq-sep">•</span>
-              <span>CAST STRETCH FILM DIVISION</span>
-              <span class="mq-sep">•</span>
-              <span>WRAPPING YOUR TRUST</span>
-              <span class="mq-sep">•</span>
-              <span>HAND WRAP (HG) &bull; MACHINE WRAP (MG) &bull; ECONOMY (EC)</span>
-              <span class="mq-sep">•</span>
-              <span>3-LAYER ABC &amp; 5-LAYER CABAC PRECISION EXTRUSION</span>
-              <span class="mq-sep">•</span>
-              <span>INTEGRATED MANUFACTURING EXECUTIVE SYSTEM</span>
-              <span class="mq-sep">•</span>
-              <span>PT. SURYA PACKAGING SENTOSA</span>
-              <span class="mq-sep">•</span>
-              <span>CAST STRETCH FILM DIVISION</span>
-              <span class="mq-sep">•</span>
-              <span>WRAPPING YOUR TRUST</span>
-              <span class="mq-sep">•</span>
-              <span>HAND WRAP (HG) &bull; MACHINE WRAP (MG) &bull; ECONOMY (EC)</span>
-              <span class="mq-sep">•</span>
-              <span>3-LAYER ABC &amp; 5-LAYER CABAC PRECISION EXTRUSION</span>
-              <span class="mq-sep">•</span>
+              <span>PT. SURYA PACKAGING SENTOSA</span><span class="mq-sep">•</span>
+              <span>CAST STRETCH FILM DIVISION</span><span class="mq-sep">•</span>
+              <span>WRAPPING YOUR TRUST</span><span class="mq-sep">•</span>
+              <span>HAND WRAP (HG) &bull; MACHINE WRAP (MG) &bull; ECONOMY (EC)</span><span class="mq-sep">•</span>
+              <span>3-LAYER ABC &amp; 5-LAYER CABAC PRECISION EXTRUSION</span><span class="mq-sep">•</span>
+              <span>INTEGRATED MANUFACTURING EXECUTIVE SYSTEM</span><span class="mq-sep">•</span>
+              <span>PT. SURYA PACKAGING SENTOSA</span><span class="mq-sep">•</span>
+              <span>CAST STRETCH FILM DIVISION</span><span class="mq-sep">•</span>
+              <span>WRAPPING YOUR TRUST</span><span class="mq-sep">•</span>
+              <span>HAND WRAP (HG) &bull; MACHINE WRAP (MG) &bull; ECONOMY (EC)</span><span class="mq-sep">•</span>
+              <span>3-LAYER ABC &amp; 5-LAYER CABAC PRECISION EXTRUSION</span><span class="mq-sep">•</span>
               <span>INTEGRATED MANUFACTURING EXECUTIVE SYSTEM</span>
             </div>
           </div>
         </section>
 
         <!-- ===================================================================
-             PAGE: EXECUTIVE — CONVERSION COST REPORT
+             PAGE: EXECUTIVE — CONVERSION COST REPORT (3 INTERACTIVE HUB CARDS)
         ==================================================================== -->
         <section id="page-exec-cost-report" class="page">
           <div class="card filter-bar">
@@ -477,13 +459,54 @@
             </div>
           </div>
 
-          <div class="kpi-grid cols-6">
-            <div class="kpi-card"><span class="kpi-label">Total Output Nett</span><strong id="execCrKpiTon" class="kpi-value">0 Ton</strong><small id="execCrKpiTonSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Resin + Waste Theory</span><strong id="execCrKpiResinCost" class="kpi-value">Rp 0</strong><small id="execCrKpiResinSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Total Conversion (FOH)</span><strong id="execCrKpiFohCost" class="kpi-value">Rp 0</strong><small id="execCrKpiFohSub">—</small></div>
-            <div class="kpi-card featured"><span class="kpi-label">Total HPP Aktual</span><strong id="execCrKpiTotalHpp" class="kpi-value">Rp 0</strong><small id="execCrKpiHppKg">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Est. Gross Profit</span><strong id="execCrKpiProfit" class="kpi-value text-success">Rp 0</strong><small id="execCrKpiProfitSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Est. Nett Profit</span><strong id="execCrKpiNettProfit" class="kpi-value text-burgundy">Rp 0</strong><small id="execCrKpiNettProfitSub">—</small></div>
+          <div class="kpi-hub-grid cols-3">
+            <div class="kpi-hub hub-burgundy">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME &amp; TOTAL HPP</span><span class="hub-badge">ALL-IN COST</span></div>
+              <div class="hub-primary">
+                <span class="hub-sublabel">Total HPP Aktual</span>
+                <strong id="execCrKpiTotalHpp" class="hub-main-val">Rp 0</strong>
+                <small id="execCrKpiHppKg">—</small>
+              </div>
+              <div class="hub-metrics cols-1">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Total Output Nett</span>
+                  <strong id="execCrKpiTon" class="hub-stat-val">0 Ton</strong>
+                  <small id="execCrKpiTonSub">—</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-hub hub-amber">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>STRUKTUR BIAYA</span><span class="hub-badge">RESIN + FOH</span></div>
+              <div class="hub-metrics cols-1">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Resin + Waste Theory</span>
+                  <strong id="execCrKpiResinCost" class="hub-stat-val">Rp 0</strong>
+                  <small id="execCrKpiResinSub">—</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Total Conversion (FOH)</span>
+                  <strong id="execCrKpiFohCost" class="hub-stat-val">Rp 0</strong>
+                  <small id="execCrKpiFohSub">—</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-hub hub-emerald">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>PROFITABILITAS</span><span class="hub-badge">GROSS &amp; NETT</span></div>
+              <div class="hub-metrics cols-1">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Est. Gross Profit</span>
+                  <strong id="execCrKpiProfit" class="hub-stat-val text-success">Rp 0</strong>
+                  <small id="execCrKpiProfitSub">—</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Est. Nett Profit</span>
+                  <strong id="execCrKpiNettProfit" class="hub-stat-val text-burgundy">Rp 0</strong>
+                  <small id="execCrKpiNettProfitSub">—</small>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -528,7 +551,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: EXECUTIVE — PRODUCTION COST REPORT
+             PAGE: EXECUTIVE — PRODUCTION COST REPORT (2 INTERACTIVE HUB CARDS)
         ==================================================================== -->
         <section id="page-cost-report" class="page">
           <div class="card filter-bar">
@@ -547,11 +570,38 @@
             </div>
           </div>
 
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card"><span class="kpi-label">Total Output Nett</span><strong id="crKpiTon" class="kpi-value">0 Ton</strong><small id="crKpiTonSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Resin + Waste Theory</span><strong id="crKpiResinCost" class="kpi-value">Rp 0</strong><small id="crKpiResinSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Prod. Conversion Cost</span><strong id="crKpiFohCost" class="kpi-value">Rp 0</strong><small id="crKpiFohSub">—</small></div>
-            <div class="kpi-card featured"><span class="kpi-label">Total Prod. HPP</span><strong id="crKpiTotalHpp" class="kpi-value">Rp 0</strong><small id="crKpiHppKg">—</small></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>OUTPUT &amp; TOTAL PROD. HPP</span><span class="hub-badge">PRODUCTION SCOPE</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Total Prod. HPP</span>
+                  <strong id="crKpiTotalHpp" class="hub-stat-val">Rp 0</strong>
+                  <small id="crKpiHppKg">—</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Total Output Nett</span>
+                  <strong id="crKpiTon" class="hub-stat-val">0 Ton</strong>
+                  <small id="crKpiTonSub">—</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-hub hub-amber">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>RINCIAN BIAYA PRODUKSI</span><span class="hub-badge">RESIN + CONVERSION</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Resin + Waste Theory</span>
+                  <strong id="crKpiResinCost" class="hub-stat-val">Rp 0</strong>
+                  <small id="crKpiResinSub">—</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Prod. Conversion Cost</span>
+                  <strong id="crKpiFohCost" class="hub-stat-val">Rp 0</strong>
+                  <small id="crKpiFohSub">—</small>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -596,7 +646,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: EXECUTIVE — ELECTRICITY COST MACHINE (EMPIRICAL REAL kWh)
+             PAGE: EXECUTIVE — ELECTRICITY COST MACHINE (2 INTERACTIVE HUB CARDS)
         ==================================================================== -->
         <section id="page-elec-cost" class="page">
           <div class="card filter-bar">
@@ -619,26 +669,37 @@
             <strong>Analisa Empiris Biaya Listrik Mesin — Berbasis Meteran kWh Real Operator &amp; Output Nett</strong>
           </div>
 
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card">
-              <span class="kpi-label">TOTAL kWh REAL (METER OPERATOR)</span>
-              <strong id="elecKpiRealKwh" class="kpi-value">0 kWh</strong>
-              <small id="elecKpiRealCost">Biaya Real: Rp 0</small>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>BIAYA &amp; KONSUMSI LISTRIK REAL</span><span class="hub-badge">METER OPERATOR</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Biaya Listrik Real (Rp/kg)</span>
+                  <strong id="elecKpiRpKg" class="hub-stat-val">Rp 0 / kg</strong>
+                  <small id="elecKpiRpKgSub">Output Nett: 0 kg</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Total kWh Real Terpakai</span>
+                  <strong id="elecKpiRealKwh" class="hub-stat-val">0 kWh</strong>
+                  <small id="elecKpiRealCost">Biaya Real: Rp 0</small>
+                </div>
+              </div>
             </div>
-            <div class="kpi-card">
-              <span class="kpi-label">INTENSITAS ENERGI EMPIRIS</span>
-              <strong id="elecKpiEmpKwhKg" class="kpi-value">0,000 kWh/kg</strong>
-              <small id="elecKpiEmpKwhTon">0,0 kWh/Ton</small>
-            </div>
-            <div class="kpi-card featured">
-              <span class="kpi-label">BIAYA LISTRIK REAL (RP / KG)</span>
-              <strong id="elecKpiRpKg" class="kpi-value">Rp 0 / kg</strong>
-              <small id="elecKpiRpKgSub">Output Nett: 0 kg</small>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">BEBAN RATA-RATA EMPIRIS (kWh / JAM)</span>
-              <strong id="elecKpiKwhHr" class="kpi-value">0,0 kWh/Jam</strong>
-              <small id="elecKpiKwhHrSub">Total Runtime: 0 Jam</small>
+
+            <div class="kpi-hub hub-indigo">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>INTENSITAS &amp; BEBAN MESIN EMPIRIS</span><span class="hub-badge">ENERGI SPESIFIK</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Intensitas Energi Empiris</span>
+                  <strong id="elecKpiEmpKwhKg" class="hub-stat-val">0,000 kWh/kg</strong>
+                  <small id="elecKpiEmpKwhTon">0,0 kWh/Ton</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Beban Rata-rata (kWh/Jam)</span>
+                  <strong id="elecKpiKwhHr" class="hub-stat-val">0,0 kWh/Jam</strong>
+                  <small id="elecKpiKwhHrSub">Total Runtime: 0 Jam</small>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -649,62 +710,18 @@
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>1. Rangkuman Empiris kWh Real per Ketebalan Mikron (µm)</h3>
-                <p class="muted">Acuan riil konsumsi listrik per ketebalan film (12 µm, 15 µm, 17 µm, dst.) dari meteran operator &amp; output netto aktual.</p>
-              </div>
+              <div><h3>1. Rangkuman Empiris kWh Real per Ketebalan Mikron (µm)</h3><p class="muted">Acuan riil konsumsi listrik per ketebalan film (12 µm, 15 µm, 17 µm, dst.) dari meteran operator &amp; output netto aktual.</p></div>
               <span class="pill pill-info">Auto-Empiris: Daily Report</span>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Ketebalan (µm)</th>
-                    <th class="num">Jumlah Log</th>
-                    <th class="num">Total Runtime (Jam)</th>
-                    <th class="num">Total Output Nett (kg)</th>
-                    <th class="num">Total kWh Real</th>
-                    <th class="num col-sim-highlight">Empiris kWh / kg</th>
-                    <th class="num">Empiris kWh / Ton</th>
-                    <th class="num">Rata-rata kWh / Jam</th>
-                    <th class="num">Total Biaya Real (Rp)</th>
-                    <th class="num col-sim-highlight">Biaya Real (Rp / kg)</th>
-                  </tr>
-                </thead>
-                <tbody id="elecMicronBody"></tbody>
-                <tfoot id="elecMicronFoot"></tfoot>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Ketebalan (µm)</th><th class="num">Jumlah Log</th><th class="num">Total Runtime (Jam)</th><th class="num">Total Output Nett (kg)</th><th class="num">Total kWh Real</th><th class="num col-sim-highlight">Empiris kWh / kg</th><th class="num">Empiris kWh / Ton</th><th class="num">Rata-rata kWh / Jam</th><th class="num">Total Biaya Real (Rp)</th><th class="num col-sim-highlight">Biaya Real (Rp / kg)</th></tr></thead><tbody id="elecMicronBody"></tbody><tfoot id="elecMicronFoot"></tfoot></table></div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>2. Rangkuman Empiris Biaya Listrik per Produk &amp; Mikron</h3>
-                <p class="muted">Performa aktual konsumsi kWh dan biaya listrik Rp/kg untuk masing-masing produk yang dikerjakan.</p>
-              </div>
+              <div><h3>2. Rangkuman Empiris Biaya Listrik per Produk &amp; Mikron</h3><p class="muted">Performa aktual konsumsi kWh dan biaya listrik Rp/kg untuk masing-masing produk yang dikerjakan.</p></div>
               <span class="pill pill-success">Tarif PLN Sesuai Tanggal Laporan</span>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Produk &amp; Spek</th>
-                    <th class="num">Mikron (µm)</th>
-                    <th class="num">Logs</th>
-                    <th class="num">Runtime (Jam)</th>
-                    <th class="num">Nett (kg)</th>
-                    <th class="num">kWh Real</th>
-                    <th class="num">Empiris kWh/kg</th>
-                    <th class="num">Empiris kWh/Ton</th>
-                    <th class="num">Biaya Real (Rp)</th>
-                    <th class="num col-sim-highlight">Real (Rp / kg)</th>
-                  </tr>
-                </thead>
-                <tbody id="elecProductBody"></tbody>
-                <tfoot id="elecProductFoot"></tfoot>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Produk &amp; Spek</th><th class="num">Mikron (µm)</th><th class="num">Logs</th><th class="num">Runtime (Jam)</th><th class="num">Nett (kg)</th><th class="num">kWh Real</th><th class="num">Empiris kWh/kg</th><th class="num">Empiris kWh/Ton</th><th class="num">Biaya Real (Rp)</th><th class="num col-sim-highlight">Real (Rp / kg)</th></tr></thead><tbody id="elecProductBody"></tbody><tfoot id="elecProductFoot"></tfoot></table></div>
           </div>
 
           <div class="card">
@@ -712,31 +729,7 @@
               <div><h3>3. Riwayat Log Meteran kWh Harian (Operator Daily Report)</h3></div>
               <input type="text" id="elecLogSearch" placeholder="Cari SPK / Produk / Tanggal..." class="input-sm" />
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Tanggal / Shift</th>
-                    <th>Jam Kerja</th>
-                    <th>Line</th>
-                    <th>SPK</th>
-                    <th>Produk &amp; Mikron</th>
-                    <th class="num">Qty (R)</th>
-                    <th class="num">Nett (kg)</th>
-                    <th class="num">Runtime (mnt)</th>
-                    <th class="num">kWh Awal</th>
-                    <th class="num">kWh Akhir</th>
-                    <th class="num col-sim-highlight">kWh Real</th>
-                    <th class="num">kWh / kg</th>
-                    <th class="num">Tarif PLN</th>
-                    <th class="num">Biaya Real (Rp)</th>
-                    <th class="num">Rp / kg</th>
-                  </tr>
-                </thead>
-                <tbody id="elecLogBody"></tbody>
-                <tfoot id="elecLogFoot"></tfoot>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal / Shift</th><th>Jam Kerja</th><th>Line</th><th>SPK</th><th>Produk &amp; Mikron</th><th class="num">Qty (R)</th><th class="num">Nett (kg)</th><th class="num">Runtime (mnt)</th><th class="num">kWh Awal</th><th class="num">kWh Akhir</th><th class="num col-sim-highlight">kWh Real</th><th class="num">kWh / kg</th><th class="num">Tarif PLN</th><th class="num">Biaya Real (Rp)</th><th class="num">Rp / kg</th></tr></thead><tbody id="elecLogBody"></tbody><tfoot id="elecLogFoot"></tfoot></table></div>
           </div>
         </section>
 
@@ -746,10 +739,7 @@
         <section id="page-prod-target" class="page">
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>1. Master Target KPI Produksi (Admin Only)</h3>
-                <p class="muted">Acuan penilaian otomatis status ON TARGET / OVER pada Dasbor Produksi &amp; Waste Theory.</p>
-              </div>
+              <div><h3>1. Master Target KPI Produksi (Admin Only)</h3><p class="muted">Acuan penilaian otomatis status ON TARGET / OVER pada Dasbor Produksi &amp; Waste Theory.</p></div>
               <button type="button" class="btn-burgundy-ghost btn-sm" data-jump="page-target-kapasitas" data-i18n="btn_view_tk">Lihat Target Kapasitas</button>
             </div>
             <div class="form-grid cols-4">
@@ -761,24 +751,14 @@
           </div>
 
           <div class="card">
-            <div class="card-header">
-              <div>
-                <h3>2. Parameter Global &amp; Pengaturan Kapasitas Line 1–4</h3>
-                <p class="muted">Lebar efektif, max speed, kapasitas maksimum &amp; persentase target setiap line produksi.</p>
-              </div>
-            </div>
+            <div class="card-header"><div><h3>2. Parameter Global &amp; Pengaturan Kapasitas Line 1–4</h3><p class="muted">Lebar efektif, max speed, kapasitas maksimum &amp; persentase target setiap line produksi.</p></div></div>
             <div class="form-grid cols-4 mb-16">
               <div class="field"><label data-i18n="lbl_default_speed">Speed Acuan Default (m/min)</label><input type="number" id="execTkSpeed" min="10" max="300" step="5" /></div>
               <div class="field"><label data-i18n="lbl_default_target">Target Pencapaian Default (%)</label><input type="number" id="execTkTargetPct" min="10" max="100" step="1" /></div>
               <div class="field"><label data-i18n="lbl_hours_day">Jam Kerja / Hari</label><input type="number" id="execTkHoursDay" min="1" max="24" step="1" /></div>
               <div class="field"><label data-i18n="lbl_days_month">Hari Kerja / Bulan</label><input type="number" id="execTkDaysMonth" min="1" max="31" step="1" /></div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th>Line</th><th>Status</th><th>Model Mesin</th><th>Layer</th><th class="num">Eff. Width (mm)</th><th class="num">Max Speed</th><th class="num">Max Cap (kg/h)</th><th class="num">Target Speed</th><th class="num">Target %</th><th class="num">Target (kg/h)</th><th class="num col-sim-highlight">Target / Bln (Ton)</th></tr></thead>
-                <tbody id="execTkMachineConfigBody"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Status</th><th>Model Mesin</th><th>Layer</th><th class="num">Eff. Width (mm)</th><th class="num">Max Speed</th><th class="num">Max Cap (kg/h)</th><th class="num">Target Speed</th><th class="num">Target %</th><th class="num">Target (kg/h)</th><th class="num col-sim-highlight">Target / Bln (Ton)</th></tr></thead><tbody id="execTkMachineConfigBody"></tbody></table></div>
           </div>
         </section>
 
@@ -788,13 +768,7 @@
         <section id="page-customer-margin" class="page">
           <div class="card">
             <div class="form-grid cols-4">
-              <div class="field">
-                <label data-i18n="lbl_pricing_mode">Basis Harga Jual (Default: Gross Margin)</label>
-                <select id="cmPricingMode">
-                  <option value="margin">Gross Margin — HPP / (1 − %)</option>
-                  <option value="markup">Markup — HPP × (1 + %)</option>
-                </select>
-              </div>
+              <div class="field"><label data-i18n="lbl_pricing_mode">Basis Harga Jual (Default: Gross Margin)</label><select id="cmPricingMode"><option value="margin">Gross Margin — HPP / (1 − %)</option><option value="markup">Markup — HPP × (1 + %)</option></select></div>
               <div class="field"><label data-i18n="lbl_def_min_margin">Default Floor / Min (%)</label><input type="number" id="cmDefaultMinMargin" min="0" max="80" step="0.5" /></div>
               <div class="field"><label data-i18n="lbl_def_max_margin">Default Target / Max (%)</label><input type="number" id="cmDefaultMaxMargin" min="0" max="80" step="0.5" /></div>
               <div class="field"><label data-i18n="lbl_nett_deduct">Potongan Nett — Pajak/Opex (%)</label><input type="number" id="cmNettDeduction" min="0" max="50" step="0.5" /></div>
@@ -809,10 +783,7 @@
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>Customer Margin Range (Persetujuan Direktur)</h3>
-                <p class="muted">Khusus pengaturan Floor / Target Margin (%) per Customer. Alamat langganan &amp; alamat kirim dikelola terpisah di PPIC — Alamat Customer.</p>
-              </div>
+              <div><h3>Customer Margin Range (Persetujuan Direktur)</h3><p class="muted">Khusus pengaturan Floor / Target Margin (%) per Customer. Alamat langganan &amp; alamat kirim dikelola terpisah di PPIC — Alamat Customer.</p></div>
               <div class="toolbar-actions">
                 <input type="text" id="cmSearch" class="input-sm" data-i18n-placeholder="ph_search_cust" placeholder="Cari customer / produk..." />
                 <button type="button" id="btnDlTplCm" class="btn-ghost btn-sm" data-i18n="btn_template">Template</button>
@@ -822,22 +793,7 @@
                 <button type="button" id="btnOpenAddCustomerMargin" class="btn-primary btn-sm" data-i18n="btn_add_cm">+ Tambah Margin Customer</button>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Customer Name</th>
-                    <th>Product Scope</th>
-                    <th class="num">Floor / Min (%)</th>
-                    <th class="num">Target / Max (%)</th>
-                    <th>Director Approval / Notes</th>
-                    <th>Last Updated</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="cmTableBody"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Customer Name</th><th>Product Scope</th><th class="num">Floor / Min (%)</th><th class="num">Target / Max (%)</th><th>Director Approval / Notes</th><th>Last Updated</th><th>Aksi</th></tr></thead><tbody id="cmTableBody"></tbody></table></div>
           </div>
         </section>
 
@@ -847,52 +803,20 @@
         <section id="page-hpp" class="page">
           <div class="card" style="border-left:4px solid var(--burgundy-700);">
             <div class="card-header">
-              <div>
-                <h3>Kontrol Tanggal Berlaku Harga (Effective-Date Costing)</h3>
-                <p class="muted">Setiap perubahan harga Resin, PLN, Tenaga Kerja, Indirect, FOH, atau Packaging disimpan sebagai <strong>Snapshot per Tanggal Berlaku</strong>. Laporan hari sebelumnya otomatis tetap menggunakan harga historis pada tanggalnya.</p>
-              </div>
+              <div><h3>Kontrol Tanggal Berlaku Harga (Effective-Date Costing)</h3><p class="muted">Setiap perubahan harga Resin, PLN, Tenaga Kerja, Indirect, FOH, atau Packaging disimpan sebagai <strong>Snapshot per Tanggal Berlaku</strong>. Laporan hari sebelumnya otomatis tetap menggunakan harga historis pada tanggalnya.</p></div>
               <span class="pill pill-burgundy" id="hppActiveSnapshotBadge">Aktif: Hari Ini</span>
             </div>
             <div class="toolbar-actions mb-12" style="flex-wrap:wrap;gap:10px;">
-              <div class="field" style="min-width:210px;">
-                <label>Tanggal Mulai Berlaku Harga Ini</label>
-                <input type="date" id="hppEffectiveDate" />
-              </div>
-              <div class="field" style="flex:1;min-width:220px;">
-                <label>Catatan Perubahan Harga (Opsional)</label>
-                <input type="text" id="hppSnapshotNote" placeholder="Contoh: Update kurs / kenaikan harga LLDPE C4 Januari" />
-              </div>
-              <div class="field" style="align-self:flex-end;">
-                <button type="button" id="btnSavePriceSnapshot" class="btn-primary">Simpan Harga Berlaku Mulai Tanggal Ini</button>
-              </div>
+              <div class="field" style="min-width:210px;"><label>Tanggal Mulai Berlaku Harga Ini</label><input type="date" id="hppEffectiveDate" /></div>
+              <div class="field" style="flex:1;min-width:220px;"><label>Catatan Perubahan Harga (Opsional)</label><input type="text" id="hppSnapshotNote" placeholder="Contoh: Update kurs / kenaikan harga LLDPE C4 Januari" /></div>
+              <div class="field" style="align-self:flex-end;"><button type="button" id="btnSavePriceSnapshot" class="btn-primary">Simpan Harga Berlaku Mulai Tanggal Ini</button></div>
             </div>
-
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Berlaku Mulai</th>
-                    <th class="num">LLDPE C4</th>
-                    <th class="num">mLLDPE</th>
-                    <th class="num">Cling</th>
-                    <th class="num">Filler</th>
-                    <th class="num">Tarif PLN</th>
-                    <th class="num">Fixed / Bln</th>
-                    <th>Catatan</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="hppPriceHistoryBody"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Berlaku Mulai</th><th class="num">LLDPE C4</th><th class="num">mLLDPE</th><th class="num">Cling</th><th class="num">Filler</th><th class="num">Tarif PLN</th><th class="num">Fixed / Bln</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="hppPriceHistoryBody"></tbody></table></div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>A. Raw Material &amp; Additive Purchase Prices (C4, mLLDPE, Cling &amp; Filler)</h3>
-                <p class="muted">Harga beli acuan (Rp/kg) — tersimpan di Firestore Admin &amp; sinkron otomatis ke Snapshot Tanggal Berlaku serta Indeks Harga Marketing.</p>
-              </div>
+              <div><h3>A. Raw Material &amp; Additive Purchase Prices (C4, mLLDPE, Cling &amp; Filler)</h3><p class="muted">Harga beli acuan (Rp/kg) — tersimpan di Firestore Admin &amp; sinkron otomatis ke Snapshot Tanggal Berlaku serta Indeks Harga Marketing.</p></div>
               <div class="toolbar-actions">
                 <button type="button" id="btnDlTplHpp" class="btn-ghost btn-sm" data-i18n="btn_template">Template</button>
                 <button type="button" id="btnUploadHpp" class="btn-burgundy-ghost btn-sm" data-i18n="btn_upload_excel">Upload Excel</button>
@@ -900,20 +824,12 @@
                 <button type="button" id="btnExportHpp" class="btn-ghost btn-sm" data-i18n="btn_dl_excel">Unduh Excel</button>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th>Raw Material / Additive</th><th class="num">Buy Price (Rp/kg)</th></tr></thead>
-                <tbody id="hppResinBody"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Raw Material / Additive</th><th class="num">Buy Price (Rp/kg)</th></tr></thead><tbody id="hppResinBody"></tbody></table></div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>B. All Conversion &amp; Factory Overhead (FOH) Price Reference</h3>
-                <p class="muted">Referensi biaya harian &amp; bulanan — Tab Power menggunakan acuan Empiris kWh Real dari Laporan Harian Operator.</p>
-              </div>
+              <div><h3>B. All Conversion &amp; Factory Overhead (FOH) Price Reference</h3><p class="muted">Referensi biaya harian &amp; bulanan — Tab Power menggunakan acuan Empiris kWh Real dari Laporan Harian Operator.</p></div>
               <div class="toolbar-actions">
                 <div class="inline-field"><label data-i18n="lbl_hrs_mo">Jam/Bulan</label><input type="number" id="hppHoursMonth" class="input-table sm" value="572" min="100" max="744" /></div>
                 <div class="inline-field"><label data-i18n="lbl_pln_rate">Tarif PLN (Rp/kWh)</label><input type="number" id="hppPlnRate" class="input-table" value="1160" step="10" /></div>
@@ -929,43 +845,17 @@
             </div>
 
             <div id="hppFohPanelSummary" class="foh-panel active">
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead><tr><th>Komponen Biaya</th><th>Kategori</th><th class="num">Ref / Bulan (Rp)</th><th class="num">Ref / Jam (Rp)</th><th>Keterangan</th></tr></thead>
-                  <tbody id="hppFohBody"></tbody>
-                  <tfoot id="hppFohFoot"></tfoot>
-                </table>
-              </div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Komponen Biaya</th><th>Kategori</th><th class="num">Ref / Bulan (Rp)</th><th class="num">Ref / Jam (Rp)</th><th>Keterangan</th></tr></thead><tbody id="hppFohBody"></tbody><tfoot id="hppFohFoot"></tfoot></table></div>
             </div>
 
             <div id="hppFohPanelPower" class="foh-panel">
               <div class="toolbar-actions mb-12" style="flex-wrap:wrap;">
-                <div class="inline-field">
-                  <label>Default Fallback Empiris (kWh/kg)</label>
-                  <input type="number" id="hppFallbackKwhKg" class="input-table sm" value="0.45" min="0.05" max="5" step="0.01" />
-                </div>
+                <div class="inline-field"><label>Default Fallback Empiris (kWh/kg)</label><input type="number" id="hppFallbackKwhKg" class="input-table sm" value="0.45" min="0.05" max="5" step="0.01" /></div>
                 <span class="pill pill-info" id="hppPowerDrSummary">Acuan Empiris kWh Real dari Meteran Operator</span>
                 <div class="spacer"></div>
                 <button type="button" class="btn-burgundy-ghost btn-sm" data-jump="page-elec-cost">Buka Analisa Detail Listrik</button>
               </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Ketebalan Mikron (µm)</th>
-                      <th class="num">Jumlah Log</th>
-                      <th class="num">Total Runtime (Jam)</th>
-                      <th class="num">Total Output Nett (kg)</th>
-                      <th class="num">Total kWh Real</th>
-                      <th class="num col-sim-highlight">Empiris kWh / kg</th>
-                      <th class="num">Empiris kWh / Jam</th>
-                      <th class="num">Tarif PLN Aktif</th>
-                      <th class="num col-sim-highlight">Est. Biaya Listrik (Rp / kg)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="hppMicronPowerBody"></tbody>
-                </table>
-              </div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Ketebalan Mikron (µm)</th><th class="num">Jumlah Log</th><th class="num">Total Runtime (Jam)</th><th class="num">Total Output Nett (kg)</th><th class="num">Total kWh Real</th><th class="num col-sim-highlight">Empiris kWh / kg</th><th class="num">Empiris kWh / Jam</th><th class="num">Tarif PLN Aktif</th><th class="num col-sim-highlight">Est. Biaya Listrik (Rp / kg)</th></tr></thead><tbody id="hppMicronPowerBody"></tbody></table></div>
             </div>
 
             <div id="hppFohPanelDirect" class="foh-panel">
@@ -976,20 +866,11 @@
                 <div class="field"><label>Rate Custom Default (Rp/Shift)</label><input type="number" id="rateCustomDefault" step="1000" /></div>
               </div>
               <p class="muted mb-12" id="hppDirectLaborSummary"></p>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead><tr><th>Role Kru Langsung</th><th>Tier Upah</th><th class="num">Tarif / Shift (Rp)</th><th>Keterangan</th></tr></thead>
-                  <tbody id="hppDirectLaborBody"></tbody>
-                  <tfoot id="hppDirectLaborFoot"></tfoot>
-                </table>
-              </div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Role Kru Langsung</th><th>Tier Upah</th><th class="num">Tarif / Shift (Rp)</th><th>Keterangan</th></tr></thead><tbody id="hppDirectLaborBody"></tbody><tfoot id="hppDirectLaborFoot"></tfoot></table></div>
             </div>
 
             <div id="hppFohPanelIndirect" class="foh-panel">
-              <div class="toolbar-actions mb-12">
-                <span class="pill pill-burgundy" data-i18n="badge_fixed_mo">BIAYA TETAP BULANAN — TANPA JUMLAH ORANG</span>
-                <span class="muted" id="hppIndirectLaborSummary"></span>
-              </div>
+              <div class="toolbar-actions mb-12"><span class="pill pill-burgundy" data-i18n="badge_fixed_mo">BIAYA TETAP BULANAN — TANPA JUMLAH ORANG</span><span class="muted" id="hppIndirectLaborSummary"></span></div>
               <div class="form-grid cols-5 mb-12">
                 <div class="field"><label>Nama Posisi / Biaya Indirect</label><input type="text" id="newIndRole" placeholder="Contoh: Staff PPIC" /></div>
                 <div class="field"><label>Scope Departemen</label><select id="newIndScope"><option value="PROD">Production Dept</option><option value="FACTORY">Factory / Other Dept</option></select></div>
@@ -997,28 +878,12 @@
                 <div class="field"><label>Biaya / Bulan (Rp)</label><input type="number" id="newIndSalary" value="3500000" step="100000" /></div>
                 <div class="field" style="align-self:flex-end;"><button type="button" id="btnAddIndirectRole" class="btn-primary btn-sm w-100" data-i18n="btn_add_ind">+ Tambah Biaya Indirect</button></div>
               </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead><tr><th>Posisi / Biaya</th><th>Scope</th><th>Tier</th><th class="num">Biaya / Bulan (Rp)</th><th>Aksi</th></tr></thead>
-                  <tbody id="hppIndirectLaborBody"></tbody>
-                  <tfoot id="hppIndirectLaborFoot"></tfoot>
-                </table>
-              </div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Posisi / Biaya</th><th>Scope</th><th>Tier</th><th class="num">Biaya / Bulan (Rp)</th><th>Aksi</th></tr></thead><tbody id="hppIndirectLaborBody"></tbody><tfoot id="hppIndirectLaborFoot"></tfoot></table></div>
             </div>
 
             <div id="hppFohPanelPack" class="foh-panel">
-              <div class="toolbar-actions mb-12">
-                <label class="checkbox-inline"><input type="checkbox" id="hppIncludePackaging" checked /> <span data-i18n="lbl_inc_pack">Sertakan Biaya Packaging &amp; Karton pada Biaya Harian</span></label>
-                <div class="spacer"></div>
-                <span class="muted" id="hppPackDrSummary"></span>
-              </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead><tr><th>Produk</th><th class="num">Roll / Karton</th><th class="num">Harga Karton (Rp)</th><th class="num">Harga Core (Rp)</th><th class="num">Karton / Roll</th><th class="num">Total Pack / Roll</th></tr></thead>
-                  <tbody id="hppPackBody"></tbody>
-                  <tfoot id="hppPackFoot"></tfoot>
-                </table>
-              </div>
+              <div class="toolbar-actions mb-12"><label class="checkbox-inline"><input type="checkbox" id="hppIncludePackaging" checked /> <span data-i18n="lbl_inc_pack">Sertakan Biaya Packaging &amp; Karton pada Biaya Harian</span></label><div class="spacer"></div><span class="muted" id="hppPackDrSummary"></span></div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Produk</th><th class="num">Roll / Karton</th><th class="num">Harga Karton (Rp)</th><th class="num">Harga Core (Rp)</th><th class="num">Karton / Roll</th><th class="num">Total Pack / Roll</th></tr></thead><tbody id="hppPackBody"></tbody><tfoot id="hppPackFoot"></tfoot></table></div>
             </div>
           </div>
         </section>
@@ -1029,10 +894,7 @@
         <section id="page-audit-log" class="page">
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>Audit Trail Log (Permanen / Append-Only)</h3>
-                <p class="muted">Mencatat seluruh aksi sensitif (Hapus permanen, Cancel PO, Modif Qty Scan SJ FG, Over-Stock Override, &amp; Perubahan Harga).</p>
-              </div>
+              <div><h3>Audit Trail Log (Permanen / Append-Only)</h3><p class="muted">Mencatat seluruh aksi sensitif (Hapus permanen, Cancel PO, Modif Qty Scan SJ FG, Over-Stock Override, &amp; Perubahan Harga).</p></div>
               <div class="toolbar-actions">
                 <span class="pill pill-burgundy" id="auditCountBadge">0 Logs</span>
                 <input type="text" id="auditSearch" class="input-sm" placeholder="Cari email / dokumen / alasan..." />
@@ -1047,17 +909,13 @@
                 <button type="button" id="btnExportAuditLog" class="btn-primary btn-sm" data-i18n="btn_dl_excel">Unduh Excel</button>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead><tr><th>Waktu</th><th>Email User</th><th>Role</th><th>Tipe Aksi</th><th>Modul &amp; Dokumen</th><th>Detail &amp; Alasan</th></tr></thead>
-                <tbody id="auditLogBody"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Waktu</th><th>Email User</th><th>Role</th><th>Tipe Aksi</th><th>Modul &amp; Dokumen</th><th>Detail &amp; Alasan</th></tr></thead><tbody id="auditLogBody"></tbody></table></div>
           </div>
         </section>
 
         <!-- ===================================================================
              PAGE: PRODUCTION — DASHBOARD
+             (TANPA OEE -> AVAILABILITY, PERFORMANCE & EFISIENSI + HUB CARDS)
         ==================================================================== -->
         <section id="page-dashboard" class="page">
           <div class="card filter-bar">
@@ -1071,24 +929,128 @@
               <span class="pill pill-burgundy" data-i18n="badge_prod_wr">KPI PRODUKSI • TARGET DINAMIS LINE &amp; MIKRON</span>
               <span id="dashFilterLabel" class="text-muted"></span>
               <div class="spacer"></div>
-              <span class="pill pill-success">OEE: <strong id="dashOee">0%</strong></span>
+              <span class="pill pill-info">Availability: <strong id="dashAvailability">0%</strong></span>
+              <span class="pill pill-success">Performance: <strong id="dashPerformance">0%</strong></span>
             </div>
           </div>
 
-          <div class="kpi-grid cols-6">
-            <div class="kpi-card"><span class="kpi-label">Target Dinamis</span><strong id="kpiTarget" class="kpi-value">0 Ton</strong><small id="kpiTargetSub">—</small></div>
-            <div class="kpi-card featured"><span class="kpi-label">Output Nett Aktual</span><strong id="kpiNett" class="kpi-value">0 Ton</strong><small id="kpiNettSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Waste Real Resin</span><strong id="kpiWaste" class="kpi-value">0%</strong><small id="kpiWasteSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Energi Spesifik</span><strong id="kpiEnergy" class="kpi-value">0 kWh/T</strong><small id="kpiEnergySub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Efisiensi Produksi</span><strong id="kpiEff" class="kpi-value">0%</strong><small id="kpiEffSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Man-Hour / kg</span><strong id="kpiManHour" class="kpi-value">0 MH/kg</strong><small id="kpiManHourSub">—</small></div>
+          <!-- ROW 1: TONASE & PERFORMA MESIN (AVAILABILITY, PERFORMANCE, EFISIENSI) -->
+          <div class="kpi-hub-grid cols-2">
+            <!-- Hub 1: Tonase & Output -->
+            <div class="kpi-hub hub-burgundy">
+              <div class="hub-head">
+                <span class="hub-tag"><span class="hub-dot"></span>TONASE &amp; OUTPUT PRODUKSI</span>
+                <span class="hub-badge">AKTUAL vs TARGET</span>
+              </div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Output Nett Aktual</span>
+                  <strong id="kpiNett" class="hub-stat-val">0 Ton</strong>
+                  <small id="kpiNettSub">—</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Target Dinamis (Jam Kerja)</span>
+                  <strong id="kpiTarget" class="hub-stat-val">0 Ton</strong>
+                  <small id="kpiTargetSub">—</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hub 2: Availability, Performance & Efisiensi Mesin (Tanpa OEE) -->
+            <div class="kpi-hub hub-emerald">
+              <div class="hub-head">
+                <span class="hub-tag"><span class="hub-dot"></span>AVAILABILITY, PERFORMANCE &amp; EFISIENSI</span>
+                <span id="dashTargetEffStatus" class="pill pill-success">OK</span>
+              </div>
+              <div class="hub-metrics cols-3">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Availability Mesin</span>
+                  <strong id="kpiAvail" class="hub-stat-val">0%</strong>
+                  <small id="kpiAvailSub">—</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Performance (Run)</span>
+                  <strong id="kpiPerf" class="hub-stat-val">0%</strong>
+                  <small id="kpiPerfSub">—</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Efisiensi (Target <span id="dashTargetEffVal">85,0%</span>)</span>
+                  <strong id="kpiEff" class="hub-stat-val">0%</strong>
+                  <small id="dashTargetEffActual">—</small>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Target MH/kg</span><span id="dashTargetManHourStatus" class="pill pill-success">OK</span></div><strong id="dashTargetManHourVal" class="kpi-value">0.015</strong><small id="dashTargetManHourActual">—</small></div>
-            <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Target Efisiensi</span><span id="dashTargetEffStatus" class="pill pill-success">OK</span></div><strong id="dashTargetEffVal" class="kpi-value">85%</strong><small id="dashTargetEffActual">—</small></div>
-            <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Target Waste Resin</span><span id="dashTargetWasteStatus" class="pill pill-success">OK</span></div><strong id="dashTargetWasteVal" class="kpi-value">1.7%</strong><small id="dashTargetWasteActual">—</small></div>
-            <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Target Waste Pembantu</span><span id="dashTargetWasteSupStatus" class="pill pill-success">OK</span></div><strong id="dashTargetWasteSupVal" class="kpi-value">1.0%</strong><small id="dashTargetWasteSupActual">—</small></div>
+          <!-- ROW 2: WASTE, MAN-HOUR & ENERGI -->
+          <div class="kpi-hub-grid cols-3">
+            <!-- Hub 3: Waste Resin & Pembantu -->
+            <div class="kpi-hub hub-amber">
+              <div class="hub-head">
+                <span class="hub-tag"><span class="hub-dot"></span>WASTE RESIN &amp; PEMBANTU</span>
+                <div class="hub-badges-pair">
+                  <span id="dashTargetWasteStatus" class="pill pill-success">OK</span>
+                  <span id="dashTargetWasteSupStatus" class="pill pill-success">OK</span>
+                </div>
+              </div>
+              <div class="hub-primary">
+                <span class="hub-sublabel">Waste Real Resin Aktual</span>
+                <strong id="kpiWaste" class="hub-main-val">0%</strong>
+                <small id="kpiWasteSub">—</small>
+              </div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Target Maks Resin</span>
+                  <strong id="dashTargetWasteVal" class="hub-stat-val">1,7%</strong>
+                  <small id="dashTargetWasteActual">—</small>
+                </div>
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Target Maks Pembantu</span>
+                  <strong id="dashTargetWasteSupVal" class="hub-stat-val">1,0%</strong>
+                  <small id="dashTargetWasteSupActual">—</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hub 4: Produktivitas Man-Hour -->
+            <div class="kpi-hub hub-indigo">
+              <div class="hub-head">
+                <span class="hub-tag"><span class="hub-dot"></span>PRODUKTIVITAS MAN-HOUR</span>
+                <span id="dashTargetManHourStatus" class="pill pill-success">OK</span>
+              </div>
+              <div class="hub-primary">
+                <span class="hub-sublabel">Aktual Man-Hour / kg</span>
+                <strong id="kpiManHour" class="hub-main-val">0 MH/kg</strong>
+                <small id="kpiManHourSub">—</small>
+              </div>
+              <div class="hub-metrics cols-1">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Target Maks MH / kg</span>
+                  <strong id="dashTargetManHourVal" class="hub-stat-val">0,015 MH/kg</strong>
+                  <small id="dashTargetManHourActual">—</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hub 5: Energi & Utilitas -->
+            <div class="kpi-hub hub-crimson">
+              <div class="hub-head">
+                <span class="hub-tag"><span class="hub-dot"></span>ENERGI &amp; UTILITAS MESIN</span>
+                <span class="hub-badge">METER REAL</span>
+              </div>
+              <div class="hub-primary">
+                <span class="hub-sublabel">Energi Spesifik (kWh / Ton)</span>
+                <strong id="kpiEnergy" class="hub-main-val">0 kWh/T</strong>
+                <small id="kpiEnergySub">—</small>
+              </div>
+              <div class="hub-metrics cols-1">
+                <div class="hub-stat">
+                  <span class="hub-stat-lbl">Sumber Data</span>
+                  <strong class="hub-stat-val" style="font-size:13.5px;">kWh Meter Akhir Operator</strong>
+                  <small>Tersinkron otomatis dengan analisa listrik per mikron &amp; produk</small>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -1106,11 +1068,22 @@
             <div class="card"><div class="card-header"><h3>Analisa Lost Time &amp; Downtime</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kategori</th><th class="num">Periode (mnt)</th><th class="num">Todate (mnt)</th><th class="num">% Jadwal</th></tr></thead><tbody id="dashDtBody"></tbody></table></div></div>
           </div>
 
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card"><span class="kpi-label">Shift Tertinggi</span><strong id="evalTopShift" class="kpi-value text-success">—</strong><small id="evalTopShiftSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Shift Terendah</span><strong id="evalLowShift" class="kpi-value text-danger">—</strong><small id="evalLowShiftSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Operator Tertinggi</span><strong id="evalTopOp" class="kpi-value text-success">—</strong><small id="evalTopOpSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Operator Terendah</span><strong id="evalLowOp" class="kpi-value text-danger">—</strong><small id="evalLowOpSub">—</small></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-emerald">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>EVALUASI PERFORMA SHIFT</span><span class="hub-badge">TERTINGGI vs TERENDAH</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Shift Tertinggi</span><strong id="evalTopShift" class="hub-stat-val text-success">—</strong><small id="evalTopShiftSub">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Shift Terendah</span><strong id="evalLowShift" class="hub-stat-val text-danger">—</strong><small id="evalLowShiftSub">—</small></div>
+              </div>
+            </div>
+
+            <div class="kpi-hub hub-indigo">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>EVALUASI PERFORMA OPERATOR</span><span class="hub-badge">TERTINGGI vs TERENDAH</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Operator Tertinggi</span><strong id="evalTopOp" class="hub-stat-val text-success">—</strong><small id="evalTopOpSub">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Operator Terendah</span><strong id="evalLowOp" class="hub-stat-val text-danger">—</strong><small id="evalLowOpSub">—</small></div>
+              </div>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -1120,7 +1093,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: PRODUCTION — CAPACITY TARGET
+             PAGE: PRODUCTION — CAPACITY TARGET (2 INTERACTIVE HUB CARDS)
         ==================================================================== -->
         <section id="page-target-kapasitas" class="page">
           <div class="card filter-bar">
@@ -1132,18 +1105,30 @@
               <div class="field" style="align-self:flex-end;"><button type="button" id="btnExportTargetKapasitas" class="btn-primary btn-sm w-100" data-i18n="btn_dl_excel">Unduh Excel</button></div>
             </div>
           </div>
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card"><div class="kpi-top"><span class="kpi-label" data-i18n="badge_cap_target">LINE AKTIF</span><span id="tkLineStatusBadge" class="pill pill-success">ACTIVE</span></div><strong id="tkKpiLineName" class="kpi-value">Line 1</strong><small id="tkKpiLineMeta">—</small></div>
-            <div class="kpi-card featured"><span class="kpi-label" id="tkKpiTargetLabel">Target Kapasitas</span><strong id="tkKpiTargetCap" class="kpi-value">0 kg/h</strong><small id="tkKpiMaxCapSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Target / Shift (8j)</span><strong id="tkKpiShiftCap" class="kpi-value">0 kg</strong><small id="tkKpiDayCapSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Target / Bulan</span><strong id="tkKpiMonthCap" class="kpi-value">0 Ton</strong><small id="tkKpiMonthCapSub">—</small></div>
+
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>PROFIL LINE &amp; TARGET PER JAM</span><span id="tkLineStatusBadge" class="pill pill-success">ACTIVE</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl" data-i18n="badge_cap_target">Line Aktif</span><strong id="tkKpiLineName" class="hub-stat-val">Line 1</strong><small id="tkKpiLineMeta">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl" id="tkKpiTargetLabel">Target Kapasitas</span><strong id="tkKpiTargetCap" class="hub-stat-val">0 kg/h</strong><small id="tkKpiMaxCapSub">—</small></div>
+              </div>
+            </div>
+
+            <div class="kpi-hub hub-indigo">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>PROYEKSI OUTPUT SHIFT, HARIAN &amp; BULANAN</span><span class="hub-badge">ESTIMASI TONASE</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Target / Shift (8j) &amp; Harian</span><strong id="tkKpiShiftCap" class="hub-stat-val">0 kg</strong><small id="tkKpiDayCapSub">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Target / Bulan</span><strong id="tkKpiMonthCap" class="hub-stat-val">0 Ton</strong><small id="tkKpiMonthCapSub">—</small></div>
+              </div>
+            </div>
           </div>
+
           <div class="card">
             <div class="card-header"><h3 id="tkUnifiedTitle">Katalog Target Kapasitas</h3></div>
             <div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Model</th><th>Cat</th><th>Produk / Formula</th><th>Layer</th><th class="num">µm</th><th class="num">Width</th><th class="num">Dens</th><th class="num">Speed</th><th class="num">100% Cap</th><th class="num">Target %</th><th class="num col-sim-highlight" id="tkColTargetHr">Target (kg/h)</th><th class="num">Shift (kg)</th><th class="num">Day (kg)</th><th class="num">Month (T)</th></tr></thead><tbody id="tkUnifiedBody"></tbody></table></div>
           </div>
         </section>
-
         <!-- ===================================================================
              PAGE: PRODUCTION — FORMULATION SIMULATION 3L & 5L + BON MATERIAL
         ==================================================================== -->
@@ -1212,7 +1197,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: PRODUCTION — FORMULA CATALOG (+ KALKULATOR BON & LAYER PER PRODUK)
+             PAGE: PRODUCTION — FORMULA CATALOG
         ==================================================================== -->
         <section id="page-database-qc" class="page">
           <div class="card">
@@ -1283,15 +1268,27 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: MARKETING — JO MARKETING
+             PAGE: MARKETING — JO MARKETING (2 INTERACTIVE HUB CARDS)
         ==================================================================== -->
         <section id="page-mkt-jo" class="page">
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card"><span class="kpi-label">Total PO Aktif</span><strong id="mjoKpiTotal" class="kpi-value">0</strong><small id="mjoKpiTotalRolls">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Ready / Selesai</span><strong id="mjoKpiReady" class="kpi-value text-success">0</strong><small id="mjoKpiReadyRolls">—</small></div>
-            <div class="kpi-card featured"><span class="kpi-label">Dikirim ke PPIC</span><strong id="mjoKpiToPpic" class="kpi-value">0</strong><small id="mjoKpiNeedProdRolls">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Due Date Terdekat</span><strong id="mjoKpiUrgent" class="kpi-value">—</strong><small id="mjoKpiUrgentSub">—</small></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME PO &amp; PEMENUHAN STOK</span><span class="hub-badge">ORDER AKTIF</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Total PO Aktif</span><strong id="mjoKpiTotal" class="hub-stat-val">0</strong><small id="mjoKpiTotalRolls">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Ready / Selesai</span><strong id="mjoKpiReady" class="hub-stat-val text-success">0</strong><small id="mjoKpiReadyRolls">—</small></div>
+              </div>
+            </div>
+
+            <div class="kpi-hub hub-amber">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>ANTREAN PPIC &amp; PRIORITAS DUE DATE</span><span class="hub-badge">URGENT TRACKER</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Dikirim ke PPIC</span><strong id="mjoKpiToPpic" class="hub-stat-val">0</strong><small id="mjoKpiNeedProdRolls">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Due Date Terdekat</span><strong id="mjoKpiUrgent" class="hub-stat-val text-danger">—</strong><small id="mjoKpiUrgentSub">—</small></div>
+              </div>
+            </div>
           </div>
+
           <div class="card">
             <div class="card-header">
               <div class="pill-tabs">
@@ -1348,14 +1345,25 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: PPIC — PLANNING PRODUCTION
+             PAGE: PPIC — PLANNING PRODUCTION (2 INTERACTIVE HUB CARDS)
         ==================================================================== -->
         <section id="page-ppic-planning" class="page">
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card featured"><span class="kpi-label">Antrean / Perlu Reschedule</span><strong id="ppicKpiQueueCount" class="kpi-value">0</strong><small id="ppicKpiQueueSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Sudah Dijadwalkan</span><strong id="ppicKpiScheduledCount" class="kpi-value">0</strong><small id="ppicKpiScheduledSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Order Terlambat (Delayed)</span><strong id="ppicKpiLate" class="kpi-value text-danger">0</strong><small>Melewati Due Date</small></div>
-            <div class="kpi-card"><span class="kpi-label">Total Sisa Produksi Aktif</span><strong id="ppicKpiActiveRolls" class="kpi-value">0 Rolls</strong><small>Belum selesai ACC</small></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>STATUS PENJADWALAN PO</span><span class="hub-badge">ANTREAN vs TERJADWAL</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Antrean / Perlu Reschedule</span><strong id="ppicKpiQueueCount" class="hub-stat-val">0</strong><small id="ppicKpiQueueSub">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Sudah Dijadwalkan</span><strong id="ppicKpiScheduledCount" class="hub-stat-val">0</strong><small id="ppicKpiScheduledSub">—</small></div>
+              </div>
+            </div>
+
+            <div class="kpi-hub hub-crimson">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>BEBAN PRODUKSI &amp; KETERLAMBATAN</span><span class="hub-badge">DEADLINE ALERT</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Total Sisa Produksi Aktif</span><strong id="ppicKpiActiveRolls" class="hub-stat-val">0 Rolls</strong><small>Belum selesai ACC</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Order Terlambat (Delayed)</span><strong id="ppicKpiLate" class="hub-stat-val text-danger">0</strong><small>Melewati Due Date</small></div>
+              </div>
+            </div>
           </div>
 
           <div class="card">
@@ -1402,7 +1410,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: PPIC — WASTE THEORY
+             PAGE: PPIC — WASTE THEORY (2 INTERACTIVE HUB CARDS)
         ==================================================================== -->
         <section id="page-ppic-waste-theory" class="page">
           <div class="card filter-bar">
@@ -1427,11 +1435,22 @@
             </div>
           </div>
 
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card"><span class="kpi-label">Saldo Live Resin + Cling</span><strong id="wtKpiBbmStockKg" class="kpi-value">0 kg</strong><small id="wtKpiBbmStockSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Total Nett Input Film</span><strong id="wtKpiInputKg" class="kpi-value">0 kg</strong><small id="wtKpiInputSub">—</small></div>
-            <div class="kpi-card"><span class="kpi-label">Total Output FG ACC PPIC</span><strong id="wtKpiOutputKg" class="kpi-value">0 kg</strong><small id="wtKpiOutputSub">—</small></div>
-            <div class="kpi-card featured"><span class="kpi-label">Waste Theory Aktual (%)</span><strong id="wtKpiWastePct" class="kpi-value">0%</strong><small id="wtKpiWasteKg">—</small></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-indigo">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>SALDO &amp; NETT INPUT MATERIAL FILM</span><span class="hub-badge">BBM / BBK / WIP</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Saldo Live Resin + Cling</span><strong id="wtKpiBbmStockKg" class="hub-stat-val">0 kg</strong><small id="wtKpiBbmStockSub">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Total Nett Input Film</span><strong id="wtKpiInputKg" class="hub-stat-val">0 kg</strong><small id="wtKpiInputSub">—</small></div>
+              </div>
+            </div>
+
+            <div class="kpi-hub hub-amber">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>OUTPUT FG ACC vs WASTE THEORY</span><span class="hub-badge">NERACA MASSA</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Total Output FG ACC PPIC</span><strong id="wtKpiOutputKg" class="hub-stat-val">0 kg</strong><small id="wtKpiOutputSub">—</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Waste Theory Aktual (%)</span><strong id="wtKpiWastePct" class="hub-stat-val">0%</strong><small id="wtKpiWasteKg">—</small></div>
+              </div>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -1451,28 +1470,22 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: PPIC — ALAMAT CUSTOMER
+             PAGE: PPIC — ALAMAT CUSTOMER (1 UNIFIED HUB CARD)
         ==================================================================== -->
         <section id="page-ppic-customers" class="page">
-          <div class="kpi-grid cols-2">
-            <div class="kpi-card featured">
-              <span class="kpi-label">Total Customer Terdaftar</span>
-              <strong id="custAddrKpiTotal" class="kpi-value">0</strong>
-              <small>Database terpusat untuk Surat Jalan FG, JO Marketing &amp; Customer Margin</small>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Alamat Pengiriman Lengkap</span>
-              <strong id="custAddrKpiComplete" class="kpi-value text-success">0</strong>
-              <small>Otomatis terisi (Read-Only) saat memilih SPK di Surat Jalan FG</small>
+          <div class="kpi-hub-grid cols-1">
+            <div class="kpi-hub hub-burgundy">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>DATABASE ALAMAT CUSTOMER TERPUSAT</span><span class="hub-badge">SINKRON SJ FG &amp; MARKETING</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Total Customer Terdaftar</span><strong id="custAddrKpiTotal" class="hub-stat-val">0</strong><small>Tersinkron ke Surat Jalan FG, JO Marketing &amp; Customer Margin</small></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Alamat Pengiriman Lengkap</span><strong id="custAddrKpiComplete" class="hub-stat-val text-success">0</strong><small>Otomatis terisi (Read-Only) saat memilih SPK di Surat Jalan FG</small></div>
+              </div>
             </div>
           </div>
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>Database Alamat Customer (PPIC &amp; Pengiriman SJ FG)</h3>
-                <p class="muted">Tambah atau perbarui data customer, alamat penagihan, dan alamat gudang tujuan pengiriman. Tersinkron otomatis saat membuat Surat Jalan FG.</p>
-              </div>
+              <div><h3>Database Alamat Customer (PPIC &amp; Pengiriman SJ FG)</h3><p class="muted">Tambah atau perbarui data customer, alamat penagihan, dan alamat gudang tujuan pengiriman. Tersinkron otomatis saat membuat Surat Jalan FG.</p></div>
               <div class="toolbar-actions">
                 <input type="text" id="custAddrSearch" class="input-sm" placeholder="Cari nama customer / alamat / PIC..." />
                 <button type="button" id="btnDlTplCustAddr" class="btn-ghost btn-sm" data-i18n="btn_template">Template</button>
@@ -1482,40 +1495,34 @@
                 <button type="button" id="btnOpenAddCustAddr" class="btn-primary btn-sm">+ Tambah Alamat Customer</button>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Nama Customer</th>
-                    <th>Alamat Langganan (Penagihan)</th>
-                    <th>Alamat Kirim / Gudang (SJ FG)</th>
-                    <th>PIC / No. Telepon</th>
-                    <th>Catatan Pengiriman</th>
-                    <th>Update Terakhir</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="custAddrTableBody"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Nama Customer</th><th>Alamat Langganan (Penagihan)</th><th>Alamat Kirim / Gudang (SJ FG)</th><th>PIC / No. Telepon</th><th>Catatan Pengiriman</th><th>Update Terakhir</th><th>Aksi</th></tr></thead><tbody id="custAddrTableBody"></tbody></table></div>
           </div>
         </section>
 
         <!-- ===================================================================
-             PAGES: PPIC RAW MATERIAL (BBM, BBK, STOCK)
+             PAGES: PPIC RAW MATERIAL (BBM, BBK, STOCK — GROUPED HUB CARDS)
         ==================================================================== -->
         <section id="page-ppic-rm-bbm" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen BBM</span><strong id="rmBbmKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Masuk</span><strong id="rmBbmKpiQty" class="kpi-value">0 kg</strong></div><div class="kpi-card"><span class="kpi-label">Masuk Bulan Ini</span><strong id="rmBbmKpiMonthQty" class="kpi-value">0 kg</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai BBM</span><strong id="rmBbmKpiVal" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-emerald"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME PENERIMAAN BBM RM</span><span class="hub-badge">INCOMING</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Masuk</span><strong id="rmBbmKpiQty" class="hub-stat-val">0 kg</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Masuk Bulan Ini</span><strong id="rmBbmKpiMonthQty" class="hub-stat-val">0 kg</strong></div></div></div>
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>DOKUMEN &amp; NILAI BBM RM</span><span class="hub-badge">VALUASI</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Nilai BBM</span><strong id="rmBbmKpiVal" class="hub-stat-val">Rp 0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Dokumen</span><strong id="rmBbmKpiCount" class="hub-stat-val">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>BBM Raw Material</h3><div class="toolbar-actions"><input type="text" id="rmBbmSearch" class="input-sm" placeholder="Cari BBM / kode / supplier..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="rm|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmBbmTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadRmBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="rm|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="rm|BBM" data-i18n="btn_add_bbm_rm">+ Tambah BBM RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Item</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="rmBbmBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-rm-bbk" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen BBK</span><strong id="rmBbkKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Keluar</span><strong id="rmBbkKpiQty" class="kpi-value">0 kg</strong></div><div class="kpi-card"><span class="kpi-label">Keluar Bulan Ini</span><strong id="rmBbkKpiMonthQty" class="kpi-value">0 kg</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai BBK</span><strong id="rmBbkKpiVal" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-amber"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME PENGELUARAN BBK RM</span><span class="hub-badge">ISSUED</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Keluar</span><strong id="rmBbkKpiQty" class="hub-stat-val">0 kg</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Keluar Bulan Ini</span><strong id="rmBbkKpiMonthQty" class="hub-stat-val">0 kg</strong></div></div></div>
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>DOKUMEN &amp; NILAI BBK RM</span><span class="hub-badge">VALUASI</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Nilai BBK</span><strong id="rmBbkKpiVal" class="hub-stat-val">Rp 0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Dokumen</span><strong id="rmBbkKpiCount" class="hub-stat-val">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>BBK Raw Material (Sinkron Waste Theory)</h3><div class="toolbar-actions"><input type="text" id="rmBbkSearch" class="input-sm" placeholder="Cari BBK / SPK / kode..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="rm|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmBbkTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadRmBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="rm|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="rm|BBK" data-i18n="btn_add_bbk_rm">+ Tambah BBK RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="rmBbkBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-rm" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total SKU RM</span><strong id="rmKpiItems" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Saldo Aktual</span><strong id="rmKpiTotalQty" class="kpi-value">0 kg</strong><small id="rmKpiTotalTon">0 Ton</small></div><div class="kpi-card"><span class="kpi-label">Alert Stok Menipis</span><strong id="rmKpiLow" class="kpi-value text-danger">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Nilai Persediaan RM</span><strong id="rmKpiValue" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>SALDO &amp; NILAI PERSEDIAAN RM</span><span class="hub-badge">LIVE STOCK</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Saldo Aktual</span><strong id="rmKpiTotalQty" class="hub-stat-val">0 kg</strong><small id="rmKpiTotalTon">0 Ton</small></div><div class="hub-stat"><span class="hub-stat-lbl">Nilai Persediaan RM</span><strong id="rmKpiValue" class="hub-stat-val">Rp 0</strong></div></div></div>
+            <div class="kpi-hub hub-crimson"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>STATUS SKU &amp; ALERT STOK</span><span class="hub-badge">MRP CONTROL</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total SKU RM</span><strong id="rmKpiItems" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Alert Stok Menipis</span><strong id="rmKpiLow" class="hub-stat-val text-danger">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>Saldo Aktual Raw Material</h3><div class="toolbar-actions"><input type="text" id="rmSearch" class="input-sm" placeholder="Cari RM..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="rm" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadRmTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadRmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="rm" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadRmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadRmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="rm" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="rm" data-i18n="btn_add_rm">+ Tambah Item RM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Supplier</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th class="num">Butuh JO</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicRmBody"></tbody></table></div></div>
         </section>
 
@@ -1523,24 +1530,38 @@
              PAGES: PPIC SUPPORTING MATERIALS (BBM, BBK, STOCK, CARTON DB)
         ==================================================================== -->
         <section id="page-ppic-aux-bbm" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen</span><strong id="auxBbmKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Masuk</span><strong id="auxBbmKpiQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Masuk Bulan Ini</span><strong id="auxBbmKpiMonthQty" class="kpi-value">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai</span><strong id="auxBbmKpiVal" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-emerald"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME BBM BAHAN PEMBANTU</span><span class="hub-badge">INCOMING</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Masuk</span><strong id="auxBbmKpiQty" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Masuk Bulan Ini</span><strong id="auxBbmKpiMonthQty" class="hub-stat-val">0</strong></div></div></div>
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>DOKUMEN &amp; NILAI BBM</span><span class="hub-badge">VALUASI</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Nilai</span><strong id="auxBbmKpiVal" class="hub-stat-val">Rp 0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Dokumen</span><strong id="auxBbmKpiCount" class="hub-stat-val">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>BBM Bahan Pembantu</h3><div class="toolbar-actions"><input type="text" id="auxBbmSearch" class="input-sm" placeholder="Cari BBM..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="aux|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxBbmTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadAuxBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="aux|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="aux|BBM" data-i18n="btn_add_bbm_aux">+ Tambah BBM Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Item</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="auxBbmBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-aux-bbk" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen</span><strong id="auxBbkKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Keluar</span><strong id="auxBbkKpiQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Keluar Bulan Ini</span><strong id="auxBbkKpiMonthQty" class="kpi-value">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai</span><strong id="auxBbkKpiVal" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-amber"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME BBK BAHAN PEMBANTU</span><span class="hub-badge">ISSUED</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Keluar</span><strong id="auxBbkKpiQty" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Keluar Bulan Ini</span><strong id="auxBbkKpiMonthQty" class="hub-stat-val">0</strong></div></div></div>
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>DOKUMEN &amp; NILAI BBK</span><span class="hub-badge">VALUASI</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Nilai</span><strong id="auxBbkKpiVal" class="hub-stat-val">Rp 0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Dokumen</span><strong id="auxBbkKpiCount" class="hub-stat-val">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>BBK Bahan Pembantu (Aditif Cling kg Sinkron Waste Theory)</h3><div class="toolbar-actions"><input type="text" id="auxBbkSearch" class="input-sm" placeholder="Cari BBK..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="aux|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxBbkTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadAuxBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="aux|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="aux|BBK" data-i18n="btn_add_bbk_aux">+ Tambah BBK Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="auxBbkBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-aux" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total SKU</span><strong id="auxKpiItems" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Saldo</span><strong id="auxKpiTotalQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Alert Stok Menipis</span><strong id="auxKpiLow" class="kpi-value text-danger">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Nilai Persediaan</span><strong id="auxKpiValue" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>SALDO &amp; NILAI BAHAN PEMBANTU</span><span class="hub-badge">LIVE STOCK</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Saldo</span><strong id="auxKpiTotalQty" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Nilai Persediaan</span><strong id="auxKpiValue" class="hub-stat-val">Rp 0</strong></div></div></div>
+            <div class="kpi-hub hub-crimson"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>STATUS SKU &amp; ALERT STOK</span><span class="hub-badge">MRP CONTROL</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total SKU</span><strong id="auxKpiItems" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Alert Stok Menipis</span><strong id="auxKpiLow" class="hub-stat-val text-danger">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>Saldo Aktual Bahan Pembantu</h3><div class="toolbar-actions"><input type="text" id="auxSearch" class="input-sm" placeholder="Cari bahan pembantu..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="aux" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadAuxTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadAuxTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="aux" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadAuxExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadAuxExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="aux" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="aux" data-i18n="btn_add_aux">+ Tambah Bahan Pembantu</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Supplier</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th class="num">Butuh JO</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicAuxBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-aux-carton" class="page">
-          <div class="kpi-grid cols-2">
-            <div class="kpi-card"><span class="kpi-label">Total Produk Karton Terdaftar</span><strong id="ctnKpiProducts" class="kpi-value">0</strong></div>
-            <div class="kpi-card featured"><span class="kpi-label">Total Variasi Label Barcode (1–6R)</span><strong id="ctnKpiLabels" class="kpi-value">0</strong></div>
+          <div class="kpi-hub-grid cols-1">
+            <div class="kpi-hub hub-indigo">
+              <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>MASTER KARTON &amp; STIKER BARCODE CODE128</span><span class="hub-badge">SINKRON SCANNER SJ FG</span></div>
+              <div class="hub-metrics cols-2">
+                <div class="hub-stat"><span class="hub-stat-lbl">Total Produk Karton Terdaftar</span><strong id="ctnKpiProducts" class="hub-stat-val">0</strong></div>
+                <div class="hub-stat"><span class="hub-stat-lbl">Total Variasi Label Barcode (1–6R)</span><strong id="ctnKpiLabels" class="hub-stat-val">0</strong></div>
+              </div>
+            </div>
           </div>
           <div class="card">
             <div class="card-header">
@@ -1557,14 +1578,12 @@
         </section>
 
         <!-- ===================================================================
-             PAGES: PPIC FINISH GOOD (SJ FG & FG STOCK)
+             PAGES: PPIC FINISH GOOD (SJ FG & FG STOCK — GROUPED HUB CARDS)
         ==================================================================== -->
         <section id="page-ppic-fg-sj" class="page">
-          <div class="kpi-grid cols-4">
-            <div class="kpi-card"><span class="kpi-label">Total Surat Jalan</span><strong id="fgSjKpiCount" class="kpi-value">0</strong></div>
-            <div class="kpi-card featured"><span class="kpi-label">Total Terkirim (Rolls)</span><strong id="fgSjKpiRolls" class="kpi-value">0 Rolls</strong></div>
-            <div class="kpi-card"><span class="kpi-label">Total Tonase Terkirim</span><strong id="fgSjKpiTon" class="kpi-value">0 Ton</strong></div>
-            <div class="kpi-card"><span class="kpi-label">Terkirim Hari Ini</span><strong id="fgSjKpiToday" class="kpi-value">0 Rolls</strong></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME PENGIRIMAN FINISH GOOD</span><span class="hub-badge">AKUMULASI SJ</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Terkirim (Rolls)</span><strong id="fgSjKpiRolls" class="hub-stat-val">0 Rolls</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Tonase Terkirim</span><strong id="fgSjKpiTon" class="hub-stat-val">0 Ton</strong></div></div></div>
+            <div class="kpi-hub hub-emerald"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>AKTIVITAS SURAT JALAN</span><span class="hub-badge">HARIAN &amp; TOTAL</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Terkirim Hari Ini</span><strong id="fgSjKpiToday" class="hub-stat-val">0 Rolls</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Dokumen SJ</span><strong id="fgSjKpiCount" class="hub-stat-val">0</strong></div></div></div>
           </div>
           <div class="card">
             <div class="card-header">
@@ -1584,12 +1603,9 @@
         </section>
 
         <section id="page-ppic-fg" class="page">
-          <div class="kpi-grid cols-5">
-            <div class="kpi-card featured"><span class="kpi-label">FG Ready (Rolls)</span><strong id="fgKpiRolls" class="kpi-value">0 Rolls</strong></div>
-            <div class="kpi-card"><span class="kpi-label">FG Ready (Ton)</span><strong id="fgKpiTon" class="kpi-value">0 Ton</strong></div>
-            <div class="kpi-card"><span class="kpi-label">Pending ACC / Variance</span><strong id="fgKpiPending" class="kpi-value text-warning">0 Logs</strong></div>
-            <div class="kpi-card"><span class="kpi-label">Total Terkirim (SJ)</span><strong id="fgKpiShipped" class="kpi-value text-info">0 Rolls</strong></div>
-            <div class="kpi-card"><span class="kpi-label">Total Batch SPK</span><strong id="fgKpiItems" class="kpi-value">0</strong></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>PERSEDIAAN READY FINISH GOOD</span><span class="hub-badge">SIAP KIRIM</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">FG Ready (Rolls)</span><strong id="fgKpiRolls" class="hub-stat-val">0 Rolls</strong></div><div class="hub-stat"><span class="hub-stat-lbl">FG Ready (Ton)</span><strong id="fgKpiTon" class="hub-stat-val">0 Ton</strong></div></div></div>
+            <div class="kpi-hub hub-indigo"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>STATUS VERIFIKASI ACC &amp; DISPATCH</span><span class="hub-badge">ALUR GUDANG FG</span></div><div class="hub-metrics cols-3"><div class="hub-stat"><span class="hub-stat-lbl">Pending ACC</span><strong id="fgKpiPending" class="hub-stat-val text-warning">0 Logs</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Terkirim (SJ)</span><strong id="fgKpiShipped" class="hub-stat-val text-info">0 Rolls</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Batch SPK</span><strong id="fgKpiItems" class="hub-stat-val">0</strong></div></div></div>
           </div>
 
           <div class="card">
@@ -1617,34 +1633,49 @@
         </section>
 
         <!-- ===================================================================
-             PAGES: PPIC TECHNICAL WAREHOUSE (GUTEK)
+             PAGES: PPIC TECHNICAL WAREHOUSE (GUTEK — GROUPED HUB CARDS)
         ==================================================================== -->
         <section id="page-ppic-tech-bbm" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen</span><strong id="techBbmKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Masuk</span><strong id="techBbmKpiQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Masuk Bulan Ini</span><strong id="techBbmKpiMonthQty" class="kpi-value">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai</span><strong id="techBbmKpiVal" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-emerald"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME BBM GUDANG TEKNIK</span><span class="hub-badge">INCOMING</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Masuk</span><strong id="techBbmKpiQty" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Masuk Bulan Ini</span><strong id="techBbmKpiMonthQty" class="hub-stat-val">0</strong></div></div></div>
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>DOKUMEN &amp; NILAI BBM GUTEK</span><span class="hub-badge">VALUASI</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Nilai</span><strong id="techBbmKpiVal" class="hub-stat-val">Rp 0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Dokumen</span><strong id="techBbmKpiCount" class="hub-stat-val">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>BBM Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techBbmSearch" class="input-sm" placeholder="Cari BBM..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="tech|BBM" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechBbmTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadTechBbmTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechBbmExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechBbmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="tech|BBM" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="tech|BBM" data-i18n="btn_add_bbm_tech">+ Tambah BBM Gutek</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBM</th><th>Kode</th><th>Nama Part</th><th>Supplier</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="techBbmBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-tech-bbk" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Dokumen</span><strong id="techBbkKpiCount" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Keluar</span><strong id="techBbkKpiQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Keluar Bulan Ini</span><strong id="techBbkKpiMonthQty" class="kpi-value">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Total Nilai</span><strong id="techBbkKpiVal" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-amber"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>VOLUME BBK GUDANG TEKNIK</span><span class="hub-badge">ISSUED</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Keluar</span><strong id="techBbkKpiQty" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Keluar Bulan Ini</span><strong id="techBbkKpiMonthQty" class="hub-stat-val">0</strong></div></div></div>
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>DOKUMEN &amp; NILAI BBK GUTEK</span><span class="hub-badge">VALUASI</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Nilai</span><strong id="techBbkKpiVal" class="hub-stat-val">Rp 0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Dokumen</span><strong id="techBbkKpiCount" class="hub-stat-val">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>BBK Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techBbkSearch" class="input-sm" placeholder="Cari BBK..." /><button type="button" class="btn-ghost btn-sm" data-dl-tx-txt="tech|BBK" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechBbkTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadTechBbkTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechBbkExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-tx="tech|BBK" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-tx="tech|BBK" data-i18n="btn_add_bbk_tech">+ Tambah BBK Gutek</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>SPK</th><th>Line</th><th>Kode</th><th>Nama Part</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="techBbkBody"></tbody></table></div></div>
         </section>
 
         <section id="page-ppic-tech" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total SKU Sparepart</span><strong id="techKpiItems" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Total Saldo</span><strong id="techKpiTotalQty" class="kpi-value">0</strong></div><div class="kpi-card"><span class="kpi-label">Alert Stok Menipis</span><strong id="techKpiLow" class="kpi-value text-danger">0</strong></div><div class="kpi-card featured"><span class="kpi-label">Nilai Gudang Teknik</span><strong id="techKpiValue" class="kpi-value">Rp 0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>SALDO &amp; NILAI GUDANG TEKNIK</span><span class="hub-badge">LIVE STOCK</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Saldo</span><strong id="techKpiTotalQty" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Nilai Gudang Teknik</span><strong id="techKpiValue" class="hub-stat-val">Rp 0</strong></div></div></div>
+            <div class="kpi-hub hub-crimson"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>STATUS SKU SPAREPART &amp; ALERT</span><span class="hub-badge">SAFETY STOCK</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total SKU Sparepart</span><strong id="techKpiItems" class="hub-stat-val">0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Alert Stok Menipis</span><strong id="techKpiLow" class="hub-stat-val text-danger">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>Saldo Aktual Gudang Teknik</h3><div class="toolbar-actions"><input type="text" id="techSearch" class="input-sm" placeholder="Cari sparepart..." /><button type="button" class="btn-ghost btn-sm" data-dl-txt-tpl="tech" data-i18n="btn_tpl_txt">Template .TXT</button><button type="button" class="btn-ghost btn-sm" data-trigger-upload="uploadTechTxt" data-i18n="btn_up_txt">Upload .TXT</button><input type="file" id="uploadTechTxt" accept=".txt,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-dl-tpl="tech" data-i18n="btn_tpl_xls">Template Excel</button><button type="button" class="btn-burgundy-ghost btn-sm" data-trigger-upload="uploadTechExcel" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadTechExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" class="btn-ghost btn-sm" data-export-inv="tech" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" class="btn-primary btn-sm" data-add-inv="tech" data-i18n="btn_add_tech">+ Tambah Sparepart</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th><th>Nama Part</th><th>Kategori</th><th>Mesin / Rak</th><th class="num">Awal</th><th class="num">BBM (+)</th><th class="num">BBK (−)</th><th class="num col-sim-highlight">Aktual</th><th>Unit</th><th class="num">Min</th><th class="num">Harga</th><th class="num">Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="ppicTechBody"></tbody></table></div></div>
         </section>
 
         <!-- ===================================================================
-             PAGES: MAINTENANCE DEPT & QC DEPT
+             PAGES: MAINTENANCE DEPT & QC DEPT (GROUPED HUB CARDS)
         ==================================================================== -->
         <section id="page-maint-bbk" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card featured"><span class="kpi-label">Biaya BBK Bulan Ini</span><strong id="maintKpiMonthCost" class="kpi-value">Rp 0</strong></div><div class="kpi-card"><span class="kpi-label">Biaya BBK Hari Ini</span><strong id="maintKpiTodayCost" class="kpi-value">Rp 0</strong></div><div class="kpi-card"><span class="kpi-label">Rata-rata Maint. Rp/kg</span><strong id="maintKpiRpKg" class="kpi-value">Rp 0 / kg</strong></div><div class="kpi-card"><span class="kpi-label">Total Transaksi BBK</span><strong id="maintKpiCount" class="kpi-value">0</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-burgundy"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>BIAYA MAINTENANCE BBK</span><span class="hub-badge">BULANAN &amp; HARIAN</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Biaya BBK Bulan Ini</span><strong id="maintKpiMonthCost" class="hub-stat-val">Rp 0</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Biaya BBK Hari Ini</span><strong id="maintKpiTodayCost" class="hub-stat-val">Rp 0</strong></div></div></div>
+            <div class="kpi-hub hub-indigo"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>RASIO BIAYA &amp; TRANSAKSI</span><span class="hub-badge">EFISIENSI BIAYA</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Rata-rata Maint. Rp/kg</span><strong id="maintKpiRpKg" class="hub-stat-val">Rp 0 / kg</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Transaksi BBK</span><strong id="maintKpiCount" class="hub-stat-val">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>1. Riwayat BBK Sparepart &amp; Wearpart</h3><div class="toolbar-actions"><input type="text" id="maintBbkSearch" class="input-sm" placeholder="Cari BBK / part..." /><select id="maintBbkLineFilter" class="select-compact"><option value="ALL">Semua Line</option><option value="Line 1">Line 1</option><option value="Line 2">Line 2</option><option value="Line 3">Line 3</option><option value="Line 4">Line 4</option><option value="Utility / General">Utility / General</option></select><button type="button" id="btnDlTplBbk" class="btn-ghost btn-sm" data-i18n="btn_template">Template</button><button type="button" id="btnUploadBbk" class="btn-burgundy-ghost btn-sm" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadMaintBbkExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" id="btnExportBbk" class="btn-ghost btn-sm" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" id="btnOpenAddBbk" class="btn-primary btn-sm" data-i18n="btn_add_bbk">+ Tambah BBK</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>No. BBK</th><th>Line</th><th>Kode</th><th>Nama Part</th><th>Kategori</th><th class="num">Qty</th><th>Unit</th><th class="num">Harga</th><th class="num">Total</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="maintBbkBody"></tbody><tfoot id="maintBbkFoot"></tfoot></table></div></div>
           <div class="card"><div class="card-header"><h3>2. Rekap Biaya Maintenance Bulanan</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Bulan</th><th class="num">BBK</th><th class="num">Sparepart</th><th class="num">Wearpart</th><th class="num">Oil/Consum</th><th class="num">Total Biaya</th><th class="num">Output (T)</th><th class="num col-sim-highlight">Rp / kg</th></tr></thead><tbody id="maintMonthlyBody"></tbody><tfoot id="maintMonthlyFoot"></tfoot></table></div></div>
         </section>
 
         <section id="page-maint-schedule" class="page">
-          <div class="kpi-grid cols-4"><div class="kpi-card"><span class="kpi-label">Total Maint. Downtime</span><strong id="maintKpiDtMin" class="kpi-value text-danger">0 min</strong></div><div class="kpi-card"><span class="kpi-label">Total Jadwal PM</span><strong id="maintKpiPmTotal" class="kpi-value">0</strong><small id="maintKpiPmSub">—</small></div><div class="kpi-card"><span class="kpi-label">PM Overdue</span><strong id="maintKpiPmOverdue" class="kpi-value text-danger">0</strong></div><div class="kpi-card featured"><span class="kpi-label">PM Compliance</span><strong id="maintKpiPmComp" class="kpi-value">0%</strong></div></div>
+          <div class="kpi-hub-grid cols-2">
+            <div class="kpi-hub hub-emerald"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>KEPATUHAN PREVENTIVE MAINTENANCE</span><span class="hub-badge">PM COMPLIANCE</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">PM Compliance</span><strong id="maintKpiPmComp" class="hub-stat-val">0%</strong></div><div class="hub-stat"><span class="hub-stat-lbl">Total Jadwal PM</span><strong id="maintKpiPmTotal" class="hub-stat-val">0</strong><small id="maintKpiPmSub">—</small></div></div></div>
+            <div class="kpi-hub hub-crimson"><div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>DOWNTIME MESIN &amp; PM OVERDUE</span><span class="hub-badge">RELIABILITY ALERT</span></div><div class="hub-metrics cols-2"><div class="hub-stat"><span class="hub-stat-lbl">Total Maint. Downtime</span><strong id="maintKpiDtMin" class="hub-stat-val text-danger">0 min</strong></div><div class="hub-stat"><span class="hub-stat-lbl">PM Overdue</span><strong id="maintKpiPmOverdue" class="hub-stat-val text-danger">0</strong></div></div></div>
+          </div>
           <div class="card"><div class="card-header"><h3>1. Jadwal Preventive Maintenance (PM)</h3><div class="toolbar-actions"><select id="maintPmStatusFilter" class="select-compact"><option value="ALL">Semua Status</option><option value="SCHEDULED">SCHEDULED</option><option value="OVERDUE">OVERDUE</option><option value="DONE">DONE</option></select><button type="button" id="btnDlTplPm" class="btn-ghost btn-sm" data-i18n="btn_template">Template</button><button type="button" id="btnUploadPm" class="btn-burgundy-ghost btn-sm" data-i18n="btn_upload_excel">Upload Excel</button><input type="file" id="uploadPmExcel" accept=".xlsx,.xls,.csv" style="display:none;" /><button type="button" id="btnExportPm" class="btn-ghost btn-sm" data-i18n="btn_dl_excel">Unduh Excel</button><button type="button" id="btnOpenAddPm" class="btn-primary btn-sm" data-i18n="btn_add_pm">+ Tambah Jadwal PM</button></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Line / Unit</th><th>Tugas PM</th><th>Tipe</th><th>Frekuensi</th><th>Terakhir</th><th>Jadwal Berikutnya</th><th>PIC</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="maintPmBody"></tbody></table></div></div>
           <div class="card"><div class="card-header"><h3>2. Riwayat Downtime Mesin (Sinkron Daily Report)</h3></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Tanggal</th><th>Line</th><th>Shift</th><th>SPK</th><th>Produk</th><th class="num">Maint DT</th><th class="num">Proc LT</th><th class="num">CO LT</th><th>Kendala</th></tr></thead><tbody id="maintDtBody"></tbody></table></div></div>
         </section>
@@ -1668,10 +1699,10 @@
   <datalist id="cartonProductSuggestions"></datalist>
 
   <!-- =========================================================================
-       MODALS
+       MODALS (1 - 20)
   ========================================================================== -->
 
-  <!-- 1. Operator Daily Report Modal (MOBILE-FIT + WAJIB DIISI! ITALIC + TOMBOL RM/BP & KATALOG FORMULA + REVIEW STEP) -->
+  <!-- 1. Operator Daily Report Modal -->
   <div id="reportModal" class="modal modal-mobile-fit">
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
@@ -1696,7 +1727,6 @@
           <div id="mrJoPriorityBanner" class="jo-priority-strip span-4" style="display:none;"></div>
         </div>
 
-        <!-- Quick Helper Buttons for Operator (Kebutuhan RM & BP + Katalog Formula SPK) -->
         <div class="op-helper-strip mb-12">
           <div class="op-helper-info">
             <strong>Bantuan Cepat Operator (Sesuai SPK Terpilih)</strong>
@@ -1723,14 +1753,8 @@
         <div class="form-section-title">2. KRU PRODUKSI SHIFT</div>
         <div class="form-grid cols-3">
           <div class="field"><label>Koordinator Shift (1 Orang) <em class="req-tag">wajib diisi!</em></label><input type="text" id="mrCoord" class="manual-input" placeholder="wajib diisi!" required /></div>
-          <div class="field">
-            <label>Operator (<span id="mrOpCount">0</span>) <em class="req-tag">wajib diisi!</em> <button type="button" id="btnAddMrOperator" class="btn-ghost btn-xs">+ Tambah</button></label>
-            <div id="mrOperatorList" class="crew-list"></div>
-          </div>
-          <div class="field">
-            <label>Helper (<span id="mrHelperCount">0</span>) <em class="req-tag">wajib diisi!</em> <button type="button" id="btnAddMrHelper" class="btn-ghost btn-xs">+ Tambah</button></label>
-            <div id="mrHelperList" class="crew-list"></div>
-          </div>
+          <div class="field"><label>Operator (<span id="mrOpCount">0</span>) <em class="req-tag">wajib diisi!</em> <button type="button" id="btnAddMrOperator" class="btn-ghost btn-xs">+ Tambah</button></label><div id="mrOperatorList" class="crew-list"></div></div>
+          <div class="field"><label>Helper (<span id="mrHelperCount">0</span>) <em class="req-tag">wajib diisi!</em> <button type="button" id="btnAddMrHelper" class="btn-ghost btn-xs">+ Tambah</button></label><div id="mrHelperList" class="crew-list"></div></div>
         </div>
 
         <div class="form-section-title">3. INPUT HASIL PRODUKSI, RUNTIME &amp; LOST TIME (WAJIB SAMA DENGAN DURASI JAM KERJA)</div>
@@ -1773,13 +1797,10 @@
     </div>
   </div>
 
-  <!-- 2. Customer Margin Modal (ADMIN ONLY) -->
+  <!-- 2. Customer Margin Modal -->
   <div id="customerMarginModal" class="modal">
     <div class="modal-dialog">
-      <div class="modal-header">
-        <h3 id="customerMarginModalTitle">Tambah Customer Margin</h3>
-        <button type="button" id="closeCustomerMarginModal" class="icon-btn">&times;</button>
-      </div>
+      <div class="modal-header"><h3 id="customerMarginModalTitle">Tambah Customer Margin</h3><button type="button" id="closeCustomerMarginModal" class="icon-btn">&times;</button></div>
       <form id="customerMarginForm" class="modal-body">
         <input type="hidden" id="cmEditId" />
         <div class="form-grid cols-2">
@@ -1789,10 +1810,7 @@
           <div class="field"><label>Target / Max Margin (%)</label><input type="number" id="cmMaxMarginInput" min="0" max="80" step="0.5" required /></div>
           <div class="field span-2"><label>Catatan Persetujuan Direktur</label><input type="text" id="cmNotesInput" placeholder="Kontrak tahunan / rate internal..." /></div>
         </div>
-        <div class="modal-footer">
-          <button type="button" id="cancelCustomerMarginModal" class="btn-ghost" data-i18n="cancel">Batal</button>
-          <button type="submit" id="saveCustomerMarginBtn" class="btn-primary" data-i18n="btn_save">Simpan</button>
-        </div>
+        <div class="modal-footer"><button type="button" id="cancelCustomerMarginModal" class="btn-ghost" data-i18n="cancel">Batal</button><button type="submit" id="saveCustomerMarginBtn" class="btn-primary" data-i18n="btn_save">Simpan</button></div>
       </form>
     </div>
   </div>
@@ -1800,10 +1818,7 @@
   <!-- 3. PPIC Customer Address Modal -->
   <div id="custAddrModal" class="modal">
     <div class="modal-dialog">
-      <div class="modal-header">
-        <h3 id="custAddrModalTitle">Tambah Alamat Customer (PPIC)</h3>
-        <button type="button" id="closeCustAddrModal" class="icon-btn">&times;</button>
-      </div>
+      <div class="modal-header"><h3 id="custAddrModalTitle">Tambah Alamat Customer (PPIC)</h3><button type="button" id="closeCustAddrModal" class="icon-btn">&times;</button></div>
       <form id="custAddrForm" class="modal-body">
         <input type="hidden" id="caEditId" />
         <div class="form-grid cols-2">
@@ -1813,10 +1828,7 @@
           <div class="field"><label>PIC / No. Telepon (Opsional)</label><input type="text" id="caPicInput" placeholder="Bpk. ... / 0812..." /></div>
           <div class="field"><label>Catatan Pengiriman (Opsional)</label><input type="text" id="caNotesInput" placeholder="Jam buka dock / syarat truk..." /></div>
         </div>
-        <div class="modal-footer">
-          <button type="button" id="cancelCustAddrModal" class="btn-ghost" data-i18n="cancel">Batal</button>
-          <button type="submit" id="saveCustAddrBtn" class="btn-primary" data-i18n="btn_save">Simpan</button>
-        </div>
+        <div class="modal-footer"><button type="button" id="cancelCustAddrModal" class="btn-ghost" data-i18n="cancel">Batal</button><button type="submit" id="saveCustAddrBtn" class="btn-primary" data-i18n="btn_save">Simpan</button></div>
       </form>
     </div>
   </div>
@@ -1995,7 +2007,7 @@
     </div>
   </div>
 
-  <!-- 10. Surat Jalan FG Modal (MOBILE-FIT + WAJIB DIISI! ITALIC + AUTO-SCAN + ALAMAT PPIC) -->
+  <!-- 10. Surat Jalan FG Modal -->
   <div id="fgSjModal" class="modal modal-mobile-fit">
     <div class="modal-dialog modal-lg">
       <div class="modal-header"><h3 id="fgSjModalTitle">Buat Surat Jalan FG (Auto-Scan &amp; Print NCR 3 Lapis)</h3><button type="button" id="closeFgSjModal" class="icon-btn">&times;</button></div>
@@ -2166,7 +2178,7 @@
     </div>
   </div>
 
-  <!-- 18. NEW: Review & Konfirmasi Laporan Harian (SEBELUM FINAL SUBMIT + KIRIM WA) -->
+  <!-- 18. Review & Konfirmasi Laporan Harian (GROUPED HUB CARDS: AVAILABILITY, PERFORMANCE, EFISIENSI) -->
   <div id="reportReviewModal" class="modal modal-mobile-fit modal-top-layer">
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
@@ -2176,29 +2188,25 @@
       <div class="modal-body">
         <div class="banner-strip mb-12">
           <span class="pill pill-warning">BELUM TERSIMPAN</span>
-          <strong>Pastikan seluruh angka, jam kerja, target, efisiensi, performance &amp; kWh sudah benar sebelum klik Submit.</strong>
+          <strong>Pastikan angka Target, Availability, Performance, Efisiensi &amp; kWh sudah benar sebelum klik Submit.</strong>
         </div>
 
-        <div class="kpi-grid cols-4 mb-16" id="reviewKpiGrid">
-          <div class="kpi-card">
-            <span class="kpi-label">Target Lama Kerja</span>
-            <strong id="revTargetRolls" class="kpi-value">0 Roll</strong>
-            <small id="revTargetKgSub">0 kg (0 jam)</small>
+        <div class="kpi-hub-grid cols-2 mb-16" id="reviewKpiGrid">
+          <div class="kpi-hub hub-burgundy">
+            <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>HASIL AKTUAL vs TARGET JAM KERJA</span><span class="hub-badge">OUTPUT SHIFT</span></div>
+            <div class="hub-metrics cols-2">
+              <div class="hub-stat"><span class="hub-stat-lbl">Hasil Aktual</span><strong id="revActualRolls" class="hub-stat-val">0 Roll</strong><small id="revActualKgSub">0 kg nett</small></div>
+              <div class="hub-stat"><span class="hub-stat-lbl">Target Lama Kerja</span><strong id="revTargetRolls" class="hub-stat-val">0 Roll</strong><small id="revTargetKgSub">0 kg (0 jam)</small></div>
+            </div>
           </div>
-          <div class="kpi-card featured">
-            <span class="kpi-label">Hasil Aktual</span>
-            <strong id="revActualRolls" class="kpi-value">0 Roll</strong>
-            <small id="revActualKgSub">0 kg nett</small>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Efisiensi Mesin</span>
-            <strong id="revEffPct" class="kpi-value">0%</strong>
-            <small>Aktual ÷ Target Jam Kerja</small>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Performance (Run)</span>
-            <strong id="revPerfPct" class="kpi-value">0%</strong>
-            <small>Aktual ÷ Target Runtime</small>
+
+          <div class="kpi-hub hub-emerald">
+            <div class="hub-head"><span class="hub-tag"><span class="hub-dot"></span>AVAILABILITY, PERFORMANCE &amp; EFISIENSI</span><span class="hub-badge">KPI MESIN</span></div>
+            <div class="hub-metrics cols-3">
+              <div class="hub-stat"><span class="hub-stat-lbl">Availability</span><strong id="revAvailPct" class="hub-stat-val">0%</strong><small id="revAvailSub">DT: 0 mnt</small></div>
+              <div class="hub-stat"><span class="hub-stat-lbl">Performance</span><strong id="revPerfPct" class="hub-stat-val">0%</strong><small>vs Runtime</small></div>
+              <div class="hub-stat"><span class="hub-stat-lbl">Efisiensi</span><strong id="revEffPct" class="hub-stat-val">0%</strong><small>vs Jam Kerja</small></div>
+            </div>
           </div>
         </div>
 
@@ -2216,92 +2224,50 @@
     </div>
   </div>
 
-  <!-- 19. NEW: Operator Kebutuhan RM & Bahan Pembantu (SINKRON SISA ROLL SPK & SISA SHIFT SEBELUMNYA) -->
+  <!-- 19. Operator Kebutuhan RM & Bahan Pembantu -->
   <div id="opMaterialNeedModal" class="modal modal-mobile-fit modal-top-layer">
     <div class="modal-dialog modal-lg">
-      <div class="modal-header">
-        <h3 id="opMatModalTitle">Kebutuhan RM &amp; Bahan Pembantu (SPK Aktif)</h3>
-        <button type="button" id="closeOpMatModal" class="icon-btn">&times;</button>
-      </div>
+      <div class="modal-header"><h3 id="opMatModalTitle">Kebutuhan RM &amp; Bahan Pembantu (SPK Aktif)</h3><button type="button" id="closeOpMatModal" class="icon-btn">&times;</button></div>
       <div class="modal-body">
         <div id="opMatSpkBanner" class="sj-summary-box mb-12"></div>
-
         <div class="form-grid cols-4 mb-16">
           <div class="field"><label>Sisa Kekurangan SPK (Roll)</label><input type="number" id="opMatRemRolls" min="1" step="1" class="manual-input" /></div>
           <div class="field"><label>Waste Allowance (%)</label><input type="number" id="opMatWastePct" value="2.0" min="0" max="25" step="0.1" class="manual-input" /></div>
           <div class="field"><label>Sisa Resin di Mesin / Hopper (kg)</label><input type="number" id="opMatCarryResin" value="0" min="0" step="0.5" class="manual-input" /></div>
           <div class="field"><label>Sisa Core di Area Mesin (pcs)</label><input type="number" id="opMatCarryCore" value="0" min="0" step="1" class="manual-input" /></div>
         </div>
-
         <div id="opMatPrevShiftInfo" class="spec-strip mb-12"></div>
-
         <div class="form-section-title">1. RINCIAN KEBUTUHAN RAW MATERIAL (PER LAYER A, B, C &amp; TAMBAHAN BON)</div>
         <div class="table-wrap mb-16">
           <table class="data-table">
-            <thead>
-              <tr>
-                <th>Raw Material / Aditif</th>
-                <th class="num">Komposisi %</th>
-                <th class="num">Layer A (kg)</th>
-                <th class="num">Layer B (kg)</th>
-                <th class="num">Layer C (kg)</th>
-                <th class="num">Butuh Total (kg)</th>
-                <th class="num">Sisa Shift Lalu</th>
-                <th class="num col-sim-highlight">Wajib Bon Lagi (kg)</th>
-                <th class="num">Sak (25kg)</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Raw Material / Aditif</th><th class="num">Komposisi %</th><th class="num">Layer A (kg)</th><th class="num">Layer B (kg)</th><th class="num">Layer C (kg)</th><th class="num">Butuh Total (kg)</th><th class="num">Sisa Shift Lalu</th><th class="num col-sim-highlight">Wajib Bon Lagi (kg)</th><th class="num">Sak (25kg)</th></tr></thead>
             <tbody id="opMatRmBody"></tbody>
             <tfoot id="opMatRmFoot"></tfoot>
           </table>
         </div>
-
         <div class="form-section-title">2. RINCIAN KEBUTUHAN BAHAN PEMBANTU (CORE &amp; KARTON)</div>
         <div class="table-wrap mb-12">
           <table class="data-table">
-            <thead>
-              <tr>
-                <th>Bahan Pembantu</th>
-                <th>Acuan</th>
-                <th class="num">Butuh Sisa SPK</th>
-                <th class="num">Sisa Shift Lalu</th>
-                <th class="num col-sim-highlight">Wajib Bon Lagi</th>
-                <th class="num">Stok Gudang</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Bahan Pembantu</th><th>Acuan</th><th class="num">Butuh Sisa SPK</th><th class="num">Sisa Shift Lalu</th><th class="num col-sim-highlight">Wajib Bon Lagi</th><th class="num">Stok Gudang</th><th>Status</th></tr></thead>
             <tbody id="opMatBpBody"></tbody>
           </table>
         </div>
-
-        <div class="modal-footer">
-          <button type="button" id="btnOpMatCopyWa" class="btn-success-ghost">Salin Teks Bon WA</button>
-          <div class="spacer"></div>
-          <button type="button" id="closeOpMatModalBtn" class="btn-primary">Tutup</button>
-        </div>
+        <div class="modal-footer"><button type="button" id="btnOpMatCopyWa" class="btn-success-ghost">Salin Teks Bon WA</button><div class="spacer"></div><button type="button" id="closeOpMatModalBtn" class="btn-primary">Tutup</button></div>
       </div>
     </div>
   </div>
 
-  <!-- 20. NEW: Katalog Formula & Kalkulator Kebutuhan per Layer/Screw (DARI KATALOG FORMULA & LAPORAN HARIAN) -->
+  <!-- 20. Katalog Formula & Kalkulator Kebutuhan per Layer/Screw -->
   <div id="formulaCalcModal" class="modal modal-mobile-fit modal-top-layer">
     <div class="modal-dialog modal-lg">
-      <div class="modal-header">
-        <h3 id="fcModalTitle">Katalog Formula &amp; Kebutuhan Material per Layer (Screw A / B / C)</h3>
-        <button type="button" id="closeFormulaCalcModal" class="icon-btn">&times;</button>
-      </div>
+      <div class="modal-header"><h3 id="fcModalTitle">Katalog Formula &amp; Kebutuhan Material per Layer (Screw A / B / C)</h3><button type="button" id="closeFormulaCalcModal" class="icon-btn">&times;</button></div>
       <div class="modal-body">
         <div id="fcHeaderStrip" class="sj-summary-box mb-12"></div>
-
         <div class="toolbar-actions mb-12">
-          <div class="pill-tabs">
-            <button type="button" id="btnFcModeRolls" class="pill-tab active">Set Jumlah Roll</button>
-            <button type="button" id="btnFcModeKg" class="pill-tab">Set Batch (kg)</button>
-          </div>
+          <div class="pill-tabs"><button type="button" id="btnFcModeRolls" class="pill-tab active">Set Jumlah Roll</button><button type="button" id="btnFcModeKg" class="pill-tab">Set Batch (kg)</button></div>
           <div class="spacer"></div>
           <span class="pill pill-burgundy" id="fcDensityPill">Density: 0,918 g/cm³</span>
         </div>
-
         <div class="form-grid cols-4 mb-16">
           <div class="field" id="fcRollsWrap"><label>Total Order (Rolls)</label><input type="number" id="fcOrderRolls" value="600" min="1" step="1" class="manual-input" /></div>
           <div class="field" id="fcKgWrap" style="display:none;"><label>Total Batch Nett (kg)</label><input type="number" id="fcBatchKg" value="1000" min="10" step="50" class="manual-input" /></div>
@@ -2309,38 +2275,20 @@
           <div class="field"><label>Panjang (m) / Nett Roll (kg)</label><div class="split-2"><input type="number" id="fcLength" value="300" min="50" step="10" /><input type="text" id="fcNettRollPreview" class="locked-cell" readonly /></div></div>
           <div class="field"><label>Waste Allowance (%)</label><input type="number" id="fcWastePct" value="2.0" min="0" max="25" step="0.1" class="manual-input" /></div>
         </div>
-
         <div class="form-section-title">KOMPOSISI % &amp; KEBUTUHAN KG PER SCREW / LAYER (EXTRUDER A, B, C)</div>
         <div class="table-wrap mb-16">
           <table class="data-table">
-            <thead>
-              <tr>
-                <th>Material / Aditif</th>
-                <th class="num">Layer A (% | kg)</th>
-                <th class="num">Layer B (% | kg)</th>
-                <th class="num">Layer C (% | kg)</th>
-                <th class="num">Total %</th>
-                <th class="num">Nett (kg)</th>
-                <th class="num col-sim-highlight">Total Bon + Waste (kg)</th>
-                <th class="num">Sak (25kg)</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Material / Aditif</th><th class="num">Layer A (% | kg)</th><th class="num">Layer B (% | kg)</th><th class="num">Layer C (% | kg)</th><th class="num">Total %</th><th class="num">Nett (kg)</th><th class="num col-sim-highlight">Total Bon + Waste (kg)</th><th class="num">Sak (25kg)</th></tr></thead>
             <tbody id="fcLayerTableBody"></tbody>
             <tfoot id="fcLayerTableFoot"></tfoot>
           </table>
         </div>
-
         <div class="spec-strip mb-12" id="fcSupportSummary"></div>
-
-        <div class="modal-footer">
-          <button type="button" id="btnFcCopyWa" class="btn-success-ghost">Salin Rincian Bon WA</button>
-          <div class="spacer"></div>
-          <button type="button" id="closeFormulaCalcModalBtn" class="btn-primary">Tutup</button>
-        </div>
+        <div class="modal-footer"><button type="button" id="btnFcCopyWa" class="btn-success-ghost">Salin Rincian Bon WA</button><div class="spacer"></div><button type="button" id="closeFormulaCalcModalBtn" class="btn-primary">Tutup</button></div>
       </div>
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
