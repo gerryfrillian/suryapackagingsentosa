@@ -1712,3 +1712,243 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
     max-width: none !important;
   }
 }
+/* ============================================================================
+   INTERACTIVE KPI HUB CARDS (GROUPED METRIC SEGMENTS — ALL MENUS)
+============================================================================ */
+.kpi-hub-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.kpi-hub-grid.cols-1 { grid-template-columns: 1fr; }
+.kpi-hub-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpi-hub-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.kpi-hub {
+  --hub-accent: var(--burgundy-700);
+  --hub-accent-2: var(--burgundy-900);
+  --hub-soft: #fdf3f6;
+  --hub-border: #e6c6d0;
+  --hub-glow: rgba(122, 23, 53, 0.14);
+  --hub-tag-bg: rgba(122, 23, 53, 0.1);
+
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, #ffffff 0%, var(--hub-soft) 100%);
+  border: 1.5px solid var(--hub-border);
+  border-top: 4px solid var(--hub-accent);
+  border-radius: var(--radius-md);
+  padding: 15px 17px 16px;
+  box-shadow: 0 6px 20px rgba(30, 5, 13, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.kpi-hub::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--hub-glow) 0%, transparent 72%);
+  pointer-events: none;
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+.kpi-hub:hover {
+  transform: translateY(-3px);
+  border-color: var(--hub-accent);
+  box-shadow: 0 14px 30px var(--hub-glow);
+}
+.kpi-hub:hover::after {
+  transform: scale(1.25);
+}
+
+/* Color Themes per Segment */
+.kpi-hub.hub-burgundy {
+  --hub-accent: #7a1735;
+  --hub-accent-2: #3a0918;
+  --hub-soft: #fcf2f5;
+  --hub-border: #e5c2cd;
+  --hub-glow: rgba(122, 23, 53, 0.17);
+  --hub-tag-bg: #f8e3ea;
+}
+.kpi-hub.hub-emerald {
+  --hub-accent: #0d7a6f;
+  --hub-accent-2: #064e47;
+  --hub-soft: #f0fbf9;
+  --hub-border: #b3e5de;
+  --hub-glow: rgba(13, 122, 111, 0.15);
+  --hub-tag-bg: #def7f3;
+}
+.kpi-hub.hub-amber {
+  --hub-accent: #b45309;
+  --hub-accent-2: #78350f;
+  --hub-soft: #fffbf0;
+  --hub-border: #f3d59b;
+  --hub-glow: rgba(180, 83, 9, 0.15);
+  --hub-tag-bg: #fef0c7;
+}
+.kpi-hub.hub-indigo {
+  --hub-accent: #1d4ed8;
+  --hub-accent-2: #1e3a8a;
+  --hub-soft: #f2f6ff;
+  --hub-border: #bfd4fc;
+  --hub-glow: rgba(29, 78, 216, 0.15);
+  --hub-tag-bg: #e0ebff;
+}
+.kpi-hub.hub-crimson {
+  --hub-accent: #be123c;
+  --hub-accent-2: #881337;
+  --hub-soft: #fff3f5;
+  --hub-border: #f6bec9;
+  --hub-glow: rgba(190, 18, 60, 0.16);
+  --hub-tag-bg: #ffe2e8;
+}
+
+/* Hub Header */
+.hub-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed var(--hub-border);
+}
+.hub-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+  color: var(--hub-accent-2);
+}
+.hub-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hub-accent);
+  box-shadow: 0 0 0 3px var(--hub-tag-bg);
+  flex-shrink: 0;
+}
+.hub-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--hub-tag-bg);
+  color: var(--hub-accent-2);
+  border: 1px solid var(--hub-border);
+}
+.hub-badges-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Optional Highlighted Primary Metric Block inside Hub */
+.hub-primary {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(135deg, var(--hub-accent-2) 0%, var(--hub-accent) 100%);
+  color: #ffffff;
+  border-radius: 11px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 6px 16px var(--hub-glow);
+}
+.hub-sublabel {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.hub-main-val {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+}
+.hub-primary small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.84);
+  margin-top: 2px;
+}
+
+/* Nested Interactive Stat Tiles inside Hub */
+.hub-metrics {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 1;
+}
+.hub-metrics.cols-1 { grid-template-columns: 1fr; }
+.hub-metrics.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hub-metrics.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.hub-stat {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--hub-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.hub-stat:hover {
+  background: #ffffff;
+  border-color: var(--hub-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--hub-glow);
+}
+.hub-stat-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--text-muted);
+}
+.hub-stat-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--hub-accent-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.22;
+  letter-spacing: -0.2px;
+}
+.hub-stat small {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+@media (max-width: 1180px) {
+  .kpi-hub-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .kpi-hub-grid.cols-2,
+  .kpi-hub-grid.cols-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .hub-metrics.cols-3 { grid-template-columns: 1fr; }
+  .hub-main-val { font-size: 19px; }
+  .hub-stat-val { font-size: 16px; }
+}
