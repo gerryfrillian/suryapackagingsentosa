@@ -4788,7 +4788,7 @@ function computeMarketingCalc() {
     sellMaxInclKg: sellMaxExclKg * (1 + vatRate / 100)
   };
 }
-v/* ============================================================================
+/* ============================================================================
    app.js (v10 FULL) — BAGIAN 3 / 5
    - EXECUTIVE PRODUCTION TARGET (1 VERSI TARGET KPI PER LINE)
    - EMPIRICAL ELECTRICITY COST MACHINE
