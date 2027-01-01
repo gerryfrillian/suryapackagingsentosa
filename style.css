@@ -530,34 +530,35 @@ body.operator-direct-mode .main-content { margin-left: 0 !important; }
 }
 
 /* ============================================================================
-   HOME STAGE — COMPACT TECH HERO + UNROLLING STRETCH FILM + MARQUEE
+   HOME STAGE — 3/4 VIEWPORT TECH HERO + PROPORTIONAL STRETCH FILM + DARK MARQUEE
 ============================================================================ */
 .home-stage {
   position: relative;
   overflow: hidden;
-  min-height: 295px;
+  min-height: clamp(460px, 68vh, 660px);
   background:
-    radial-gradient(circle at 86% 24%, rgba(244, 63, 94, 0.26) 0%, transparent 46%),
+    radial-gradient(circle at 84% 28%, rgba(244, 63, 94, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 14% 85%, rgba(158, 34, 71, 0.24) 0%, transparent 46%),
     linear-gradient(130deg, #1b040c 0%, #3e0a1a 48%, #7a1735 100%);
   color: #ffffff;
   border-radius: var(--radius-lg);
-  padding: 30px 36px;
+  padding: 46px 52px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 18px 40px rgba(30, 5, 13, 0.2);
+  box-shadow: 0 20px 44px rgba(30, 5, 13, 0.22);
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1.12fr 1fr;
   align-items: center;
-  gap: 28px;
+  gap: 40px;
 }
 .home-stage::before {
   content: "";
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(circle at 75% 40%, #000 0%, transparent 80%);
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle at 75% 42%, #000 0%, transparent 82%);
   pointer-events: none;
 }
 
@@ -566,45 +567,50 @@ body.operator-direct-mode .main-content { margin-left: 0 !important; }
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
 }
-.home-brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.home-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
 .home-logo {
-  width: 52px;
-  height: 52px;
+  width: 68px;
+  height: 68px;
   object-fit: contain;
   background: #ffffff;
-  border-radius: 13px;
-  padding: 5px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
 }
 .hero-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.95px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  padding: 5px 14px;
+  letter-spacing: 1.05px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 7px 16px;
   border-radius: 999px;
   backdrop-filter: blur(6px);
 }
 .home-stage h1 {
-  font-size: 29px;
+  font-size: clamp(32px, 3.2vw, 44px);
   font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.4px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  line-height: 1.18;
+  letter-spacing: -0.5px;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.24);
 }
 .home-tagline {
-  font-size: 14px;
-  color: #f4dbe3;
-  max-width: 540px;
-  line-height: 1.58;
+  font-size: clamp(15px, 1.3vw, 17.5px);
+  color: #f5dde5;
+  max-width: 600px;
+  line-height: 1.65;
 }
 
-/* Unrolling Stretch Film Animation */
+/* Unrolling Stretch Film Animation (Scaled to 3/4 Hero) */
 .home-film-visual {
   position: relative;
   z-index: 2;
@@ -612,12 +618,16 @@ body.operator-direct-mode .main-content { margin-left: 0 !important; }
   align-items: center;
   justify-content: center;
 }
-.stretch-unroll-stage { width: 100%; max-width: 450px; padding: 4px; }
+.stretch-unroll-stage {
+  width: 100%;
+  max-width: 560px;
+  padding: 6px;
+}
 .stretch-unroll-svg {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 16px 26px rgba(16, 2, 7, 0.34));
+  filter: drop-shadow(0 20px 32px rgba(16, 2, 7, 0.38));
 }
 
 @keyframes stretchWaveFlow {
@@ -636,7 +646,7 @@ body.operator-direct-mode .main-content { margin-left: 0 !important; }
 }
 @keyframes rollShineShift {
   0%, 100% { transform: translateX(0); opacity: 0.44; }
-  50% { transform: translateX(8px); opacity: 0.7; }
+  50% { transform: translateX(8px); opacity: 0.72; }
 }
 
 .unroll-sheet-group { transform-origin: 126px 114px; animation: unrollBreath 4.2s ease-in-out infinite; }
@@ -646,33 +656,41 @@ body.operator-direct-mode .main-content { margin-left: 0 !important; }
 .stretch-gloss-bar { animation: glossSweepMove 3.1s ease-in-out infinite; }
 .roll-shine-v { animation: rollShineShift 3.5s ease-in-out infinite; }
 
-/* Marquee Running Text Bar */
+/* Marquee Running Text Bar — High-Contrast Deep Burgundy Ribbon */
 .home-marquee-bar {
   overflow: hidden;
-  background: linear-gradient(90deg, #ffffff 0%, var(--burgundy-50) 50%, #ffffff 100%);
-  border: 1px solid var(--burgundy-200);
-  border-left: 4px solid var(--burgundy-600);
+  background: linear-gradient(90deg, #240610 0%, #520f24 50%, #240610 100%);
+  border: 1px solid rgba(244, 63, 94, 0.36);
+  border-left: 5px solid var(--accent-rose);
+  border-right: 5px solid var(--accent-rose);
   border-radius: 12px;
-  padding: 11px 0;
-  box-shadow: var(--shadow-sm);
+  padding: 13px 0;
+  box-shadow: 0 10px 24px rgba(36, 6, 16, 0.18);
 }
 .home-marquee-track {
   display: inline-flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   white-space: nowrap;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: 0.95px;
-  color: var(--burgundy-900);
+  letter-spacing: 1.1px;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   animation: spsMarquee 32s linear infinite;
 }
 .home-marquee-bar:hover .home-marquee-track { animation-play-state: paused; }
-.mq-sep { color: var(--accent-rose); font-weight: 800; }
+.mq-sep {
+  color: #fb7185;
+  font-size: 14px;
+  font-weight: 800;
+  text-shadow: 0 0 8px rgba(251, 113, 133, 0.65);
+}
 @keyframes spsMarquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
+
 
 /* ============================================================================
    CARDS, KPI TILES & INTERACTIVE HIGHLIGHTS (TECH-BURGUNDY)
