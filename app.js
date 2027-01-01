@@ -1900,6 +1900,7 @@ function calcDynamicTargetForLog(r) {
   const scheduledHr = scheduledMin / 60;
   const runtimeMin = Math.max(0, Number(r.runtime) || 0);
   const runtimeHr = runtimeMin / 60;
+  const maintDtMin = Math.max(0, Number(r.maintDt) || 0);
 
   const netPerRoll = Math.max(0.01, (Number(r.gross) || 0) - (Number(r.core) || 0)) || Math.max(0.05, (thickness * (Number(r.width) || 500) * (Number(r.length) || 300) * density) / 1000000);
   const targetRollsPerHr = targetKgHr / netPerRoll;
@@ -1912,22 +1913,25 @@ function calcDynamicTargetForLog(r) {
   const actualRolls = Math.max(0, Number(r.qty) || 0);
   const actualNettKg = actualRolls * netPerRoll;
 
-  // Efisiensi = Hasil Aktual / Target Lama Pengerjaan (Jam Kerja)
+  // Availability = (Jam Pengerjaan Full − Downtime Kerusakan Mesin) ÷ Jam Pengerjaan Full
+  const availabilityPct = scheduledMin > 0 ? Math.max(0, (scheduledMin - maintDtMin) / scheduledMin) : 0;
+  // Efisiensi = Hasil Aktual ÷ Target Lama Pengerjaan (Jam Kerja Full)
   const efficiencyPct = scheduledTargetRolls > 0 ? actualRolls / scheduledTargetRolls : 0;
-  // Performance = Hasil Aktual / (Target kg/jam × Runtime) — tidak menghitung LT & DT
+  // Performance = Hasil Aktual ÷ (Target kg/jam × Runtime) — tidak menghitung LT & DT
   const performancePct = runtimeTargetKg > 0 ? actualNettKg / runtimeTargetKg : 0;
 
   return {
     cap100KgHr, targetKgHr, targetRollsPerHr, targetShiftKg, netPerRoll,
-    scheduledMin, scheduledHr, runtimeMin, runtimeHr,
+    scheduledMin, scheduledHr, runtimeMin, runtimeHr, maintDtMin,
     scheduledTargetKg, scheduledTargetRolls,
     runtimeTargetKg, runtimeTargetRolls,
-    propTargetKg: scheduledTargetKg, // Efisiensi menggunakan target lama pengerjaan
+    propTargetKg: scheduledTargetKg,
     actualRolls, actualNettKg,
-    efficiencyPct, performancePct,
+    availabilityPct, efficiencyPct, performancePct,
     targetSpd, targetPct
   };
 }
+
 
 function calcOrderRollSpecs(specMode, micron, widthMm, lengthM, grossKgIn, coreKgIn, density = 0.918) {
   const m = Math.max(8, Number(micron) || 17);
@@ -4181,12 +4185,11 @@ function getAllCatalogCalculations() {
       return { ...item, category: item.category || inferCategoryFromName(item.name), calc };
     });
 }
-
 function computeProductionMetrics(from, to, lineFilter) {
   const allRows = state.dailyReports;
   const empStats = getEmpiricalPowerStats(null);
   const filtered = allRows.filter((r) => (!from || r.date >= from) && (!to || r.date <= to) && (lineFilter === "ALL" || r.line === lineFilter));
-  let totQty = 0, totNett = 0, totTarget = 0, totRuntimeTarget = 0, totRun = 0, totWaste = 0, totWasteSupport = 0, totKwh = 0, totManHours = 0;
+  let totQty = 0, totNett = 0, totTarget = 0, totRuntimeTarget = 0, totRun = 0, totScheduledMin = 0, totWaste = 0, totWasteSupport = 0, totKwh = 0, totManHours = 0;
   let ltProc = 0, ltCo = 0, dtMaint = 0, dtOther = 0, allLtProc = 0, allLtCo = 0, allDtMaint = 0, allDtOther = 0, allNett = 0;
 
   allRows.forEach((r) => {
@@ -4205,7 +4208,7 @@ function computeProductionMetrics(from, to, lineFilter) {
     const kwh = getLogPowerKwh(r, empStats).effectiveKwh, mh = calcLogManHours(r);
 
     totQty += r.qty; totNett += nett; totTarget += dynTarget; totRuntimeTarget += dyn.runtimeTargetKg;
-    totRun += runtime; totWaste += r.waste; totWasteSupport += r.wasteSupport; totKwh += kwh; totManHours += mh;
+    totRun += runtime; totScheduledMin += dyn.scheduledMin; totWaste += r.waste; totWasteSupport += r.wasteSupport; totKwh += kwh; totManHours += mh;
     ltProc += r.procLt; ltCo += r.coLt; dtMaint += r.maintDt; dtOther += r.ordDt + r.mpDt + r.extDt;
     if (r.product) {
       if (!prodMap[r.product]) prodMap[r.product] = { qty: 0, nett: 0, runtime: 0, target: 0, waste: 0, wasteSupport: 0, kwh: 0, manHours: 0 };
@@ -4228,21 +4231,20 @@ function computeProductionMetrics(from, to, lineFilter) {
     });
   });
 
-  const totalDt = dtMaint + dtOther, totalScheduled = totRun + ltProc + ltCo + totalDt;
+  const totalDt = dtMaint + dtOther, totalScheduled = Math.max(totScheduledMin, totRun + ltProc + ltCo + totalDt);
+  const availability = totalScheduled > 0 ? Math.max(0, (totalScheduled - dtMaint) / totalScheduled) : 0;
   const eff = totTarget > 0 ? totNett / totTarget : 0;
   const perf = totRuntimeTarget > 0 ? totNett / totRuntimeTarget : 0;
   const wastePct = (totNett + totWaste) > 0 ? totWaste / (totNett + totWaste) : 0;
   const wasteSupPct = (totQty + totWasteSupport) > 0 ? totWasteSupport / (totQty + totWasteSupport) : 0;
-  const availability = totalScheduled > 0 ? totRun / totalScheduled : 0;
-  const quality = Math.max(0, 1 - wastePct);
-  const oee = availability * Math.min(1.2, perf) * quality;
   const kwhPerTon = totNett > 0 ? totKwh / (totNett / 1000) : 0, manHourPerKg = totNett > 0 ? totManHours / totNett : 0, kgPerManHour = totManHours > 0 ? totNett / totManHours : 0;
 
   const shiftRows = Object.values(shiftMap).map((s) => ({ shift: s.shift, label: `Shift ${s.shift}`, coord: Array.from(s.coords).join(", ") || "—", logs: s.logs, nett: s.nett, target: s.target, eff: s.target > 0 ? s.nett / s.target : 0, wastePct: (s.nett + s.waste) > 0 ? s.waste / (s.nett + s.waste) : 0, manHourPerKg: s.nett > 0 ? s.manHours / s.nett : 0 })).filter((s) => s.logs > 0);
   const opRows = Object.values(opMap).map((o) => ({ name: o.name, shifts: o.shiftKeys.size, nett: o.nett, avgPerShift: o.shiftKeys.size > 0 ? o.nett / o.shiftKeys.size : 0, eff: o.target > 0 ? o.nett / o.target : 0, wastePct: (o.nett + o.waste) > 0 ? o.waste / (o.nett + o.waste) : 0, manHourPerKg: o.nett > 0 ? o.manHours / o.nett : 0 })).sort((a, b) => b.nett - a.nett);
 
-  return { totQty, totNett, allNett, totTarget, totRuntimeTarget, totRun, totWaste, totWasteSupport, wasteSupPct, totKwh, totManHours, manHourPerKg, kgPerManHour, totalDt, totalScheduled, eff, perf, wastePct, oee, kwhPerTon, ltProc, ltCo, dtMaint, dtOther, allLtProc, allLtCo, allDtMaint, allDtOther, prodMap, lineMap, shiftRows, opRows };
+  return { totQty, totNett, allNett, totTarget, totRuntimeTarget, totRun, totScheduledMin: totalScheduled, totWaste, totWasteSupport, wasteSupPct, totKwh, totManHours, manHourPerKg, kgPerManHour, totalDt, totalScheduled, availability, eff, perf, wastePct, kwhPerTon, ltProc, ltCo, dtMaint, dtOther, allLtProc, allLtCo, allDtMaint, allDtOther, prodMap, lineMap, shiftRows, opRows };
 }
+
 
 function computeJobOrderStatus(jo) {
   const spkKey = String(jo?.spk || "").trim().toUpperCase();
@@ -4799,18 +4801,24 @@ function renderDashboard() {
   const setBadge = (id, ok, okLabel, badLabel) => { const el = document.getElementById(id); if (!el) return; el.className = `pill ${ok ? "pill-success" : "pill-danger"}`; el.textContent = ok ? okLabel : badLabel; };
 
   setText("dashFilterLabel", `${lineFilter === "ALL" ? (isId ? "SEMUA LINE" : "ALL LINES") : lineFilter} (${from || "All"} – ${to || "All"})`);
-  setText("dashOee", fmtPct(m.oee));
+   setText("dashAvailability", fmtPct(m.availability));
+  setText("dashPerformance", fmtPct(m.perf));
 
   setText("kpiTarget", `${fmtNum(m.totTarget / 1000, 2)} Ton`);
-  setText("kpiTargetSub", `${fmtNum(m.totTarget)} kg (Jam Kerja) | Run: ${fmtNum(m.totRun)} min`);
+  setText("kpiTargetSub", `${fmtNum(m.totTarget)} kg (Jam Kerja: ${fmtNum(m.totScheduledMin)} mnt)`);
   setText("kpiNett", `${fmtNum(m.totNett / 1000, 2)} Ton`);
   setText("kpiNettSub", `${fmtNum(m.totQty)} Rolls | ${isId ? "Akumulasi" : "Todate"}: ${fmtNum(m.allNett / 1000, 2)} Ton`);
+
+  setText("kpiAvail", fmtPct(m.availability));
+  setText("kpiAvailSub", `DT Mesin: ${fmtNum(m.dtMaint)} / ${fmtNum(m.totScheduledMin)} mnt`);
+  setText("kpiPerf", fmtPct(m.perf));
+  setText("kpiPerfSub", `Runtime: ${fmtNum(m.totRun)} mnt`);
+  setText("kpiEff", fmtPct(m.eff));
+
   setText("kpiWaste", fmtPct(m.wastePct, 2));
   setText("kpiWasteSub", `Resin: ${fmtNum(m.totWaste, 1)} kg | ${isId ? "Pembantu" : "Supporting"}: ${fmtNum(m.totWasteSupport)} pcs (${fmtPct(m.wasteSupPct, 2)})`);
   setText("kpiEnergy", `${fmtNum(m.kwhPerTon, 1)} kWh/T`);
-  setText("kpiEnergySub", `Total: ${fmtNum(m.totKwh, 0)} kWh | DT: ${fmtNum(m.totalDt)} min`);
-  setText("kpiEff", fmtPct(m.eff));
-  setText("kpiEffSub", `Performance (Run): ${fmtPct(m.perf)} | OEE: ${fmtPct(m.oee)}`);
+  setText("kpiEnergySub", `Total: ${fmtNum(m.totKwh, 0)} kWh | DT Mesin: ${fmtNum(m.dtMaint)} mnt`);
   setText("kpiManHour", `${fmtNum(m.manHourPerKg, 4)} MH/kg`);
   setText("kpiManHourSub", `Total: ${fmtNum(m.totManHours, 1)} Man-Hours | ${fmtNum(m.kgPerManHour, 1)} kg/MH`);
 
@@ -4825,8 +4833,9 @@ function renderDashboard() {
   setBadge("dashTargetManHourStatus", !hasData || m.manHourPerKg <= tMh, hasData ? "ON TARGET" : "NO DATA", "OVER");
 
   setText("dashTargetEffVal", `${fmtNum(tEff, 1)}%`);
-  setText("dashTargetEffActual", `${actLbl}: ${fmtPct(m.eff)} | Perf: ${fmtPct(m.perf)}`);
+  setText("dashTargetEffActual", `${actLbl}: ${fmtPct(m.eff)} (vs Jam Kerja)`);
   setBadge("dashTargetEffStatus", !hasData || (m.eff * 100) >= tEff, hasData ? "ON TARGET" : "NO DATA", "BELOW");
+
 
   setText("dashTargetWasteVal", `${fmtNum(tWaste, 1)}%`);
   setText("dashTargetWasteActual", `${actLbl}: ${fmtPct(m.wastePct, 2)} (${fmtNum(m.totWaste, 1)} kg)`);
@@ -7003,10 +7012,13 @@ function buildDailyReportWaText(r) {
     `• Helper      : ${norm.helper}`,
     `--------------------------------`,
     `*TARGET, EFISIENSI & PERFORMANCE MESIN:*`,
+    `*TARGET, AVAILABILITY, PERFORMANCE & EFISIENSI:*`,
     `• Target (${fmtNum(dyn.scheduledHr, 1)} jam) : *${fmtNum(targetRollRound)} Rolls* (${fmtNum(dyn.scheduledTargetKg, 1)} kg | @ ${fmtNum(dyn.targetKgHr, 1)} kg/jam)`,
     `• Qty Aktual      : *${fmtNum(norm.qty)} Rolls* (${fmtNum(nettKg, 1)} kg Nett / ${fmtNum(nettKg / 1000, 2)} Ton | Gross: ${fmtNum(grossKg, 1)} kg)`,
-    `• Efisiensi Mesin : *${fmtPct(dyn.efficiencyPct, 1)}* (Aktual ${fmtNum(norm.qty)} R ÷ Target ${fmtNum(targetRollRound)} R)`,
+    `• Availability    : *${fmtPct(dyn.availabilityPct, 1)}* ((${dyn.scheduledMin} − DT Mesin ${norm.maintDt}) ÷ ${dyn.scheduledMin} mnt)`,
     `• Performance Run : *${fmtPct(dyn.performancePct, 1)}* (Aktual ${fmtNum(nettKg, 1)} kg ÷ Target Run ${fmtNum(dyn.runtimeTargetKg, 1)} kg / ${fmtNum(runTargetRollRound)} R)`,
+    `• Efisiensi Mesin : *${fmtPct(dyn.efficiencyPct, 1)}* (Aktual ${fmtNum(norm.qty)} R ÷ Target ${fmtNum(targetRollRound)} R)`,
+
     `--------------------------------`,
     `*WASTE & REJECT:*`,
     `• Waste Resin       : ${fmtNum(norm.waste, 1)} kg (${fmtNum(wastePct, 2)}%)`,
@@ -7197,6 +7209,9 @@ function openReportReviewModal(draftData) {
   setT("revActualKgSub", `${fmtNum(dyn.actualNettKg, 1)} kg nett (${fmtNum(dyn.actualNettKg / 1000, 2)} Ton)`);
   setT("revEffPct", fmtPct(dyn.efficiencyPct, 1));
   setT("revPerfPct", fmtPct(dyn.performancePct, 1));
+  setT("revAvailPct", fmtPct(dyn.availabilityPct, 1));
+  setT("revAvailSub", `DT Mesin: ${norm.maintDt} / ${dyn.scheduledMin} mnt`);
+
 
   const detailBox = document.getElementById("reviewDetailBox");
   if (detailBox) {
