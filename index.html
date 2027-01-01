@@ -1945,6 +1945,7 @@
   </div>
 
   <!-- 7. Warehouse BBM/BBK Modal -->
+    <!-- 7. Warehouse BBM/BBK Modal (BBK Bersih + Input Sak 25kg untuk Material kg) -->
   <div id="whTxModal" class="modal">
     <div class="modal-dialog modal-lg">
       <div class="modal-header"><h3 id="whTxModalTitle">Transaksi Gudang</h3><button type="button" id="closeWhTxModal" class="icon-btn">&times;</button></div>
@@ -1954,27 +1955,37 @@
         <div class="form-grid cols-4">
           <div class="field"><label>Tanggal</label><input type="date" id="whTxDate" required /></div>
           <div class="field"><label id="whTxDocLabel">No. Dokumen</label><input type="text" id="whTxDocNo" required /></div>
-          <div class="field" id="whTxSupplierWrap"><label>Supplier</label><input type="text" id="whTxSupplier" /></div>
+          <div class="field bbm-only-field" id="whTxSupplierWrap"><label>Supplier</label><input type="text" id="whTxSupplier" /></div>
           <div class="field" id="whTxSpkWrap" style="display:none;"><label>SPK</label><select id="whTxSpk"></select></div>
-          <div class="field" id="whTxLineWrap" style="display:none;"><label>Line</label><select id="whTxLine"><option value="Line 1">Line 1</option><option value="Line 2">Line 2</option><option value="Line 3">Line 3</option><option value="Line 4">Line 4</option></select></div>
+          <div class="field" id="whTxLineWrap" style="display:none;"><label>Line Tujuan</label><select id="whTxLine"><option value="Line 1">Line 1</option><option value="Line 2">Line 2</option><option value="Line 3">Line 3</option><option value="Line 4">Line 4</option></select></div>
+
           <div class="field"><label>Kode Barang</label><input type="text" id="whTxCode" required /></div>
           <div class="field span-2"><label>Nama Barang</label><input type="text" id="whTxName" required /></div>
-          <div class="field"><label data-i18n="lbl_qty">Jumlah (Qty)</label><input type="number" id="whTxQty" step="0.1" min="0" required /></div>
           <div class="field"><label>Satuan</label><input type="text" id="whTxUnit" value="kg" required /></div>
+
+          <div class="field" id="whTxSacksWrap" style="display:none;">
+            <label>Jumlah Sak (25 kg/Sak) *</label>
+            <input type="number" id="whTxSacks" class="manual-input" min="1" step="1" value="1" />
+          </div>
+          <div class="field"><label id="whTxQtyLabel" data-i18n="lbl_qty">Jumlah (Qty)</label><input type="number" id="whTxQty" step="0.1" min="0" required /></div>
           <div class="field"><label>Harga Satuan (Rp)</label><input type="number" id="whTxPrice" min="0" /></div>
-          <div class="field"><label>No. OP</label><input type="text" id="whTxNoOp" /></div>
-          <div class="field"><label>No. OPB</label><input type="text" id="whTxNoOpb" /></div>
-          <div class="field"><label>Alamat</label><input type="text" id="whTxAlamat" /></div>
-          <div class="field"><label>Kota</label><input type="text" id="whTxKota" value="Mojokerto" /></div>
-          <div class="field"><label>Tanggal JT</label><input type="text" id="whTxTglJt" /></div>
-          <div class="field"><label>Discount (Rp)</label><input type="number" id="whTxDiscount" value="0" /></div>
-          <div class="field"><label>Biaya Lain (Rp)</label><input type="number" id="whTxBiayaLain" value="0" /></div>
-          <div class="field span-3"><label>Catatan</label><input type="text" id="whTxNotes" /></div>
+
+          <!-- Kolom Khusus BBM (Otomatis Disembunyikan saat BBK Internal) -->
+          <div class="field bbm-only-field"><label>No. OP</label><input type="text" id="whTxNoOp" /></div>
+          <div class="field bbm-only-field"><label>No. OPB</label><input type="text" id="whTxNoOpb" /></div>
+          <div class="field bbm-only-field"><label>Alamat</label><input type="text" id="whTxAlamat" /></div>
+          <div class="field bbm-only-field"><label>Kota</label><input type="text" id="whTxKota" value="Mojokerto" /></div>
+          <div class="field bbm-only-field"><label>Tanggal JT</label><input type="text" id="whTxTglJt" /></div>
+          <div class="field bbm-only-field"><label>Discount (Rp)</label><input type="number" id="whTxDiscount" value="0" /></div>
+          <div class="field bbm-only-field"><label>Biaya Lain (Rp)</label><input type="number" id="whTxBiayaLain" value="0" /></div>
+
+          <div class="field span-4" id="whTxNotesWrap"><label id="whTxNotesLabel">Keperluan / Catatan</label><input type="text" id="whTxNotes" placeholder="Keperluan produksi / catatan transaksi..." /></div>
         </div>
         <div class="modal-footer"><button type="button" id="cancelWhTxModal" class="btn-ghost" data-i18n="cancel">Batal</button><button type="submit" id="saveWhTxBtn" class="btn-primary" data-i18n="btn_save">Simpan</button></div>
       </form>
     </div>
   </div>
+
 
   <!-- 8. Inventory Item Modal -->
   <div id="invItemModal" class="modal">
@@ -2371,6 +2382,7 @@
   </div>
 
   <!-- 20. PPIC / GUDANG AUTO-BON MODAL (PAKET 4 SHIFT / 1 HARI -> AUTO BBK + POTONG STOK + WASTE THEORY) -->
+    <!-- 20. PPIC / GUDANG AUTO-BON MODAL (OTOMATIS SAK 25 KG — TIDAK ECER) -->
   <div id="ppicAutoBonModal" class="modal modal-top-layer">
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
@@ -2410,7 +2422,7 @@
 
         <div id="pabRuleHint" class="spec-strip mb-12"></div>
 
-        <div class="form-section-title" id="pabTableSectionTitle">DAFTAR ITEM YANG AKAN DITERBITKAN KE BBK &amp; POTONG STOK</div>
+        <div class="form-section-title" id="pabTableSectionTitle">DAFTAR ITEM YANG AKAN DITERBITKAN KE BBK &amp; POTONG STOK (BULAT PER SAK 25 KG)</div>
         <div class="table-wrap mb-12">
           <table class="data-table">
             <thead>
@@ -2418,8 +2430,8 @@
                 <th>Kode Stok</th>
                 <th>Nama Material</th>
                 <th class="num">Hitungan Sistem</th>
-                <th class="num col-sim-highlight">Qty Bon Aktual (Bisa Edit)</th>
-                <th>Unit</th>
+                <th class="num col-sim-highlight">Qty Bon (Sak / Unit)</th>
+                <th class="num col-sim-highlight">Total Aktual BBK</th>
                 <th class="num">Stok Gudang</th>
                 <th>Status</th>
               </tr>
@@ -2434,7 +2446,6 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" id="btnPabRoundSacks" class="btn-info-ghost btn-sm" style="display:none;">Bulatkan per Sak (25 kg)</button>
           <button type="button" id="btnPabCopyWa" class="btn-success-ghost btn-sm">Salin Info Bon WA</button>
           <div class="spacer"></div>
           <button type="button" id="cancelPabModal" class="btn-ghost" data-i18n="cancel">Batal</button>
@@ -2443,6 +2454,7 @@
       </form>
     </div>
   </div>
+
 
   <script src="app.js?v=8"></script>
   <script>
