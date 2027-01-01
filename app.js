@@ -7015,12 +7015,11 @@ function autoFillOperatorRuntime() {
   const coLt = Math.max(0, parseInt(document.getElementById("mrCoLt")?.value, 10) || 0);
   const maintDt = Math.max(0, parseInt(document.getElementById("mrMaintDt")?.value, 10) || 0);
   const otherDt = Math.max(0, parseInt(document.getElementById("mrOtherDt")?.value, 10) || 0);
-  const setIfEmptyZero = (id) => { const el = document.getElementById(id); if (el && el.value === "") el.value = "0"; };
-  ["mrProcLt", "mrCoLt", "mrMaintDt", "mrOtherDt"].forEach(setIfEmptyZero);
   const rtEl = document.getElementById("mrRuntime");
   if (rtEl) rtEl.value = String(Math.max(0, scheduledMin - (procLt + coLt + maintDt + otherDt)));
   validateOperatorTimeBalance();
 }
+
 
 function buildDailyReportWaText(r) {
   const norm = normalizeDailyReport(r);
@@ -7028,8 +7027,17 @@ function buildDailyReportWaText(r) {
   const customer = jo?.customer || "-";
   const dyn = calcDynamicTargetForLog(norm);
   const nettKg = dyn.actualNettKg;
-  const grossKg = Math.max(0, norm.gross * norm.qty);
   const wastePct = (nettKg + norm.waste) > 0 ? (norm.waste / (nettKg + norm.waste)) * 100 : 0;
+  const wasteSupPct = (norm.qty + norm.wasteSupport) > 0 ? (norm.wasteSupport / (norm.qty + norm.wasteSupport)) * 100 : 0;
+  const wasteSupPctStr = wasteSupPct === 0 ? "0 %" : `${fmtNum(wasteSupPct, 2)}%`;
+
+  const availMin = Math.max(0, dyn.scheduledMin - norm.maintDt);
+
+  const groupParts = [];
+  if (norm.coord && norm.coord !== "-") groupParts.push(`${norm.coord}/_Karu_`);
+  (norm.operators || []).forEach((op) => { if (op && op !== "-") groupParts.push(`${op}/_Operator_`); });
+  (norm.helpers || []).forEach((hlp) => { if (hlp && hlp !== "-") groupParts.push(`${hlp}/_Helper_`); });
+  const groupText = groupParts.length ? groupParts.join(", ") : "-";
 
   const snap = getCostSnapshotForDate(norm.date);
   const plnRate = Number(snap?.plnRate) || Number(state.hpp?.plnRate) || 1160;
@@ -7038,47 +7046,34 @@ function buildDailyReportWaText(r) {
   const elecRpKgStr = (kwhRealVal !== null && nettKg > 0) ? `${fmtRp((kwhRealVal * plnRate) / nettKg)} / kg` : "-";
 
   const targetRollRound = Math.round(dyn.scheduledTargetRolls);
-  const runTargetRollRound = Math.round(dyn.runtimeTargetRolls);
 
   return [
     `*LAPORAN HASIL PRODUKSI SHIFT — PT. SURYA PACKAGING SENTOSA*`,
-    `Tanggal  : ${formatReadableDate(norm.date, "id")} (${norm.date})`,
-    `Line / Shift : *${norm.line} — Shift ${norm.shift}* (${norm.timeStart} – ${norm.timeEnd} | ${dyn.scheduledMin} mnt / ${fmtNum(dyn.scheduledHr, 1)} jam)`,
+    ``,
+    `•Tanggal  : *${formatReadableDate(norm.date, "id")} (${norm.date})*`,
+    `•Line / Shift : *${norm.line} — Shift ${norm.shift} (${norm.timeStart} – ${norm.timeEnd} | ${dyn.scheduledMin} mnt)*`,
+    `•Group (${norm.directOps} Orang): ${groupText}`,
     `--------------------------------`,
-    `*SPK & ORDER:*`,
     `• No. SPK  : *${norm.spk}*`,
     `• Customer : ${customer}`,
     `• Produk   : ${norm.product}`,
-    `• Spek     : ${norm.thickness} µm × ${norm.width} mm × ${fmtNum(norm.length)} m (Gross ${fmtNum(norm.gross, 2)} / Core ${fmtNum(norm.core, 2)} kg)`,
+    `• Spek     : ${norm.thickness} µm × ${norm.width} mm × ${fmtNum(norm.length)} m (Gross ${fmtNum(norm.gross, 2)} kg / Core ${fmtNum(norm.core, 2)} kg)`,
     `--------------------------------`,
-    `*KRU PRODUKSI (${norm.directOps} Orang):*`,
-    `• Koordinator : ${norm.coord}`,
-    `• Operator    : ${norm.op}`,
-    `• Helper      : ${norm.helper}`,
-    `--------------------------------`,
-    `*TARGET, AVAILABILITY, PERFORMANCE & EFISIENSI:*`,
-    `• Target (${fmtNum(dyn.scheduledHr, 1)} jam) : *${fmtNum(targetRollRound)} Rolls* (${fmtNum(dyn.scheduledTargetKg, 1)} kg | @ ${fmtNum(dyn.targetKgHr, 1)} kg/jam)`,
-    `• Qty Aktual      : *${fmtNum(norm.qty)} Rolls* (${fmtNum(nettKg, 1)} kg Nett / ${fmtNum(nettKg / 1000, 2)} Ton | Gross: ${fmtNum(grossKg, 1)} kg)`,
-    `• Availability    : *${fmtPct(dyn.availabilityPct, 1)}* ((${dyn.scheduledMin} − DT Mesin ${norm.maintDt}) ÷ ${dyn.scheduledMin} mnt)`,
-    `• Performance Run : *${fmtPct(dyn.performancePct, 1)}* (Aktual ${fmtNum(nettKg, 1)} kg ÷ Target Run ${fmtNum(dyn.runtimeTargetKg, 1)} kg / ${fmtNum(runTargetRollRound)} R)`,
-    `• Efisiensi Mesin : *${fmtPct(dyn.efficiencyPct, 1)}* (Aktual ${fmtNum(norm.qty)} R ÷ Target ${fmtNum(targetRollRound)} R)`,
+    `• EFF Mesin      : *${fmtPct(dyn.efficiencyPct, 1)}* (${fmtNum(norm.qty)} Rolls / ${fmtNum(nettKg, 1)} kg | ${fmtNum(targetRollRound)} Rolls / ${fmtNum(dyn.scheduledTargetKg, 1)} kg)`,
+    `• Availability     : *${fmtPct(dyn.availabilityPct, 1)}* (${availMin} Menit)`,
+    `• Performance : *${fmtPct(dyn.performancePct, 1)}* (${norm.runtime} Menit)`,
     `--------------------------------`,
     `*WASTE & REJECT:*`,
-    `• Waste Resin       : ${fmtNum(norm.waste, 1)} kg (${fmtNum(wastePct, 2)}%)`,
-    `• Waste Core/Karton : ${fmtNum(norm.wasteSupport)} pcs`,
-    `--------------------------------`,
-    `*WAKTU & DOWNTIME (${dyn.scheduledMin} mnt):*`,
-    `• Runtime     : ${norm.runtime} mnt (${fmtNum(dyn.runtimeHr, 2)} jam)`,
-    `• Process LT  : ${norm.procLt} mnt | Change Order LT: ${norm.coLt} mnt`,
-    `• Maint. DT   : ${norm.maintDt} mnt | DT Lainnya: ${norm.otherDt} mnt`,
+    `• Waste Resin             : *${fmtNum(norm.waste, 1)} kg (${fmtNum(wastePct, 2)}%)*`,
+    `• Waste Core/Karton : *${fmtNum(norm.wasteSupport)} pcs (${wasteSupPctStr})*`,
     `--------------------------------`,
     `*LISTRIK MESIN:*`,
-    `• Pemakaian Real : *${kwhRealStr}*`,
-    `• Biaya Listrik  : *${elecRpKgStr}*`,
+    `• Pemakaian Real : *${kwhRealStr}* (*${elecRpKgStr}*)`,
     `--------------------------------`,
     `*Kendala / Catatan:* ${norm.problem || "Normal operation"}`
   ].join("\n");
 }
+
 
 const GAS_WA_CONFIG = {
   proxyUrl: "https://script.google.com/macros/s/AKfycbx1azktMdpHPWdqB-oYhFp-EiD1Yu2NrvDbsVY232NHabSxNv909Y_GZAZNcL18R9E/exec",
@@ -7206,10 +7201,10 @@ function openDailyReportModal(origIdx = null) {
     const matchedJo = state.ppicJobOrders.find((j) => j.spk === r.spk);
     setVal("mrTargetRolls", matchedJo ? matchedJo.qtyRolls : r.qty);
     setVal("mrQty", r.qty); setVal("mrWaste", r.waste); setVal("mrWasteSupport", r.wasteSupport || 0);
-    setVal("mrRuntime", r.runtime); setVal("mrProcLt", r.procLt); setVal("mrCoLt", r.coLt); setVal("mrMaintDt", r.maintDt); setVal("mrOtherDt", r.otherDt || 0);
+    setVal("mrRuntime", r.runtime || ""); setVal("mrProcLt", r.procLt || ""); setVal("mrCoLt", r.coLt || ""); setVal("mrMaintDt", r.maintDt || ""); setVal("mrOtherDt", r.otherDt || "");
     setVal("mrKwhStart", r.kwhStart !== null ? r.kwhStart : getPreviousKwhEndForLine(r.line, state.dailyReports[origIdx]._id || null, origIdx));
     setVal("mrKwhEnd", r.kwhEnd !== null ? r.kwhEnd : "");
-    setVal("mrProblem", r.problem === "-" ? "" : r.problem);
+    setVal("mrProblem", r.problem === "-" || r.problem === "Normal operation" ? "" : r.problem);
     syncOperatorKwhCalc();
   } else {
     const today = getLocalTodayStr();
