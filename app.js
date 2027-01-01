@@ -7911,6 +7911,7 @@ function renderPpicMaterialNeedPage(warehouse) {
   const lineFilter = document.getElementById(isRm ? "rmNeedLineFilter" : "auxNeedLineFilter")?.value || "ALL";
   const statusFilter = document.getElementById(isRm ? "rmNeedStatusFilter" : "auxNeedStatusFilter")?.value || "PENDING";
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const toSak = (kg) => (kg > 0 ? Math.ceil(kg / 25) : 0);
 
   const plans = (state.ppicJobOrders || [])
     .map((raw) => computeSpkMaterialPlan(raw, 4, 0))
@@ -7923,23 +7924,24 @@ function renderPpicMaterialNeedPage(warehouse) {
 
   if (isRm) {
     const pendingList = plans.filter((p) => !p.rmDone);
-    const todayBonKg = pendingList.reduce((s, p) => s + p.rmPack.rmTotalKg, 0);
+    const todayBonSak = pendingList.reduce((s, p) => s + toSak(p.rmPack.c4Kg) + toSak(p.rmPack.mlldpeKg) + toSak(p.rmPack.fillerKg), 0);
+    const todayBonKg = todayBonSak * 25;
     const totalRemKg = pendingList.reduce((s, p) => s + p.remSpkRmKg, 0);
     const totalIssuedKg = plans.reduce((s, p) => s + p.issued.rmTotalKg, 0);
     const liveRmStock = getWarehouseLedger("rm").reduce((s, it) => s + it.actualQty, 0);
 
     setT("rmNeedKpiCount", `${fmtNum(pendingList.length)} SPK`);
     setT("rmNeedKpiSub", `Total ${fmtNum(plans.length)} SPK aktif di PPIC`);
-    setT("rmNeedKpiTodayKg", `${fmtNum(todayBonKg, 1)} kg`);
-    setT("rmNeedKpiTodaySak", `±${fmtNum(Math.ceil(todayBonKg / 25))} Sak (25 kg) • Paket 4 Shift`);
+    setT("rmNeedKpiTodayKg", `${fmtNum(todayBonSak)} Sak (${fmtNum(todayBonKg)} kg)`);
+    setT("rmNeedKpiTodaySak", `Bulat kelipatan 25 kg/Sak • Paket 4 Shift`);
     setT("rmNeedKpiRemKg", `${fmtNum(totalRemKg, 1)} kg`);
-    setT("rmNeedKpiIssuedSub", `Sudah BBK RM: ${fmtNum(totalIssuedKg, 1)} kg`);
+    setT("rmNeedKpiIssuedSub", `Sudah BBK RM: ${fmtNum(totalIssuedKg, 0)} kg (${fmtNum(Math.round(totalIssuedKg / 25))} Sak)`);
     setT("rmNeedKpiStockKg", `${fmtNum(liveRmStock, 0)} kg`);
   } else {
     const pendingList = plans.filter((p) => !p.bpDone);
     const todayCore = pendingList.reduce((s, p) => s + p.bpPack.corePcs, 0);
     const todayCtn = pendingList.reduce((s, p) => s + p.bpPack.cartonBox, 0);
-    const todayCling = pendingList.reduce((s, p) => s + p.bpPack.clingKg, 0);
+    const todayClingSak = pendingList.reduce((s, p) => s + toSak(p.bpPack.clingKg), 0);
     const remCore = pendingList.reduce((s, p) => s + p.remSpkBpRolls, 0);
     const issuedCore = plans.reduce((s, p) => s + p.issued.core, 0);
 
@@ -7950,11 +7952,11 @@ function renderPpicMaterialNeedPage(warehouse) {
     setT("auxNeedKpiCount", `${fmtNum(pendingList.length)} SPK`);
     setT("auxNeedKpiSub", `Total ${fmtNum(plans.length)} SPK aktif di PPIC`);
     setT("auxNeedKpiTodayCore", `${fmtNum(todayCore)} pcs`);
-    setT("auxNeedKpiTodayCtn", `Karton: ${fmtNum(todayCtn)} Box | Cling: ${fmtNum(todayCling, 1)} kg`);
+    setT("auxNeedKpiTodayCtn", `Karton: ${fmtNum(todayCtn)} Box | Cling: ${fmtNum(todayClingSak)} Sak (${fmtNum(todayClingSak * 25)} kg)`);
     setT("auxNeedKpiRemCore", `${fmtNum(remCore)} pcs`);
     setT("auxNeedKpiIssuedSub", `Sudah BBK Core: ${fmtNum(issuedCore)} pcs`);
     setT("auxNeedKpiStockSummary", `Core ${fmtNum(coreStock)} | Box ${fmtNum(ctnStock)}`);
-    setT("auxNeedKpiStockSub", `Cling Masterbatch: ${fmtNum(clingStock, 1)} kg`);
+    setT("auxNeedKpiStockSub", `Cling Masterbatch: ${fmtNum(clingStock, 0)} kg (${fmtNum(Math.floor(clingStock / 25))} Sak)`);
   }
 
   const visible = plans.filter((p) => {
@@ -7979,6 +7981,8 @@ function renderPpicMaterialNeedPage(warehouse) {
 
         if (isRm) {
           const pk = p.rmPack;
+          const c4Sak = toSak(pk.c4Kg), mlSak = toSak(pk.mlldpeKg), flSak = toSak(pk.fillerKg);
+          const totSak = c4Sak + mlSak + flSak;
           const stPill = done
             ? `<span class="pill pill-success">SUDAH BON PENUH</span>`
             : p.issued.rmTotalKg > 0
@@ -7991,18 +7995,19 @@ function renderPpicMaterialNeedPage(warehouse) {
             <td class="wrap-col"><strong>${escapeHtml(p.jo.product)}</strong><div class="text-muted">${p.jo.micron}µm × ${p.jo.width}mm × ${fmtNum(p.jo.length)}m (${p.lk})</div></td>
             <td class="num"><strong>${fmtNum(p.jo.qtyRolls)} R</strong><div class="text-muted">Sisa Bon: ${fmtNum(p.remSpkRmRolls)} R</div></td>
             <td class="num"><strong>${fmtNum(p.cap100ShiftRolls)} R</strong><div class="text-muted">${fmtNum(p.cap100ShiftKg, 0)} kg/S</div></td>
-            <td class="num col-sim-highlight"><strong>${fmtNum(pk.rolls)} R</strong><div>${fmtNum(pk.rmTotalKg, 1)} kg (±${fmtNum(Math.ceil(pk.rmTotalKg / 25))} Sak)</div></td>
+            <td class="num col-sim-highlight"><strong>${fmtNum(totSak)} Sak (${fmtNum(totSak * 25)} kg)</strong><div class="text-muted">Paket ${fmtNum(pk.rolls)} R</div></td>
             <td class="num"><div class="need-breakdown-list">
-              <span><em>C4:</em><strong>${fmtNum(pk.c4Kg, 1)} kg</strong></span>
-              ${pk.mlldpeKg > 0 ? `<span><em>mLLDPE:</em><strong>${fmtNum(pk.mlldpeKg, 1)} kg</strong></span>` : ""}
-              ${pk.fillerKg > 0 ? `<span><em>Filler:</em><strong>${fmtNum(pk.fillerKg, 1)} kg</strong></span>` : ""}
+              <span><em>C4:</em><strong>${fmtNum(c4Sak)} Sak (${fmtNum(c4Sak * 25)} kg)</strong></span>
+              ${mlSak > 0 ? `<span><em>mLLDPE:</em><strong>${fmtNum(mlSak)} Sak (${fmtNum(mlSak * 25)} kg)</strong></span>` : ""}
+              ${flSak > 0 ? `<span><em>Filler:</em><strong>${fmtNum(flSak)} Sak (${fmtNum(flSak * 25)} kg)</strong></span>` : ""}
             </div></td>
-            <td class="num"><strong>${fmtNum(p.issued.rmTotalKg, 1)} kg</strong><div class="text-muted">${p.issued.txCountRm} BBK</div></td>
+            <td class="num"><strong>${fmtNum(p.issued.rmTotalKg, 0)} kg</strong><div class="text-muted">${fmtNum(Math.round(p.issued.rmTotalKg / 25))} Sak (${p.issued.txCountRm} BBK)</div></td>
             <td>${stPill}</td>
             <td><button type="button" class="${done ? "btn-ghost" : "btn-primary"} btn-sm" data-auto-bon="rm|${escapeHtml(p.jo.spk)}">${done ? "Bon Tambahan" : "Proses Bon → BBK"}</button></td>
           </tr>`;
         } else {
           const pk = p.bpPack;
+          const clSak = toSak(pk.clingKg);
           const stPill = done
             ? `<span class="pill pill-success">SUDAH BON PENUH</span>`
             : p.issued.core > 0
@@ -8017,11 +8022,11 @@ function renderPpicMaterialNeedPage(warehouse) {
             <td class="num"><strong>${fmtNum(p.cap100ShiftRolls)} R</strong><div class="text-muted">Core ${fmtNum(p.cap100ShiftRolls)}/S</div></td>
             <td class="num col-sim-highlight"><strong>${fmtNum(pk.rolls)} R</strong><div class="text-muted">Paket 4 Shift</div></td>
             <td class="num"><div class="need-breakdown-list">
-              ${pk.clingKg > 0 ? `<span><em>Cling:</em><strong>${fmtNum(pk.clingKg, 1)} kg</strong></span>` : ""}
+              ${clSak > 0 ? `<span><em>Cling:</em><strong>${fmtNum(clSak)} Sak (${fmtNum(clSak * 25)} kg)</strong></span>` : ""}
               <span><em>Core:</em><strong>${fmtNum(pk.corePcs)} pcs</strong></span>
               <span><em>Karton:</em><strong>${fmtNum(pk.cartonBox)} Box</strong></span>
             </div></td>
-            <td class="num"><strong>${fmtNum(p.issued.core)} Core</strong><div class="text-muted">Box: ${fmtNum(p.issued.carton)} | Cling: ${fmtNum(p.issued.cling, 1)}kg</div></td>
+            <td class="num"><strong>${fmtNum(p.issued.core)} Core</strong><div class="text-muted">Box: ${fmtNum(p.issued.carton)} | Cling: ${fmtNum(p.issued.cling, 0)}kg</div></td>
             <td>${stPill}</td>
             <td><button type="button" class="${done ? "btn-ghost" : "btn-primary"} btn-sm" data-auto-bon="aux|${escapeHtml(p.jo.spk)}">${done ? "Bon Tambahan" : "Proses Bon → BBK"}</button></td>
           </tr>`;
@@ -8044,11 +8049,11 @@ function openPpicAutoBonModal(warehouse, spk) {
   document.getElementById("pabWarehouse").value = warehouse;
   document.getElementById("pabSpk").value = spk;
   document.getElementById("pabModalTitle").textContent = isRm
-    ? `Proses Bon Raw Material (Auto BBK RM) — ${spk}`
+    ? `Proses Bon Raw Material (Auto BBK RM — per Sak 25 kg) — ${spk}`
     : `Proses Bon Bahan Pembantu (Auto BBK BP) — ${spk}`;
   document.getElementById("pabTableSectionTitle").textContent = isRm
-    ? "DAFTAR RAW MATERIAL (AUTO BBK RM + POTONG RM STOCK + SINKRON WASTE THEORY)"
-    : "DAFTAR BAHAN PEMBANTU (AUTO BBK BP + POTONG STOK BP + SINKRON CLING KE WASTE THEORY)";
+    ? "DAFTAR RAW MATERIAL — WAJIB PER SAK (25 KG/SAK) → AUTO BBK RM & POTONG STOK"
+    : "DAFTAR BAHAN PEMBANTU — CLING PER SAK (25 KG), CORE & KARTON → AUTO BBK BP";
 
   document.getElementById("pabDate").value = plan.jo.scheduleDate || getLocalTodayStr();
   document.getElementById("pabShiftCount").value = "4";
@@ -8059,9 +8064,6 @@ function openPpicAutoBonModal(warehouse, spk) {
   document.getElementById("pabRollsQty").value = String(Math.max(1, defRolls));
   document.getElementById("pabNotes").value = `Keperluan Produksi ${spk} (${plan.jo.line} • Jadwal ${plan.jo.scheduleDate || getLocalTodayStr()} • Paket 4 Shift / ${fmtNum(defRolls)} Roll)`;
 
-  const roundBtn = document.getElementById("btnPabRoundSacks");
-  if (roundBtn) roundBtn.style.display = isRm ? "" : "none";
-
   renderPpicAutoBonModalTable();
   document.getElementById("ppicAutoBonModal").classList.add("open");
 }
@@ -8071,7 +8073,7 @@ function closePpicAutoBonModal() {
   document.getElementById("ppicAutoBonModal")?.classList.remove("open");
 }
 
-function renderPpicAutoBonModalTable(roundSacks25 = false) {
+function renderPpicAutoBonModalTable() {
   if (!activePpicBonPlan) return;
   const { warehouse, joRaw } = activePpicBonPlan;
   const isRm = warehouse === "rm";
@@ -8094,7 +8096,7 @@ function renderPpicAutoBonModalTable(roundSacks25 = false) {
 
   const hintEl = document.getElementById("pabRuleHint");
   if (hintEl) {
-    hintEl.innerHTML = `<span>Bon ini disiapkan untuk <strong>${fmtNum(rolls)} Roll</strong> (${fmtNum(pack.filmKg, 1)} kg film). Stok gudang otomatis terpotong dan BBK otomatis masuk ke <strong>${isRm ? "BBK RM & Waste Theory" : "BBK Bahan Pembantu & Waste Theory (Cling)"}</strong>.</span><span class="pill pill-burgundy">WIP Dihitung Setiap Shift 1</span>`;
+    hintEl.innerHTML = `<span>Bon material (kg) otomatis dibulatkan ke <strong>Sak utuh (kelipatan 25 kg/Sak, tidak ecer)</strong> untuk target <strong>${fmtNum(rolls)} Roll</strong>.</span><span class="pill pill-burgundy">1 Sak = 25 kg</span>`;
   }
 
   const defs = isRm
@@ -8112,12 +8114,15 @@ function renderPpicAutoBonModalTable(roundSacks25 = false) {
   const rows = defs.filter((d) => d.calcQty > 0).map((d) => {
     const matched = matchInventoryItemForMaterial(d.key)[0] || null;
     const stock = matchInventoryItemForMaterial(d.key).reduce((s, x) => s + (Number(x.actualQty) || 0), 0);
-    const actualQty = (roundSacks25 && d.unit === "kg") ? Math.ceil(d.calcQty / 25) * 25 : d.calcQty;
+    const unit = matched?.unit || d.unit;
+    const isSackMode = unit.toLowerCase() === "kg";
+    const sacks = isSackMode ? Math.ceil(d.calcQty / 25) : 0;
+    const actualQty = isSackMode ? sacks * 25 : Math.ceil(d.calcQty);
     return {
       key: d.key,
       code: matched?.code || d.fallbackCode,
       name: matched?.name || d.label,
-      unit: matched?.unit || d.unit,
+      unit, isSackMode, sacks,
       price: Number(matched?.price) || d.fallbackPrice,
       calcQty: d.calcQty,
       actualQty,
@@ -8131,22 +8136,52 @@ function renderPpicAutoBonModalTable(roundSacks25 = false) {
     body.innerHTML = !rows.length
       ? `<tr><td colspan="7" class="table-empty">Tidak ada item material yang dibutuhkan (&gt; 0).</td></tr>`
       : rows.map((r, idx) => {
-          const dec = r.unit === "kg" ? 1 : 0;
+          const dec = r.isSackMode ? 1 : 0;
           const ok = r.stock >= r.actualQty;
-          return `<tr class="${!ok ? "row-low-stock" : ""}">
+          const inputCell = r.isSackMode
+            ? `<div class="sak-input-wrap"><input type="number" class="input-table sm" data-pab-sak-idx="${idx}" value="${r.sacks}" min="0" step="1" /><span class="sak-unit-tag">Sak</span></div>`
+            : `<div class="sak-input-wrap"><input type="number" class="input-table sm" data-pab-qty-idx="${idx}" value="${r.actualQty}" min="0" step="1" /><span class="sak-unit-tag">${escapeHtml(r.unit)}</span></div>`;
+          const totalCell = r.isSackMode
+            ? `<strong id="pabTotalCell_${idx}">${fmtNum(r.actualQty)} kg</strong><div class="text-muted">${fmtNum(r.sacks)} × 25 kg</div>`
+            : `<strong id="pabTotalCell_${idx}">${fmtNum(r.actualQty)} ${escapeHtml(r.unit)}</strong>`;
+          return `<tr id="pabRow_${idx}" class="${!ok ? "row-low-stock" : ""}">
             <td><strong>${escapeHtml(r.code)}</strong></td>
             <td><strong>${escapeHtml(r.name)}</strong></td>
             <td class="num">${fmtNum(r.calcQty, dec)} ${escapeHtml(r.unit)}</td>
-            <td class="num col-sim-highlight"><input type="number" class="input-table" data-pab-qty-idx="${idx}" value="${r.actualQty}" min="0" step="${r.unit === "kg" ? "0.5" : "1"}" /></td>
-            <td>${escapeHtml(r.unit)}</td>
+            <td class="num col-sim-highlight">${inputCell}</td>
+            <td class="num col-sim-highlight">${totalCell}</td>
             <td class="num">${fmtNum(r.stock, dec)} ${escapeHtml(r.unit)}</td>
-            <td><span class="pill ${ok ? "pill-success" : "pill-danger"}">${ok ? "CUKUP" : "STOK KURANG"}</span></td>
+            <td id="pabStatusCell_${idx}"><span class="pill ${ok ? "pill-success" : "pill-danger"}">${ok ? "CUKUP" : "STOK KURANG"}</span></td>
           </tr>`;
         }).join("");
 
+    const updateRowLive = (i) => {
+      const r = activePpicBonPlan?.rows?.[i]; if (!r) return;
+      const totEl = document.getElementById(`pabTotalCell_${i}`);
+      const stEl = document.getElementById(`pabStatusCell_${i}`);
+      const trEl = document.getElementById(`pabRow_${i}`);
+      const ok = r.stock >= r.actualQty;
+      if (totEl) {
+        totEl.textContent = r.isSackMode ? `${fmtNum(r.actualQty)} kg` : `${fmtNum(r.actualQty)} ${r.unit}`;
+        const sub = totEl.nextElementSibling;
+        if (sub && r.isSackMode) sub.textContent = `${fmtNum(r.sacks)} × 25 kg`;
+      }
+      if (stEl) stEl.innerHTML = `<span class="pill ${ok ? "pill-success" : "pill-danger"}">${ok ? "CUKUP" : "STOK KURANG"}</span>`;
+      if (trEl) trEl.classList.toggle("row-low-stock", !ok);
+    };
+
+    body.querySelectorAll("[data-pab-sak-idx]").forEach((inp) => inp.addEventListener("input", () => {
+      const i = parseInt(inp.dataset.pabSakIdx, 10), r = activePpicBonPlan?.rows?.[i];
+      if (!r) return;
+      r.sacks = Math.max(0, Math.round(parseFloat(inp.value) || 0));
+      r.actualQty = r.sacks * 25;
+      updateRowLive(i);
+    }));
     body.querySelectorAll("[data-pab-qty-idx]").forEach((inp) => inp.addEventListener("input", () => {
-      const i = parseInt(inp.dataset.pabQtyIdx, 10);
-      if (activePpicBonPlan?.rows?.[i]) activePpicBonPlan.rows[i].actualQty = Math.max(0, parseFloat(inp.value) || 0);
+      const i = parseInt(inp.dataset.pabQtyIdx, 10), r = activePpicBonPlan?.rows?.[i];
+      if (!r) return;
+      r.actualQty = Math.max(0, Math.round(parseFloat(inp.value) || 0));
+      updateRowLive(i);
     }));
   }
 }
@@ -8166,13 +8201,14 @@ function buildPpicAutoBonWaText() {
     `--------------------------------`
   ];
   (rows || []).filter((r) => r.actualQty > 0).forEach((r) => {
-    const sakInfo = r.unit === "kg" ? ` (±${fmtNum(Math.ceil(r.actualQty / 25))} Sak)` : "";
-    lines.push(`• ${r.name} [${r.code}] : *${fmtNum(r.actualQty, r.unit === "kg" ? 1 : 0)} ${r.unit}*${sakInfo}`);
+    const qtyText = r.isSackMode ? `*${fmtNum(r.sacks)} Sak (${fmtNum(r.actualQty)} kg)*` : `*${fmtNum(r.actualQty)} ${r.unit}*`;
+    lines.push(`• ${r.name} [${r.code}] : ${qtyText}`);
   });
   lines.push(`--------------------------------`);
   lines.push(`Catatan: ${document.getElementById("pabNotes")?.value || "-"}`);
   return lines.join("\n");
 }
+
 
 /* ============================================================================
    WAREHOUSE BBM / BBK + PRINT BON NCR
@@ -8233,6 +8269,28 @@ function renderWhTxPage(warehouse, direction) {
   }));
 }
 
+function syncWhTxSakMode() {
+  const dir = document.getElementById("whTxDirection")?.value || "BBM";
+  const unit = (document.getElementById("whTxUnit")?.value || "").trim().toLowerCase();
+  const isBbkKg = dir === "BBK" && unit === "kg";
+  const sacksWrap = document.getElementById("whTxSacksWrap");
+  const sacksEl = document.getElementById("whTxSacks");
+  const qtyEl = document.getElementById("whTxQty");
+  const qtyLbl = document.getElementById("whTxQtyLabel");
+
+  if (sacksWrap) sacksWrap.style.display = isBbkKg ? "" : "none";
+  if (qtyEl) {
+    qtyEl.readOnly = isBbkKg;
+    qtyEl.classList.toggle("locked-cell", isBbkKg);
+  }
+  if (qtyLbl) qtyLbl.textContent = isBbkKg ? "Total Qty (kg — Auto ×25)" : t("lbl_qty", "Jumlah (Qty)");
+
+  if (isBbkKg && sacksEl && qtyEl) {
+    const sacks = Math.max(0, Math.round(parseFloat(sacksEl.value) || 0));
+    qtyEl.value = String(sacks * 25);
+  }
+}
+
 function openWhTxModal(warehouse, direction, tx = null) {
   syncProductSelectOptions();
   const isBbk = direction === "BBK", isId = state.lang === "id";
@@ -8243,7 +8301,14 @@ function openWhTxModal(warehouse, direction, tx = null) {
   document.getElementById("whTxEditId").value = norm ? norm.id : "";
   document.getElementById("whTxWarehouse").value = warehouse;
   document.getElementById("whTxDirection").value = direction;
-  document.getElementById("whTxDocLabel").textContent = isBbk ? t("th_bbk_no", "BBK No.") : t("th_doc_no", "BBM No.");
+  document.getElementById("whTxDocLabel").textContent = isBbk ? t("th_bbk_no", "No. BBK") : t("th_doc_no", "No. BBM");
+
+  // Sembunyikan seluruh kolom supplier/pembelian saat BBK internal
+  document.querySelectorAll("#whTxModal .bbm-only-field").forEach((el) => {
+    el.style.display = isBbk ? "none" : "";
+  });
+  document.getElementById("whTxSpkWrap").style.display = isBbk ? "" : "none";
+  document.getElementById("whTxLineWrap").style.display = isBbk ? "" : "none";
 
   const pickSel = document.getElementById("whTxItemPick");
   if (pickSel) {
@@ -8253,48 +8318,95 @@ function openWhTxModal(warehouse, direction, tx = null) {
     pickSel.value = "";
   }
 
-  document.getElementById("whTxSupplierWrap").style.display = isBbk ? "none" : "";
-  document.getElementById("whTxSpkWrap").style.display = isBbk ? "" : "none";
-  document.getElementById("whTxLineWrap").style.display = isBbk ? "" : "none";
-
   document.getElementById("whTxDate").value = norm ? norm.date : today;
   document.getElementById("whTxDocNo").value = norm ? norm.docNo : `${direction}-${warehouse.toUpperCase()}-${today.replace(/-/g, "").slice(4)}-${String((state.whTransactions.length % 99) + 1).padStart(2, "0")}`;
-  document.getElementById("whTxSupplier").value = norm ? norm.supplier : "";
+  document.getElementById("whTxSupplier").value = (!isBbk && norm) ? norm.supplier : "";
   document.getElementById("whTxSpk").value = norm ? norm.spk : "";
   document.getElementById("whTxLine").value = norm ? (norm.line || "Line 1") : "Line 1";
   document.getElementById("whTxCode").value = norm ? norm.code : "";
   document.getElementById("whTxName").value = norm ? norm.name : "";
-  document.getElementById("whTxQty").value = norm ? norm.qty : 0;
-  document.getElementById("whTxUnit").value = norm ? norm.unit : (warehouse === "rm" ? "kg" : "pcs");
+  const unitVal = norm ? norm.unit : (warehouse === "rm" ? "kg" : "pcs");
+  document.getElementById("whTxUnit").value = unitVal;
+  const initQty = norm ? norm.qty : (isBbk && unitVal.toLowerCase() === "kg" ? 25 : 0);
+  document.getElementById("whTxSacks").value = String(Math.max(1, Math.ceil(initQty / 25)));
+  document.getElementById("whTxQty").value = initQty;
   document.getElementById("whTxPrice").value = norm ? norm.price : 0;
-  document.getElementById("whTxAlamat").value = norm ? norm.alamat : "";
-  document.getElementById("whTxKota").value = norm ? norm.kota : "Mojokerto";
-  document.getElementById("whTxNoOp").value = norm ? norm.noOp : "";
-  document.getElementById("whTxNoOpb").value = norm ? norm.noOpb : "";
-  document.getElementById("whTxTglJt").value = norm ? norm.tglJt : (isBbk ? "" : "30 Hari");
-  document.getElementById("whTxDiscount").value = norm ? norm.discount : 0;
-  document.getElementById("whTxBiayaLain").value = norm ? norm.biayaLain : 0;
+  document.getElementById("whTxAlamat").value = (!isBbk && norm) ? norm.alamat : "";
+  document.getElementById("whTxKota").value = (!isBbk && norm) ? norm.kota : "Mojokerto";
+  document.getElementById("whTxNoOp").value = (!isBbk && norm) ? norm.noOp : "";
+  document.getElementById("whTxNoOpb").value = (!isBbk && norm) ? norm.noOpb : "";
+  document.getElementById("whTxTglJt").value = (!isBbk && norm) ? norm.tglJt : (isBbk ? "" : "30 Hari");
+  document.getElementById("whTxDiscount").value = (!isBbk && norm) ? norm.discount : 0;
+  document.getElementById("whTxBiayaLain").value = (!isBbk && norm) ? norm.biayaLain : 0;
   document.getElementById("whTxNotes").value = norm ? norm.notes : "";
+
+  syncWhTxSakMode();
   document.getElementById("whTxModal").classList.add("open");
 }
 function closeWhTxModal() { document.getElementById("whTxModal")?.classList.remove("open"); }
 
 function printWhBonDocument(tx) {
   const isBbk = tx.direction === "BBK";
-  const deptMap = { rm: "RAW MATERIAL", aux: "SUPPORTING MATERIAL", tech: "GUDANG TEKNIK" };
+  const deptMap = { rm: "RAW MATERIAL", aux: "BAHAN PEMBANTU", tech: "GUDANG TEKNIK" };
   const deptLabel = deptMap[tx.warehouse] || tx.warehouse.toUpperCase();
-  const titleText = isBbk ? "BON BARANG KELUAR" : "BON BARANG MASUK";
+  const titleText = isBbk ? "BON BARANG KELUAR (INTERNAL)" : "BON BARANG MASUK";
 
   const ledgerItem = getWarehouseLedger(tx.warehouse).find((it) => it.code.toUpperCase() === String(tx.code || "").toUpperCase());
   const curStock = ledgerItem ? ledgerItem.actualQty : tx.qty;
   const grossVal = tx.qty * tx.price;
-  const nettoVal = Math.max(0, grossVal - (tx.discount || 0));
-  const finalVal = nettoVal + (tx.biayaLain || 0);
+  const nettoVal = Math.max(0, grossVal - (isBbk ? 0 : (tx.discount || 0)));
+  const finalVal = nettoVal + (isBbk ? 0 : (tx.biayaLain || 0));
   const fmtDec = (n) => (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  const partyLabel = isBbk ? "Tujuan / Line" : "Supplier";
-  const partyName = isBbk ? `${tx.line || "Line 1"}${tx.spk ? " — " + tx.spk : ""}` : (tx.supplier || "-");
   const dateDisplay = formatDmySlash(tx.date);
+  const isKg = String(tx.unit || "").toLowerCase() === "kg";
+  const sakText = isKg ? `${fmtNum(Math.round(tx.qty / 25))} Sak` : "—";
+
+  const metaLeft = isBbk
+    ? `<tr><td class="lbl">Tujuan Line</td><td class="sep">:</td><td><strong>${escapeHtml(tx.line || "Line 1")}</strong></td></tr>
+       <tr><td class="lbl">No. SPK</td><td class="sep">:</td><td><strong>${escapeHtml(tx.spk || "-")}</strong></td></tr>
+       <tr><td class="lbl">Keperluan</td><td class="sep">:</td><td>${escapeHtml(tx.notes || "-")}</td></tr>`
+    : `<tr><td class="lbl">Supplier</td><td class="sep">:</td><td><strong>${escapeHtml(tx.supplier || "-")}</strong></td></tr>
+       <tr><td class="lbl">Alamat</td><td class="sep">:</td><td>${escapeHtml(tx.alamat || "-")}</td></tr>
+       <tr><td class="lbl">Kota</td><td class="sep">:</td><td>${escapeHtml(tx.kota || "MOJOKERTO")}</td></tr>
+       <tr><td class="lbl">Keterangan</td><td class="sep">:</td><td>${escapeHtml(tx.notes || "-")}</td></tr>`;
+
+  const metaRight = isBbk
+    ? `<tr><td class="lbl">No. BBK</td><td class="sep">:</td><td><strong>${escapeHtml(tx.docNo)}</strong></td></tr>
+       <tr><td class="lbl">Tanggal</td><td class="sep">:</td><td>${escapeHtml(dateDisplay)}</td></tr>
+       <tr><td class="lbl">Gudang</td><td class="sep">:</td><td><strong>${escapeHtml(deptLabel)}</strong></td></tr>`
+    : `<tr><td class="lbl">Nomor</td><td class="sep">:</td><td><strong>${escapeHtml(tx.docNo)}</strong></td></tr>
+       <tr><td class="lbl">Tanggal</td><td class="sep">:</td><td>${escapeHtml(dateDisplay)}</td></tr>
+       <tr><td class="lbl">Tanggal JT</td><td class="sep">:</td><td>${escapeHtml(tx.tglJt || "-")}</td></tr>
+       <tr><td class="lbl">Departemen</td><td class="sep">:</td><td><strong>${escapeHtml(deptLabel)}</strong></td></tr>`;
+
+  const tableHtml = isBbk
+    ? `<table class="item-table">
+        <thead><tr><th style="width:28px;">No.</th><th style="width:110px;">Kd Barang</th><th>Nama Barang</th><th class="num">Kemasan</th><th class="num">Qty Keluar</th><th>Satuan</th><th class="num">Stock Skrg</th><th class="num">Total Nilai</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>${escapeHtml(tx.code)}</td><td><strong>${escapeHtml(tx.name)}</strong></td><td class="num"><strong>${sakText}</strong></td><td class="num"><strong>${fmtDec(tx.qty)}</strong></td><td>${escapeHtml(tx.unit.toUpperCase())}</td><td class="num">${fmtDec(curStock)}</td><td class="num"><strong>Rp ${fmtDec(grossVal)}</strong></td></tr>
+        </tbody>
+      </table>`
+    : `<table class="item-table">
+        <thead><tr><th style="width:26px;">No.</th><th style="width:105px;">Kd Barang</th><th>Nama</th><th class="num">Qty</th><th class="num">Disc</th><th>No. OP</th><th>No. OPB</th><th class="num">Stock Skrg</th><th>Satuan</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>${escapeHtml(tx.code)}</td><td><strong>${escapeHtml(tx.name)}</strong></td><td class="num">${fmtDec(tx.qty)}</td><td class="num">${fmtDec(tx.discount || 0)}</td><td>${escapeHtml(tx.noOp || "-")}</td><td>${escapeHtml(tx.noOpb || "-")}</td><td class="num">${fmtDec(curStock)}</td><td>${escapeHtml(tx.unit.toUpperCase())}</td></tr>
+          <tr class="price-row"><td colspan="3"><em>Departemen: ${escapeHtml(deptLabel)}</em></td><td colspan="3" class="num">@ Rp ${fmtDec(tx.price)} / ${escapeHtml(tx.unit.toUpperCase())}</td><td colspan="3" class="num"><strong>= Rp ${fmtDec(grossVal)}</strong></td></tr>
+        </tbody>
+      </table>`;
+
+  const summaryRight = isBbk
+    ? `<table class="sum-table">
+        <tr><td>Jumlah Kemasan</td><td class="num"><strong>${sakText}</strong></td></tr>
+        <tr><td>Total Qty Keluar</td><td class="num"><strong>${fmtDec(tx.qty)} ${escapeHtml(tx.unit.toUpperCase())}</strong></td></tr>
+        <tr class="total-line"><td>Nilai Pengeluaran</td><td class="num">Rp ${fmtDec(grossVal)}</td></tr>
+      </table>`
+    : `<table class="sum-table">
+        <tr><td>Gross</td><td class="num">${fmtDec(grossVal)}</td></tr>
+        <tr><td>Discount</td><td class="num">${fmtDec(tx.discount || 0)}</td></tr>
+        <tr><td>Netto</td><td class="num">${fmtDec(nettoVal)}</td></tr>
+        <tr><td>Biaya Lain-Lain</td><td class="num">${fmtDec(tx.biayaLain || 0)}</td></tr>
+        <tr class="total-line"><td>Nilai</td><td class="num">Rp ${fmtDec(finalVal)}</td></tr>
+      </table>`;
 
   const html = `<!DOCTYPE html>
 <html lang="id">
@@ -8312,7 +8424,7 @@ function printWhBonDocument(tx) {
     .co-box { display: flex; align-items: center; gap: 10px; }
     .co-box img { width: 38px; height: 38px; object-fit: contain; }
     .co-name { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
-    .doc-title { font-size: 15px; font-weight: 700; letter-spacing: 1.2px; text-align: center; flex: 1; padding-top: 4px; }
+    .doc-title { font-size: 15px; font-weight: 700; letter-spacing: 1px; text-align: center; flex: 1; padding-top: 4px; }
     .meta-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 10px; font-size: 10.5px; }
     .meta-table { width: 100%; border-collapse: collapse; }
     .meta-table td { padding: 1.5px 3px; vertical-align: top; }
@@ -8343,42 +8455,20 @@ function printWhBonDocument(tx) {
     <div class="top-bar">
       <div class="co-box"><img src="./logosps.jpeg" alt="SPS" onerror="this.style.display='none';" /><div><div class="co-name">PT. SURYA PACKAGING SENTOSA</div><div style="font-size:10px;">Divisi Stretch Film — Ngoro, Mojokerto</div></div></div>
       <div class="doc-title">${escapeHtml(titleText)}</div>
-      <div style="width:120px;text-align:right;font-size:10px;">${escapeHtml(dateDisplay)}</div>
+      <div style="width:110px;text-align:right;font-size:10px;">${escapeHtml(dateDisplay)}</div>
     </div>
     <div class="meta-grid">
-      <table class="meta-table">
-        <tr><td class="lbl">${escapeHtml(partyLabel)}</td><td class="sep">:</td><td><strong>${escapeHtml(partyName)}</strong></td></tr>
-        <tr><td class="lbl">Alamat</td><td class="sep">:</td><td>${escapeHtml(tx.alamat || "Kawasan Ngoro Industri Persada")}</td></tr>
-        <tr><td class="lbl">Kota</td><td class="sep">:</td><td>${escapeHtml(tx.kota || "MOJOKERTO")}</td></tr>
-        <tr><td class="lbl">Keterangan</td><td class="sep">:</td><td>${escapeHtml(tx.notes || "-")}</td></tr>
-      </table>
-      <table class="meta-table">
-        <tr><td class="lbl">Nomor</td><td class="sep">:</td><td><strong>${escapeHtml(tx.docNo)}</strong></td></tr>
-        <tr><td class="lbl">Tanggal</td><td class="sep">:</td><td>${escapeHtml(dateDisplay)}</td></tr>
-        <tr><td class="lbl">Tanggal JT</td><td class="sep">:</td><td>${escapeHtml(tx.tglJt || "-")}</td></tr>
-        <tr><td class="lbl">Departemen</td><td class="sep">:</td><td><strong>${escapeHtml(deptLabel)}</strong></td></tr>
-      </table>
+      <table class="meta-table">${metaLeft}</table>
+      <table class="meta-table">${metaRight}</table>
     </div>
-    <table class="item-table">
-      <thead><tr><th style="width:26px;">No.</th><th style="width:105px;">Kd Barang</th><th>Nama</th><th class="num">Qty Primer</th><th class="num">Sekunder</th><th class="num">Disc</th><th>No. OP</th><th>No. OPB</th><th class="num">Stock Skrg</th><th>Satuan</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td>${escapeHtml(tx.code)}</td><td><strong>${escapeHtml(tx.name)}</strong></td><td class="num">${fmtDec(tx.qty)}</td><td class="num">${fmtDec(tx.qty)}</td><td class="num">${fmtDec(tx.discount || 0)}</td><td>${escapeHtml(tx.noOp || "-")}</td><td>${escapeHtml(tx.noOpb || tx.spk || "-")}</td><td class="num">${fmtDec(curStock)}</td><td>${escapeHtml(tx.unit.toUpperCase())}</td></tr>
-        <tr class="price-row"><td colspan="3"><em>Pemakaian: ${escapeHtml(isBbk ? (tx.line + (tx.spk ? " / " + tx.spk : "")) : deptLabel)}</em></td><td colspan="3" class="num">@ Rp ${fmtDec(tx.price)} / ${escapeHtml(tx.unit.toUpperCase())}</td><td colspan="4" class="num"><strong>= Rp ${fmtDec(grossVal)}</strong></td></tr>
-      </tbody>
-    </table>
+    ${tableHtml}
     <div class="summary-area">
       <div class="sig-grid">
-        <div class="sig-box"><div>PPIC</div><div class="sig-line">( ..................... )</div></div>
+        <div class="sig-box"><div>${isBbk ? "Produksi / Peminta" : "PPIC"}</div><div class="sig-line">( ..................... )</div></div>
         <div class="sig-box"><div>Mengetahui</div><div class="sig-line">( ..................... )</div></div>
         <div class="sig-box"><div>Gudang, ${escapeHtml(dateDisplay)}</div><div class="sig-line">( ..................... )</div></div>
       </div>
-      <table class="sum-table">
-        <tr><td>Gross</td><td class="num">${fmtDec(grossVal)}</td></tr>
-        <tr><td>Discount</td><td class="num">${fmtDec(tx.discount || 0)}</td></tr>
-        <tr><td>Netto</td><td class="num">${fmtDec(nettoVal)}</td></tr>
-        <tr><td>Biaya Lain-Lain</td><td class="num">${fmtDec(tx.biayaLain || 0)}</td></tr>
-        <tr class="total-line"><td>Nilai</td><td class="num">Rp ${fmtDec(finalVal)}</td></tr>
-      </table>
+      ${summaryRight}
     </div>
   </div>
 </body>
@@ -8388,6 +8478,7 @@ function printWhBonDocument(tx) {
   if (!w) { showToast("warning", "Popup Diblokir", "Izinkan popup browser untuk membuka tampilan Print Bon."); return; }
   w.document.open(); w.document.write(html); w.document.close();
 }
+
 /* ============================================================================
    app.js (v8 FULL) — BAGIAN 5A (1 / 2)
    - DATABASE KARTON & BARCODE CODE128 (1–6 ROLL) + PRINT STIKER
@@ -9986,14 +10077,13 @@ function setupEvents() {
     renderPpicAutoBonModalTable(false);
   });
   ["pabRollsQty", "pabWastePct"].forEach((id) => document.getElementById(id)?.addEventListener("input", () => renderPpicAutoBonModalTable(false)));
-  document.getElementById("btnPabRoundSacks")?.addEventListener("click", () => { renderPpicAutoBonModalTable(true); showToast("success", "Dibulatkan per Sak", "Qty bon RM dibulatkan ke kelipatan 25 kg/Sak."); });
-  document.getElementById("btnPabCopyWa")?.addEventListener("click", () => copyTextToClipboard(buildPpicAutoBonWaText(), "Info Bon Material PPIC/Gudang disalin untuk WhatsApp."));
+   document.getElementById("btnPabCopyWa")?.addEventListener("click", () => copyTextToClipboard(buildPpicAutoBonWaText(), "Info Bon Material PPIC/Gudang disalin untuk WhatsApp."));
   document.getElementById("ppicAutoBonForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!activePpicBonPlan) return;
     const { warehouse, plan, rows } = activePpicBonPlan;
     const validRows = (rows || []).filter((r) => Number(r.actualQty) > 0);
-    if (!validRows.length) { showToast("warning", "Qty Kosong", "Masukkan minimal 1 item material dengan qty > 0."); return; }
+    if (!validRows.length) { showToast("warning", "Qty Kosong", "Masukkan minimal 1 item material dengan jumlah > 0."); return; }
     const btn = document.getElementById("btnPabConfirmSubmit"); if (btn) btn.disabled = true;
     const dateStr = document.getElementById("pabDate").value || getLocalTodayStr();
     const notes = document.getElementById("pabNotes").value.trim() || `Keperluan Produksi ${plan.jo.spk}`;
@@ -10002,12 +10092,14 @@ function setupEvents() {
     const txList = validRows.map((r, i) => ({
       id: `${warehouse}_BBK_${baseNo}-${i + 1}`, warehouse, direction: "BBK", date: dateStr,
       docNo: `${baseNo}-${i + 1}`, code: r.code, name: r.name, spk: plan.jo.spk,
-      line: plan.jo.line || "Line 1", qty: Number(r.actualQty), unit: r.unit, price: Number(r.price) || 0, notes
+      line: plan.jo.line || "Line 1", qty: Number(r.actualQty), unit: r.unit, price: Number(r.price) || 0,
+      notes: r.isSackMode ? `[${r.sacks} Sak × 25 kg] ${notes}` : notes
     }));
     const ok = await batchSaveWhTxToFirebase(txList, warehouse, "BBK", `Auto-Bon ${tag} (${plan.jo.spk})`);
     if (ok) { await autoSyncWasteTheoryFromActuals([plan.jo.spk], true); closePpicAutoBonModal(); }
     if (btn) btn.disabled = false;
   });
+
 
   // JO Marketing & Marketing Calculator
   document.getElementById("btnMjoViewActive")?.addEventListener("click", () => { state.mjoViewMode = "ACTIVE"; renderMktJoPage(); });
@@ -10225,28 +10317,50 @@ function setupEvents() {
 
   document.getElementById("closeWhTxModal")?.addEventListener("click", closeWhTxModal);
   document.getElementById("cancelWhTxModal")?.addEventListener("click", closeWhTxModal);
-  document.getElementById("whTxItemPick")?.addEventListener("change", (e) => {
+   document.getElementById("whTxItemPick")?.addEventListener("change", (e) => {
     const it = state.ppicInventory.find((x) => x.id === e.target.value); if (!it) return;
     document.getElementById("whTxCode").value = it.code; document.getElementById("whTxName").value = it.name;
     document.getElementById("whTxUnit").value = it.unit; document.getElementById("whTxPrice").value = it.price;
     if (document.getElementById("whTxDirection").value === "BBM") document.getElementById("whTxSupplier").value = it.supplier || "";
+    syncWhTxSakMode();
+  });
+  ["whTxSacks", "whTxUnit"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", syncWhTxSakMode);
+    document.getElementById(id)?.addEventListener("change", syncWhTxSakMode);
   });
   document.getElementById("whTxForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const dir = document.getElementById("whTxDirection").value;
+    const isBbk = dir === "BBK";
+    const unit = document.getElementById("whTxUnit").value.trim();
+    const isBbkKg = isBbk && unit.toLowerCase() === "kg";
+    const sacks = Math.max(0, Math.round(parseFloat(document.getElementById("whTxSacks")?.value) || 0));
+    const qtyVal = isBbkKg ? sacks * 25 : (parseFloat(document.getElementById("whTxQty").value) || 0);
+    if (qtyVal <= 0) { showToast("warning", "Jumlah Kosong", isBbkKg ? "Isi minimal 1 Sak (25 kg)." : "Isi jumlah (Qty) lebih dari 0."); return; }
+    const rawNote = document.getElementById("whTxNotes").value.trim();
+    const finalNote = isBbkKg && !rawNote.includes("Sak") ? `[${sacks} Sak × 25 kg]${rawNote ? " " + rawNote : ""}` : rawNote;
+
     const ok = await saveWhTxToFirebase({
-      warehouse: document.getElementById("whTxWarehouse").value, direction: document.getElementById("whTxDirection").value,
+      warehouse: document.getElementById("whTxWarehouse").value, direction: dir,
       date: document.getElementById("whTxDate").value, docNo: document.getElementById("whTxDocNo").value.trim(),
-      supplier: document.getElementById("whTxSupplier").value.trim(), spk: document.getElementById("whTxSpk").value,
-      line: document.getElementById("whTxLine").value, code: document.getElementById("whTxCode").value.trim(),
-      name: document.getElementById("whTxName").value.trim(), qty: parseFloat(document.getElementById("whTxQty").value) || 0,
-      unit: document.getElementById("whTxUnit").value.trim(), price: parseFloat(document.getElementById("whTxPrice").value) || 0,
-      noOp: document.getElementById("whTxNoOp").value.trim(), noOpb: document.getElementById("whTxNoOpb").value.trim(),
-      alamat: document.getElementById("whTxAlamat").value.trim(), kota: document.getElementById("whTxKota").value.trim(),
-      tglJt: document.getElementById("whTxTglJt").value.trim(), discount: parseFloat(document.getElementById("whTxDiscount").value) || 0,
-      biayaLain: parseFloat(document.getElementById("whTxBiayaLain").value) || 0, notes: document.getElementById("whTxNotes").value.trim()
+      supplier: isBbk ? "" : document.getElementById("whTxSupplier").value.trim(),
+      spk: isBbk ? document.getElementById("whTxSpk").value : "",
+      line: isBbk ? document.getElementById("whTxLine").value : "",
+      code: document.getElementById("whTxCode").value.trim(),
+      name: document.getElementById("whTxName").value.trim(),
+      qty: qtyVal, unit, price: parseFloat(document.getElementById("whTxPrice").value) || 0,
+      noOp: isBbk ? "" : document.getElementById("whTxNoOp").value.trim(),
+      noOpb: isBbk ? "" : document.getElementById("whTxNoOpb").value.trim(),
+      alamat: isBbk ? "" : document.getElementById("whTxAlamat").value.trim(),
+      kota: isBbk ? "" : document.getElementById("whTxKota").value.trim(),
+      tglJt: isBbk ? "" : document.getElementById("whTxTglJt").value.trim(),
+      discount: isBbk ? 0 : (parseFloat(document.getElementById("whTxDiscount").value) || 0),
+      biayaLain: isBbk ? 0 : (parseFloat(document.getElementById("whTxBiayaLain").value) || 0),
+      notes: finalNote
     }, document.getElementById("whTxEditId").value || null);
     if (ok) closeWhTxModal();
   });
+
 
   document.getElementById("closeInvItemModal")?.addEventListener("click", closeInvItemModal);
   document.getElementById("cancelInvItemModal")?.addEventListener("click", closeInvItemModal);
