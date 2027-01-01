@@ -6988,9 +6988,14 @@ function buildDailyReportWaText(r) {
   const nettKg = dyn.actualNettKg;
   const grossKg = Math.max(0, norm.gross * norm.qty);
   const wastePct = (nettKg + norm.waste) > 0 ? (norm.waste / (nettKg + norm.waste)) * 100 : 0;
-  const kwhStartStr = norm.kwhStart !== null ? fmtNum(norm.kwhStart, 1) : "-";
-  const kwhEndStr = norm.kwhEnd !== null ? fmtNum(norm.kwhEnd, 1) : "-";
-  const kwhRealStr = norm.kwhReal !== null ? fmtNum(norm.kwhReal, 1) : "-";
+
+  const snap = getCostSnapshotForDate(norm.date);
+  const plnRate = Number(snap?.plnRate) || Number(state.hpp?.plnRate) || 1160;
+  const kwhRealVal = norm.kwhReal !== null && Number.isFinite(Number(norm.kwhReal)) ? Number(norm.kwhReal) : null;
+  const kwhRealStr = kwhRealVal !== null ? `${fmtNum(kwhRealVal, 1)} kWh` : "-";
+  const elecRpKgStr = (kwhRealVal !== null && nettKg > 0)
+    ? `${fmtRp((kwhRealVal * plnRate) / nettKg)} / kg`
+    : "-";
 
   const targetRollRound = Math.round(dyn.scheduledTargetRolls);
   const runTargetRollRound = Math.round(dyn.runtimeTargetRolls);
@@ -7011,14 +7016,12 @@ function buildDailyReportWaText(r) {
     `• Operator    : ${norm.op}`,
     `• Helper      : ${norm.helper}`,
     `--------------------------------`,
-    `*TARGET, EFISIENSI & PERFORMANCE MESIN:*`,
     `*TARGET, AVAILABILITY, PERFORMANCE & EFISIENSI:*`,
     `• Target (${fmtNum(dyn.scheduledHr, 1)} jam) : *${fmtNum(targetRollRound)} Rolls* (${fmtNum(dyn.scheduledTargetKg, 1)} kg | @ ${fmtNum(dyn.targetKgHr, 1)} kg/jam)`,
     `• Qty Aktual      : *${fmtNum(norm.qty)} Rolls* (${fmtNum(nettKg, 1)} kg Nett / ${fmtNum(nettKg / 1000, 2)} Ton | Gross: ${fmtNum(grossKg, 1)} kg)`,
     `• Availability    : *${fmtPct(dyn.availabilityPct, 1)}* ((${dyn.scheduledMin} − DT Mesin ${norm.maintDt}) ÷ ${dyn.scheduledMin} mnt)`,
     `• Performance Run : *${fmtPct(dyn.performancePct, 1)}* (Aktual ${fmtNum(nettKg, 1)} kg ÷ Target Run ${fmtNum(dyn.runtimeTargetKg, 1)} kg / ${fmtNum(runTargetRollRound)} R)`,
     `• Efisiensi Mesin : *${fmtPct(dyn.efficiencyPct, 1)}* (Aktual ${fmtNum(norm.qty)} R ÷ Target ${fmtNum(targetRollRound)} R)`,
-
     `--------------------------------`,
     `*WASTE & REJECT:*`,
     `• Waste Resin       : ${fmtNum(norm.waste, 1)} kg (${fmtNum(wastePct, 2)}%)`,
@@ -7029,12 +7032,14 @@ function buildDailyReportWaText(r) {
     `• Process LT  : ${norm.procLt} mnt | Change Order LT: ${norm.coLt} mnt`,
     `• Maint. DT   : ${norm.maintDt} mnt | DT Lainnya: ${norm.otherDt} mnt`,
     `--------------------------------`,
-    `*LISTRIK MESIN (kWh):*`,
-    `• Awal: ${kwhStartStr} | Akhir: ${kwhEndStr} → *Real: ${kwhRealStr} kWh*`,
+    `*LISTRIK MESIN:*`,
+    `• Pemakaian Real : *${kwhRealStr}*`,
+    `• Biaya Listrik  : *${elecRpKgStr}*`,
     `--------------------------------`,
     `*Kendala / Catatan:* ${norm.problem || "Normal operation"}`
   ].join("\n");
 }
+
 
 const GAS_WA_CONFIG = {
   proxyUrl: "https://script.google.com/macros/s/AKfycbx1azktMdpHPWdqB-oYhFp-EiD1Yu2NrvDbsVY232NHabSxNv909Y_GZAZNcL18R9E/exec",
