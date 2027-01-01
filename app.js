@@ -1,11 +1,11 @@
 /* ============================================================================
    PT SURYA PACKAGING SENTOSA — MANUFACTURING EXECUTIVE SYSTEM (MES)
-   app.js (v9 FULL) — BAGIAN 1 / 5
+   app.js (v10 FULL) — BAGIAN 1 / 5
    - LOGIN WAJIB DI LINK UTAMA, LANGSUNG MASUK TANPA PASSWORD DI ?mode=operator
+   - FORMULA HG-01. Standar Hand Wrap (12 µm — C4 65% / mLLDPE 32,5% / Cling 2,5%)
+   - AUTO-SINKRON BARCODE SUR-... (1–6 ROLL) DENGAN KATALOG FORMULA (TAMBAH/EDIT/HAPUS)
    - 1 VERSI TARGET KPI PER LINE (BASIS 100% KAPASITAS) — MARKETING TERPISAH
-   - OPERATOR MIXER GUIDE (LAYER A/B/C & 1 SHIFT TARGET 100%)
-   - PPIC AUTO-BON RM & BP PER PRODUK (PAKET 4 SHIFT / 1 HARI, SAK 25 KG -> AUTO BBK)
-   - BBK INTERNAL BERSIH + WASTE THEORY (COSTING) vs WASTE REAL (TIMBANG)
+   - PPIC AUTO-BON RM & BP (SAK 25 KG -> AUTO BBK) + BBK INTERNAL BERSIH
 ============================================================================ */
 
 const firebaseConfig = {
@@ -365,7 +365,7 @@ const I18N = {
     nav_ppic_customers: "Customer Address",
     sub_ppic_rm: "Raw Material", nav_ppic_rm_need: "RM Needs per Product", nav_ppic_rm_bbm: "BBM RM", nav_ppic_rm_bbk: "BBK RM", nav_ppic_rm_stock: "RM Stock",
     sub_ppic_aux: "Supporting Materials", nav_ppic_aux_need: "Supporting Needs per Product", nav_ppic_aux_bbm: "BBM Supporting", nav_ppic_aux_bbk: "BBK Supporting",
-    nav_ppic_aux_stock: "Supporting Stock", nav_ppic_aux_carton: "Carton & Barcode DB",
+    nav_ppic_aux_stock: "Supporting Stock", nav_ppic_aux_carton: "Barcode Database",
     sub_ppic_fg: "Finish Good", nav_ppic_fg_sj: "SJ FG", nav_ppic_fg_stock: "FG Stock",
     sub_ppic_tech: "Technical Warehouse", nav_ppic_tech_bbm: "BBM Tech", nav_ppic_tech_bbk: "BBK Tech", nav_ppic_tech_stock: "Tech Stock",
     menu_maint_dept: "Maintenance Dept", nav_maint_bbk: "BBK & Monthly Expense", nav_maint_sched: "Downtime & Schedule PM",
@@ -473,7 +473,7 @@ const I18N = {
     nav_ppic_customers: "Alamat Customer",
     sub_ppic_rm: "Raw Material", nav_ppic_rm_need: "Kebutuhan RM per Produk", nav_ppic_rm_bbm: "BBM RM", nav_ppic_rm_bbk: "BBK RM", nav_ppic_rm_stock: "RM Stock",
     sub_ppic_aux: "Bahan Pembantu", nav_ppic_aux_need: "Kebutuhan BP per Produk", nav_ppic_aux_bbm: "BBM Bahan Pembantu", nav_ppic_aux_bbk: "BBK Bahan Pembantu",
-    nav_ppic_aux_stock: "Bahan Pembantu Stock", nav_ppic_aux_carton: "Database Karton & Barcode",
+    nav_ppic_aux_stock: "Bahan Pembantu Stock", nav_ppic_aux_carton: "Database Barcode",
     sub_ppic_fg: "Finish Good", nav_ppic_fg_sj: "SJ FG", nav_ppic_fg_stock: "FG Stock",
     sub_ppic_tech: "Gudang Teknik", nav_ppic_tech_bbm: "BBM Gutek", nav_ppic_tech_bbk: "BBK Gutek", nav_ppic_tech_stock: "Stock Gutek",
     menu_maint_dept: "Dept Maintenance", nav_maint_bbk: "BBK & Biaya Bulanan", nav_maint_sched: "Downtime & Jadwal PM",
@@ -578,7 +578,7 @@ const PAGE_META_I18N = {
     "page-dashboard": ["Production KPI Dashboard", "100% Capacity Basis vs Line Target KPI, Availability, Performance, Efficiency, Waste Real vs Theory, Power & Man-Hour/kg"],
     "page-target-kapasitas": ["Capacity Target", "Read-Only Unified Capacity Target Catalog Filtered per Machine Line & Product"],
     "page-simulasi": ["Formulation Simulation 3L & 5L + Bon Material", "C4 + mLLDPE + Cling + Filler Formulation per Layer (A/B/C), Bon Calculator & QC Prediction"],
-    "page-database-qc": ["Formula Catalog (HG / MG / EC)", "Industrial Cast Stretch Film Database & Layer-by-Layer Mixer Guide Calculator"],
+    "page-database-qc": ["Formula Catalog (HG / MG / EC)", "Industrial Cast Stretch Film Database — Auto-Syncs Barcode SUR-... (1–6 Rolls)"],
     "page-daily-report": ["Daily Production & Capacity Report", "Operator Shift Input, Mixer Guide (1 Shift 100%), Review Confirmation & WhatsApp Auto-Send"],
     "page-spec-machine": ["Spec Machine", "Machine Specifications Filtered per Production Line (Line 1 – Line 4)"],
     "page-mkt-jo": ["Marketing — JO Marketing", "PO Basis (Length/Gross), Manual FG Allocation, Status to PPIC & Canceled PO Archive"],
@@ -594,8 +594,8 @@ const PAGE_META_I18N = {
     "page-ppic-aux-bbm": ["PPIC — BBM Supporting", "Incoming Supporting Materials Receipts (Auto-adds to Stock • Print Bon & Upload .TXT)"],
     "page-ppic-aux-bbk": ["PPIC — BBK Supporting", "Internal Supporting Materials Issued per SPK / Line (kg Cling in 25 kg Sacks Syncs Waste Theory)"],
     "page-ppic-aux": ["PPIC — Supporting Stock", "Live Supporting Materials Stock Balance (Cling, Core, Carton)"],
-    "page-ppic-aux-carton": ["PPIC — Carton & Barcode Database", "1–6 Rolls/Carton Labels per Formula Product • Synced to SJ FG Scanner"],
-    "page-ppic-fg-sj": ["PPIC — SJ FG", "Auto-Scan Carton Barcodes (Strict Product & Stock Validation) & Print NCR 3-Ply Delivery Order"],
+    "page-ppic-aux-carton": ["PPIC — Barcode Database (SUR-)", "Auto-Synced with Formula Catalog (1–6 Rolls) • Connected to SJ FG Scanner"],
+    "page-ppic-fg-sj": ["PPIC — SJ FG", "Auto-Scan Barcodes (Strict Product & Stock Validation) & Print NCR 3-Ply Delivery Order"],
     "page-ppic-fg": ["PPIC — FG Stock", "Pending PPIC ACC (Auto-Reschedule Variance) & Live Finish Good Inventory"],
     "page-ppic-tech-bbm": ["PPIC — BBM Tech", "Incoming Technical Warehouse Spareparts (Auto-adds to Tech Stock • Print Bon)"],
     "page-ppic-tech-bbk": ["PPIC — BBK Tech", "Internal Technical Spareparts Issued per Machine / Line (Auto-deducts Tech Stock • Print Bon)"],
@@ -616,7 +616,7 @@ const PAGE_META_I18N = {
     "page-dashboard": ["Dasbor KPI Produksi", "Basis 100% Kapasitas vs Target KPI Line, Availability, Performance, Efisiensi, Waste Real vs Theory, Listrik & Man-Hour/kg"],
     "page-target-kapasitas": ["Target Kapasitas", "Katalog Output Target Kapasitas Gabungan per Line Mesin & Produk (Read-Only)"],
     "page-simulasi": ["Simulasi Formulasi 3L & 5L + Kalkulator Bon", "Formulasi C4 + mLLDPE + Cling + Filler per Layer (A/B/C), Hitung Bon & Prediksi QC"],
-    "page-database-qc": ["Katalog Formula (Hand / Machine / Economy)", "Database Formula Industri & Panduan Campuran Mixer per Screw / Layer (A, B, C)"],
+    "page-database-qc": ["Katalog Formula (Hand / Machine / Economy)", "Database Formula Industri — Auto-Sinkron Barcode SUR-... (Isi 1–6 Roll)"],
     "page-daily-report": ["Laporan Produksi & Kapasitas Harian", "Form Operator, Panduan Mixer 1 Shift (100%), Review Konfirmasi & Auto-Kirim WA"],
     "page-spec-machine": ["Spek Mesin", "Spesifikasi Teknis Mesin Difilter per Line Produksi (Line 1 – Line 4)"],
     "page-mkt-jo": ["Marketing — JO Marketing", "Basis Order (Panjang/Gross), Alokasi FG Manual, Status to PPIC & Arsip Canceled PO"],
@@ -632,8 +632,8 @@ const PAGE_META_I18N = {
     "page-ppic-aux-bbm": ["PPIC — BBM Bahan Pembantu", "Bon Barang Masuk Bahan Pembantu (Auto-Tambah Stok • Print Bon & Upload .TXT)"],
     "page-ppic-aux-bbk": ["PPIC — BBK Bahan Pembantu", "Bon Barang Keluar Internal Bahan Pembantu (Aditif Cling per Sak 25 kg Sinkron Waste Theory)"],
     "page-ppic-aux": ["PPIC — Bahan Pembantu Stock", "Saldo Aktual Bahan Pembantu (Cling, Core, Karton)"],
-    "page-ppic-aux-carton": ["PPIC — Database Karton & Barcode", "Label Karton Isi 1–6 Roll per Produk Katalog • Sinkron Scanner SJ FG"],
-    "page-ppic-fg-sj": ["PPIC — SJ FG", "Auto-Scan Barcode Karton (Validasi Produk & Anti-Stok Minus) & Cetak Surat Jalan NCR 3 Lapis"],
+    "page-ppic-aux-carton": ["PPIC — Database Barcode (SUR-)", "Sinkron Otomatis dengan Katalog Formula (Isi 1–6 Roll) • Terhubung ke Scanner SJ FG"],
+    "page-ppic-fg-sj": ["PPIC — SJ FG", "Auto-Scan Barcode (Validasi Produk & Anti-Stok Minus) & Cetak Surat Jalan NCR 3 Lapis"],
     "page-ppic-fg": ["PPIC — FG Stock", "Pending ACC Roll Produksi (Selisih Auto-Reschedule) & Persediaan Aktual Finish Good"],
     "page-ppic-tech-bbm": ["PPIC — BBM Gutek", "Bon Barang Masuk Gudang Teknik (Auto-Tambah Stock Gutek • Print Bon)"],
     "page-ppic-tech-bbk": ["PPIC — BBK Gutek", "Bon Barang Keluar Internal Gudang Teknik per Mesin / Line (Potong Stock Gutek • Print Bon)"],
@@ -999,12 +999,11 @@ const DEFAULT_PRODUCT_CATEGORIES = [
 ];
 
 const MARKET_FORMULA_PRESETS = [
-  { category: "HG", name: "HG-01. Standard Hand Wrap (17–20 µm)", thickness: 17, lineSpeed: 150, matrix: { c4: [0.85, 0.85, 0.90], mlldpe: [0.10, 0.15, 0.10], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
+  { category: "HG", name: "HG-01. Standar Hand Wrap", thickness: 12, lineSpeed: 150, matrix: { c4: [0.70, 0.60, 0.70], mlldpe: [0.20, 0.40, 0.30], cling: [0.10, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "HG", name: "HG-02. Stiff Holding Hand Wrap (17–23 µm)", thickness: 17, lineSpeed: 150, matrix: { c4: [0.95, 1.00, 1.00], mlldpe: [0.00, 0.00, 0.00], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "HG", name: "HG-03. Thin Down-Gauge Hand (10–12 µm)", thickness: 12, lineSpeed: 150, matrix: { c4: [0.60, 0.45, 0.60], mlldpe: [0.34, 0.55, 0.40], cling: [0.06, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "HG", name: "HG-04. High-Cling Cold Room Hand (17–20 µm)", thickness: 17, lineSpeed: 140, matrix: { c4: [0.72, 0.70, 0.80], mlldpe: [0.20, 0.30, 0.20], cling: [0.08, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "HG", name: "HG-05. Baby Roll / Bundling Hand (15 µm)", thickness: 15, lineSpeed: 150, matrix: { c4: [0.79, 0.80, 0.85], mlldpe: [0.15, 0.20, 0.15], cling: [0.06, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
-    { category: "HG", name: "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M", thickness: 12, lineSpeed: 150, matrix: { c4: [0.70, 0.60, 0.70], mlldpe: [0.20, 0.40, 0.30], cling: [0.10, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "HG", name: "HG-00. RnD Custom Hand (17 µm)", thickness: 17, lineSpeed: 150, matrix: { c4: [0.75, 0.70, 0.80], mlldpe: [0.20, 0.30, 0.20], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "MG", name: "MG-01. Standard Machine Wrap 150–200% (20–23 µm)", thickness: 23, lineSpeed: 145, matrix: { c4: [0.65, 0.50, 0.65], mlldpe: [0.30, 0.50, 0.35], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
   { category: "MG", name: "MG-02. Power Pre-Stretch 250% (20–23 µm)", thickness: 20, lineSpeed: 140, matrix: { c4: [0.45, 0.25, 0.45], mlldpe: [0.50, 0.75, 0.55], cling: [0.05, 0.00, 0.00], filler: [0.00, 0.00, 0.00] } },
@@ -1048,8 +1047,7 @@ function getLineTargetProfile(lineName) {
 }
 
 const PRODUCT_CATALOG = [
-  "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M",
-  "HG-01. Standard Hand Wrap (17–20 µm)",
+  "HG-01. Standar Hand Wrap",
   "HG-03. Thin Down-Gauge Hand (10–12 µm)",
   "MG-01. Standard Machine Wrap 150–200% (20–23 µm)",
   "MG-02. Power Pre-Stretch 250% (20–23 µm)",
@@ -1061,12 +1059,23 @@ function getDefaultStdRollsForCategory(catCode) {
   return String(catCode || "HG").toUpperCase() === "MG" ? 3 : 6;
 }
 
-function makeCartonPrefix(name, fallbackIdx = 1) {
-  const codeMatch = String(name || "").match(/^([A-Z]{2,4}-\d{2})/i);
-  if (codeMatch) return `SPS-${codeMatch[1].toUpperCase().replace(/[^A-Z0-9]/g, "")}`;
-  const clean = String(name || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-  const m = parseMicronFromProduct(name);
-  return `SPS-${clean.slice(0, 4) || ("P" + fallbackIdx)}${m}`;
+function makeCartonPrefix(name, fallbackIdx = 1, categoryOverride = null) {
+  const codeMatch = String(name || "").match(/^([A-Z]{2,4})-?(\d{2})/i);
+  if (codeMatch) return `SUR-${codeMatch[1].toUpperCase()}${codeMatch[2]}`;
+  const cat = String(categoryOverride || inferCategoryFromName(name) || "HG").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || "HG";
+  return `SUR-${cat}${String(Math.max(1, parseInt(fallbackIdx, 10) || 1)).padStart(2, "0")}`;
+}
+
+function formatLabelTitle(productName) {
+  return String(productName || "").replace(/^[A-Z]{2,4}-\d{2}\.\s*/i, "").trim() || String(productName || "");
+}
+
+function estimateNettPerRollForProduct(prodName, category = null, thicknessOverride = null) {
+  const cat = String(category || inferCategoryFromName(prodName)).toUpperCase();
+  const mVal = Number(thicknessOverride) > 0 ? Number(thicknessOverride) : parseMicronFromProduct(prodName);
+  if (cat === "MG") return 15.0;
+  if (String(prodName || "").toLowerCase().includes("baby")) return 0.95;
+  return +((mVal * 500 * 300 * 0.918) / 1000000).toFixed(2);
 }
 
 function buildDefaultCartonDb() {
@@ -1077,12 +1086,10 @@ function buildDefaultCartonDb() {
   names.forEach((prodName) => {
     const cat = inferCategoryFromName(prodName);
     const stdRolls = getDefaultStdRollsForCategory(cat);
-    let prefix = makeCartonPrefix(prodName, idx);
-    while (usedPrefix.has(prefix)) { prefix = `${prefix}${idx}`; }
+    let prefix = makeCartonPrefix(prodName, idx, cat);
+    while (usedPrefix.has(prefix)) { prefix = `${prefix}${idx}`; idx++; }
     usedPrefix.add(prefix);
-    const mVal = parseMicronFromProduct(prodName);
-    const nettPerRoll = cat === "MG" ? 15.0 : prodName.toLowerCase().includes("baby") ? 0.95 : (mVal <= 12 ? 1.65 : 2.0);
-
+    const nettPerRoll = estimateNettPerRollForProduct(prodName, cat);
     list.push({ id: prefix, prefix, category: cat, product: prodName, stdRolls, nettPerRoll, updatedAt: idx });
     idx++;
   });
@@ -1090,8 +1097,7 @@ function buildDefaultCartonDb() {
 }
 
 const DEFAULT_PACKAGING_BY_PRODUCT = {
-  "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M": { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 1500 },
-  "HG-01. Standard Hand Wrap (17–20 µm)": { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 18000 },
+  "HG-01. Standar Hand Wrap": { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 18000 },
   "HG-03. Thin Down-Gauge Hand (10–12 µm)": { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 9000 },
   "MG-01. Standard Machine Wrap 150–200% (20–23 µm)": { rollsPerCarton: 3, cartonPrice: 15000, corePrice: 5500, deliveryRollsMo: 2400 },
   "MG-02. Power Pre-Stretch 250% (20–23 µm)": { rollsPerCarton: 3, cartonPrice: 15000, corePrice: 5500, deliveryRollsMo: 1800 },
@@ -1126,11 +1132,11 @@ const DEFAULT_CUSTOMER_ADDRESSES = [
 ];
 
 const DEFAULT_MKT_JOB_ORDERS = [
-  { id: "SPK-1229-01", spk: "SPK-1229-01", poDate: "2026-12-29", dueDate: "2027-01-11", customer: "CVT - PT. Sun Paper Source", category: "HG", product: "HG-01. Standard Hand Wrap (17–20 µm)", layer: "3L", specMode: "length", micron: 12, width: 500, length: 300, qtyRolls: 1800, grossRoll: 2.15, coreRoll: 0.5, readyFgRolls: 0, needProdRolls: 1800, status: "FULL — SENT TO PPIC", isCanceled: false, notes: "PO Marketing (Full Prod 1.800 Roll)", updatedAt: 1 }
+  { id: "4100085971", spk: "4100085971", poDate: "2026-12-28", dueDate: "2027-01-11", customer: "PT. Sun Paper Source (SUN LOKAL)", category: "HG", product: "HG-01. Standar Hand Wrap", layer: "3L", specMode: "length", micron: 12, width: 500, length: 300, qtyRolls: 1500, grossRoll: 2.00, coreRoll: 0.35, readyFgRolls: 0, needProdRolls: 1500, status: "FULL — SENT TO PPIC", isCanceled: false, notes: "SUN LOKAL | 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M | Harga Rp 58.500/Roll", updatedAt: 1 }
 ];
 
 const DEFAULT_JOB_ORDERS = [
-  { id: "SPK-1229-01", spk: "SPK-1229-01", poDate: "2026-12-29", customer: "CVT - PT. Sun Paper Source", category: "HG", product: "HG-01. Standard Hand Wrap (17–20 µm)", layer: "3L", line: "Line 1", specMode: "length", micron: 12, width: 500, length: 300, orderRolls: 1800, fgReadyRolls: 0, qtyRolls: 1800, grossRoll: 2.15, coreRoll: 0.5, plannedShifts: 4, minShifts: 4, scheduleDate: "2027-01-04", scheduleShift: 1, finishDate: "2027-01-05", finishShift: 1, dueDate: "2027-01-11", priorityOrder: 1, isScheduled: true, isCanceled: false, source: "MARKETING", notes: "PO Marketing (Full Prod 1.800 Roll)", updatedAt: 1 }
+  { id: "4100085971", spk: "4100085971", poDate: "2026-12-28", customer: "PT. Sun Paper Source (SUN LOKAL)", category: "HG", product: "HG-01. Standar Hand Wrap", layer: "3L", line: "Line 1", specMode: "length", micron: 12, width: 500, length: 300, orderRolls: 1500, fgReadyRolls: 0, qtyRolls: 1500, grossRoll: 2.00, coreRoll: 0.35, plannedShifts: 3, minShifts: 3, scheduleDate: "2027-01-04", scheduleShift: 1, finishDate: "2027-01-04", finishShift: 3, dueDate: "2027-01-11", priorityOrder: 1, isScheduled: true, isCanceled: false, source: "MARKETING", notes: "SUN LOKAL | 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M", updatedAt: 1 }
 ];
 
 const DEFAULT_WASTE_THEORY = [];
@@ -1140,7 +1146,7 @@ const DEFAULT_INVENTORY = [
   { id: "rm__RM-ML-01", type: "rm", code: "RM-ML-01", name: "mLLDPE (Metallocene)", category: "Elastic & Puncture", supplier: "ExxonMobil", qty: 5000, unit: "kg", minStock: 1500, price: 21500, updatedAt: 2 },
   { id: "rm__RM-FL-01", type: "rm", code: "RM-FL-01", name: "Filler CaCO3 / Oxo-Bio", category: "Filler Economy", supplier: "PT Mineral Jaya", qty: 1000, unit: "kg", minStock: 500, price: 9500, updatedAt: 3 },
   { id: "aux__AUX-CL-01", type: "aux", code: "AUX-CL-01", name: "Cling Masterbatch / PIB", category: "Additive Film", supplier: "PT Poly Additif", qty: 500, unit: "kg", minStock: 150, price: 24500, updatedAt: 4 },
-  { id: "aux__AUX-CR-01", type: "aux", code: "AUX-CR-01", name: "Paper Core 3\" (Hand Roll 0.5kg)", category: "Paper Core", supplier: "PT Core Indo", qty: 9200, unit: "pcs", minStock: 3000, price: 2200, updatedAt: 5 },
+  { id: "aux__AUX-CR-01", type: "aux", code: "AUX-CR-01", name: "Paper Core 2\" (ID 51mm × 515mm)", category: "Paper Core", supplier: "PT Core Indo", qty: 9200, unit: "pcs", minStock: 3000, price: 2200, updatedAt: 5 },
   { id: "aux__AUX-CT-01", type: "aux", code: "AUX-CT-01", name: "Carton Box Hand Roll (6 Rolls)", category: "Packaging", supplier: "PT Karton Jaya", qty: 1200, unit: "pcs", minStock: 500, price: 12000, updatedAt: 6 },
   { id: "tech__SP-SCR-40", type: "tech", code: "SP-SCR-40", name: "Screen Changer Mesh 40/80/40", category: "Wearpart", supplier: "Extruder A/B/C", qty: 35, unit: "pcs", minStock: 20, price: 85000, updatedAt: 7 },
   { id: "tech__SP-HTR-65", type: "tech", code: "SP-HTR-65", name: "Ceramic Band Heater Ø65mm 220V", category: "Sparepart", supplier: "Rack T-04", qty: 4, unit: "pcs", minStock: 4, price: 420000, updatedAt: 8 },
@@ -1208,6 +1214,15 @@ function buildDefaultCatalog() {
 }
 
 function parseMicronFromProduct(productName) {
+  const pLow = String(productName || "").trim().toLowerCase();
+  try {
+    if (state && Array.isArray(state.catalog)) {
+      const catMatch = state.catalog.find((c) => c?.name && c.name.toLowerCase() === pLow && !state.deletedCatalogIds?.includes(c.id));
+      if (catMatch && Number(catMatch.thickness) > 0) return Math.round(Number(catMatch.thickness));
+    }
+  } catch (_) {}
+  const preset = MARKET_FORMULA_PRESETS.find((p) => p.name.toLowerCase() === pLow);
+  if (preset && Number(preset.thickness) > 0) return Math.round(Number(preset.thickness));
   const m = String(productName || "").match(/(\d+(?:\.\d+)?)\s*(?:µm|um|mikron|micron)/i);
   return m ? Math.round(parseFloat(m[1])) : 17;
 }
@@ -1411,10 +1426,10 @@ function resolveMarginPct(customer, product, jobOrderMarginOverride = null) {
 function normalizeCartonDbItem(item) {
   const product = String(item?.product || PRODUCT_CATALOG[0]).trim();
   const category = String(item?.category || inferCategoryFromName(product)).toUpperCase();
-  const prefix = String(item?.prefix || item?.id || makeCartonPrefix(product)).trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "");
+  const prefix = String(item?.prefix || item?.id || makeCartonPrefix(product, 1, category)).trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "");
   const id = String(item?.id || prefix);
   const stdRolls = Math.max(1, parseInt(item?.stdRolls, 10) || getDefaultStdRollsForCategory(category));
-  const nettPerRoll = Math.max(0.05, Number(item?.nettPerRoll) || (category === "MG" ? 15.0 : 2.0));
+  const nettPerRoll = Math.max(0.05, Number(item?.nettPerRoll) || estimateNettPerRollForProduct(product, category));
   return { _id: item?._id || makeSafeDocId(id), id, prefix, category, product, stdRolls, nettPerRoll, updatedAt: Number(item?.updatedAt) || Date.now() };
 }
 
@@ -1426,7 +1441,7 @@ function getCartonRollTiers(stdRolls = 6) {
 }
 
 function makeCartonRollBarcode(prefix, rollsCount) {
-  return `${String(prefix || "SPS").trim().toUpperCase()}-${Math.max(1, parseInt(rollsCount, 10) || 1)}R`;
+  return `${String(prefix || "SUR").trim().toUpperCase()}-${Math.max(1, parseInt(rollsCount, 10) || 1)}R`;
 }
 
 function resolveBarcodeFromCartonDb(rawCode) {
@@ -1603,7 +1618,7 @@ function normalizeMktJobOrder(mjo) {
     customer: String(mjo?.customer || "-").trim(), category: String(mjo?.category || inferCategoryFromName(product)).toUpperCase(),
     product, layer: String(mjo?.layer || "3L").toUpperCase().includes("5") ? "5L" : "3L",
     specMode, micron, width: Number(mjo?.width) || 500, length: Number(mjo?.length) || (micron >= 20 ? 1500 : 300),
-    qtyRolls, grossRoll: Number(mjo?.grossRoll) || (micron >= 20 ? 16.0 : 2.5), coreRoll: Number(mjo?.coreRoll) || (micron >= 20 ? 1.2 : 0.5),
+    qtyRolls, grossRoll: Number(mjo?.grossRoll) || (micron >= 20 ? 16.0 : 2.0), coreRoll: Number(mjo?.coreRoll) || (micron >= 20 ? 1.2 : 0.35),
     readyFgRolls, needProdRolls, status, isCanceled, canceledAt: mjo?.canceledAt || null,
     notes: String(mjo?.notes || "").trim(), updatedAt: Number(mjo?.updatedAt) || Date.now()
   };
@@ -1628,7 +1643,7 @@ function normalizeJobOrder(jo) {
     line: String(jo?.line || "Line 1").trim(),
     specMode, micron, width: Number(jo?.width) || 500, length: Number(jo?.length) || (micron >= 20 ? 1500 : 300),
     orderRolls, fgReadyRolls, qtyRolls,
-    grossRoll: Number(jo?.grossRoll) || (micron >= 20 ? 16.0 : 2.5), coreRoll: Number(jo?.coreRoll) || (micron >= 20 ? 1.2 : 0.5),
+    grossRoll: Number(jo?.grossRoll) || (micron >= 20 ? 16.0 : 2.0), coreRoll: Number(jo?.coreRoll) || (micron >= 20 ? 1.2 : 0.35),
     minShifts, plannedShifts,
     scheduleDate, scheduleShift: parseInt(jo?.scheduleShift, 10) || 1,
     finishDate: String(jo?.finishDate || scheduleDate || "").trim(),
@@ -1933,11 +1948,8 @@ function calcDynamicTargetForLog(r) {
   const actualRolls = Math.max(0, Number(r.qty) || 0);
   const actualNettKg = actualRolls * netPerRoll;
 
-  // Availability = (Jam Kerja Full − Downtime Maintenance) ÷ Jam Kerja Full
   const availabilityPct = scheduledMin > 0 ? Math.max(0, (scheduledMin - maintDtMin) / scheduledMin) : 0;
-  // Efisiensi = Aktual ÷ Kapasitas 100% Jam Kerja (dibandingkan terhadap Target KPI Line)
   const efficiencyPct = cap100ScheduledKg > 0 ? actualNettKg / cap100ScheduledKg : 0;
-  // Performance = Aktual ÷ Kapasitas 100% Runtime (hanya saat mesin jalan)
   const performancePct = cap100RuntimeKg > 0 ? actualNettKg / cap100RuntimeKg : 0;
 
   return {
@@ -1958,7 +1970,7 @@ function calcOrderRollSpecs(specMode, micron, widthMm, lengthM, grossKgIn, coreK
   const w = Math.max(50, Number(widthMm) || 500);
   const core = Math.max(0, Number(coreKgIn) || 0);
   if (specMode === "gross") {
-    const gross = Math.max(core + 0.05, Number(grossKgIn) || 2.5);
+    const gross = Math.max(core + 0.05, Number(grossKgIn) || 2.0);
     const nett = Math.max(0.05, gross - core);
     const estLen = Math.round((nett * 1000000) / (m * w * density));
     return { nettPerRoll: +nett.toFixed(3), grossPerRoll: +gross.toFixed(3), lengthM: estLen };
@@ -1978,8 +1990,8 @@ function estimateJobOrderDuration(jo, lineOverride = null, rollsOverride = null)
   const cap100 = Math.min(prof.maxCap, rawCap100);
   const targetKgHr = Math.max(10, cap100 * prof.targetFactor);
 
-  const rollSpec = calcOrderRollSpecs(jo.specMode || "length", thickness, jo.width || 500, jo.length || 300, jo.grossRoll || 2.5, jo.coreRoll || 0.5, density);
-  const netPerRoll = Math.max(0.05, jo.specMode === "gross" ? ((Number(jo.grossRoll) || 2.5) - (Number(jo.coreRoll) || 0.5)) : rollSpec.nettPerRoll);
+  const rollSpec = calcOrderRollSpecs(jo.specMode || "length", thickness, jo.width || 500, jo.length || 300, jo.grossRoll || 2.0, jo.coreRoll || 0.35, density);
+  const netPerRoll = Math.max(0.05, jo.specMode === "gross" ? ((Number(jo.grossRoll) || 2.0) - (Number(jo.coreRoll) || 0.35)) : rollSpec.nettPerRoll);
   const qtyRolls = rollsOverride !== null ? Math.max(0, Number(rollsOverride) || 0) : Math.max(0, Number(jo.qtyRolls) || 0);
   const totalNettKg = qtyRolls * netPerRoll;
   const estHours = targetKgHr > 0 ? totalNettKg / targetKgHr : 0;
@@ -2083,9 +2095,9 @@ const state = {
     }
   },
   form3L: {
-    category: "HG", recipe: "HG-01. Standard Hand Wrap (17–20 µm)", lineSpeed: 150, output: 210.7,
+    category: "HG", recipe: "HG-01. Standar Hand Wrap", lineSpeed: 150, output: 148.7,
     dieWidth: 1500, batchKg: 1000, thickness: 12, rollWidth: 500, rollLength: 300, rollCalcMode: "length",
-    grossRoll: 2.15, coreWeight: 0.5, targetMargin: 15, vatRate: 11,
+    grossRoll: 2.00, coreWeight: 0.35, targetMargin: 15, vatRate: 11,
     shares: [0.25, 0.50, 0.25], maxSafe: [78, 194, 78], screws: [65, 90, 65],
     custom: cloneMatrix(MARKET_FORMULA_PRESETS[0].matrix)
   },
@@ -2110,10 +2122,10 @@ const state = {
   dailyReports: []
 };
 /* ============================================================================
-   app.js (v9 FULL) — BAGIAN 2 / 5
+   app.js (v10 FULL) — BAGIAN 2 / 5
    - CLOCK, FORMATTERS, BILINGUAL SWITCHER & OPERATOR SPK PRIORITY QUEUE
-   - CATALOG HELPERS & 3-TIER FIRESTORE SYNC / CRUD (SYNC PUBLIC PLN RATE)
-   - CUSTOMER ADDRESS CRUD (PPIC) & EFFECTIVE-DATE PRICE SNAPSHOT SYNC
+   - CATALOG HELPERS + AUTO-SINKRON BARCODE SUR-... (1–6 ROLL)
+   - 3-TIER FIRESTORE SYNC / CRUD (SYNC PUBLIC PLN RATE & EFFECTIVE-DATE SNAPSHOT)
    - WASTE THEORY vs WASTE REAL ENGINE & PPIC 4-SHIFT MATERIAL PLANNER
    - CORE CALCULATION ENGINES (BASIS 100% KAPASITAS vs TARGET KPI LINE;
      KALKULATOR MARKETING TERPISAH DENGAN MKT_CAPACITY_FACTOR)
@@ -2398,7 +2410,7 @@ function syncProductSelectOptions() {
 }
 
 /* ============================================================================
-   CATALOG & FORMULATION HELPERS
+   CATALOG HELPERS & AUTO-SINKRON DATABASE BARCODE SUR-... (1–6 ROLL)
 ============================================================================ */
 function getRecipesForLayer(layerKey, categoryFilter = null) {
   return [...new Set(state.catalog.filter((c) => c.layerKey === layerKey && !state.deletedCatalogIds.includes(c.id) && (!categoryFilter || categoryFilter === "ALL" || (c.category || inferCategoryFromName(c.name)) === categoryFilter)).map((c) => c.name))];
@@ -2435,6 +2447,71 @@ function ensureValidActiveRecipes() {
   });
 }
 
+function buildAutoCartonItemForFormula({ name, oldName = null, category = null, thickness = null }) {
+  const cleanName = String(name || "").trim();
+  if (!cleanName) return null;
+  const cat = String(category || inferCategoryFromName(cleanName)).toUpperCase();
+  const list = (state.cartonDb || []).map((c) => normalizeCartonDbItem(c));
+
+  const findByProd = (pName) => pName ? list.find((c) => c.product.toLowerCase() === String(pName).trim().toLowerCase()) : null;
+  const existing = findByProd(oldName) || findByProd(cleanName) || null;
+  const usedPrefix = new Set(list.filter((c) => !existing || c.id !== existing.id).map((c) => c.prefix.toUpperCase()));
+
+  let prefix = "";
+  const explicitCodeMatch = cleanName.match(/^([A-Z]{2,4})-?(\d{2})/i);
+  if (explicitCodeMatch) {
+    prefix = `SUR-${explicitCodeMatch[1].toUpperCase()}${explicitCodeMatch[2]}`;
+  } else if (existing && existing.prefix && existing.prefix.startsWith("SUR-")) {
+    prefix = existing.prefix;
+  } else {
+    let seq = 1;
+    do {
+      prefix = makeCartonPrefix(cleanName, seq, cat);
+      seq++;
+    } while (usedPrefix.has(prefix));
+  }
+  let suffix = 1;
+  while (usedPrefix.has(prefix)) {
+    prefix = `${prefix}${suffix++}`;
+  }
+
+  const stdRolls = existing ? existing.stdRolls : getDefaultStdRollsForCategory(cat);
+  const nettPerRoll = estimateNettPerRollForProduct(cleanName, cat, thickness);
+  const item = normalizeCartonDbItem({
+    id: prefix,
+    prefix,
+    category: cat,
+    product: cleanName,
+    stdRolls,
+    nettPerRoll,
+    updatedAt: Date.now()
+  });
+  return { item, oldItem: existing && existing.id !== item.id ? existing : null };
+}
+
+async function autoSyncCartonBarcodeForFormula(opts) {
+  const res = buildAutoCartonItemForFormula(opts);
+  if (!res) return null;
+  const { item, oldItem } = res;
+
+  if (oldItem) state.cartonDb = state.cartonDb.filter((c) => c.id !== oldItem.id);
+  const idx = state.cartonDb.findIndex((c) => c.id === item.id || c.product.toLowerCase() === item.product.toLowerCase());
+  if (idx >= 0) state.cartonDb[idx] = item;
+  else state.cartonDb.unshift(item);
+
+  if (!db) return item;
+  try {
+    const ops = [
+      writeWithTimeout(db.collection("fg_barcodes").doc(makeSafeDocId(item.id)).set(sanitizeForFirestore({ ...item, isCartonMaster: true, updatedBy: SESSION_CLIENT_ID }), { merge: true }))
+    ];
+    if (oldItem) ops.push(deleteFirestoreDocReliable("fg_barcodes", oldItem.id, oldItem));
+    await Promise.all(ops);
+  } catch (err) {
+    console.warn("Auto-sync barcode skipped:", err?.message || err);
+  }
+  return item;
+}
+
 async function saveCurrentFormToCatalog(layerKey, customName = null, sourceLabel = "Saved", customCategory = null) {
   const is3L = layerKey === "3L", formObj = is3L ? state.form3L : state.form5L;
   const targetName = (customName || formObj.recipe || "").trim(); if (!targetName) return false;
@@ -2442,12 +2519,15 @@ async function saveCurrentFormToCatalog(layerKey, customName = null, sourceLabel
   formObj.custom = cloneMatrix(matrixToSave);
   const catCode = String(customCategory || formObj.category || inferCategoryFromName(targetName)).toUpperCase();
   const calc = calcFormulation(layerKey, formObj, formObj.recipe);
-  const entry = { id: `${layerKey}|${targetName}`, name: targetName, category: catCode, layerKey, layerLabel: is3L ? "3 Layer (ABC)" : "5 Layer (CABAC)", source: sourceLabel, shares: [...formObj.shares], matrix: matrixToSave, thickness: Number(formObj.thickness) || 17, lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(formObj.lineSpeed) || 150), output: Number(calc.output.toFixed(1)), updatedAt: Date.now() };
+  const entry = { id: `${layerKey}|${targetName}`, name: targetName, category: catCode, layerKey, layerLabel: is3L ? "3 Layer (ABC)" : "5 Layer (CABAC)", source: sourceLabel, shares: [...formObj.shares], matrix: matrixToSave, thickness: Number(formObj.thickness) || 12, lineSpeed: Math.min(MAX_LINE_SPEED_MPM, Number(formObj.lineSpeed) || 150), output: Number(calc.output.toFixed(1)), updatedAt: Date.now() };
   state.deletedCatalogIds = state.deletedCatalogIds.filter((id) => id !== entry.id);
   const idx = state.catalog.findIndex((c) => c.id === entry.id);
   if (idx >= 0) state.catalog[idx] = entry; else state.catalog.push(entry);
   formObj.category = catCode; formObj.recipe = targetName; state.modifyUnlocked[layerKey] = false;
+
+  await autoSyncCartonBarcodeForFormula({ name: entry.name, category: entry.category, thickness: entry.thickness });
   refreshAllCalculatedViews();
+
   const ops = [saveCatalogEntryToFirebase(entry), savePublicConfigToFirebase(`Formulation Settings (${layerKey})`, true)];
   if (currentUserRole === "ADMIN") ops.push(publishMktPriceIndexToFirebase());
   const [catOk] = await Promise.all(ops);
@@ -2481,7 +2561,10 @@ async function renameCatalogEntryInFirebase(catalogId, rawNewName, newCategory =
   if (item.layerKey === "5L" && state.form5L.recipe === oldName) { state.form5L.recipe = newName; state.form5L.category = catCode; }
   if (state.hpp.packagingByProduct?.[oldName] && !state.hpp.packagingByProduct[newName]) { state.hpp.packagingByProduct[newName] = state.hpp.packagingByProduct[oldName]; delete state.hpp.packagingByProduct[oldName]; }
   state.ppicJobOrders = state.ppicJobOrders.map((jo) => (jo.product === oldName ? { ...jo, product: newName } : jo));
+
+  await autoSyncCartonBarcodeForFormula({ name: newName, oldName, category: catCode, thickness: item.thickness });
   refreshAllCalculatedViews();
+
   const label = `Update "${newName}" [${catCode}] (${item.layerKey})`;
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
@@ -2508,11 +2591,21 @@ async function deleteCatalogEntryFromFirebase(catalogId) {
   const label = `Formula "${item.name}" (${item.layerKey})`;
   state.catalog = state.catalog.filter((c) => c.id !== catalogId);
   if (!state.deletedCatalogIds.includes(catalogId)) state.deletedCatalogIds.push(catalogId);
+
+  const stillUsedOtherLayer = state.catalog.some((c) => c.name.toLowerCase() === item.name.toLowerCase() && !state.deletedCatalogIds.includes(c.id));
+  const orphanBarcode = !stillUsedOtherLayer ? state.cartonDb.find((c) => c.product.toLowerCase() === item.name.toLowerCase()) : null;
+  if (orphanBarcode) state.cartonDb = state.cartonDb.filter((c) => c.id !== orphanBarcode.id);
+
   ensureValidActiveRecipes(); refreshAllCalculatedViews();
   await writeAuditLog("DELETE", "Formula Catalog", catalogId, `Deleted formula ${item.name} (${item.layerKey})`);
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
-  try { setSyncStatus("Saving..."); await Promise.all([deleteFirestoreDocReliable("formula_catalog", catalogId, item), savePublicConfigToFirebase(label, true)]); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
-  catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
+  try {
+    setSyncStatus("Saving...");
+    const ops = [deleteFirestoreDocReliable("formula_catalog", catalogId, item), savePublicConfigToFirebase(label, true)];
+    if (orphanBarcode) ops.push(deleteFirestoreDocReliable("fg_barcodes", orphanBarcode.id, orphanBarcode));
+    await Promise.all(ops);
+    setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true;
+  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 /* ============================================================================
@@ -2575,13 +2668,13 @@ function buildMktPriceIndexPayload() {
     const baseForm = item.layerKey === "5L" ? state.form5L : state.form3L;
     const lineObj = getMachineLineObj("Line 1");
     const speed70 = Math.round(lineObj.maxSpeed * MKT_CAPACITY_FACTOR);
-    const thickness = Number(item.thickness) || 17;
+    const thickness = Number(item.thickness) || 12;
     const tempForm = {
       ...baseForm, recipe: item.name,
       shares: Array.isArray(item.shares) && item.shares.length === 3 ? [...item.shares] : [...baseForm.shares],
       custom: cloneMatrix(item.matrix), lineSpeed: speed70, dieWidth: lineObj.width,
       batchKg: 1000, thickness, rollWidth: 500, rollLength: thickness >= 20 ? 1500 : 300,
-      rollCalcMode: "length", grossRoll: thickness >= 20 ? 16.0 : 2.5, coreWeight: thickness >= 20 ? 1.2 : 0.5
+      rollCalcMode: "length", grossRoll: thickness >= 20 ? 16.0 : 2.0, coreWeight: thickness >= 20 ? 1.2 : 0.35
     };
     const wasUnl = state.modifyUnlocked[item.layerKey];
     state.modifyUnlocked[item.layerKey] = false;
@@ -2770,9 +2863,17 @@ async function saveCatalogEntryToFirebase(entry) {
 
 async function batchSaveCatalogToFirebase(entries) {
   if (!entries.length) return false;
-  const label = `Excel Upload (${entries.length} Formulas)`, map = new Map(state.catalog.map((c) => [c.id, c]));
+  const label = `Sync / Upload (${entries.length} Formulas)`, map = new Map(state.catalog.map((c) => [c.id, c]));
   entries.forEach((e) => { state.deletedCatalogIds = state.deletedCatalogIds.filter((id) => id !== e.id); map.set(e.id, { ...e, matrix: cloneMatrix(e.matrix) }); });
-  state.catalog = Array.from(map.values()); refreshAllCalculatedViews();
+  state.catalog = Array.from(map.values());
+
+  const uniqueByName = new Map();
+  entries.forEach((e) => { if (e?.name) uniqueByName.set(e.name.toLowerCase(), e); });
+  for (const e of uniqueByName.values()) {
+    await autoSyncCartonBarcodeForFormula({ name: e.name, category: e.category, thickness: e.thickness });
+  }
+  refreshAllCalculatedViews();
+
   if (!db) { notifySaveSuccess(label + " (Local)"); return true; }
   try {
     setSyncStatus("Saving...");
@@ -2883,7 +2984,7 @@ async function batchSaveCustomerAddressesToFirebase(caList) {
 }
 
 async function saveCartonDbItemToFirebase(ctnObj, oldId = null) {
-  const norm = normalizeCartonDbItem(ctnObj), label = `Karton & Barcode "${norm.prefix}" (${norm.product})`;
+  const norm = normalizeCartonDbItem(ctnObj), label = `Barcode "${norm.prefix}" (${norm.product})`;
   const oldObj = oldId ? state.cartonDb.find((c) => c.id === oldId) : null;
   if (oldId && oldId !== norm.id) state.cartonDb = state.cartonDb.filter((c) => c.id !== oldId);
   const idx = state.cartonDb.findIndex((c) => c.id === norm.id);
@@ -2899,53 +3000,43 @@ async function saveCartonDbItemToFirebase(ctnObj, oldId = null) {
 }
 
 async function deleteCartonDbItemFromFirebase(ctnId) {
-  const target = state.cartonDb.find((c) => c.id === ctnId), label = target ? `Karton "${target.prefix}"` : ctnId;
+  const target = state.cartonDb.find((c) => c.id === ctnId), label = target ? `Barcode "${target.prefix}"` : ctnId;
   state.cartonDb = state.cartonDb.filter((c) => c.id !== ctnId); refreshAllCalculatedViews();
-  await writeAuditLog("DELETE", "Carton & Barcode DB", ctnId, `Deleted carton master ${target?.prefix || ctnId} (${target?.product || ""})`);
+  await writeAuditLog("DELETE", "Barcode DB", ctnId, `Deleted barcode master ${target?.prefix || ctnId} (${target?.product || ""})`);
   if (!db) { notifyDeleteSuccess(label + " (Local)"); return true; }
   try { setSyncStatus("Saving..."); await deleteFirestoreDocReliable("fg_barcodes", ctnId, target); setSyncStatus("Firestore Synced"); notifyDeleteSuccess(label); return true; }
   catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); return false; }
 }
 
 async function syncCartonDbFromFormulaCatalog() {
-  const existingProdSet = new Set((state.cartonDb || []).map((c) => c.product.toLowerCase()));
-  const usedPrefix = new Set((state.cartonDb || []).map((c) => c.prefix.toUpperCase()));
-  const allProducts = getAllKnownProducts();
-  const toAdd = [];
-  let idx = state.cartonDb.length + 1;
-
-  allProducts.forEach((prodName) => {
-    if (existingProdSet.has(prodName.toLowerCase())) return;
-    const cat = inferCategoryFromName(prodName);
-    let pref = makeCartonPrefix(prodName, idx);
-    while (usedPrefix.has(pref)) { pref = `${pref}${idx}`; idx++; }
-    usedPrefix.add(pref);
-    const stdRolls = getDefaultStdRollsForCategory(cat);
-    const mVal = parseMicronFromProduct(prodName);
-    const nettPerRoll = cat === "MG" ? 15.0 : prodName.toLowerCase().includes("baby") ? 0.95 : (mVal <= 12 ? 1.65 : 2.0);
-    toAdd.push(normalizeCartonDbItem({ id: pref, prefix: pref, category: cat, product: prodName, stdRolls, nettPerRoll, updatedAt: Date.now() + idx }));
-    idx++;
+  const activeCat = (state.catalog || []).filter((c) => !state.deletedCatalogIds.includes(c.id));
+  const uniqueProducts = new Map();
+  activeCat.forEach((c) => {
+    const key = c.name.toLowerCase();
+    if (!uniqueProducts.has(key)) uniqueProducts.set(key, c);
   });
 
-  if (!toAdd.length) {
-    showToast("success", "Sudah Lengkap", "Semua produk dari Formula Catalog sudah terdaftar di Database Karton & Barcode.");
-    return;
-  }
-  state.cartonDb.push(...toAdd);
-  refreshAllCalculatedViews();
-  const label = `Sync ${toAdd.length} Produk ke Database Karton & Barcode`;
-  if (!db) { notifySaveSuccess(label + " (Local)"); return; }
-  try {
-    setSyncStatus("Saving...");
-    for (let i = 0; i < toAdd.length; i += FIRESTORE_BATCH_LIMIT) {
-      const batch = db.batch();
-      toAdd.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((item) => {
-        batch.set(db.collection("fg_barcodes").doc(makeSafeDocId(item.id)), sanitizeForFirestore({ ...item, isCartonMaster: true, updatedBy: SESSION_CLIENT_ID }), { merge: true });
+  let syncedCount = 0;
+  for (const entry of uniqueProducts.values()) {
+    const oldMatch = (state.cartonDb || []).find((c) => c.product.toLowerCase() === entry.name.toLowerCase());
+    const needsUpdate = !oldMatch || !String(oldMatch.prefix || "").startsWith("SUR-");
+    if (needsUpdate) {
+      await autoSyncCartonBarcodeForFormula({
+        name: entry.name,
+        oldName: oldMatch ? oldMatch.product : null,
+        category: entry.category || inferCategoryFromName(entry.name),
+        thickness: entry.thickness
       });
-      await writeWithTimeout(batch.commit());
+      syncedCount++;
     }
-    setSyncStatus("Firestore Synced"); notifySaveSuccess(label);
-  } catch (err) { console.error(err); setSyncStatus("Firestore Save Error"); notifySaveError(label, getFirebaseErrorReason(err)); }
+  }
+
+  refreshAllCalculatedViews();
+  if (!syncedCount) {
+    showToast("success", "Sudah Sinkron", "Semua produk dari Katalog Formula sudah punya barcode SUR- (1–6 Roll).");
+  } else {
+    notifySaveSuccess(`Sinkronisasi ${syncedCount} Produk ke Database Barcode (SUR- 1–6 Roll)`);
+  }
 }
 
 async function saveWhTxToFirebase(txObj, oldId = null) {
@@ -4021,7 +4112,7 @@ function computeSpkMaterialPlan(joRaw, shiftsPerBon = 4, wastePctOverride = 0) {
   const f = calcFormulation(lk, tempForm, tempForm.recipe);
   state.modifyUnlocked[lk] = wasUnl;
 
-  const netPerRoll = Math.max(0.05, (Number(jo.grossRoll) || 2.15) - (Number(jo.coreRoll) || 0.5));
+  const netPerRoll = Math.max(0.05, (Number(jo.grossRoll) || 2.0) - (Number(jo.coreRoll) || 0.35));
   const dyn = calcDynamicTargetForLog({
     line: jo.line || "Line 1", product: jo.product, thickness: jo.micron, width: jo.width, length: jo.length,
     gross: jo.grossRoll, core: jo.coreRoll, timeStart: "07:00", timeEnd: "15:00", runtime: 480, qty: 0
@@ -4030,7 +4121,7 @@ function computeSpkMaterialPlan(joRaw, shiftsPerBon = 4, wastePctOverride = 0) {
   const cap100ShiftRolls = Math.max(1, Math.round((dyn.cap100KgHr * 8) / netPerRoll));
   const cap100ShiftKg = +(cap100ShiftRolls * netPerRoll).toFixed(1);
 
-  const wMap = f.wMap || { c4: 0.85, mlldpe: 0.1375, cling: 0.0125, filler: 0 };
+  const wMap = f.wMap || { c4: 0.65, mlldpe: 0.325, cling: 0.025, filler: 0 };
   const rmFracSum = (wMap.c4 || 0) + (wMap.mlldpe || 0) + (wMap.filler || 0);
   const wasteFactor = wastePctOverride < 99 ? (1 / (1 - Math.max(0, wastePctOverride) / 100)) : 1;
 
@@ -4130,7 +4221,7 @@ function getEmpiricalPowerStats(filterOpts = null) {
 
 function getEmpiricalKwhPerKgForMicron(micron, empStatsOverride = null) {
   const emp = empStatsOverride || getEmpiricalPowerStats(null);
-  const m = Math.round(Number(micron) || 17);
+  const m = Math.round(Number(micron) || 12);
   if (emp.micronMap[m] && emp.micronMap[m].nettKg > 0) {
     return { kwhPerKg: emp.micronMap[m].kwhPerKg, kwhPerHr: emp.micronMap[m].kwhPerHr, source: `Empiris ${m} µm (${emp.micronMap[m].logs} log)` };
   }
@@ -4260,7 +4351,7 @@ function computeDailyReportCostContext(simFormObj = null, simCalc = null) {
     const cfg = state.hpp.packagingByProduct?.[product] || DEFAULT_PACKAGING_BY_PRODUCT[product] || { rollsPerCarton: 6, cartonPrice: 12000, corePrice: 2200, deliveryRollsMo: 5000 };
     const rollsPerCarton = Math.max(1, Number(cfg.rollsPerCarton) || 1), cartonPrice = Number(cfg.cartonPrice) || 0, corePrice = Number(cfg.corePrice) || 0, deliveryRollsMo = Math.max(0, Number(cfg.deliveryRollsMo) || 0);
     const drInfo = prodAgg[product] || { rolls: 0, nettKg: 0 };
-    const avgNetRollKg = drInfo.rolls > 0 ? drInfo.nettKg / drInfo.rolls : 2.0;
+    const avgNetRollKg = drInfo.rolls > 0 ? drInfo.nettKg / drInfo.rolls : 1.65;
     const cartonPerRoll = cartonPrice / rollsPerCarton, totalPackPerRoll = corePrice + cartonPerRoll, packCostMo = deliveryRollsMo * totalPackPerRoll;
     packTotCostMo += packCostMo; packTotEstNettKgMo += deliveryRollsMo * avgNetRollKg;
     return { product, rollsPerCarton, cartonPrice, corePrice, cartonPerRoll, totalPackPerRoll, packCostMo, avgNetRollKg };
@@ -4302,7 +4393,7 @@ function calcFohAndHpp(layerKey, activeFormObj, opts = {}) {
   let packSimKg = 0;
   if (h.includePackaging) {
     const rollNet = opts.netRollOverride > 0 ? opts.netRollOverride : f.netRoll, prodKey = opts.productNameForPackaging || activeFormObj.recipe || "";
-    const matchedPack = drCtx.packagingRows.find((p) => p.product === prodKey) || drCtx.packagingRows.find((p) => parseMicronFromProduct(p.product) === Math.round(Number(activeFormObj.thickness) || 17));
+    const matchedPack = drCtx.packagingRows.find((p) => p.product === prodKey) || drCtx.packagingRows.find((p) => parseMicronFromProduct(p.product) === Math.round(Number(activeFormObj.thickness) || 12));
     if (matchedPack && rollNet > 0) packSimKg = matchedPack.totalPackPerRoll / rollNet;
     else packSimKg = drCtx.avgPackPerKg;
   }
@@ -4551,7 +4642,7 @@ function getFormulaWeightsForJo(jo) {
   const lk = jo.layer === "5L" ? "5L" : "3L", allCat = getAllCatalogCalculations();
   const matched = findCatalogMatchForProduct(jo.product, lk);
   const found = matched ? allCat.find((c) => c.id === matched.id) : allCat[0];
-  return found ? found.calc.wMap : { c4: 0.85, mlldpe: 0.1375, cling: 0.0125, filler: 0.0 };
+  return found ? found.calc.wMap : { c4: 0.65, mlldpe: 0.325, cling: 0.025, filler: 0.0 };
 }
 
 function computePpicMrp() {
@@ -4561,7 +4652,7 @@ function computePpicMrp() {
   (state.ppicJobOrders || []).forEach((rawJo) => {
     const jo = normalizeJobOrder(rawJo), info = computeJobOrderStatus(jo);
     if (jo.isCanceled || info.status === "COMPLETED" || info.shortageRolls <= 0) return;
-    const netPerRoll = Math.max(0.2, (jo.grossRoll || 2.5) - (jo.coreRoll || 0.5)), filmKg = info.shortageRolls * netPerRoll * wasteFactor;
+    const netPerRoll = Math.max(0.2, (jo.grossRoll || 2.0) - (jo.coreRoll || 0.35)), filmKg = info.shortageRolls * netPerRoll * wasteFactor;
     const w = getFormulaWeightsForJo(jo);
     demand.c4 += filmKg * (w.c4 || 0); demand.mlldpe += filmKg * (w.mlldpe || 0); demand.cling += filmKg * (w.cling || 0); demand.filler += filmKg * (w.filler || 0);
     demand.core += info.shortageRolls;
@@ -4602,7 +4693,7 @@ function checkJoMaterialReadiness(jo, info, mrpData) {
   if (info.status === "COMPLETED" || info.shortageRolls <= 0) return { label: isId ? "Selesai" : "Done", cls: "pill-success" };
   const wtPct = Math.min(0.45, Math.max(0, getGlobalWasteTheoryPct()));
   const wasteFactor = wtPct < 0.99 ? (1 / (1 - wtPct)) : 1;
-  const netPerRoll = Math.max(0.2, (jo.grossRoll || 2.5) - (jo.coreRoll || 0.5));
+  const netPerRoll = Math.max(0.2, (jo.grossRoll || 2.0) - (jo.coreRoll || 0.35));
   const filmKg = info.shortageRolls * netPerRoll * wasteFactor, w = getFormulaWeightsForJo(jo);
   const ctnCfg = (state.cartonDb || []).find((c) => c.product.toLowerCase() === String(jo.product || "").toLowerCase());
   const rollsPerCtn = Math.max(1, Number(ctnCfg?.stdRolls) || getDefaultStdRollsForCategory(jo.category));
@@ -4635,12 +4726,12 @@ function computeMarketingCalc() {
   const lineObj = getMachineLineObj(lineName);
   const recipe = document.getElementById("mktRecipe")?.value || getRecipesForLayer(layerKey)[0] || "";
   const batchKg = Math.max(50, parseFloat(document.getElementById("mktBatchKg")?.value) || 1000);
-  const thickness = Math.max(8, parseFloat(document.getElementById("mktThickness")?.value) || 17);
+  const thickness = Math.max(8, parseFloat(document.getElementById("mktThickness")?.value) || 12);
   const rollWidth = Math.max(50, parseFloat(document.getElementById("mktRollWidth")?.value) || 500);
   const rollCalcMode = document.getElementById("mktRollCalcMode")?.value || "length";
   const rollLength = Math.max(50, parseFloat(document.getElementById("mktRollLength")?.value) || 300);
-  const grossRollIn = Math.max(0.2, parseFloat(document.getElementById("mktGrossRoll")?.value) || 2.5);
-  const coreWeight = Math.max(0, parseFloat(document.getElementById("mktCoreWeight")?.value) || 0.5);
+  const grossRollIn = Math.max(0.2, parseFloat(document.getElementById("mktGrossRoll")?.value) || 2.0);
+  const coreWeight = Math.max(0, parseFloat(document.getElementById("mktCoreWeight")?.value) || 0.35);
   const vatRate = Math.max(0, parseFloat(document.getElementById("mktVatRate")?.value) || 11);
 
   const baseForm = layerKey === "3L" ? state.form3L : state.form5L, catalogItem = getCatalogItem(layerKey, recipe);
@@ -4697,8 +4788,8 @@ function computeMarketingCalc() {
     sellMaxInclKg: sellMaxExclKg * (1 + vatRate / 100)
   };
 }
-/* ============================================================================
-   app.js (v9 FULL) — BAGIAN 3 / 5
+v/* ============================================================================
+   app.js (v10 FULL) — BAGIAN 3 / 5
    - EXECUTIVE PRODUCTION TARGET (1 VERSI TARGET KPI PER LINE)
    - EMPIRICAL ELECTRICITY COST MACHINE
    - PRODUCTION DASHBOARD (BASIS 100% KAPASITAS vs TARGET KPI LINE — TANPA OEE)
@@ -5137,7 +5228,7 @@ function computeTargetKapasitasData() {
   const productRows = getAllCatalogCalculations()
     .filter((d) => (catFilter === "ALL" || d.category === catFilter) && (layerFilter === "ALL" || d.layerKey === layerFilter) && (!q || d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)))
     .map((d) => {
-      const thickness = Number(d.thickness || d.calc?.form?.thickness || 17);
+      const thickness = Number(d.thickness || d.calc?.form?.thickness || 12);
       const density = Number(d.calc?.density || 0.918);
       const rawCap100 = (speed * 60 * thickness * effWidth * density) / 1000000;
       const cap100 = Math.min(maxCap, rawCap100);
@@ -5269,7 +5360,7 @@ function computeSimBonMaterial() {
   const netRoll = rollMode === "gross" ? Math.max(0.01, formObj.grossRoll - formObj.coreWeight) : Math.max(0.01, netRollByLength);
 
   const bonMode = state.simBonMode || "rolls";
-  const inputRolls = Math.max(1, parseInt(document.getElementById("simBonOrderRolls")?.value, 10) || 1800);
+  const inputRolls = Math.max(1, parseInt(document.getElementById("simBonOrderRolls")?.value, 10) || 1500);
   const rollsPerCarton = Math.max(1, parseInt(document.getElementById("simBonRollsPerCarton")?.value, 10) || getDefaultStdRollsForCategory(formObj.category));
   const wastePct = Math.min(25, Math.max(0, parseFloat(document.getElementById("simBonWastePct")?.value) || 2.0));
   const wasteFactor = wastePct < 99 ? 1 / (1 - wastePct / 100) : 1;
@@ -5305,7 +5396,7 @@ function computeSimBonMaterial() {
 
   const supportRows = [
     { key: "core", kind: "SUPPORT", name: `Paper Core (${fmtNum(formObj.coreWeight, 2)} kg/Roll)`, ratioText: "1 pcs / Roll", bonKgA: null, bonKgB: null, bonKgC: null, nettVal: totalCorePcs, bonVal: totalCorePcs, unit: "pcs", packText: `${fmtNum(totalCorePcs)} pcs`, stockVal: coreStock, enough: coreStock >= totalCorePcs },
-    { key: "carton", kind: "SUPPORT", name: `Karton Box (Isi ${rollsPerCarton} Roll/Karton)`, ratioText: `1 Box / ${rollsPerCarton} Rolls`, bonKgA: null, bonKgB: null, bonKgC: null, nettVal: totalCartonPcs, bonVal: totalCartonPcs, unit: "pcs", packText: `${fmtNum(totalCartonPcs)} Box`, stockVal: cartonStock, enough: cartonStock >= totalCartonPcs }
+    { key: "carton", kind: "SUPPORT", name: `Karton Box (Isi ${rollsPerCarton} Roll/Box)`, ratioText: `1 Box / ${rollsPerCarton} Rolls`, bonKgA: null, bonKgB: null, bonKgC: null, nettVal: totalCartonPcs, bonVal: totalCartonPcs, unit: "pcs", packText: `${fmtNum(totalCartonPcs)} Box`, stockVal: cartonStock, enough: cartonStock >= totalCartonPcs }
   ];
 
   const totA = resinRows.reduce((s, r) => s + r.bonKgA, 0);
@@ -5554,7 +5645,7 @@ function renderFormulationSimulationPage() {
         <div class="card-header">
           <div>
             <h3>A. ${is3L ? "ABC (3-Layer)" : "CABAC (5-Layer)"} Structure, Product Category (HG / MG / EC) &amp; Roll Setup</h3>
-            <p class="muted">Pilih Kategori Produk (Hand / Machine / Economy) lalu pilih Tipe Formula (C4 + mLLDPE + Cling + Filler — Tanpa C6)</p>
+            <p class="muted">Pilih Kategori Produk (Hand / Machine / Economy) lalu pilih Tipe Formula (C4 + mLLDPE + Cling + Filler — Tanpa C6). Simpan produk baru otomatis membuat barcode SUR-... (1–6 Roll).</p>
           </div>
           <span class="pill ${f.machineReady ? "pill-success" : "pill-danger"}" id="formMachinePill_${layerKey}">${f.machineReady ? "Machine Status: READY" : (!f.speedSafe ? "SPEED > 150 MPM LIMIT" : "CHECK LOAD / SHARE")}</span>
         </div>
@@ -5878,7 +5969,7 @@ function updateMktJoSpecModeUI() {
 
 function updateMktJoFgCheckPreview(autoSuggestAlloc = false) {
   const product = document.getElementById("mjoProduct")?.value || "";
-  const micron = parseFloat(document.getElementById("mjoMicron")?.value) || 17;
+  const micron = parseFloat(document.getElementById("mjoMicron")?.value) || 12;
   const qtyOrdered = Math.max(0, parseInt(document.getElementById("mjoQtyRolls")?.value, 10) || 0);
   const editId = document.getElementById("mjoEditId")?.value || document.getElementById("mjoSpk")?.value || "";
   const isId = state.lang === "id";
@@ -5929,8 +6020,8 @@ function openMktJoModal(mjo = null) {
   document.getElementById("mjoWidth").value = norm ? norm.width : 500;
   document.getElementById("mjoSpecMode").value = norm ? norm.specMode : "length";
   document.getElementById("mjoLength").value = norm ? norm.length : (mVal >= 20 ? 1500 : 300);
-  document.getElementById("mjoGrossRoll").value = norm ? norm.grossRoll : (mVal >= 20 ? 16.2 : 2.5);
-  document.getElementById("mjoCoreRoll").value = norm ? norm.coreRoll : (mVal >= 20 ? 1.2 : 0.5);
+  document.getElementById("mjoGrossRoll").value = norm ? norm.grossRoll : (mVal >= 20 ? 16.2 : (mVal <= 12 ? 2.0 : 2.5));
+  document.getElementById("mjoCoreRoll").value = norm ? norm.coreRoll : (mVal >= 20 ? 1.2 : (mVal <= 12 ? 0.35 : 0.5));
   document.getElementById("mjoQtyRolls").value = norm ? norm.qtyRolls : 600;
   document.getElementById("mjoAllocFgRolls").value = norm ? norm.readyFgRolls : 0;
   document.getElementById("mjoNotes").value = norm ? (norm.notes || "") : "";
@@ -6242,7 +6333,7 @@ function renderCostReportPage() {
   }
 }
 /* ============================================================================
-   app.js (v9 FULL) — BAGIAN 4 / 5
+   app.js (v10 FULL) — BAGIAN 4 / 5
    - AUDIT TRAIL LOG, CUSTOMER MARGIN & PPIC ALAMAT CUSTOMER
    - ALL COST REFERENCE (EFFECTIVE-DATE SNAPSHOT + EMPIRICAL POWER)
    - FORMULA CATALOG + OPERATOR MIXER GUIDE MODAL (LAYER A/B/C & 1 SHIFT 100%)
@@ -6632,7 +6723,7 @@ function switchFohTab(tabKey) {
 function renderDatabaseQc() {
   const catFilter = document.getElementById("dbCategoryFilter")?.value || "ALL", layerFilter = document.getElementById("dbLayerFilter")?.value || "ALL", q = (document.getElementById("dbSearch")?.value || "").toLowerCase();
   const rows = getAllCatalogCalculations().filter((d) => (catFilter === "ALL" || d.category === catFilter) && (layerFilter === "ALL" || d.layerLabel === layerFilter) && (!q || d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) || d.layerLabel.toLowerCase().includes(q)));
-  document.getElementById("catalogSubtitle").textContent = `${rows.length} ${state.lang === "id" ? "formula standar industri & kustom — klik 'Mixer / Layer' untuk panduan campuran Screw A, B, C & 1 Shift (100%)" : "industrial & custom formulas — click 'Mixer / Layer' for Screw A, B, C guide"}`;
+  document.getElementById("catalogSubtitle").textContent = `${rows.length} ${state.lang === "id" ? "formula standar industri & kustom — setiap tambah/edit nama otomatis sinkron ke Database Barcode SUR-... (1–6 Roll)" : "industrial & custom formulas — auto-syncs Barcode SUR-... (1–6 Rolls)"}`;
   document.getElementById("dbRecipeBody").innerHTML = !rows.length
     ? `<tr><td colspan="16" class="table-empty">${state.lang === "id" ? "Tidak ada formula yang cocok." : "No formulas match the selected filter."}</td></tr>`
     : rows.map((d) => `<tr>
@@ -6707,8 +6798,8 @@ function openUnifiedBonFormulaModal(opts = {}) {
     const micron = parseFloat(document.getElementById("mrThickness")?.value) || jo?.micron || parseMicronFromProduct(product);
     const width = parseFloat(document.getElementById("mrWidth")?.value) || jo?.width || 500;
     const length = parseFloat(document.getElementById("mrLength")?.value) || jo?.length || 300;
-    const gross = parseFloat(document.getElementById("mrGross")?.value) || jo?.grossRoll || 2.15;
-    const core = parseFloat(document.getElementById("mrCore")?.value) || jo?.coreRoll || 0.5;
+    const gross = parseFloat(document.getElementById("mrGross")?.value) || jo?.grossRoll || 2.0;
+    const core = parseFloat(document.getElementById("mrCore")?.value) || jo?.coreRoll || 0.35;
     const netPerRoll = Math.max(0.05, gross - core);
     const targetSpkRolls = jo ? jo.qtyRolls : (parseInt(document.getElementById("mrTargetRolls")?.value, 10) || 600);
     const info = jo ? computeJobOrderStatus(jo) : { shortageRolls: targetSpkRolls, drProdRolls: 0 };
@@ -6738,10 +6829,10 @@ function openUnifiedBonFormulaModal(opts = {}) {
     const product = item.name;
     const layerKey = item.layerKey === "5L" ? "5L" : "3L";
     const lineName = "Line 1";
-    const micron = Number(item.thickness) || 17;
+    const micron = Number(item.thickness) || 12;
     const width = 500;
     const length = micron >= 20 ? 1500 : 300;
-    const core = micron >= 20 ? 1.2 : 0.5;
+    const core = micron >= 20 ? 1.2 : (micron <= 12 ? 0.35 : 0.5);
     const dens = getProductDensityForSpec(product, layerKey);
     const netPerRoll = Math.max(0.05, (micron * width * length * dens) / 1000000);
     const gross = +(netPerRoll + core).toFixed(2);
@@ -7181,8 +7272,8 @@ function applyJobOrderSpecsToOperatorModal(spk) {
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   if (!jo) {
     setVal("mrSpk", ""); setVal("mrProduct", ""); setVal("mrDueDate", "");
-    setVal("mrThickness", 17); setVal("mrWidth", 500); setVal("mrLength", 300);
-    setVal("mrGross", 2.5); setVal("mrCore", 0.5); setVal("mrTargetRolls", 0);
+    setVal("mrThickness", 12); setVal("mrWidth", 500); setVal("mrLength", 300);
+    setVal("mrGross", 2.0); setVal("mrCore", 0.35); setVal("mrTargetRolls", 0);
     return;
   }
   const info = computeJobOrderStatus(jo);
@@ -7193,8 +7284,8 @@ function applyJobOrderSpecsToOperatorModal(spk) {
   setVal("mrThickness", jo.micron || parseMicronFromProduct(jo.product));
   setVal("mrWidth", jo.width || 500);
   setVal("mrLength", jo.length || 300);
-  setVal("mrGross", jo.grossRoll || 2.5);
-  setVal("mrCore", jo.coreRoll || 0.5);
+  setVal("mrGross", jo.grossRoll || 2.0);
+  setVal("mrCore", jo.coreRoll || 0.35);
   setVal("mrTargetRolls", info.shortageRolls > 0 ? info.shortageRolls : jo.qtyRolls);
   refreshOperatorPrevKwh();
 }
@@ -7647,12 +7738,12 @@ function renderPpicPlanningPage() {
 function updateJobOrderDurationPreview(autoSetToMin = false) {
   const product = document.getElementById("joProduct")?.value || PRODUCT_CATALOG[0];
   const line = document.getElementById("joLine")?.value || "Line 1";
-  const micron = parseFloat(document.getElementById("joMicron")?.value) || 17;
+  const micron = parseFloat(document.getElementById("joMicron")?.value) || 12;
   const width = parseFloat(document.getElementById("joWidth")?.value) || 500;
   const length = parseFloat(document.getElementById("joLength")?.value) || 300;
   const qtyRolls = parseInt(document.getElementById("joQtyRolls")?.value, 10) || 0;
-  const grossRoll = parseFloat(document.getElementById("joGrossRoll")?.value) || 2.5;
-  const coreRoll = parseFloat(document.getElementById("joCoreRoll")?.value) || 0.5;
+  const grossRoll = parseFloat(document.getElementById("joGrossRoll")?.value) || 2.0;
+  const coreRoll = parseFloat(document.getElementById("joCoreRoll")?.value) || 0.35;
   const schedDate = document.getElementById("joScheduleDate")?.value || getLocalTodayStr();
   const schedShift = parseInt(document.getElementById("joScheduleShift")?.value, 10) || 1;
   const editId = document.getElementById("joEditId")?.value || "";
@@ -7725,8 +7816,8 @@ function openJobOrderModal(jo = null) {
   document.getElementById("joWidth").value = norm ? norm.width : 500;
   document.getElementById("joLength").value = norm ? norm.length : (mVal >= 20 ? 1500 : 300);
   document.getElementById("joQtyRolls").value = norm ? norm.qtyRolls : 600;
-  document.getElementById("joGrossRoll").value = norm ? norm.grossRoll : (mVal >= 20 ? 16.2 : 2.5);
-  document.getElementById("joCoreRoll").value = norm ? norm.coreRoll : (mVal >= 20 ? 1.2 : 0.5);
+  document.getElementById("joGrossRoll").value = norm ? norm.grossRoll : (mVal >= 20 ? 16.2 : (mVal <= 12 ? 2.0 : 2.5));
+  document.getElementById("joCoreRoll").value = norm ? norm.coreRoll : (mVal >= 20 ? 1.2 : (mVal <= 12 ? 0.35 : 0.5));
   document.getElementById("joScheduleDate").value = isReschedule ? today : (norm?.scheduleDate || today);
   document.getElementById("joScheduleShift").value = String(norm?.scheduleShift || 1);
   document.getElementById("joDueDate").value = norm?.dueDate || "";
@@ -7742,8 +7833,8 @@ function openJobOrderModal(jo = null) {
     layer: norm?.layer || "3L", specMode: norm?.specMode || "length",
     micron: mVal, width: parseFloat(document.getElementById("joWidth").value) || 500,
     length: parseFloat(document.getElementById("joLength").value) || 300,
-    qtyRolls: rollsForEst, grossRoll: parseFloat(document.getElementById("joGrossRoll").value) || 2.5,
-    coreRoll: parseFloat(document.getElementById("joCoreRoll").value) || 0.5
+    qtyRolls: rollsForEst, grossRoll: parseFloat(document.getElementById("joGrossRoll").value) || 2.0,
+    coreRoll: parseFloat(document.getElementById("joCoreRoll").value) || 0.35
   }, null, rollsForEst);
 
   document.getElementById("joPlannedShifts").value = String((norm?.isScheduled && !isReschedule) ? Math.max(est.minShifts, norm.plannedShifts || est.minShifts) : est.minShifts);
@@ -8500,17 +8591,17 @@ function printWhBonDocument(tx) {
   w.document.open(); w.document.write(html); w.document.close();
 }
 /* ============================================================================
-   app.js (v9 FULL) — BAGIAN 5 / 5 (PENUTUP TERAKHIR)
-   - DATABASE KARTON & BARCODE CODE128 (1–6 ROLL) + PRINT STIKER
+   app.js (v10 FULL) — BAGIAN 5 / 5 (PENUTUP TERAKHIR)
+   - DATABASE BARCODE SUR-... (1–6 ROLL) + PRINT STIKER BERSIH (TANPA KARTON STD)
    - SURAT JALAN FG (SJ FG) — SCANNER BARCODE, ANTI-STOK MINUS & PRINT NCR 3 LAPIS
    - PPIC INVENTORY LEDGER & FG STOCK (ACC PPIC + AUTO-RESCHEDULE SELISIH)
    - UPLOAD / DOWNLOAD TEMPLATE .TXT & EXCELJS EXPORT / IMPORT
    - MAINTENANCE DEPT (BBK & PM SCHEDULE)
-   - MASTER REFRESH, EVENT WIRING (v9) & APP BOOTSTRAP
+   - MASTER REFRESH, EVENT WIRING (v10), HELPER PO 4100085971 & APP BOOTSTRAP
 ============================================================================ */
 
 /* ============================================================================
-   PPIC — DATABASE KARTON & STIKER BARCODE (1–6 ROLL)
+   PPIC — DATABASE BARCODE SUR-... (1–6 ROLL) & PRINT STIKER
 ============================================================================ */
 function renderCartonDbPage() {
   const body = document.getElementById("ppicCartonDbBody"); if (!body) return;
@@ -8530,7 +8621,7 @@ function renderCartonDbPage() {
   );
 
   body.innerHTML = !visible.length
-    ? `<tr><td colspan="7" class="table-empty">${isId ? "Belum ada data karton. Klik 'Sync Formula Catalog' atau '+ Tambah Karton'." : "No carton barcode items found."}</td></tr>`
+    ? `<tr><td colspan="7" class="table-empty">${isId ? "Belum ada data barcode. Klik 'Sync Formula Catalog' atau '+ Tambah Barcode'." : "No barcode items found."}</td></tr>`
     : visible.map((c) => {
         const tiers = getCartonRollTiers(c.stdRolls);
         const btnStrip = tiers.map((r) => `<button type="button" class="btn-bc-roll ${r === c.stdRolls ? "is-std" : ""}" data-print-ctn-one="${escapeHtml(c.id)}|${r}" title="Cetak stiker ${makeCartonRollBarcode(c.prefix, r)}">${r}R</button>`).join("")
@@ -8539,7 +8630,7 @@ function renderCartonDbPage() {
           <td><strong>${escapeHtml(c.prefix)}</strong></td>
           <td><span class="pill ${getCategoryPillClass(c.category)}">${escapeHtml(c.category)}</span></td>
           <td class="wrap-col"><strong>${escapeHtml(c.product)}</strong></td>
-          <td class="num col-sim-highlight"><strong>${c.stdRolls} Roll / Ctn</strong></td>
+          <td class="num col-sim-highlight"><strong>Isi ${c.stdRolls} Roll</strong></td>
           <td class="num">${fmtNum(c.nettPerRoll, 2)} kg/R</td>
           <td><div class="carton-btn-strip">${btnStrip}</div></td>
           <td><div class="action-group">
@@ -8566,22 +8657,22 @@ function renderCartonDbPage() {
     if (target) openCartonDbModal(target);
   }));
   body.querySelectorAll("[data-del-ctn]").forEach((btn) => btn.addEventListener("click", async () => {
-    if (confirm(`Hapus master karton "${btn.dataset.delCtn}"?`)) await deleteCartonDbItemFromFirebase(btn.dataset.delCtn);
+    if (confirm(`Hapus master barcode "${btn.dataset.delCtn}"?`)) await deleteCartonDbItemFromFirebase(btn.dataset.delCtn);
   }));
 }
 
 function updateCartonModalPreview() {
   const grid = document.getElementById("ctnModalPreviewGrid"); if (!grid) return;
-  const prefix = (document.getElementById("ctnPrefix")?.value || "SPS-HG01").trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "") || "SPS-HG01";
+  const prefix = (document.getElementById("ctnPrefix")?.value || "SUR-HG01").trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "") || "SUR-HG01";
   const stdRolls = Math.max(1, parseInt(document.getElementById("ctnStdRolls")?.value, 10) || 6);
-  const nettPerRoll = Math.max(0.05, parseFloat(document.getElementById("ctnNettPerRoll")?.value) || 2.0);
+  const nettPerRoll = Math.max(0.05, parseFloat(document.getElementById("ctnNettPerRoll")?.value) || 1.65);
   const tiers = getCartonRollTiers(stdRolls);
 
   grid.innerHTML = tiers.map((r) => {
     const code = makeCartonRollBarcode(prefix, r);
     const isStd = r === stdRolls;
     return `<div class="carton-bc-card ${isStd ? "is-std" : ""}">
-      <div class="bc-card-title">${isStd ? `STANDAR (${r} ROLL)` : `ECERAN (${r} ROLL)`} • ${fmtNum(r * nettPerRoll, 1)} kg</div>
+      <div class="bc-card-title">Isi: ${r} Roll &bull; ${fmtNum(r * nettPerRoll, 1)} kg</div>
       <svg id="ctnSvgPrev_${r}"></svg>
       <div style="font-size:10.5px;font-weight:700;margin-top:2px;">${escapeHtml(code)}</div>
     </div>`;
@@ -8599,12 +8690,12 @@ function updateCartonModalPreview() {
 function openCartonDbModal(item = null) {
   syncProductSelectOptions();
   const norm = item ? normalizeCartonDbItem(item) : null;
-  document.getElementById("cartonDbModalTitle").textContent = norm ? `Edit Karton & Barcode — ${norm.prefix}` : "Tambah Master Karton & Barcode";
+  document.getElementById("cartonDbModalTitle").textContent = norm ? `Edit Barcode — ${norm.prefix}` : "Tambah Master Barcode";
   document.getElementById("ctnEditId").value = norm ? norm.id : "";
-  document.getElementById("ctnPrefix").value = norm ? norm.prefix : makeCartonPrefix("HG", state.cartonDb.length + 1);
+  document.getElementById("ctnPrefix").value = norm ? norm.prefix : makeCartonPrefix("HG", state.cartonDb.length + 1, "HG");
   document.getElementById("ctnCategory").value = norm ? norm.category : "HG";
   document.getElementById("ctnStdRolls").value = norm ? norm.stdRolls : 6;
-  document.getElementById("ctnNettPerRoll").value = norm ? norm.nettPerRoll : 2.0;
+  document.getElementById("ctnNettPerRoll").value = norm ? norm.nettPerRoll : 1.65;
   document.getElementById("ctnProduct").value = norm ? norm.product : "";
   updateCartonModalPreview();
   document.getElementById("cartonDbModal").classList.add("open");
@@ -8612,20 +8703,34 @@ function openCartonDbModal(item = null) {
 function closeCartonDbModal() { document.getElementById("cartonDbModal")?.classList.remove("open"); }
 
 function printCartonBarcodeLabels(item, tiers) {
+  const cleanTitle = formatLabelTitle(item.product);
+  const micron = parseMicronFromProduct(item.product);
+  const rollLen = item.category === "MG" ? 1500 : 300;
+  const specText = `${micron} µm × 500 mm × ${rollLen} m`;
+
   const cards = (tiers || [item.stdRolls]).map((r, i) => {
     const code = makeCartonRollBarcode(item.prefix, r);
-    const isStd = r === item.stdRolls;
     return `<div class="lbl-card">
-      <div class="lbl-head"><strong>PT. SURYA PACKAGING SENTOSA</strong><span>${isStd ? "KARTON STD" : "ECERAN"}</span></div>
-      <div class="lbl-prod">${escapeHtml(item.product)}</div>
-      <div class="lbl-meta">Isi: <strong>${r} Roll</strong> &bull; Est. Nett: <strong>${fmtNum(r * item.nettPerRoll, 1)} kg</strong></div>
-      <svg id="bc_${i}"></svg>
-      <div class="lbl-code">${escapeHtml(code)}</div>
+      <div class="lbl-head">
+        <div class="lbl-brand">
+          <img src="./logosps.jpeg" alt="SPS" onerror="this.style.display='none';" />
+          <div class="lbl-co">SURYA<br/>PACKAGING<br/>SENTOSA</div>
+        </div>
+      </div>
+      <div class="lbl-body">
+        <div class="lbl-prod">${escapeHtml(cleanTitle)}</div>
+        <div class="lbl-meta">Spek: ${escapeHtml(specText)}</div>
+        <div class="lbl-meta">Isi: <strong>${r} Roll</strong></div>
+      </div>
+      <div class="lbl-bc-wrap">
+        <svg id="bc_${i}"></svg>
+        <div class="lbl-code">${escapeHtml(code)}</div>
+      </div>
     </div>`;
   }).join("");
 
   const scripts = (tiers || [item.stdRolls]).map((r, i) =>
-    `JsBarcode("#bc_${i}", ${JSON.stringify(makeCartonRollBarcode(item.prefix, r))}, { format: "CODE128", width: 1.8, height: 48, displayValue: false, margin: 4 });`
+    `JsBarcode("#bc_${i}", ${JSON.stringify(makeCartonRollBarcode(item.prefix, r))}, { format: "CODE128", width: 2.0, height: 54, displayValue: false, margin: 4 });`
   ).join("\n");
 
   const html = `<!DOCTYPE html>
@@ -8637,21 +8742,27 @@ function printCartonBarcodeLabels(item, tiers) {
   <style>
     @page { size: A4; margin: 10mm; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: Arial, sans-serif; background: #fff; color: #111; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #fff; color: #161d40; }
     .bar { background: #3a0918; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .bar button { background: #fff; color: #3a0918; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; margin-left: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 10px 16px; }
-    .lbl-card { border: 1.8px solid #111; border-radius: 8px; padding: 10px 12px; text-align: center; page-break-inside: avoid; }
-    .lbl-head { display: flex; justify-content: space-between; font-size: 10px; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 5px; }
-    .lbl-prod { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
-    .lbl-meta { font-size: 11px; color: #333; margin-bottom: 6px; }
-    .lbl-code { font-family: "Courier New", monospace; font-size: 13px; font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 0 10px 16px; }
+    .lbl-card { border: 3px solid #161d40; padding: 12px 14px; text-align: left; page-break-inside: avoid; background: #fff; }
+    .lbl-head { display: flex; align-items: center; border-bottom: 2.5px solid #161d40; padding-bottom: 8px; margin-bottom: 10px; }
+    .lbl-brand { display: flex; align-items: center; gap: 10px; }
+    .lbl-brand img { height: 40px; width: auto; object-fit: contain; }
+    .lbl-co { font-size: 11px; font-weight: 900; line-height: 1.15; letter-spacing: 0.6px; color: #161d40; }
+    .lbl-body { border-bottom: 2.5px solid #161d40; padding-bottom: 10px; margin-bottom: 10px; }
+    .lbl-prod { font-size: 18px; font-weight: 800; color: #161d40; margin-bottom: 4px; }
+    .lbl-meta { font-size: 13px; color: #161d40; line-height: 1.45; }
+    .lbl-bc-wrap { text-align: center; }
+    .lbl-bc-wrap svg { max-width: 100%; height: auto; }
+    .lbl-code { font-family: "Courier New", monospace; font-size: 15px; font-weight: 800; letter-spacing: 1.2px; color: #000; margin-top: 2px; }
     @media print { .bar { display: none !important; } .grid { padding: 0; } }
   </style>
 </head>
 <body>
   <div class="bar">
-    <span>Stiker Barcode CODE128 — <strong>${escapeHtml(item.product)}</strong></span>
+    <span>Stiker Barcode CODE128 — <strong>${escapeHtml(cleanTitle)} (${escapeHtml(item.prefix)})</strong></span>
     <div><button onclick="window.print()">Print Stiker</button><button onclick="window.close()">Tutup</button></div>
   </div>
   <div class="grid">${cards}</div>
@@ -8659,7 +8770,7 @@ function printCartonBarcodeLabels(item, tiers) {
 </body>
 </html>`;
 
-  const w = window.open("", "_blank", "width=820,height=700");
+  const w = window.open("", "_blank", "width=840,height=720");
   if (!w) { showToast("warning", "Popup Diblokir", "Izinkan popup browser untuk mencetak stiker barcode."); return; }
   w.document.open(); w.document.write(html); w.document.close();
 }
@@ -8794,7 +8905,7 @@ function renderSjScanList() {
   document.getElementById("sjQtyRolls").value = String(totRolls);
   document.getElementById("sjNettKg").value = String(+totKg.toFixed(1));
   const stEl = document.getElementById("sjScanLiveStatus"), totEl = document.getElementById("sjScanLiveTotal");
-  if (stEl) stEl.textContent = `Hasil Scan: ${fmtNum(totScans)} Karton (${sjActiveScans.length} Kode Barcode)`;
+  if (stEl) stEl.textContent = `Hasil Scan: ${fmtNum(totScans)} Kemasan (${sjActiveScans.length} Kode Barcode)`;
   if (totEl) totEl.textContent = `Total: ${fmtNum(totRolls)} Rolls (${fmtNum(totKg, 1)} kg)`;
 
   const alertBar = document.getElementById("sjStockAlert"), alertTxt = document.getElementById("sjStockAlertText"), alertBadge = document.getElementById("sjStockAlertBadge");
@@ -8813,11 +8924,11 @@ function renderSjScanList() {
   }
 
   body.innerHTML = !sjActiveScans.length
-    ? `<tr><td colspan="${sjScanModifUnlocked ? 8 : 7}" class="table-empty">Belum ada barcode karton yang discan. Arahkan scanner ke stiker CODE128 karton.</td></tr>`
+    ? `<tr><td colspan="${sjScanModifUnlocked ? 8 : 7}" class="table-empty">Belum ada barcode yang discan. Arahkan scanner ke stiker CODE128 (misal SUR-HG01-6R).</td></tr>`
     : sjActiveScans.map((s, idx) => `<tr>
         <td><strong>${escapeHtml(s.code)}</strong></td>
         <td class="wrap-col">${escapeHtml(s.product)}</td>
-        <td><span class="pill ${s.type === "CARTON_STD" ? "pill-burgundy" : "pill-warning"}">${s.type === "CARTON_STD" ? "Karton Std" : "Eceran"}</span></td>
+        <td><span class="pill ${s.type === "CARTON_STD" ? "pill-burgundy" : "pill-warning"}">${s.type === "CARTON_STD" ? "Standar" : "Eceran"}</span></td>
         <td class="num">${sjScanModifUnlocked ? `<input type="number" class="input-table sm" data-sj-scan-idx="${idx}" value="${s.scanQty}" min="1" step="1" />` : `<strong>${fmtNum(s.scanQty)}</strong>`}</td>
         <td class="num">${fmtNum(s.rollsPerUnit)} R</td>
         <td class="num col-sim-highlight"><strong>${fmtNum(s.totalRolls)} R</strong></td>
@@ -8861,7 +8972,7 @@ function processScannedSjBarcode(rawCode) {
 
   const resolved = resolveBarcodeFromCartonDb(rawCode);
   if (!resolved) {
-    flash(false, `<strong class="text-danger">Barcode "${escapeHtml(rawCode)}" tidak terdaftar di Database Karton &amp; Barcode.</strong>`);
+    flash(false, `<strong class="text-danger">Barcode "${escapeHtml(rawCode)}" tidak terdaftar di Database Barcode.</strong>`);
     return;
   }
 
@@ -8873,7 +8984,7 @@ function processScannedSjBarcode(rawCode) {
   }
 
   const jo = (state.ppicJobOrders || []).find((j) => j.spk === spk) || (state.mktJobOrders || []).find((m) => m.spk === spk);
-  const netPerRoll = jo ? Math.max(0.05, (Number(jo.grossRoll) || 2.15) - (Number(jo.coreRoll) || 0.5)) : resolved.nettPerRoll;
+  const netPerRoll = jo ? Math.max(0.05, (Number(jo.grossRoll) || 2.0) - (Number(jo.coreRoll) || 0.35)) : resolved.nettPerRoll;
 
   const existing = sjActiveScans.find((s) => s.code === resolved.code);
   if (existing) {
@@ -8972,14 +9083,14 @@ function printFgSjNcrDocument(sj) {
         <table>
           <tr><td class="lbl">No. SJ</td><td>: <strong>${escapeHtml(sj.sjNo)}</strong></td></tr>
           <tr><td class="lbl">Tanggal</td><td>: ${escapeHtml(dateDisplay)}</td></tr>
-          <tr><td class="lbl">SPK / PI-PO</td><td>: <strong>${escapeHtml(sj.spk)}</strong> (${escapeHtml(sj.piPo || "BY PO")})</td></tr>
+          <tr><td class="lbl">SPK / PO</td><td>: <strong>${escapeHtml(sj.spk)}</strong> (${escapeHtml(sj.piPo || "BY PO")})</td></tr>
           <tr><td class="lbl">Kendaraan</td><td>: <strong>${escapeHtml(sj.noPol || "-")}</strong> ${sj.expedisi ? `(${escapeHtml(sj.expedisi)})` : ""} ${sj.noSeal ? `| Seal: ${escapeHtml(sj.noSeal)}` : ""}</td></tr>
         </table>
       </div>
       <table class="items">
-        <thead><tr><th>No</th><th>Kode / Barcode</th><th>Nama Produk</th><th class="num">Qty Crt</th><th class="num">Isi</th><th class="num">Total Rolls</th><th class="num">Nett (kg)</th></tr></thead>
+        <thead><tr><th>No</th><th>Kode / Barcode</th><th>Nama Produk</th><th class="num">Qty Pack</th><th class="num">Isi</th><th class="num">Total Rolls</th><th class="num">Nett (kg)</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
-        <tfoot><tr><td colspan="3"><strong>TOTAL PENGIRIMAN</strong></td><td class="num"><strong>${fmtNum(sj.crtQty)} Crt</strong></td><td class="num">—</td><td class="num"><strong>${fmtNum(sj.qtyRolls)} Rolls</strong></td><td class="num"><strong>${fmtNum(sj.nettKg, 1)} kg</strong></td></tr></tfoot>
+        <tfoot><tr><td colspan="3"><strong>TOTAL PENGIRIMAN</strong></td><td class="num"><strong>${fmtNum(sj.crtQty)}</strong></td><td class="num">—</td><td class="num"><strong>${fmtNum(sj.qtyRolls)} Rolls</strong></td><td class="num"><strong>${fmtNum(sj.nettKg, 1)} kg</strong></td></tr></tfoot>
       </table>
       <div class="sigs">
         <div><div>Penerima / Customer</div><div class="ln">( ..................... )</div></div>
@@ -9226,8 +9337,8 @@ function triggerDownloadTextFile(content, filename) {
 function downloadTxtTemplate(type) {
   const templates = {
     rm: ["Code|Name|Category|Supplier|Qty|Unit|Min_Stock|Price_Rp", "RM-C4-01|LLDPE C4 (Butene)|Base Resin|PT Chandra Asri|10000|kg|3000|17500", "RM-ML-01|mLLDPE (Metallocene)|Elastic & Puncture|ExxonMobil|5000|kg|1500|21500"],
-    aux: ["Code|Name|Category|Supplier|Qty|Unit|Min_Stock|Price_Rp", "AUX-CL-01|Cling Masterbatch / PIB|Additive Film|PT Poly Additif|500|kg|150|24500", "AUX-CR-01|Paper Core 3 inch|Paper Core|PT Core Indo|9000|pcs|3000|2200"],
-    fg: ["SPK|Product|Spec|Location|Qty_Rolls|Unit|Min_Stock|Nett_kg", "SPK-1229-01|HG-01. Standard Hand Wrap (17–20 µm)|12um / Line 1|Rack A1|600|Rolls|100|990"],
+    aux: ["Code|Name|Category|Supplier|Qty|Unit|Min_Stock|Price_Rp", "AUX-CL-01|Cling Masterbatch / PIB|Additive Film|PT Poly Additif|500|kg|150|24500", "AUX-CR-01|Paper Core 2 inch (ID 51mm x 515mm)|Paper Core|PT Core Indo|9000|pcs|3000|2200"],
+    fg: ["SPK|Product|Spec|Location|Qty_Rolls|Unit|Min_Stock|Nett_kg", `4100085971|${PRODUCT_CATALOG[0]}|12um / Line 1|Rack A1|600|Rolls|100|990`],
     tech: ["Code|Name|Category|Rack|Qty|Unit|Min_Stock|Price_Rp", "SP-BRG-01|Bearing 6205|Sparepart|Rack T1|10|pcs|4|75000"]
   };
   triggerDownloadTextFile((templates[type] || templates.rm).join("\n"), `Template_PPIC_${type.toUpperCase()}.txt`);
@@ -9237,8 +9348,8 @@ function downloadWhTxTxtTemplate(wh, dir) {
   const today = getLocalTodayStr();
   const isBbk = dir === "BBK", u = wh === "rm" ? "kg" : "pcs";
   const lines = isBbk
-    ? ["Date|BBK_No|SPK|Line|Code|Name|Qty|Unit|Price_Rp|Notes", `${today}|BBK-${wh.toUpperCase()}-01|SPK-1229-01|Line 1|${wh === "rm" ? "RM-C4-01|LLDPE C4 (Butene)|1000" : "AUX-CR-01|Paper Core 3 inch|600"}|${u}|${wh === "rm" ? "17500" : "2200"}|Bon produksi`]
-    : ["Date|BBM_No|Code|Name|Supplier|Qty|Unit|Price_Rp|Notes", `${today}|BBM-${wh.toUpperCase()}-01|${wh === "rm" ? "RM-C4-01|LLDPE C4 (Butene)|PT Chandra Asri|5000" : "AUX-CR-01|Paper Core 3 inch|PT Core Indo|2000"}|${u}|${wh === "rm" ? "17500" : "2200"}|Terima barang`];
+    ? ["Date|BBK_No|SPK|Line|Code|Name|Qty|Unit|Price_Rp|Notes", `${today}|BBK-${wh.toUpperCase()}-01|4100085971|Line 1|${wh === "rm" ? "RM-C4-01|LLDPE C4 (Butene)|1000" : "AUX-CR-01|Paper Core 2 inch|600"}|${u}|${wh === "rm" ? "17500" : "2200"}|Bon produksi`]
+    : ["Date|BBM_No|Code|Name|Supplier|Qty|Unit|Price_Rp|Notes", `${today}|BBM-${wh.toUpperCase()}-01|${wh === "rm" ? "RM-C4-01|LLDPE C4 (Butene)|PT Chandra Asri|5000" : "AUX-CR-01|Paper Core 2 inch|PT Core Indo|2000"}|${u}|${wh === "rm" ? "17500" : "2200"}|Terima barang`];
   triggerDownloadTextFile(lines.join("\n"), `Template_${dir}_${wh.toUpperCase()}.txt`);
 }
 
@@ -9289,7 +9400,7 @@ function readTxtPpicPlanningFile(file, onParsed) {
     if (rows.length <= 1) return;
     const parsed = rows.slice(1).map((c) => ({
       spk: c[0], customer: c[1] || "-", product: c[2] || PRODUCT_CATALOG[0], line: c[3] || "Line 1",
-      micron: parseFloat(c[4]) || 17, width: parseFloat(c[5]) || 500, length: parseFloat(c[6]) || 300,
+      micron: parseFloat(c[4]) || 12, width: parseFloat(c[5]) || 500, length: parseFloat(c[6]) || 300,
       qtyRolls: parseInt(c[7], 10) || 0, scheduleDate: c[8] ? parseExcelDateValue(c[8]) : "", scheduleShift: parseInt(c[9], 10) || 1,
       finishDate: c[10] ? parseExcelDateValue(c[10]) : "", finishShift: parseInt(c[11], 10) || 1,
       dueDate: c[12] ? parseExcelDateValue(c[12]) : "", isScheduled: !!c[8], notes: c[13] || ""
@@ -9633,16 +9744,16 @@ async function downloadExcelTemplate(kind) {
     cm: { name: "Template_Customer_Margin", headers: ["Customer", "Product", "Min_Margin_Pct", "Max_Margin_Pct", "Notes"], rows: [["PT Contoh Jaya", "ALL", 14, 18, "Kontrak tahunan"]] },
     cust_addr: { name: "Template_Alamat_Customer", headers: ["Customer", "Alamat_Langganan", "Alamat_Kirim", "PIC", "Notes"], rows: [["PT Contoh Jaya", "Jl. Industri No. 1, Surabaya", "Gudang Dock 2, Mojokerto", "Bpk. Budi / 0812xxx", "Buka 08:00-16:00"]] },
     hpp: { name: "Template_Resin_Prices", headers: ["Key", "Material_Name", "Price_Rp_Kg"], rows: RESIN_LIST.map((r) => [r.key, r.name, r.price]) },
-    catalog: { name: "Template_Formula_Catalog", headers: ["Category", "Name", "Layer", "Thickness_um", "LineSpeed", "C4_A", "C4_B", "C4_C", "mLLDPE_A", "mLLDPE_B", "mLLDPE_C", "Cling_A", "Cling_B", "Cling_C", "Filler_A", "Filler_B", "Filler_C"], rows: [["HG", "HG-99. Custom Hand Wrap (17 µm)", "3L", 17, 150, 85, 85, 90, 10, 15, 10, 5, 0, 0, 0, 0, 0]] },
-    dr: { name: "Template_Daily_Report", headers: ["Date", "Line", "Shift", "TimeStart", "TimeEnd", "SPK", "Product", "Thickness", "Width", "Length", "Gross", "Core", "Qty", "Waste_kg", "WasteSupport_pcs", "Runtime", "ProcLT", "CoLT", "MaintDT", "OtherDT", "KwhStart", "KwhEnd", "Coord", "Operators", "Helpers", "Problem"], rows: [[today, "Line 1", 1, "07:00", "15:00", "SPK-1229-01", PRODUCT_CATALOG[0], 12, 500, 300, 2.15, 0.5, 550, 8.5, 2, 460, 10, 0, 10, 0, 1000, 1450, "Andi", "Budi", "Candra", "Normal operation"]] },
-    mjo: { name: "Template_JO_Marketing", headers: ["SPK", "PO_Date", "Due_Date", "Customer", "Category", "Product", "Layer", "SpecMode", "Micron", "Width", "Length", "GrossRoll", "CoreRoll", "QtyRolls", "AllocFG", "Notes"], rows: [["SPK-0101-01", today, addDaysToDateStr(today, 7), "CVT - PT. Sun Paper Source", "HG", PRODUCT_CATALOG[0], "3L", "length", 17, 500, 300, 2.84, 0.5, 1200, 0, "Urgent"]] },
-    ppic_plan: { name: "Template_PPIC_Planning", headers: ["SPK", "Customer", "Product", "Line", "Micron", "Width", "Length", "QtyRolls", "ScheduleDate", "ScheduleShift", "DueDate", "Notes"], rows: [["SPK-0101-01", "CVT - PT. Sun Paper Source", PRODUCT_CATALOG[0], "Line 1", 17, 500, 300, 1200, today, 1, addDaysToDateStr(today, 7), "Planned"]] },
-    wt: { name: "Template_Waste_Theory", headers: ["Date", "SPK", "Line", "Product", "WIP_Awal_kg", "BBK_RM_kg", "BBK_Cling_kg", "FG_ACC_kg", "WIP_Akhir_kg", "Notes"], rows: [[today, "SPK-1229-01", "Line 1", PRODUCT_CATALOG[0], 0, 1000, 15, 950, 48, "Hitung Shift 1"]] },
+    catalog: { name: "Template_Formula_Catalog", headers: ["Category", "Name", "Layer", "Thickness_um", "LineSpeed", "C4_A", "C4_B", "C4_C", "mLLDPE_A", "mLLDPE_B", "mLLDPE_C", "Cling_A", "Cling_B", "Cling_C", "Filler_A", "Filler_B", "Filler_C"], rows: [["HG", "HG-99. Custom Hand Wrap (12 µm)", "3L", 12, 150, 70, 60, 70, 20, 40, 30, 10, 0, 0, 0, 0, 0]] },
+    dr: { name: "Template_Daily_Report", headers: ["Date", "Line", "Shift", "TimeStart", "TimeEnd", "SPK", "Product", "Thickness", "Width", "Length", "Gross", "Core", "Qty", "Waste_kg", "WasteSupport_pcs", "Runtime", "ProcLT", "CoLT", "MaintDT", "OtherDT", "KwhStart", "KwhEnd", "Coord", "Operators", "Helpers", "Problem"], rows: [[today, "Line 1", 1, "07:00", "15:00", "4100085971", PRODUCT_CATALOG[0], 12, 500, 300, 2.00, 0.35, 550, 8.5, 2, 460, 10, 0, 10, 0, 1000, 1450, "Andi", "Budi", "Candra", "Normal operation"]] },
+    mjo: { name: "Template_JO_Marketing", headers: ["SPK", "PO_Date", "Due_Date", "Customer", "Category", "Product", "Layer", "SpecMode", "Micron", "Width", "Length", "GrossRoll", "CoreRoll", "QtyRolls", "AllocFG", "Notes"], rows: [["4100085971", today, addDaysToDateStr(today, 7), "PT. Sun Paper Source (SUN LOKAL)", "HG", PRODUCT_CATALOG[0], "3L", "length", 12, 500, 300, 2.00, 0.35, 1500, 0, "SUN LOKAL"]] },
+    ppic_plan: { name: "Template_PPIC_Planning", headers: ["SPK", "Customer", "Product", "Line", "Micron", "Width", "Length", "QtyRolls", "ScheduleDate", "ScheduleShift", "DueDate", "Notes"], rows: [["4100085971", "PT. Sun Paper Source (SUN LOKAL)", PRODUCT_CATALOG[0], "Line 1", 12, 500, 300, 1500, today, 1, addDaysToDateStr(today, 7), "Planned"]] },
+    wt: { name: "Template_Waste_Theory", headers: ["Date", "SPK", "Line", "Product", "WIP_Awal_kg", "BBK_RM_kg", "BBK_Cling_kg", "FG_ACC_kg", "WIP_Akhir_kg", "Notes"], rows: [[today, "4100085971", "Line 1", PRODUCT_CATALOG[0], 0, 1000, 25, 950, 48, "Hitung Shift 1"]] },
     bbk: { name: "Template_Maint_BBK", headers: ["Date", "BBK_No", "Line", "Code", "Name", "Category", "Qty", "Unit", "Price", "Notes"], rows: [[today, "BBK-MNT-01", "Line 1", "SP-SCR-40", "Screen Changer Mesh", "Wearpart", 2, "pcs", 85000, "PM rutin"]] },
     pm: { name: "Template_Maint_PM", headers: ["Line", "Task", "Type", "Freq", "LastDate", "NextDate", "PIC", "Status"], rows: [["Line 1", "Die lip cleaning", "Preventive", "Weekly", today, addDaysToDateStr(today, 7), "Mech Team", "SCHEDULED"]] },
     rm: { name: "Template_RM_Stock", headers: ["Code", "Name", "Category", "Supplier", "Qty", "Unit", "MinStock", "Price"], rows: [["RM-C4-01", "LLDPE C4 (Butene)", "Base Resin", "PT Chandra Asri", 10000, "kg", 3000, 17500]] },
-    aux: { name: "Template_Aux_Stock", headers: ["Code", "Name", "Category", "Supplier", "Qty", "Unit", "MinStock", "Price"], rows: [["AUX-CR-01", "Paper Core 3 inch", "Paper Core", "PT Core Indo", 5000, "pcs", 1000, 2200]] },
-    fg: { name: "Template_FG_Stock", headers: ["Code", "Name", "Category", "Supplier", "Qty", "Unit", "MinStock", "Price"], rows: [["SPK-1229-01", PRODUCT_CATALOG[0], "12um / Line 1", "Rack A1", 600, "Rolls", 0, 990]] },
+    aux: { name: "Template_Aux_Stock", headers: ["Code", "Name", "Category", "Supplier", "Qty", "Unit", "MinStock", "Price"], rows: [["AUX-CR-01", "Paper Core 2 inch (ID 51mm x 515mm)", "Paper Core", "PT Core Indo", 5000, "pcs", 1000, 2200]] },
+    fg: { name: "Template_FG_Stock", headers: ["Code", "Name", "Category", "Supplier", "Qty", "Unit", "MinStock", "Price"], rows: [["4100085971", PRODUCT_CATALOG[0], "12um / Line 1", "Rack A1", 600, "Rolls", 0, 990]] },
     tech: { name: "Template_Tech_Stock", headers: ["Code", "Name", "Category", "Supplier", "Qty", "Unit", "MinStock", "Price"], rows: [["SP-SCR-40", "Screen Changer Mesh", "Wearpart", "Rack T-01", 30, "pcs", 10, 85000]] }
   };
   const cfg = map[kind]; if (!cfg) return;
@@ -9923,7 +10034,7 @@ function setupEvents() {
     await downloadExcelJsWorkbook(wb, `SPS_Simulasi_Formulasi_${getLocalTodayStr()}.xlsx`);
   });
 
-  // Formula Catalog + Category / Rename / Delete Modals
+  // Formula Catalog + Category / Rename / Delete Modals (Auto-Syncs Barcode SUR-)
   ["dbCategoryFilter", "dbLayerFilter", "dbSearch"].forEach((id) => document.getElementById(id)?.addEventListener(id === "dbSearch" ? "input" : "change", renderDatabaseQc));
   document.getElementById("btnManageCategories")?.addEventListener("click", openCategoryModal);
   document.getElementById("closeCategoryModal")?.addEventListener("click", closeCategoryModal);
@@ -9956,7 +10067,7 @@ function setupEvents() {
         const lk = String(r.Layer || "3L").includes("5") ? "5L" : "3L", nm = String(r.Name || r.name).trim();
         const cat = String(r.Category || inferCategoryFromName(nm)).toUpperCase();
         const toF = (v) => { const n = Number(v) || 0; return n > 1 ? n / 100 : n; };
-        return { id: `${lk}|${nm}`, name: nm, category: cat, layerKey: lk, layerLabel: lk === "5L" ? "5 Layer (CABAC)" : "3 Layer (ABC)", source: "Excel Upload", shares: lk === "5L" ? [0.223, 0.554, 0.223] : [0.25, 0.50, 0.25], thickness: Number(r.Thickness_um) || 17, lineSpeed: Math.min(150, Number(r.LineSpeed) || 150), matrix: { c4: [toF(r.C4_A), toF(r.C4_B), toF(r.C4_C)], mlldpe: [toF(r.mLLDPE_A), toF(r.mLLDPE_B), toF(r.mLLDPE_C)], cling: [toF(r.Cling_A), toF(r.Cling_B), toF(r.Cling_C)], filler: [toF(r.Filler_A), toF(r.Filler_B), toF(r.Filler_C)] }, updatedAt: Date.now() };
+        return { id: `${lk}|${nm}`, name: nm, category: cat, layerKey: lk, layerLabel: lk === "5L" ? "5 Layer (CABAC)" : "3 Layer (ABC)", source: "Excel Upload", shares: lk === "5L" ? [0.223, 0.554, 0.223] : [0.25, 0.50, 0.25], thickness: Number(r.Thickness_um) || 12, lineSpeed: Math.min(150, Number(r.LineSpeed) || 150), matrix: { c4: [toF(r.C4_A), toF(r.C4_B), toF(r.C4_C)], mlldpe: [toF(r.mLLDPE_A), toF(r.mLLDPE_B), toF(r.mLLDPE_C)], cling: [toF(r.Cling_A), toF(r.Cling_B), toF(r.Cling_C)], filler: [toF(r.Filler_A), toF(r.Filler_B), toF(r.Filler_C)] }, updatedAt: Date.now() };
       });
       batchSaveCatalogToFirebase(entries);
     });
@@ -9983,7 +10094,7 @@ function setupEvents() {
   document.getElementById("btnUploadDr")?.addEventListener("click", () => document.getElementById("uploadDrExcel")?.click());
   document.getElementById("uploadDrExcel")?.addEventListener("change", (e) => {
     const f = e.target.files?.[0]; if (!f) return; e.target.value = "";
-    readExcelFileRows(f, (rows) => batchSaveDailyReportsToFirebase(rows.map((r) => ({ date: parseExcelDateValue(r.Date), line: r.Line || "Line 1", shift: r.Shift || 1, timeStart: r.TimeStart || "07:00", timeEnd: r.TimeEnd || "15:00", spk: r.SPK, product: r.Product || PRODUCT_CATALOG[0], thickness: r.Thickness || 17, width: r.Width || 500, length: r.Length || 300, gross: r.Gross || 2.15, core: r.Core || 0.5, qty: r.Qty || 0, waste: r.Waste_kg || 0, wasteSupport: r.WasteSupport_pcs || 0, runtime: r.Runtime || 480, procLt: r.ProcLT || 0, coLt: r.CoLT || 0, maintDt: r.MaintDT || 0, otherDt: r.OtherDT || 0, kwhStart: r.KwhStart, kwhEnd: r.KwhEnd, coord: r.Coord || "-", op: r.Operators || "-", helper: r.Helpers || "-", problem: r.Problem || "Normal operation" }))));
+    readExcelFileRows(f, (rows) => batchSaveDailyReportsToFirebase(rows.map((r) => ({ date: parseExcelDateValue(r.Date), line: r.Line || "Line 1", shift: r.Shift || 1, timeStart: r.TimeStart || "07:00", timeEnd: r.TimeEnd || "15:00", spk: r.SPK, product: r.Product || PRODUCT_CATALOG[0], thickness: r.Thickness || 12, width: r.Width || 500, length: r.Length || 300, gross: r.Gross || 2.00, core: r.Core || 0.35, qty: r.Qty || 0, waste: r.Waste_kg || 0, wasteSupport: r.WasteSupport_pcs || 0, runtime: r.Runtime || 480, procLt: r.ProcLT || 0, coLt: r.CoLT || 0, maintDt: r.MaintDT || 0, otherDt: r.OtherDT || 0, kwhStart: r.KwhStart, kwhEnd: r.KwhEnd, coord: r.Coord || "-", op: r.Operators || "-", helper: r.Helpers || "-", problem: r.Problem || "Normal operation" }))));
   });
   document.getElementById("btnExportDr")?.addEventListener("click", async () => { const wb = new ExcelJS.Workbook(); appendDailyReportSheet(wb); await downloadExcelJsWorkbook(wb, `SPS_Daily_Report_${getLocalTodayStr()}.xlsx`); });
   document.getElementById("btnOpenAddReport")?.addEventListener("click", () => openDailyReportModal(null));
@@ -10027,11 +10138,11 @@ function setupEvents() {
       timeEnd: document.getElementById("mrTimeEnd").value,
       spk, product: document.getElementById("mrProduct").value,
       dueDate: document.getElementById("mrDueDate").value,
-      thickness: parseFloat(document.getElementById("mrThickness").value) || 17,
+      thickness: parseFloat(document.getElementById("mrThickness").value) || 12,
       width: parseFloat(document.getElementById("mrWidth").value) || 500,
       length: parseFloat(document.getElementById("mrLength").value) || 300,
-      gross: parseFloat(document.getElementById("mrGross").value) || 2.15,
-      core: parseFloat(document.getElementById("mrCore").value) || 0.5,
+      gross: parseFloat(document.getElementById("mrGross").value) || 2.00,
+      core: parseFloat(document.getElementById("mrCore").value) || 0.35,
       coord: document.getElementById("mrCoord").value.trim(),
       operators: ops, helpers: hlps,
       qty: parseInt(document.getElementById("mrQty").value, 10) || 0,
@@ -10125,7 +10236,7 @@ function setupEvents() {
   document.getElementById("btnUploadMjo")?.addEventListener("click", () => document.getElementById("uploadMjoExcel")?.click());
   document.getElementById("uploadMjoExcel")?.addEventListener("change", (e) => {
     const f = e.target.files?.[0]; if (!f) return; e.target.value = "";
-    readExcelFileRows(f, async (rows) => { for (const r of rows) { if (r.SPK) await saveMktJoAndAutoQueuePpic({ spk: r.SPK, poDate: parseExcelDateValue(r.PO_Date), dueDate: r.Due_Date ? parseExcelDateValue(r.Due_Date) : "", customer: r.Customer || "-", category: r.Category || "HG", product: r.Product || PRODUCT_CATALOG[0], layer: r.Layer || "3L", specMode: r.SpecMode || "length", micron: r.Micron || 17, width: r.Width || 500, length: r.Length || 300, grossRoll: r.GrossRoll || 2.5, coreRoll: r.CoreRoll || 0.5, qtyRolls: r.QtyRolls || 0, readyFgRolls: r.AllocFG || 0, notes: r.Notes || "" }); } });
+    readExcelFileRows(f, async (rows) => { for (const r of rows) { if (r.SPK) await saveMktJoAndAutoQueuePpic({ spk: r.SPK, poDate: parseExcelDateValue(r.PO_Date), dueDate: r.Due_Date ? parseExcelDateValue(r.Due_Date) : "", customer: r.Customer || "-", category: r.Category || "HG", product: r.Product || PRODUCT_CATALOG[0], layer: r.Layer || "3L", specMode: r.SpecMode || "length", micron: r.Micron || 12, width: r.Width || 500, length: r.Length || 300, grossRoll: r.GrossRoll || 2.00, coreRoll: r.CoreRoll || 0.35, qtyRolls: r.QtyRolls || 0, readyFgRolls: r.AllocFG || 0, notes: r.Notes || "" }); } });
   });
   document.getElementById("btnExportMjo")?.addEventListener("click", async () => {
     const wb = new ExcelJS.Workbook();
@@ -10149,9 +10260,9 @@ function setupEvents() {
       dueDate: document.getElementById("mjoDueDate").value, customer: document.getElementById("mjoCustomer").value.trim(),
       category: document.getElementById("mjoCategory").value, product: document.getElementById("mjoProduct").value,
       layer: document.getElementById("mjoLayer").value, specMode: document.getElementById("mjoSpecMode").value,
-      micron: parseFloat(document.getElementById("mjoMicron").value) || 17, width: parseFloat(document.getElementById("mjoWidth").value) || 500,
-      length: parseFloat(document.getElementById("mjoLength").value) || 300, grossRoll: parseFloat(document.getElementById("mjoGrossRoll").value) || 2.5,
-      coreRoll: parseFloat(document.getElementById("mjoCoreRoll").value) || 0.5, qtyRolls: parseInt(document.getElementById("mjoQtyRolls").value, 10) || 0,
+      micron: parseFloat(document.getElementById("mjoMicron").value) || 12, width: parseFloat(document.getElementById("mjoWidth").value) || 500,
+      length: parseFloat(document.getElementById("mjoLength").value) || 300, grossRoll: parseFloat(document.getElementById("mjoGrossRoll").value) || 2.00,
+      coreRoll: parseFloat(document.getElementById("mjoCoreRoll").value) || 0.35, qtyRolls: parseInt(document.getElementById("mjoQtyRolls").value, 10) || 0,
       readyFgRolls: parseInt(document.getElementById("mjoAllocFgRolls").value, 10) || 0, notes: document.getElementById("mjoNotes").value.trim()
     }, document.getElementById("mjoEditId").value || null);
     if (ok) closeMktJoModal();
@@ -10177,12 +10288,12 @@ function setupEvents() {
   document.getElementById("btnPpicCalPrev")?.addEventListener("click", () => { state.ppicCalMonth -= 1; if (state.ppicCalMonth < 0) { state.ppicCalMonth = 11; state.ppicCalYear -= 1; } renderPpicPlanningPage(); });
   document.getElementById("btnPpicCalNext")?.addEventListener("click", () => { state.ppicCalMonth += 1; if (state.ppicCalMonth > 11) { state.ppicCalMonth = 0; state.ppicCalYear += 1; } renderPpicPlanningPage(); });
   document.getElementById("btnPpicCalToday")?.addEventListener("click", () => { const n = new Date(); state.ppicCalYear = n.getFullYear(); state.ppicCalMonth = n.getMonth(); renderPpicPlanningPage(); });
-  document.getElementById("btnDlTxtPpicPlan")?.addEventListener("click", () => triggerDownloadTextFile(["SPK|Customer|Product|Line|Micron|Width|Length|QtyRolls|ScheduleDate|ScheduleShift|FinishDate|FinishShift|DueDate|Notes", `SPK-0101-01|CVT - PT. Sun Paper Source|${PRODUCT_CATALOG[0]}|Line 1|17|500|300|1200|${getLocalTodayStr()}|1|${addDaysToDateStr(getLocalTodayStr(), 1)}|1|${addDaysToDateStr(getLocalTodayStr(), 5)}|Planned`].join("\n"), "Template_PPIC_Planning.txt"));
+  document.getElementById("btnDlTxtPpicPlan")?.addEventListener("click", () => triggerDownloadTextFile(["SPK|Customer|Product|Line|Micron|Width|Length|QtyRolls|ScheduleDate|ScheduleShift|FinishDate|FinishShift|DueDate|Notes", `4100085971|PT. Sun Paper Source (SUN LOKAL)|${PRODUCT_CATALOG[0]}|Line 1|12|500|300|1500|${getLocalTodayStr()}|1|${addDaysToDateStr(getLocalTodayStr(), 1)}|1|${addDaysToDateStr(getLocalTodayStr(), 5)}|Planned`].join("\n"), "Template_PPIC_Planning.txt"));
   document.getElementById("btnUploadPpicPlanTxt")?.addEventListener("click", () => document.getElementById("uploadPpicPlanTxt")?.click());
   document.getElementById("uploadPpicPlanTxt")?.addEventListener("change", (e) => { const f = e.target.files?.[0]; if (!f) return; e.target.value = ""; readTxtPpicPlanningFile(f, (list) => batchSaveJobOrdersToFirebase(list, "TXT")); });
   document.getElementById("btnDlTplPpicPlan")?.addEventListener("click", () => downloadExcelTemplate("ppic_plan"));
   document.getElementById("btnUploadPpicPlan")?.addEventListener("click", () => document.getElementById("uploadPpicPlanExcel")?.click());
-  document.getElementById("uploadPpicPlanExcel")?.addEventListener("change", (e) => { const f = e.target.files?.[0]; if (!f) return; e.target.value = ""; readExcelFileRows(f, (rows) => batchSaveJobOrdersToFirebase(rows.map((r) => ({ spk: r.SPK, customer: r.Customer, product: r.Product, line: r.Line || "Line 1", micron: r.Micron || 17, width: r.Width || 500, length: r.Length || 300, qtyRolls: r.QtyRolls || 0, scheduleDate: r.ScheduleDate ? parseExcelDateValue(r.ScheduleDate) : "", scheduleShift: r.ScheduleShift || 1, dueDate: r.DueDate ? parseExcelDateValue(r.DueDate) : "", isScheduled: !!r.ScheduleDate, notes: r.Notes || "" })))); });
+  document.getElementById("uploadPpicPlanExcel")?.addEventListener("change", (e) => { const f = e.target.files?.[0]; if (!f) return; e.target.value = ""; readExcelFileRows(f, (rows) => batchSaveJobOrdersToFirebase(rows.map((r) => ({ spk: r.SPK, customer: r.Customer, product: r.Product, line: r.Line || "Line 1", micron: r.Micron || 12, width: r.Width || 500, length: r.Length || 300, qtyRolls: r.QtyRolls || 0, scheduleDate: r.ScheduleDate ? parseExcelDateValue(r.ScheduleDate) : "", scheduleShift: r.ScheduleShift || 1, dueDate: r.DueDate ? parseExcelDateValue(r.DueDate) : "", isScheduled: !!r.ScheduleDate, notes: r.Notes || "" })))); });
   document.getElementById("btnExportPpicPlan")?.addEventListener("click", async () => {
     const wb = new ExcelJS.Workbook();
     addStyledSheet(wb, "PPIC_Planning", "PPIC PRODUCTION PLANNING", `Total ${state.ppicJobOrders.length} JO`, ["SPK", "Line", "Start", "Shift", "Finish", "Customer", "Produk", "Target (R)", "Due Date", "Status"], state.ppicJobOrders.map((j) => [j.spk, j.line, j.scheduleDate, j.scheduleShift, j.finishDate, j.customer, j.product, j.qtyRolls, j.dueDate, computeJobOrderStatus(j).status]), { numCols: [3, 7] });
@@ -10208,12 +10319,12 @@ function setupEvents() {
       customer: document.getElementById("joCustomer").value.trim(),
       product: document.getElementById("joProduct").value,
       line: document.getElementById("joLine").value,
-      micron: parseFloat(document.getElementById("joMicron").value) || 17,
+      micron: parseFloat(document.getElementById("joMicron").value) || 12,
       width: parseFloat(document.getElementById("joWidth").value) || 500,
       length: parseFloat(document.getElementById("joLength").value) || 300,
       qtyRolls: parseInt(document.getElementById("joQtyRolls").value, 10) || 0,
-      grossRoll: parseFloat(document.getElementById("joGrossRoll").value) || 2.5,
-      coreRoll: parseFloat(document.getElementById("joCoreRoll").value) || 0.5,
+      grossRoll: parseFloat(document.getElementById("joGrossRoll").value) || 2.00,
+      coreRoll: parseFloat(document.getElementById("joCoreRoll").value) || 0.35,
       dueDate: document.getElementById("joDueDate").value,
       minShifts: parseInt(document.getElementById("joMinShiftsHidden").value, 10) || 1,
       plannedShifts, scheduleDate: startDate, scheduleShift: startShift,
@@ -10232,7 +10343,7 @@ function setupEvents() {
     renderWasteTheoryPage();
   }));
   document.getElementById("btnWtAutoSyncAll")?.addEventListener("click", () => autoSyncWasteTheoryFromActuals(null, false));
-  document.getElementById("btnDlTxtWt")?.addEventListener("click", () => triggerDownloadTextFile(["Date|SPK|Line|Product|WIP_Awal|BBK_RM|BBK_Cling|FG_ACC|WIP_Akhir|Notes", `${getLocalTodayStr()}|SPK-1229-01|Line 1|${PRODUCT_CATALOG[0]}|0|1000|15|950|48|WIP Shift 1`].join("\n"), "Template_Waste_Theory.txt"));
+  document.getElementById("btnDlTxtWt")?.addEventListener("click", () => triggerDownloadTextFile(["Date|SPK|Line|Product|WIP_Awal|BBK_RM|BBK_Cling|FG_ACC|WIP_Akhir|Notes", `${getLocalTodayStr()}|4100085971|Line 1|${PRODUCT_CATALOG[0]}|0|1000|25|950|48|WIP Shift 1`].join("\n"), "Template_Waste_Theory.txt"));
   document.getElementById("btnUploadWtTxt")?.addEventListener("click", () => document.getElementById("uploadWtTxt")?.click());
   document.getElementById("uploadWtTxt")?.addEventListener("change", (e) => { const f = e.target.files?.[0]; if (!f) return; e.target.value = ""; readTxtWasteTheoryFile(f, (list) => batchSaveWasteTheoryToFirebase(list, "TXT")); });
   document.getElementById("btnDlTplWt")?.addEventListener("click", () => downloadExcelTemplate("wt"));
@@ -10390,7 +10501,7 @@ function setupEvents() {
     if (ok) closeInvItemModal();
   });
 
-  // Carton & Barcode DB
+  // Barcode DB (SUR- 1–6 Roll)
   ["ctnCategoryFilter", "ctnSearch"].forEach((id) => document.getElementById(id)?.addEventListener(id === "ctnSearch" ? "input" : "change", renderCartonDbPage));
   document.getElementById("btnSyncCartonFromCatalog")?.addEventListener("click", syncCartonDbFromFormulaCatalog);
   document.getElementById("btnOpenAddCarton")?.addEventListener("click", () => openCartonDbModal(null));
@@ -10409,12 +10520,12 @@ function setupEvents() {
 
   // Surat Jalan FG (Scanner + Print NCR 3 Lapis + Audit Re-Auth)
   document.getElementById("fgSjSearch")?.addEventListener("input", renderFgSjPage);
-  document.getElementById("btnDlTxtFgSj")?.addEventListener("click", () => triggerDownloadTextFile(["Date|SJ_No|SPK|Customer|Product|Qty_Rolls|Nett_kg|No_Pol|Notes", `${getLocalTodayStr()}|CT-26010101|SPK-1229-01|CVT - PT. Sun Paper Source|${PRODUCT_CATALOG[0]}|600|990|L 1234 AB|Kirim Dock 2`].join("\n"), "Template_SJ_FG.txt"));
+  document.getElementById("btnDlTxtFgSj")?.addEventListener("click", () => triggerDownloadTextFile(["Date|SJ_No|SPK|Customer|Product|Qty_Rolls|Nett_kg|No_Pol|Notes", `${getLocalTodayStr()}|CT-27010101|4100085971|PT. Sun Paper Source (SUN LOKAL)|${PRODUCT_CATALOG[0]}|600|990|L 1234 AB|SUN LOKAL`].join("\n"), "Template_SJ_FG.txt"));
   document.getElementById("btnUploadFgSjTxt")?.addEventListener("click", () => document.getElementById("uploadFgSjTxt")?.click());
   document.getElementById("uploadFgSjTxt")?.addEventListener("change", (e) => { const f = e.target.files?.[0]; if (!f) return; e.target.value = ""; readTxtFgSjFile(f, (list) => batchSaveFgSjToFirebase(list, "TXT")); });
   document.getElementById("btnExportFgSj")?.addEventListener("click", async () => {
     const wb = new ExcelJS.Workbook();
-    addStyledSheet(wb, "SJ_FG", "SURAT JALAN FINISH GOOD", `Total ${state.fgSuratJalan.length} SJ`, ["Tanggal", "No. SJ", "SPK", "Customer", "Produk", "Crt", "Qty (Rolls)", "Nett (kg)", "No. Pol", "Ekspedisi", "Catatan"], state.fgSuratJalan.map((s) => [s.date, s.sjNo, s.spk, s.customer, s.product, s.crtQty, s.qtyRolls, s.nettKg, s.noPol, s.expedisi, s.notes]), { numCols: [5, 6], decCols: [7] });
+    addStyledSheet(wb, "SJ_FG", "SURAT JALAN FINISH GOOD", `Total ${state.fgSuratJalan.length} SJ`, ["Tanggal", "No. SJ", "SPK", "Customer", "Produk", "Pack", "Qty (Rolls)", "Nett (kg)", "No. Pol", "Ekspedisi", "Catatan"], state.fgSuratJalan.map((s) => [s.date, s.sjNo, s.spk, s.customer, s.product, s.crtQty, s.qtyRolls, s.nettKg, s.noPol, s.expedisi, s.notes]), { numCols: [5, 6], decCols: [7] });
     await downloadExcelJsWorkbook(wb, `SPS_Surat_Jalan_FG_${getLocalTodayStr()}.xlsx`);
   });
   document.getElementById("btnOpenAddFgSj")?.addEventListener("click", () => openFgSjModal(null));
@@ -10425,7 +10536,7 @@ function setupEvents() {
     if (sjScanModifUnlocked) { sjScanModifUnlocked = false; renderSjScanList(); return; }
     openReauthModal({
       title: "Verifikasi Modif Qty Scan SJ FG",
-      hint: "Mengubah atau menghapus hasil scan barcode karton akan dicatat permanen di Audit Trail Log.",
+      hint: "Mengubah atau menghapus hasil scan barcode akan dicatat permanen di Audit Trail Log.",
       requireReason: true,
       onSuccess: (reason) => { sjScanModifUnlocked = true; sjScanModifReason = reason; renderSjScanList(); }
     });
@@ -10441,7 +10552,7 @@ function setupEvents() {
     const qtyRolls = parseInt(document.getElementById("sjQtyRolls")?.value, 10) || 0;
     const nettKg = parseFloat(document.getElementById("sjNettKg")?.value) || 0;
     if (!spk || !sjNo) { showToast("warning", "Data Belum Lengkap", "Pilih SPK dan isi No. Surat Jalan."); return; }
-    if (qtyRolls <= 0) { showToast("warning", "Belum Ada Scan Karton", "Scan minimal 1 barcode karton sebelum menyimpan Surat Jalan."); return; }
+    if (qtyRolls <= 0) { showToast("warning", "Belum Ada Scan Barcode", "Scan minimal 1 barcode sebelum menyimpan Surat Jalan."); return; }
 
     const doCommit = async (overrideReason = "") => {
       const crtQty = sjActiveScans.reduce((s, x) => s + (x.type === "CARTON_STD" ? x.scanQty : 0), 0);
@@ -10546,13 +10657,31 @@ function setupEvents() {
     }
   });
 }
+
 /* ============================================================================
    ONE-TIME IMPORT HELPER: PO PERTAMA PT SUN PAPER SOURCE (PO 4100085971)
    Jalankan sekali dari Browser Console (F12): seedFirstPoSunLokal4100085971()
 ============================================================================ */
 async function seedFirstPoSunLokal4100085971() {
-  const prodName = "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M";
+  const prodName = "HG-01. Standar Hand Wrap";
   const custName = "PT. Sun Paper Source (SUN LOKAL)";
+  const formulaMatrix = { c4: [0.70, 0.60, 0.70], mlldpe: [0.20, 0.40, 0.30], cling: [0.10, 0.00, 0.00], filler: [0.00, 0.00, 0.00] };
+
+  const oldNames = ["HG-01. Standard Hand Wrap (17–20 µm)", "HG-06. 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M"];
+  for (const oldN of oldNames) {
+    for (const lk of ["3L", "5L"]) {
+      const oldId = `${lk}|${oldN}`;
+      if (!state.deletedCatalogIds.includes(oldId)) state.deletedCatalogIds.push(oldId);
+      state.catalog = state.catalog.filter((c) => c.id !== oldId);
+      if (db) await deleteFirestoreDocReliable("formula_catalog", oldId);
+    }
+  }
+
+  await batchSaveCatalogToFirebase([
+    { id: `3L|${prodName}`, name: prodName, category: "HG", layerKey: "3L", layerLabel: "3 Layer (ABC)", source: "Industry Standard", shares: [0.25, 0.50, 0.25], matrix: formulaMatrix, thickness: 12, lineSpeed: 150, updatedAt: Date.now() },
+    { id: `5L|${prodName}`, name: prodName, category: "HG", layerKey: "5L", layerLabel: "5 Layer (CABAC)", source: "Industry Standard", shares: [0.223, 0.554, 0.223], matrix: formulaMatrix, thickness: 12, lineSpeed: 150, updatedAt: Date.now() }
+  ]);
+  await savePublicConfigToFirebase("Replace HG-01 Standar Hand Wrap", true);
 
   await saveCustomerAddressToFirebase({
     id: custName,
@@ -10560,12 +10689,16 @@ async function seedFirstPoSunLokal4100085971() {
     alamat: "Desa ManduroManggungGajah, Kec. Ngoro, Mojokerto 61385 (Telp: 0321-6818800)",
     kirimKe: "SUN LOKAL — PT. Sun Paper Source, Desa ManduroManggungGajah, Kec. Ngoro, Mojokerto",
     pic: "ELISA / Receiving SUN LOKAL",
-    notes: "SJ WAJIB cantumkan 'SUN LOKAL', No. PO, Copy PO & Faktur Pajak (eFaktur 040 / 010 Non-KB). Nama barang wajib sama persis dengan PO."
+    notes: "SJ WAJIB cantumkan 'SUN LOKAL', No. PO 4100085971, Copy PO & Faktur Pajak. Nama barang wajib sama persis dengan PO."
   });
 
+  for (const oldPref of ["SPS-HG01", "SPS-HG06"]) {
+    state.cartonDb = state.cartonDb.filter((c) => c.id !== oldPref);
+    if (db) await deleteFirestoreDocReliable("fg_barcodes", oldPref);
+  }
   await saveCartonDbItemToFirebase({
-    id: "SPS-HG06",
-    prefix: "SPS-HG06",
+    id: "SUR-HG01",
+    prefix: "SUR-HG01",
     category: "HG",
     product: prodName,
     stdRolls: 6,
@@ -10588,10 +10721,10 @@ async function seedFirstPoSunLokal4100085971() {
     coreRoll: 0.35,
     qtyRolls: 1500,
     readyFgRolls: 0,
-    notes: "SUN LOKAL | PR 1100045913 | Harga Rp 58.500/Roll (Excl. PPN) | Core 2\" ID 51mm × 515mm | Kirim tepat waktu"
+    notes: "SUN LOKAL | 03.11.08.0082 STRETCH FILM 12 MIKRON 50 CM 300 M | Harga Rp 58.500/Roll (Excl. PPN) | Core 2\" ID 51mm × 515mm"
   });
 
-  showToast("success", "PO 4100085971 Berhasil Dimasukkan", "Formula HG-06, Alamat SUN LOKAL, Barcode SPS-HG06 & Antrean PPIC sudah tersinkron.");
+  showToast("success", "Sinkronisasi Selesai", "HG-01. Standar Hand Wrap (SUR-HG01-1R..6R) & PO 4100085971 sudah aktif.");
 }
 window.seedFirstPoSunLokal4100085971 = seedFirstPoSunLokal4100085971;
 
