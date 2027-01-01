@@ -1727,16 +1727,16 @@
           <div id="mrJoPriorityBanner" class="jo-priority-strip span-4" style="display:none;"></div>
         </div>
 
-        <div class="op-helper-strip mb-12">
+           <div class="op-helper-strip mb-12">
           <div class="op-helper-info">
-            <strong>Bantuan Cepat Operator (Sesuai SPK Terpilih)</strong>
-            <span>Cek kekurangan bon material shift ini atau komposisi per layer / screw produk SPK.</span>
+            <strong>Formula &amp; Kebutuhan Bon Material (SPK &amp; Shift Ini)</strong>
+            <span>Otomatis menampilkan setting Screw A/B/C, kebutuhan bon 1 shift sesuai kapasitas mesin, dan total sisa SPK.</span>
           </div>
           <div class="op-helper-btns">
-            <button type="button" id="btnOpMaterialNeed" class="btn-burgundy-ghost btn-sm">Kebutuhan RM &amp; BP</button>
-            <button type="button" id="btnOpFormulaInfo" class="btn-info-ghost btn-sm">Katalog Formula</button>
+            <button type="button" id="btnOpenUnifiedBonFormula" class="btn-primary btn-sm">Formula &amp; Kebutuhan Bon RM / BP</button>
           </div>
         </div>
+
 
         <div class="form-grid cols-4">
           <div class="field"><label>SPK No. (Auto)</label><input type="text" id="mrSpk" class="locked-cell" readonly /></div>
@@ -2224,38 +2224,161 @@
     </div>
   </div>
 
-  <!-- 19. Operator Kebutuhan RM & Bahan Pembantu -->
-  <div id="opMaterialNeedModal" class="modal modal-mobile-fit modal-top-layer">
+   <!-- 19. UNIFIED: Formula Screw A/B/C & Kebutuhan Bon RM / BP (Shift Ini vs Total Sisa SPK) -->
+  <div id="unifiedBonFormulaModal" class="modal modal-mobile-fit modal-top-layer">
     <div class="modal-dialog modal-lg">
-      <div class="modal-header"><h3 id="opMatModalTitle">Kebutuhan RM &amp; Bahan Pembantu (SPK Aktif)</h3><button type="button" id="closeOpMatModal" class="icon-btn">&times;</button></div>
+      <div class="modal-header">
+        <h3 id="ubfModalTitle">Formula &amp; Kebutuhan Bon Material (RM &amp; BP)</h3>
+        <button type="button" id="closeUbfModal" class="icon-btn">&times;</button>
+      </div>
       <div class="modal-body">
-        <div id="opMatSpkBanner" class="sj-summary-box mb-12"></div>
-        <div class="form-grid cols-4 mb-16">
-          <div class="field"><label>Sisa Kekurangan SPK (Roll)</label><input type="number" id="opMatRemRolls" min="1" step="1" class="manual-input" /></div>
-          <div class="field"><label>Waste Allowance (%)</label><input type="number" id="opMatWastePct" value="2.0" min="0" max="25" step="0.1" class="manual-input" /></div>
-          <div class="field"><label>Sisa Resin di Mesin / Hopper (kg)</label><input type="number" id="opMatCarryResin" value="0" min="0" step="0.5" class="manual-input" /></div>
-          <div class="field"><label>Sisa Core di Area Mesin (pcs)</label><input type="number" id="opMatCarryCore" value="0" min="0" step="1" class="manual-input" /></div>
+        <!-- Ringkasan SPK, Produk & Kapasitas Mesin -->
+        <div id="ubfHeaderStrip" class="sj-summary-box mb-12"></div>
+
+        <!-- 2 Hub Ringkasan: Total Sisa SPK vs Bon Shift Ini -->
+        <div class="kpi-hub-grid cols-2 mb-12">
+          <div class="kpi-hub hub-emerald">
+            <div class="hub-head">
+              <span class="hub-tag"><span class="hub-dot"></span><span id="ubfHubShiftTitle">REKOMENDASI BON SHIFT INI</span></span>
+              <span class="hub-badge" id="ubfHubShiftBadge">SESUAI KAPASITAS</span>
+            </div>
+            <div class="hub-metrics cols-2">
+              <div class="hub-stat">
+                <span class="hub-stat-lbl">Wajib Bon Resin</span>
+                <strong id="ubfShiftResinVal" class="hub-stat-val">0 kg</strong>
+                <small id="ubfShiftResinSub">0 Sak (25 kg)</small>
+              </div>
+              <div class="hub-stat">
+                <span class="hub-stat-lbl">Target Shift &amp; BP</span>
+                <strong id="ubfShiftRollsVal" class="hub-stat-val">0 Roll</strong>
+                <small id="ubfShiftBpSub">Core: 0 | Karton: 0 Box</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-hub hub-burgundy">
+            <div class="hub-head">
+              <span class="hub-tag"><span class="hub-dot"></span>TOTAL KEBUTUHAN SISA SPK</span>
+              <span class="hub-badge" id="ubfHubSpkBadge">CADANGAN GUDANG</span>
+            </div>
+            <div class="hub-metrics cols-2">
+              <div class="hub-stat">
+                <span class="hub-stat-lbl">Total Resin Sisa SPK</span>
+                <strong id="ubfSpkResinVal" class="hub-stat-val">0 kg</strong>
+                <small id="ubfSpkResinSub">0 Sak (25 kg)</small>
+              </div>
+              <div class="hub-stat">
+                <span class="hub-stat-lbl">Sisa SPK &amp; Estimasi</span>
+                <strong id="ubfSpkRollsVal" class="hub-stat-val">0 Roll</strong>
+                <small id="ubfSpkEstSub">—</small>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="opMatPrevShiftInfo" class="spec-strip mb-12"></div>
-        <div class="form-section-title">1. RINCIAN KEBUTUHAN RAW MATERIAL (PER LAYER A, B, C &amp; TAMBAHAN BON)</div>
+
+        <!-- Mode Hitung & Preset Kapasitas -->
+        <div class="toolbar-actions mb-12">
+          <div class="pill-tabs">
+            <button type="button" id="btnUbfModeShift" class="pill-tab active">Bon Shift Ini (Auto Kapasitas)</button>
+            <button type="button" id="btnUbfModeSpk" class="pill-tab">Full Sisa SPK</button>
+            <button type="button" id="btnUbfModeKg" class="pill-tab">Set Batch (kg)</button>
+          </div>
+          <div class="spacer"></div>
+          <button type="button" id="btnUbfUseTargetCap" class="btn-burgundy-ghost btn-sm" style="display:none;">Target Shift</button>
+          <button type="button" id="btnUbfUseMaxCap" class="btn-info-ghost btn-sm" style="display:none;">Maks 100% Shift</button>
+          <span class="pill pill-burgundy" id="ubfDensityPill">Density: 0,918 g/cm³</span>
+        </div>
+
+        <!-- Input Kontrol Operator & Gudang -->
+        <div class="form-grid cols-4 mb-12">
+          <div class="field" id="ubfRollsWrap">
+            <label id="ubfRollsLabel">Qty Dihitung (Roll)</label>
+            <input type="number" id="ubfActiveRolls" value="600" min="1" step="1" class="manual-input" />
+          </div>
+          <div class="field" id="ubfKgWrap" style="display:none;">
+            <label>Total Batch Nett (kg)</label>
+            <input type="number" id="ubfBatchKg" value="1000" min="10" step="50" class="manual-input" />
+          </div>
+          <div class="field">
+            <label>Spek (µm / mm / m)</label>
+            <div class="split-3">
+              <input type="number" id="ubfMicron" value="17" min="8" max="50" title="Mikron" />
+              <input type="number" id="ubfWidth" value="500" min="50" step="10" title="Lebar mm" />
+              <input type="number" id="ubfLength" value="300" min="50" step="10" title="Panjang m" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Nett / Roll &amp; Waste (%)</label>
+            <div class="split-2">
+              <input type="text" id="ubfNettRollPreview" class="locked-cell" readonly />
+              <input type="number" id="ubfWastePct" value="2.0" min="0" max="25" step="0.1" class="manual-input" title="Waste %" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Sisa Mesin: Resin (kg) | Core | Box</label>
+            <div class="split-3">
+              <input type="number" id="ubfCarryResin" value="0" min="0" step="0.5" class="manual-input" title="Sisa Resin di Hopper (kg)" placeholder="kg" />
+              <input type="number" id="ubfCarryCore" value="0" min="0" step="1" class="manual-input" title="Sisa Core di Mesin (pcs)" placeholder="Core" />
+              <input type="number" id="ubfCarryCarton" value="0" min="0" step="1" class="manual-input" title="Sisa Karton di Mesin (Box)" placeholder="Box" />
+            </div>
+          </div>
+        </div>
+
+        <div id="ubfShiftNoteBar" class="spec-strip mb-12"></div>
+
+        <!-- TABEL 1: FORMULA SCREW A/B/C + DAFTAR BON RM -->
+        <div class="form-section-title">1. SETTING FORMULA PER SCREW (A, B, C) &amp; DAFTAR BON RAW MATERIAL</div>
         <div class="table-wrap mb-16">
           <table class="data-table">
-            <thead><tr><th>Raw Material / Aditif</th><th class="num">Komposisi %</th><th class="num">Layer A (kg)</th><th class="num">Layer B (kg)</th><th class="num">Layer C (kg)</th><th class="num">Butuh Total (kg)</th><th class="num">Sisa Shift Lalu</th><th class="num col-sim-highlight">Wajib Bon Lagi (kg)</th><th class="num">Sak (25kg)</th></tr></thead>
-            <tbody id="opMatRmBody"></tbody>
-            <tfoot id="opMatRmFoot"></tfoot>
+            <thead>
+              <tr>
+                <th>Raw Material / Aditif</th>
+                <th class="num">Screw A (% | kg)</th>
+                <th class="num">Screw B (% | kg)</th>
+                <th class="num">Screw C (% | kg)</th>
+                <th class="num">Total %</th>
+                <th class="num">Total Sisa SPK</th>
+                <th class="num">Sisa Mesin</th>
+                <th class="num col-sim-highlight">Wajib Bon (kg)</th>
+                <th class="num col-sim-highlight">Ambil Gudang (Sak)</th>
+                <th>Stok Gudang</th>
+              </tr>
+            </thead>
+            <tbody id="ubfRmBody"></tbody>
+            <tfoot id="ubfRmFoot"></tfoot>
           </table>
         </div>
-        <div class="form-section-title">2. RINCIAN KEBUTUHAN BAHAN PEMBANTU (CORE &amp; KARTON)</div>
+
+        <!-- TABEL 2: DAFTAR BON BAHAN PEMBANTU -->
+        <div class="form-section-title">2. DAFTAR BON BAHAN PEMBANTU (PAPER CORE &amp; KARTON BOX)</div>
         <div class="table-wrap mb-12">
           <table class="data-table">
-            <thead><tr><th>Bahan Pembantu</th><th>Acuan</th><th class="num">Butuh Sisa SPK</th><th class="num">Sisa Shift Lalu</th><th class="num col-sim-highlight">Wajib Bon Lagi</th><th class="num">Stok Gudang</th><th>Status</th></tr></thead>
-            <tbody id="opMatBpBody"></tbody>
+            <thead>
+              <tr>
+                <th>Bahan Pembantu</th>
+                <th>Acuan</th>
+                <th class="num">Total Sisa SPK</th>
+                <th class="num">Butuh Periode Ini</th>
+                <th class="num">Sisa Mesin</th>
+                <th class="num col-sim-highlight">Wajib Bon</th>
+                <th class="num">Stok Gudang</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ubfBpBody"></tbody>
           </table>
         </div>
-        <div class="modal-footer"><button type="button" id="btnOpMatCopyWa" class="btn-success-ghost">Salin Teks Bon WA</button><div class="spacer"></div><button type="button" id="closeOpMatModalBtn" class="btn-primary">Tutup</button></div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnUbfCopyWaShift" class="btn-success">Salin Bon WA (Shift / Pilihan Ini)</button>
+          <button type="button" id="btnUbfCopyWaFull" class="btn-burgundy-ghost">Salin Bon WA (Full Sisa SPK)</button>
+          <div class="spacer"></div>
+          <button type="button" id="closeUbfModalBtn" class="btn-primary">Tutup</button>
+        </div>
       </div>
     </div>
   </div>
+
 
   <!-- 20. Katalog Formula & Kalkulator Kebutuhan per Layer/Screw -->
   <div id="formulaCalcModal" class="modal modal-mobile-fit modal-top-layer">
