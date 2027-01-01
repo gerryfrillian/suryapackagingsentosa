@@ -706,34 +706,60 @@
           </div>
         </section>
 
-        <!-- ===================================================================
-             PAGE: EXECUTIVE — PRODUCTION TARGET
+               <!-- ===================================================================
+             PAGE: EXECUTIVE — PRODUCTION TARGET (1 VERSI TARGET KPI PER LINE)
         ==================================================================== -->
         <section id="page-prod-target" class="page">
           <div class="card">
             <div class="card-header">
-              <div><h3>1. Master Target KPI Produksi (Admin Only)</h3><p class="muted">Acuan penilaian otomatis status ON TARGET / OVER pada Dasbor Produksi &amp; Waste Theory.</p></div>
+              <div>
+                <h3>1. Master Batas KPI Operasional (Admin Only)</h3>
+                <p class="muted">Acuan batas Man-Hour dan Waste. Target Efisiensi / KPI (%) ditetapkan <strong>1 versi per Line</strong> pada tabel di bawah agar seragam di Produksi, PPIC, dan Marketing.</p>
+              </div>
               <button type="button" class="btn-burgundy-ghost btn-sm" data-jump="page-target-kapasitas" data-i18n="btn_view_tk">Lihat Target Kapasitas</button>
             </div>
-            <div class="form-grid cols-4">
+            <div class="form-grid cols-3">
               <div class="field"><label data-i18n="lbl_t_mh">Target Man-Hour / kg (Maks)</label><input type="number" id="execTargetManHour" step="0.001" min="0.001" /><small data-i18n="hint_t_mh">Semakin kecil semakin efisien</small></div>
-              <div class="field"><label data-i18n="lbl_t_eff">Target Efisiensi Produksi (Min %)</label><input type="number" id="execTargetEff" step="0.5" min="10" max="100" /><small data-i18n="hint_t_eff">Minimal pencapaian efisiensi</small></div>
               <div class="field"><label data-i18n="lbl_t_waste">Target Waste Resin (Maks %)</label><input type="number" id="execTargetWaste" step="0.1" min="0.1" max="20" /><small data-i18n="hint_t_waste">Batas maksimal waste resin</small></div>
               <div class="field"><label data-i18n="lbl_t_wastesup">Target Waste Bahan Pembantu (Maks %)</label><input type="number" id="execTargetWasteSup" step="0.1" min="0.1" max="20" /><small data-i18n="hint_t_wastesup">Batas maksimal reject core/karton</small></div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-header"><div><h3>2. Parameter Global &amp; Pengaturan Kapasitas Line 1–4</h3><p class="muted">Lebar efektif, max speed, kapasitas maksimum &amp; persentase target setiap line produksi.</p></div></div>
-            <div class="form-grid cols-4 mb-16">
-              <div class="field"><label data-i18n="lbl_default_speed">Speed Acuan Default (m/min)</label><input type="number" id="execTkSpeed" min="10" max="300" step="5" /></div>
-              <div class="field"><label data-i18n="lbl_default_target">Target Pencapaian Default (%)</label><input type="number" id="execTkTargetPct" min="10" max="100" step="1" /></div>
+            <div class="card-header">
+              <div>
+                <h3>2. Master Target KPI &amp; Kapasitas per Line 1–4 (Single Source of Truth)</h3>
+                <p class="muted">Kapasitas 100% menjadi basis hitung Efisiensi &amp; Performance, sedangkan <strong>Target KPI (%)</strong> per Line menjadi acuan tunggal untuk Dasbor Produksi, Laporan Harian/WA, Jadwal PPIC, dan Kalkulator Marketing.</p>
+              </div>
+            </div>
+            <div class="form-grid cols-2 mb-16">
               <div class="field"><label data-i18n="lbl_hours_day">Jam Kerja / Hari</label><input type="number" id="execTkHoursDay" min="1" max="24" step="1" /></div>
               <div class="field"><label data-i18n="lbl_days_month">Hari Kerja / Bulan</label><input type="number" id="execTkDaysMonth" min="1" max="31" step="1" /></div>
             </div>
-            <div class="table-wrap"><table class="data-table"><thead><tr><th>Line</th><th>Status</th><th>Model Mesin</th><th>Layer</th><th class="num">Eff. Width (mm)</th><th class="num">Max Speed</th><th class="num">Max Cap (kg/h)</th><th class="num">Target Speed</th><th class="num">Target %</th><th class="num">Target (kg/h)</th><th class="num col-sim-highlight">Target / Bln (Ton)</th></tr></thead><tbody id="execTkMachineConfigBody"></tbody></table></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Line</th>
+                    <th>Status</th>
+                    <th>Model Mesin</th>
+                    <th>Layer</th>
+                    <th class="num">Eff. Width (mm)</th>
+                    <th class="num">Max Speed</th>
+                    <th class="num">Max Cap (kg/h)</th>
+                    <th class="num">Speed Acuan</th>
+                    <th class="num">100% Cap (kg/h)</th>
+                    <th class="num col-sim-highlight">Target KPI (%)</th>
+                    <th class="num col-sim-highlight">Target KPI (kg/h)</th>
+                    <th class="num col-sim-highlight">Target / Bln (Ton)</th>
+                  </tr>
+                </thead>
+                <tbody id="execTkMachineConfigBody"></tbody>
+              </table>
+            </div>
           </div>
         </section>
+
 
         <!-- ===================================================================
              PAGE: EXECUTIVE — CUSTOMER MARGIN
