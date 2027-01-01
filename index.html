@@ -1771,27 +1771,28 @@
           <div class="field"><label>Helper (<span id="mrHelperCount">0</span>) <em class="req-tag">wajib diisi!</em> <button type="button" id="btnAddMrHelper" class="btn-ghost btn-xs">+ Tambah</button></label><div id="mrHelperList" class="crew-list"></div></div>
         </div>
 
-        <div class="form-section-title">3. INPUT HASIL PRODUKSI, RUNTIME &amp; LOST TIME (WAJIB SAMA DENGAN DURASI JAM KERJA)</div>
+               <div class="form-section-title">3. INPUT HASIL PRODUKSI, RUNTIME &amp; LOST TIME (TOTAL MENIT WAJIB SAMA DENGAN DURASI JAM KERJA)</div>
         <div class="form-grid cols-3">
           <div class="field"><label>Qty Aktual Diproduksi (Roll) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrQty" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
-          <div class="field"><label>Runtime (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrRuntime" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
-          <div class="field"><label>Process LT (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrProcLt" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
-          <div class="field"><label>Change Order LT (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrCoLt" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
-          <div class="field"><label>Downtime Maintenance (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrMaintDt" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
-          <div class="field"><label>DT Lain-Lain (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrOtherDt" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
+          <div class="field"><label>Runtime (mnt) <span class="text-muted">(kosong = 0)</span></label><input type="number" id="mrRuntime" class="manual-input" placeholder="misal: 460" min="0" /></div>
+          <div class="field"><label>Process LT (mnt) <span class="text-muted">(kosong = 0)</span></label><input type="number" id="mrProcLt" class="manual-input" placeholder="0 (kosongkan jika tidak ada)" min="0" /></div>
+          <div class="field"><label>Change Order LT (mnt) <span class="text-muted">(kosong = 0)</span></label><input type="number" id="mrCoLt" class="manual-input" placeholder="0 (kosongkan jika tidak ada)" min="0" /></div>
+          <div class="field"><label>Downtime Maintenance (mnt) <span class="text-muted">(kosong = 0)</span></label><input type="number" id="mrMaintDt" class="manual-input" placeholder="0 (kosongkan jika tidak ada)" min="0" /></div>
+          <div class="field"><label>DT Lain-Lain (mnt) <span class="text-muted">(kosong = 0)</span></label><input type="number" id="mrOtherDt" class="manual-input" placeholder="0 (kosongkan jika tidak ada)" min="0" /></div>
           <div class="field"><label>Waste Real Resin (kg) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrWaste" class="manual-input" placeholder="wajib diisi!" min="0" step="0.1" required /></div>
           <div class="field span-2"><label>Waste Bahan Pembantu (Core/Karton pcs) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrWasteSupport" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
         </div>
 
         <div id="mrTimeBalanceBar" class="time-balance-bar mb-12">
-          <span id="mrTimeBalanceText">Masukkan Runtime &amp; Lost Time agar klop dengan durasi shift.</span>
+          <span id="mrTimeBalanceText">Isi Runtime &amp; LT/DT yang terjadi saja (kolom kosong otomatis 0) hingga klop dengan durasi shift.</span>
           <div class="toolbar-actions">
             <button type="button" id="btnMrAutoFillRuntime" class="btn-burgundy-ghost btn-sm">Auto-Klop Runtime</button>
             <span id="mrTimeBalanceBadge" class="pill pill-danger">BELUM KLOP</span>
           </div>
         </div>
 
-        <div class="field mb-12"><label>Kendala / Catatan <em class="req-tag">wajib diisi!</em></label><input type="text" id="mrProblem" class="manual-input" placeholder="wajib diisi! (tulis Normal operation jika lancar)" required /></div>
+        <div class="field mb-12"><label>Kendala / Catatan <span class="text-muted">(opsional)</span></label><input type="text" id="mrProblem" class="manual-input" placeholder="Opsional — kosongkan jika Normal operation" /></div>
+
 
         <div class="kwh-box">
           <div class="form-section-title" style="margin-top:0;">MACHINE POWER METER — INPUT KWH METER AKHIR SETELAH SELESAI PRODUK</div>
