@@ -6,8 +6,8 @@
   <title>PT. Surya Packaging Sentosa — Manufacturing Executive System (MES)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=6" />
 
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -80,8 +80,8 @@
         <div class="brand-lockup">
           <img src="./logosps.jpeg" alt="SPS" class="brand-logo" onerror="this.style.display='none';" />
           <div>
-            <h1>Surya Packaging Sentosa</h1>
-            <span>MES</span>
+            <h1>SPS MES</h1>
+            <span>Stretch Film Division</span>
           </div>
         </div>
         <button type="button" id="closeSidebar" class="icon-btn mobile-only" aria-label="Close">&times;</button>
@@ -312,7 +312,7 @@
     </aside>
 
     <!-- =======================================================================
-         MAIN CONTENT AREA (DROPDOWN AKTIF 3L/5L DIHILANGKAN)
+         MAIN CONTENT AREA
     ======================================================================== -->
     <main class="main-content">
       <header class="topbar">
@@ -343,7 +343,7 @@
 
       <div class="pages-container">
         <!-- ===================================================================
-             PAGE: HOME — SETENGAH LAYAR + ANIMASI ROLL STRETCH FILM DIBENTANGKAN + MARQUEE
+             PAGE: HOME — COMPACT TECH HERO + UNROLLING STRETCH FILM + MARQUEE
         ==================================================================== -->
         <section id="page-home" class="page active">
           <div class="home-stage">
@@ -381,7 +381,7 @@
                     </linearGradient>
                     <linearGradient id="glossSweep" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
-                      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.72" />
+                      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.75" />
                       <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
                     </linearGradient>
                     <clipPath id="unrollClip">
@@ -389,46 +389,36 @@
                     </clipPath>
                   </defs>
 
-                  <!-- Soft floor shadow -->
-                  <ellipse cx="94" cy="210" rx="52" ry="9" fill="#180309" opacity="0.42" />
-                  <ellipse cx="285" cy="208" rx="135" ry="7" fill="#180309" opacity="0.2" />
+                  <ellipse cx="94" cy="210" rx="52" ry="9" fill="#180309" opacity="0.45" />
+                  <ellipse cx="285" cy="208" rx="135" ry="7" fill="#180309" opacity="0.22" />
 
-                  <!-- Unrolling / Stretched Transparent Film Sheet -->
                   <g class="unroll-sheet-group">
                     <path d="M126 42 C215 36, 315 52, 428 46 L428 190 C315 196, 215 180, 126 186 Z"
-                          fill="url(#unrollSheetGrad)" stroke="rgba(255,255,255,0.68)" stroke-width="1.3" />
-                    <!-- Subtle elastic tension waves & moving gloss highlight -->
+                          fill="url(#unrollSheetGrad)" stroke="rgba(255,255,255,0.72)" stroke-width="1.35" />
                     <g clip-path="url(#unrollClip)">
-                      <path class="stretch-wave" d="M118 76 C210 68, 320 84, 434 78" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="18 14" opacity="0.58" />
-                      <path class="stretch-wave delay-1" d="M118 115 C210 109, 320 123, 434 117" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="24 16" opacity="0.72" />
-                      <path class="stretch-wave delay-2" d="M118 154 C210 148, 320 162, 434 156" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="18 14" opacity="0.58" />
+                      <path class="stretch-wave" d="M118 76 C210 68, 320 84, 434 78" stroke="#ffffff" stroke-width="1.15" stroke-dasharray="18 14" opacity="0.6" />
+                      <path class="stretch-wave delay-1" d="M118 115 C210 109, 320 123, 434 117" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="24 16" opacity="0.75" />
+                      <path class="stretch-wave delay-2" d="M118 154 C210 148, 320 162, 434 156" stroke="#ffffff" stroke-width="1.15" stroke-dasharray="18 14" opacity="0.6" />
                       <rect class="stretch-gloss-bar" x="120" y="30" width="84" height="175" fill="url(#glossSweep)" transform="skewX(-16)" />
                     </g>
-                    <!-- Leading edge crisp highlight -->
-                    <line x1="428" y1="46" x2="428" y2="190" stroke="#ffffff" stroke-width="2" opacity="0.82" />
+                    <line x1="428" y1="46" x2="428" y2="190" stroke="#ffffff" stroke-width="2" opacity="0.86" />
                   </g>
 
-                  <!-- Upright Stretch Film Roll Product (Left) -->
                   <g class="film-roll-product">
-                    <!-- Paper Core Protruding Top & Bottom -->
                     <rect x="74" y="16" width="40" height="22" rx="4" fill="url(#coreTubeGrad)" />
                     <ellipse cx="94" cy="18" rx="20" ry="6" fill="#e0b58a" stroke="#7c4e24" stroke-width="1" />
                     <ellipse cx="94" cy="18" rx="13" ry="3.5" fill="#2b0913" />
                     <rect x="74" y="186" width="40" height="18" rx="4" fill="url(#coreTubeGrad)" />
 
-                    <!-- Main Translucent Film Roll Body -->
-                    <rect x="48" y="34" width="92" height="156" rx="14" fill="url(#rollCylGrad)" stroke="rgba(255,255,255,0.9)" stroke-width="1.4" />
-
-                    <!-- Top concentric film wrap layers -->
+                    <rect x="48" y="34" width="92" height="156" rx="14" fill="url(#rollCylGrad)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4" />
                     <ellipse cx="94" cy="36" rx="46" ry="12" fill="#f8eff2" stroke="#ffffff" stroke-width="1.4" />
                     <ellipse cx="94" cy="36" rx="37" ry="9.5" fill="none" stroke="#cfb6bf" stroke-width="1" stroke-dasharray="7 4" />
                     <ellipse cx="94" cy="36" rx="28" ry="7" fill="none" stroke="#d8c3cb" stroke-width="1" />
                     <ellipse cx="94" cy="36" rx="20" ry="5.5" fill="url(#coreTubeGrad)" />
                     <ellipse cx="94" cy="36" rx="13" ry="3.5" fill="#2b0913" />
 
-                    <!-- Subtle rotating vertical reflection on roll -->
-                    <rect class="roll-shine-v" x="64" y="48" width="16" height="134" rx="8" fill="#ffffff" opacity="0.45" />
-                    <rect x="116" y="48" width="8" height="134" rx="4" fill="#ffffff" opacity="0.28" />
+                    <rect class="roll-shine-v" x="64" y="48" width="16" height="134" rx="8" fill="#ffffff" opacity="0.48" />
+                    <rect x="116" y="48" width="8" height="134" rx="4" fill="#ffffff" opacity="0.3" />
                   </g>
                 </svg>
               </div>
@@ -793,7 +783,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: EXECUTIVE — CUSTOMER MARGIN (KHUSUS MARGIN SAJA)
+             PAGE: EXECUTIVE — CUSTOMER MARGIN
         ==================================================================== -->
         <section id="page-customer-margin" class="page">
           <div class="card">
@@ -852,15 +842,14 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: EXECUTIVE — ALL COST REFERENCE (EFFECTIVE-DATE PRICE HISTORY)
+             PAGE: EXECUTIVE — ALL COST REFERENCE
         ==================================================================== -->
         <section id="page-hpp" class="page">
-          <!-- Effective Date Control & Snapshot History -->
           <div class="card" style="border-left:4px solid var(--burgundy-700);">
             <div class="card-header">
               <div>
                 <h3>Kontrol Tanggal Berlaku Harga (Effective-Date Costing)</h3>
-                <p class="muted">Setiap perubahan harga Resin, PLN, Tenaga Kerja, Indirect, FOH, atau Packaging disimpan sebagai <strong>Snapshot per Tanggal Berlaku</strong>. Laporan hari sebelumnya otomatis tetap menggunakan harga historis pada tanggalnya, dan perubahan baru hanya berlaku mulai tanggal yang dipilih ke depan.</p>
+                <p class="muted">Setiap perubahan harga Resin, PLN, Tenaga Kerja, Indirect, FOH, atau Packaging disimpan sebagai <strong>Snapshot per Tanggal Berlaku</strong>. Laporan hari sebelumnya otomatis tetap menggunakan harga historis pada tanggalnya.</p>
               </div>
               <span class="pill pill-burgundy" id="hppActiveSnapshotBadge">Aktif: Hari Ini</span>
             </div>
@@ -898,7 +887,6 @@
             </div>
           </div>
 
-          <!-- A. Raw Material Prices -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -920,7 +908,6 @@
             </div>
           </div>
 
-          <!-- B. Conversion & FOH Reference -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -941,7 +928,6 @@
               <button type="button" class="pill-tab" data-foh-tab="packaging">4. Packaging [Daily]</button>
             </div>
 
-            <!-- Panel Summary -->
             <div id="hppFohPanelSummary" class="foh-panel active">
               <div class="table-wrap">
                 <table class="data-table">
@@ -952,12 +938,11 @@
               </div>
             </div>
 
-            <!-- Panel Power (EMPIRICAL REAL kWh) -->
             <div id="hppFohPanelPower" class="foh-panel">
               <div class="toolbar-actions mb-12" style="flex-wrap:wrap;">
                 <div class="inline-field">
                   <label>Default Fallback Empiris (kWh/kg)</label>
-                  <input type="number" id="hppFallbackKwhKg" class="input-table sm" value="0.45" min="0.05" max="5" step="0.01" title="Dipakai hanya untuk simulasi mikron yang belum memiliki data riwayat meteran kWh" />
+                  <input type="number" id="hppFallbackKwhKg" class="input-table sm" value="0.45" min="0.05" max="5" step="0.01" />
                 </div>
                 <span class="pill pill-info" id="hppPowerDrSummary">Acuan Empiris kWh Real dari Meteran Operator</span>
                 <div class="spacer"></div>
@@ -983,7 +968,6 @@
               </div>
             </div>
 
-            <!-- Panel Direct Labor -->
             <div id="hppFohPanelDirect" class="foh-panel">
               <div class="form-grid cols-4 mb-12">
                 <div class="field"><label>Rate OS (Rp/Shift)</label><input type="number" id="rateOs" step="500" /></div>
@@ -1001,7 +985,6 @@
               </div>
             </div>
 
-            <!-- Panel Indirect Cost -->
             <div id="hppFohPanelIndirect" class="foh-panel">
               <div class="toolbar-actions mb-12">
                 <span class="pill pill-burgundy" data-i18n="badge_fixed_mo">BIAYA TETAP BULANAN — TANPA JUMLAH ORANG</span>
@@ -1023,7 +1006,6 @@
               </div>
             </div>
 
-            <!-- Panel Packaging -->
             <div id="hppFohPanelPack" class="foh-panel">
               <div class="toolbar-actions mb-12">
                 <label class="checkbox-inline"><input type="checkbox" id="hppIncludePackaging" checked /> <span data-i18n="lbl_inc_pack">Sertakan Biaya Packaging &amp; Karton pada Biaya Harian</span></label>
@@ -1213,7 +1195,7 @@
 
           <div class="card mt-20">
             <div class="card-header">
-              <div><h3>G. Kalkulator Permintaan Bon Material (Resin, Aditif, Core &amp; Karton)</h3><p class="muted">Sinkron otomatis dengan saldo aktual gudang RM &amp; Bahan Pembantu.</p></div>
+              <div><h3>G. Kalkulator Permintaan Bon Material per Layer (A, B, C) &amp; Bahan Pembantu</h3><p class="muted">Rincian kg kebutuhan di Layer A, B, C, total wajib bon (termasuk % waste), Core &amp; Karton — sinkron saldo aktual gudang.</p></div>
               <div class="toolbar-actions">
                 <div class="pill-tabs"><button type="button" id="btnSimBonByRolls" class="pill-tab active">By Rolls</button><button type="button" id="btnSimBonByKg" class="pill-tab">By Batch kg</button></div>
                 <button type="button" id="btnCopyBonWa" class="btn-success btn-sm">Salin Teks WA Bon</button>
@@ -1225,12 +1207,12 @@
               <div class="field"><label>Waste Allowance (%)</label><input type="number" id="simBonWastePct" value="2.0" min="0" max="25" step="0.1" /></div>
               <div class="field"><label>Total Film Nett (Auto)</label><input type="text" id="simBonTotalNettPreview" class="locked-cell" readonly /></div>
             </div>
-            <div class="table-wrap"><table class="data-table"><thead><tr><th>Material / Bahan Pembantu</th><th>Rasio</th><th class="num">Kebutuhan Nett</th><th class="num col-sim-highlight">Total Wajib Bon</th><th class="num">Sak / Kemasan</th><th class="num">Stok Gudang</th><th>Status Stok</th></tr></thead><tbody id="simBonTableBody"></tbody><tfoot id="simBonTableFoot"></tfoot></table></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Material / Bahan Pembantu</th><th>Rasio</th><th class="num">Layer A (kg)</th><th class="num">Layer B (kg)</th><th class="num">Layer C (kg)</th><th class="num">Nett Total</th><th class="num col-sim-highlight">Total Wajib Bon</th><th class="num">Sak / Kemasan</th><th class="num">Stok Gudang</th><th>Status Stok</th></tr></thead><tbody id="simBonTableBody"></tbody><tfoot id="simBonTableFoot"></tfoot></table></div>
           </div>
         </section>
 
         <!-- ===================================================================
-             PAGE: PRODUCTION — FORMULA CATALOG
+             PAGE: PRODUCTION — FORMULA CATALOG (+ KALKULATOR BON & LAYER PER PRODUK)
         ==================================================================== -->
         <section id="page-database-qc" class="page">
           <div class="card">
@@ -1259,7 +1241,7 @@
             <div class="card-header">
               <div>
                 <h3>Laporan Produksi Harian</h3>
-                <p class="muted">Input hasil shift, validasi menit jam kerja, meteran kWh akhir &amp; kirim ringkasan otomatis ke Grup WhatsApp.</p>
+                <p class="muted">Input hasil shift, cek Kebutuhan RM &amp; BP, cek Katalog Formula SPK, validasi review &amp; kirim otomatis ke Grup WhatsApp.</p>
               </div>
               <div class="toolbar-actions">
                 <input type="text" id="drSearch" class="input-sm" placeholder="Cari tanggal / SPK / produk..." />
@@ -1331,12 +1313,15 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: MARKETING — CALCULATOR
+             PAGE: MARKETING — CALCULATOR (TANPA KOMPONEN INTERNAL COSTING)
         ==================================================================== -->
         <section id="page-mkt-calc" class="page">
           <div class="card">
             <div class="card-header">
-              <div><h3 id="mktCalcMetaBanner">Kalkulator Harga Jual Marketing</h3><div class="toolbar-actions mt-6"><span class="pill pill-burgundy" id="mktCapRuleBadge">70% Speed</span><span class="pill pill-warning" id="mktWasteRuleBadge">5% Waste</span><span class="pill pill-info" id="mktMarginRangeBadge">Gross Margin</span></div></div>
+              <div>
+                <h3 id="mktCalcMetaBanner">Kalkulator Penawaran Harga Marketing</h3>
+                <p class="muted">Simulasi estimasi harga jual resmi per kg, per Roll, dan per Batch sesuai standar PT. Surya Packaging Sentosa.</p>
+              </div>
               <button type="button" id="btnExportMktCalc" class="btn-primary btn-sm" data-i18n="btn_dl_excel">Unduh Excel</button>
             </div>
             <div class="form-grid cols-4 mb-16">
@@ -1466,7 +1451,7 @@
         </section>
 
         <!-- ===================================================================
-             PAGE: PPIC — ALAMAT CUSTOMER (DATABASE UNTUK SJ FG)
+             PAGE: PPIC — ALAMAT CUSTOMER
         ==================================================================== -->
         <section id="page-ppic-customers" class="page">
           <div class="kpi-grid cols-2">
@@ -1686,8 +1671,8 @@
        MODALS
   ========================================================================== -->
 
-  <!-- 1. Operator Daily Report Modal (NO SPEED FIELD, DEFAULT 0) -->
-  <div id="reportModal" class="modal">
+  <!-- 1. Operator Daily Report Modal (MOBILE-FIT + WAJIB DIISI! ITALIC + TOMBOL RM/BP & KATALOG FORMULA + REVIEW STEP) -->
+  <div id="reportModal" class="modal modal-mobile-fit">
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
         <h3 id="reportModalTitle" data-i18n="add_log_title">Form Input Laporan Produksi Shift (Operator)</h3>
@@ -1701,20 +1686,32 @@
 
         <div class="form-section-title">1. WAKTU KERJA, LINE &amp; PILIH SPK AKTIF PPIC</div>
         <div class="form-grid cols-4">
-          <div class="field"><label>Tanggal</label><input type="date" id="mrDate" required /></div>
-          <div class="field"><label>Line Mesin</label><select id="mrLine"><option value="Line 1">Line 1</option><option value="Line 2">Line 2</option><option value="Line 3">Line 3</option><option value="Line 4">Line 4</option></select></div>
-          <div class="field"><label>Shift</label><select id="mrShift"><option value="1">Shift 1 (07:00–15:00)</option><option value="2">Shift 2 (15:00–23:00)</option><option value="3">Shift 3 (23:00–07:00)</option></select></div>
+          <div class="field"><label>Tanggal <em class="req-tag">wajib diisi!</em></label><input type="date" id="mrDate" class="manual-input" required /></div>
+          <div class="field"><label>Line Mesin <em class="req-tag">wajib diisi!</em></label><select id="mrLine" class="manual-input"><option value="Line 1">Line 1</option><option value="Line 2">Line 2</option><option value="Line 3">Line 3</option><option value="Line 4">Line 4</option></select></div>
+          <div class="field"><label>Shift <em class="req-tag">wajib diisi!</em></label><select id="mrShift" class="manual-input"><option value="1">Shift 1 (07:00–15:00)</option><option value="2">Shift 2 (15:00–23:00)</option><option value="3">Shift 3 (23:00–07:00)</option></select></div>
           <div class="field"><label data-i18n="lbl_tot_ops">Total Durasi / Kru</label><div class="split-2"><input type="text" id="mrScheduledMinDisplay" class="locked-cell" readonly value="480 mnt" /><input type="number" id="mrDirectOps" class="locked-cell" readonly value="1" title="Total Kru" /></div></div>
-          <div class="field"><label data-i18n="lbl_time_start">Jam Mulai</label><input type="time" id="mrTimeStart" value="07:00" required /></div>
-          <div class="field"><label data-i18n="lbl_time_end">Jam Selesai</label><input type="time" id="mrTimeEnd" value="15:00" required /></div>
-          <div class="field span-2"><label data-i18n="lbl_pick_spk_op">Pilih SPK / Job Order Aktif dari PPIC</label><select id="mrJobOrder" required></select></div>
+          <div class="field"><label>Jam Mulai <em class="req-tag">wajib diisi!</em></label><input type="time" id="mrTimeStart" class="manual-input" value="07:00" required /></div>
+          <div class="field"><label>Jam Selesai <em class="req-tag">wajib diisi!</em></label><input type="time" id="mrTimeEnd" class="manual-input" value="15:00" required /></div>
+          <div class="field span-2"><label>Pilih SPK / Job Order Aktif <em class="req-tag">wajib diisi!</em></label><select id="mrJobOrder" class="manual-input" required></select></div>
           <div id="mrJoPriorityBanner" class="jo-priority-strip span-4" style="display:none;"></div>
         </div>
 
+        <!-- Quick Helper Buttons for Operator (Kebutuhan RM & BP + Katalog Formula SPK) -->
+        <div class="op-helper-strip mb-12">
+          <div class="op-helper-info">
+            <strong>Bantuan Cepat Operator (Sesuai SPK Terpilih)</strong>
+            <span>Cek kekurangan bon material shift ini atau komposisi per layer / screw produk SPK.</span>
+          </div>
+          <div class="op-helper-btns">
+            <button type="button" id="btnOpMaterialNeed" class="btn-burgundy-ghost btn-sm">Kebutuhan RM &amp; BP</button>
+            <button type="button" id="btnOpFormulaInfo" class="btn-info-ghost btn-sm">Katalog Formula</button>
+          </div>
+        </div>
+
         <div class="form-grid cols-4">
-          <div class="field"><label>SPK No.</label><input type="text" id="mrSpk" class="locked-cell" readonly /></div>
-          <div class="field span-2"><label>Produk</label><input type="text" id="mrProduct" class="locked-cell" readonly /></div>
-          <div class="field"><label>Due Date Kirim</label><input type="text" id="mrDueDate" class="locked-cell" readonly /></div>
+          <div class="field"><label>SPK No. (Auto)</label><input type="text" id="mrSpk" class="locked-cell" readonly /></div>
+          <div class="field span-2"><label>Produk (Auto)</label><input type="text" id="mrProduct" class="locked-cell" readonly /></div>
+          <div class="field"><label>Due Date Kirim (Auto)</label><input type="text" id="mrDueDate" class="locked-cell" readonly /></div>
           <div class="field"><label>Ketebalan (µm)</label><input type="number" id="mrThickness" class="locked-cell" readonly /></div>
           <div class="field"><label>Lebar Produk (mm)</label><input type="number" id="mrWidth" class="locked-cell" readonly /></div>
           <div class="field"><label>Panjang Produk (m)</label><input type="number" id="mrLength" class="locked-cell" readonly /></div>
@@ -1725,27 +1722,27 @@
 
         <div class="form-section-title">2. KRU PRODUKSI SHIFT</div>
         <div class="form-grid cols-3">
-          <div class="field"><label data-i18n="lbl_shift_coord">Koordinator Shift (1 Orang)</label><input type="text" id="mrCoord" placeholder="Nama Koordinator..." required /></div>
+          <div class="field"><label>Koordinator Shift (1 Orang) <em class="req-tag">wajib diisi!</em></label><input type="text" id="mrCoord" class="manual-input" placeholder="wajib diisi!" required /></div>
           <div class="field">
-            <label>Operator (<span id="mrOpCount">0</span>) <button type="button" id="btnAddMrOperator" class="btn-ghost btn-xs">+ Tambah</button></label>
+            <label>Operator (<span id="mrOpCount">0</span>) <em class="req-tag">wajib diisi!</em> <button type="button" id="btnAddMrOperator" class="btn-ghost btn-xs">+ Tambah</button></label>
             <div id="mrOperatorList" class="crew-list"></div>
           </div>
           <div class="field">
-            <label>Helper (<span id="mrHelperCount">0</span>) <button type="button" id="btnAddMrHelper" class="btn-ghost btn-xs">+ Tambah</button></label>
+            <label>Helper (<span id="mrHelperCount">0</span>) <em class="req-tag">wajib diisi!</em> <button type="button" id="btnAddMrHelper" class="btn-ghost btn-xs">+ Tambah</button></label>
             <div id="mrHelperList" class="crew-list"></div>
           </div>
         </div>
 
         <div class="form-section-title">3. INPUT HASIL PRODUKSI, RUNTIME &amp; LOST TIME (WAJIB SAMA DENGAN DURASI JAM KERJA)</div>
         <div class="form-grid cols-3">
-          <div class="field"><label data-i18n="lbl_qty_actual">Qty Aktual Diproduksi (Roll)</label><input type="number" id="mrQty" value="0" min="0" required /></div>
-          <div class="field"><label>Runtime (mnt)</label><input type="number" id="mrRuntime" value="0" min="0" required /></div>
-          <div class="field"><label>Process LT (mnt)</label><input type="number" id="mrProcLt" value="0" min="0" /></div>
-          <div class="field"><label>Change Order LT (mnt)</label><input type="number" id="mrCoLt" value="0" min="0" /></div>
-          <div class="field"><label>Downtime Maintenance (mnt)</label><input type="number" id="mrMaintDt" value="0" min="0" /></div>
-          <div class="field"><label>DT Lain-Lain: Order / MP / Eksternal (mnt)</label><input type="number" id="mrOtherDt" value="0" min="0" /></div>
-          <div class="field"><label data-i18n="lbl_waste_real">Waste Real Resin (kg)</label><input type="number" id="mrWaste" value="0" min="0" step="0.1" /></div>
-          <div class="field span-2"><label data-i18n="lbl_waste_sup">Waste Bahan Pembantu (Core/Karton pcs)</label><input type="number" id="mrWasteSupport" value="0" min="0" /></div>
+          <div class="field"><label>Qty Aktual Diproduksi (Roll) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrQty" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
+          <div class="field"><label>Runtime (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrRuntime" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
+          <div class="field"><label>Process LT (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrProcLt" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
+          <div class="field"><label>Change Order LT (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrCoLt" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
+          <div class="field"><label>Downtime Maintenance (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrMaintDt" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
+          <div class="field"><label>DT Lain-Lain (mnt) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrOtherDt" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
+          <div class="field"><label>Waste Real Resin (kg) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrWaste" class="manual-input" placeholder="wajib diisi!" min="0" step="0.1" required /></div>
+          <div class="field span-2"><label>Waste Bahan Pembantu (Core/Karton pcs) <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrWasteSupport" class="manual-input" placeholder="wajib diisi!" min="0" required /></div>
         </div>
 
         <div id="mrTimeBalanceBar" class="time-balance-bar mb-12">
@@ -1756,13 +1753,13 @@
           </div>
         </div>
 
-        <div class="field mb-12"><label>Kendala / Catatan</label><input type="text" id="mrProblem" placeholder="Tulis kendala jika ada, atau Normal operation..." /></div>
+        <div class="field mb-12"><label>Kendala / Catatan <em class="req-tag">wajib diisi!</em></label><input type="text" id="mrProblem" class="manual-input" placeholder="wajib diisi! (tulis Normal operation jika lancar)" required /></div>
 
         <div class="kwh-box">
           <div class="form-section-title" style="margin-top:0;">MACHINE POWER METER — INPUT KWH METER AKHIR SETELAH SELESAI PRODUK</div>
           <div class="form-grid cols-3">
             <div class="field"><label data-i18n="lbl_kwh_prev">kWh Laporan Sebelumnya (Auto)</label><input type="number" id="mrKwhStart" class="locked-cell" readonly step="0.1" /></div>
-            <div class="field"><label data-i18n="lbl_kwh_end_in">Input kWh Meter Akhir (Manual Operator)</label><input type="number" id="mrKwhEnd" step="0.1" placeholder="e.g. 2200" /></div>
+            <div class="field"><label>Input kWh Meter Akhir <em class="req-tag">wajib diisi!</em></label><input type="number" id="mrKwhEnd" class="manual-input" step="0.1" placeholder="wajib diisi!" required /></div>
             <div class="field"><label data-i18n="lbl_kwh_real_auto">kWh Real (Auto = Akhir − Sebelumnya)</label><input type="number" id="mrKwhReal" class="locked-cell" readonly placeholder="Auto" /></div>
           </div>
           <small id="mrKwhHint" class="muted" data-i18n="dr_kwh_hint"></small>
@@ -1770,8 +1767,7 @@
 
         <div class="modal-footer">
           <button type="button" id="cancelReportModal" class="btn-ghost" data-i18n="cancel">Batal</button>
-          <button type="submit" id="saveReportBtn" class="btn-burgundy-ghost" data-i18n="save_dr">Simpan Saja</button>
-          <button type="button" id="saveAndWaReportBtn" class="btn-success">Simpan &amp; Kirim ke WhatsApp</button>
+          <button type="submit" id="btnReviewDailyReport" class="btn-primary">Review &amp; Lanjut Submit</button>
         </div>
       </form>
     </div>
@@ -1999,17 +1995,17 @@
     </div>
   </div>
 
-  <!-- 10. Surat Jalan FG Modal (Auto-Scan + Customer Address from PPIC) -->
-  <div id="fgSjModal" class="modal">
+  <!-- 10. Surat Jalan FG Modal (MOBILE-FIT + WAJIB DIISI! ITALIC + AUTO-SCAN + ALAMAT PPIC) -->
+  <div id="fgSjModal" class="modal modal-mobile-fit">
     <div class="modal-dialog modal-lg">
       <div class="modal-header"><h3 id="fgSjModalTitle">Buat Surat Jalan FG (Auto-Scan &amp; Print NCR 3 Lapis)</h3><button type="button" id="closeFgSjModal" class="icon-btn">&times;</button></div>
       <form id="fgSjForm" class="modal-body">
         <input type="hidden" id="sjEditId" /><input type="hidden" id="sjSpk" /><input type="hidden" id="sjCustomer" /><input type="hidden" id="sjAlamat" /><input type="hidden" id="sjKirimKe" /><input type="hidden" id="sjProduct" />
 
-        <div class="field mb-12"><label data-i18n="lbl_sj_pick_spk">Pilih SPK / PO Aktif (Auto-fill Customer &amp; Alamat dari Database PPIC)</label><select id="sjSpkPick"></select></div>
+        <div class="field mb-12"><label>Pilih SPK / PO Aktif <em class="req-tag">wajib diisi!</em></label><select id="sjSpkPick" class="manual-input"></select></div>
 
         <div class="sj-summary-box mb-12">
-          <div class="toolbar-actions mb-6"><strong>Ringkasan Order &amp; Alamat Customer (Read-Only)</strong><span class="pill pill-burgundy" id="sjSummarySpkBadge">Belum Pilih SPK</span></div>
+          <div class="toolbar-actions mb-6"><strong>Ringkasan Order &amp; Alamat Customer (Auto Read-Only)</strong><span class="pill pill-burgundy" id="sjSummarySpkBadge">Belum Pilih SPK</span></div>
           <div class="sj-sum-grid">
             <div><small>Customer:</small> <strong id="sjSumCustomer">—</strong></div>
             <div><small>Produk &amp; Spek:</small> <strong id="sjSumProductSpec">—</strong></div>
@@ -2020,12 +2016,12 @@
         </div>
 
         <div class="form-grid cols-4 mb-12">
-          <div class="field"><label>Tanggal SJ</label><input type="date" id="sjDate" required /></div>
-          <div class="field"><label>No. Surat Jalan</label><input type="text" id="sjNo" required /></div>
-          <div class="field"><label>PI / PO</label><input type="text" id="sjPiPo" value="BY PO" /></div>
-          <div class="field"><label>No. Polisi</label><input type="text" id="sjNoPol" placeholder="L 1234 AB" /></div>
-          <div class="field"><label>Ekspedisi</label><input type="text" id="sjExpedisi" /></div>
-          <div class="field"><label>No. Seal</label><input type="text" id="sjNoSeal" /></div>
+          <div class="field"><label>Tanggal SJ <em class="req-tag">wajib diisi!</em></label><input type="date" id="sjDate" class="manual-input" required /></div>
+          <div class="field"><label>No. Surat Jalan <em class="req-tag">wajib diisi!</em></label><input type="text" id="sjNo" class="manual-input" placeholder="wajib diisi!" required /></div>
+          <div class="field"><label>PI / PO <em class="req-tag">wajib diisi!</em></label><input type="text" id="sjPiPo" class="manual-input" placeholder="wajib diisi!" value="BY PO" required /></div>
+          <div class="field"><label>No. Polisi <em class="req-tag">wajib diisi!</em></label><input type="text" id="sjNoPol" class="manual-input" placeholder="wajib diisi! (contoh: L 1234 AB)" required /></div>
+          <div class="field"><label>Ekspedisi <em class="req-tag">wajib diisi!</em></label><input type="text" id="sjExpedisi" class="manual-input" placeholder="wajib diisi!" /></div>
+          <div class="field"><label>No. Seal <em class="req-tag">opsional</em></label><input type="text" id="sjNoSeal" class="manual-input" placeholder="Isi jika ada seal..." /></div>
           <div class="field"><label>Total Rolls (Auto Scan)</label><input type="number" id="sjQtyRolls" class="locked-cell" readonly value="0" /></div>
           <div class="field"><label>Total Nett kg (Auto Scan)</label><input type="number" id="sjNettKg" class="locked-cell" readonly value="0" /></div>
         </div>
@@ -2037,7 +2033,7 @@
             <button type="button" id="btnSjUnlockModif" class="btn-burgundy-ghost btn-sm">Modif Qty Scan</button>
             <button type="button" id="btnSjClearScans" class="btn-danger-ghost btn-sm" style="display:none;">Reset Scan</button>
           </div>
-          <p id="sjLastScanMsg" class="mt-6">Pilih SPK di atas, lalu tembak barcode karton.</p>
+          <p id="sjLastScanMsg" class="mt-6">Pilih SPK di atas, lalu tembak barcode karton (wajib scan minimal 1 karton).</p>
           <div class="toolbar-actions mt-6"><small id="sjScanLiveStatus">Hasil Scan: 0 Karton</small><div class="spacer"></div><strong id="sjScanLiveTotal">Total: 0 Rolls (0 kg)</strong></div>
         </div>
 
@@ -2048,7 +2044,7 @@
 
         <div class="table-wrap mb-12"><table class="data-table"><thead><tr><th>Barcode</th><th>Produk</th><th>Tipe</th><th class="num">Qty Scan</th><th class="num">Isi</th><th class="num col-sim-highlight">Total Rolls</th><th class="num">Nett (kg)</th><th id="sjScanActionColHead" style="display:none;">Aksi</th></tr></thead><tbody id="sjScanListBody"></tbody></table></div>
 
-        <div class="field mb-12"><label>Catatan SJ</label><input type="text" id="sjNotes" /></div>
+        <div class="field mb-12"><label>Catatan SJ <em class="req-tag">opsional</em></label><input type="text" id="sjNotes" class="manual-input" placeholder="Catatan pengiriman (opsional)..." /></div>
         <div class="modal-footer">
           <button type="button" id="cancelFgSjModal" class="btn-ghost" data-i18n="cancel">Batal</button>
           <button type="submit" id="saveFgSjBtn" class="btn-burgundy-ghost" data-i18n="btn_save_sj">Simpan SJ FG</button>
@@ -2170,6 +2166,181 @@
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <!-- 18. NEW: Review & Konfirmasi Laporan Harian (SEBELUM FINAL SUBMIT + KIRIM WA) -->
+  <div id="reportReviewModal" class="modal modal-mobile-fit modal-top-layer">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>Review &amp; Konfirmasi Laporan Shift (Periksa Sebelum Kirim)</h3>
+        <button type="button" id="closeReportReviewModal" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="banner-strip mb-12">
+          <span class="pill pill-warning">BELUM TERSIMPAN</span>
+          <strong>Pastikan seluruh angka, jam kerja, target, efisiensi, performance &amp; kWh sudah benar sebelum klik Submit.</strong>
+        </div>
+
+        <div class="kpi-grid cols-4 mb-16" id="reviewKpiGrid">
+          <div class="kpi-card">
+            <span class="kpi-label">Target Lama Kerja</span>
+            <strong id="revTargetRolls" class="kpi-value">0 Roll</strong>
+            <small id="revTargetKgSub">0 kg (0 jam)</small>
+          </div>
+          <div class="kpi-card featured">
+            <span class="kpi-label">Hasil Aktual</span>
+            <strong id="revActualRolls" class="kpi-value">0 Roll</strong>
+            <small id="revActualKgSub">0 kg nett</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Efisiensi Mesin</span>
+            <strong id="revEffPct" class="kpi-value">0%</strong>
+            <small>Aktual ÷ Target Jam Kerja</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Performance (Run)</span>
+            <strong id="revPerfPct" class="kpi-value">0%</strong>
+            <small>Aktual ÷ Target Runtime</small>
+          </div>
+        </div>
+
+        <div id="reviewDetailBox" class="review-detail-grid mb-16"></div>
+
+        <div class="form-section-title">PREVIEW PESAN WHATSAPP (FONNTE)</div>
+        <pre id="reviewWaPreview" class="wa-preview-box"></pre>
+
+        <div class="modal-footer">
+          <button type="button" id="btnReviewBackEdit" class="btn-ghost">Edit Kembali</button>
+          <button type="button" id="btnReviewSaveOnly" class="btn-burgundy-ghost">Yakin — Simpan Saja</button>
+          <button type="button" id="btnReviewConfirmSubmitWa" class="btn-success">Yakin &amp; Submit + Kirim WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 19. NEW: Operator Kebutuhan RM & Bahan Pembantu (SINKRON SISA ROLL SPK & SISA SHIFT SEBELUMNYA) -->
+  <div id="opMaterialNeedModal" class="modal modal-mobile-fit modal-top-layer">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="opMatModalTitle">Kebutuhan RM &amp; Bahan Pembantu (SPK Aktif)</h3>
+        <button type="button" id="closeOpMatModal" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="opMatSpkBanner" class="sj-summary-box mb-12"></div>
+
+        <div class="form-grid cols-4 mb-16">
+          <div class="field"><label>Sisa Kekurangan SPK (Roll)</label><input type="number" id="opMatRemRolls" min="1" step="1" class="manual-input" /></div>
+          <div class="field"><label>Waste Allowance (%)</label><input type="number" id="opMatWastePct" value="2.0" min="0" max="25" step="0.1" class="manual-input" /></div>
+          <div class="field"><label>Sisa Resin di Mesin / Hopper (kg)</label><input type="number" id="opMatCarryResin" value="0" min="0" step="0.5" class="manual-input" /></div>
+          <div class="field"><label>Sisa Core di Area Mesin (pcs)</label><input type="number" id="opMatCarryCore" value="0" min="0" step="1" class="manual-input" /></div>
+        </div>
+
+        <div id="opMatPrevShiftInfo" class="spec-strip mb-12"></div>
+
+        <div class="form-section-title">1. RINCIAN KEBUTUHAN RAW MATERIAL (PER LAYER A, B, C &amp; TAMBAHAN BON)</div>
+        <div class="table-wrap mb-16">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Raw Material / Aditif</th>
+                <th class="num">Komposisi %</th>
+                <th class="num">Layer A (kg)</th>
+                <th class="num">Layer B (kg)</th>
+                <th class="num">Layer C (kg)</th>
+                <th class="num">Butuh Total (kg)</th>
+                <th class="num">Sisa Shift Lalu</th>
+                <th class="num col-sim-highlight">Wajib Bon Lagi (kg)</th>
+                <th class="num">Sak (25kg)</th>
+              </tr>
+            </thead>
+            <tbody id="opMatRmBody"></tbody>
+            <tfoot id="opMatRmFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="form-section-title">2. RINCIAN KEBUTUHAN BAHAN PEMBANTU (CORE &amp; KARTON)</div>
+        <div class="table-wrap mb-12">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bahan Pembantu</th>
+                <th>Acuan</th>
+                <th class="num">Butuh Sisa SPK</th>
+                <th class="num">Sisa Shift Lalu</th>
+                <th class="num col-sim-highlight">Wajib Bon Lagi</th>
+                <th class="num">Stok Gudang</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="opMatBpBody"></tbody>
+          </table>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnOpMatCopyWa" class="btn-success-ghost">Salin Teks Bon WA</button>
+          <div class="spacer"></div>
+          <button type="button" id="closeOpMatModalBtn" class="btn-primary">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 20. NEW: Katalog Formula & Kalkulator Kebutuhan per Layer/Screw (DARI KATALOG FORMULA & LAPORAN HARIAN) -->
+  <div id="formulaCalcModal" class="modal modal-mobile-fit modal-top-layer">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="fcModalTitle">Katalog Formula &amp; Kebutuhan Material per Layer (Screw A / B / C)</h3>
+        <button type="button" id="closeFormulaCalcModal" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="fcHeaderStrip" class="sj-summary-box mb-12"></div>
+
+        <div class="toolbar-actions mb-12">
+          <div class="pill-tabs">
+            <button type="button" id="btnFcModeRolls" class="pill-tab active">Set Jumlah Roll</button>
+            <button type="button" id="btnFcModeKg" class="pill-tab">Set Batch (kg)</button>
+          </div>
+          <div class="spacer"></div>
+          <span class="pill pill-burgundy" id="fcDensityPill">Density: 0,918 g/cm³</span>
+        </div>
+
+        <div class="form-grid cols-4 mb-16">
+          <div class="field" id="fcRollsWrap"><label>Total Order (Rolls)</label><input type="number" id="fcOrderRolls" value="600" min="1" step="1" class="manual-input" /></div>
+          <div class="field" id="fcKgWrap" style="display:none;"><label>Total Batch Nett (kg)</label><input type="number" id="fcBatchKg" value="1000" min="10" step="50" class="manual-input" /></div>
+          <div class="field"><label>Ketebalan (µm) / Lebar (mm)</label><div class="split-2"><input type="number" id="fcMicron" value="17" min="8" max="50" /><input type="number" id="fcWidth" value="500" min="50" step="10" /></div></div>
+          <div class="field"><label>Panjang (m) / Nett Roll (kg)</label><div class="split-2"><input type="number" id="fcLength" value="300" min="50" step="10" /><input type="text" id="fcNettRollPreview" class="locked-cell" readonly /></div></div>
+          <div class="field"><label>Waste Allowance (%)</label><input type="number" id="fcWastePct" value="2.0" min="0" max="25" step="0.1" class="manual-input" /></div>
+        </div>
+
+        <div class="form-section-title">KOMPOSISI % &amp; KEBUTUHAN KG PER SCREW / LAYER (EXTRUDER A, B, C)</div>
+        <div class="table-wrap mb-16">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Material / Aditif</th>
+                <th class="num">Layer A (% | kg)</th>
+                <th class="num">Layer B (% | kg)</th>
+                <th class="num">Layer C (% | kg)</th>
+                <th class="num">Total %</th>
+                <th class="num">Nett (kg)</th>
+                <th class="num col-sim-highlight">Total Bon + Waste (kg)</th>
+                <th class="num">Sak (25kg)</th>
+              </tr>
+            </thead>
+            <tbody id="fcLayerTableBody"></tbody>
+            <tfoot id="fcLayerTableFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="spec-strip mb-12" id="fcSupportSummary"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnFcCopyWa" class="btn-success-ghost">Salin Rincian Bon WA</button>
+          <div class="spacer"></div>
+          <button type="button" id="closeFormulaCalcModalBtn" class="btn-primary">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=6"></script>
 </body>
 </html>
