@@ -7221,8 +7221,8 @@ function buildDailyReportWaText(r) {
 }
 
 const GAS_WA_CONFIG = {
-  proxyUrl: "https://script.google.com/macros/s/AKfycbx1azktMdpHPWdqB-oYhFp-EiD1Yu2NrvDbsVY232NHabSxNv909Y_GZAZNcL18R9E/exec",
-  groupId: "120363432718958059@g.us",
+  proxyUrl: "https://script.google.com/macros/s/AKfycbwcsuZZ3T6I20BhifMAYtJ1_p_vTdtuPDkP4U7DBR2dxKlHlE1y5uzMiZW3YlRtSvcI/exec",
+  groupId: "120363414888179030@g.us",
   autoSendOnSave: true
 };
 
@@ -7253,6 +7253,7 @@ async function sendWhatsAppViaFonnte(message, targetOverride = null) {
     return { ok: false, reason: err.message };
   }
 }
+
 
 function copyTextToClipboard(text, successMsg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
